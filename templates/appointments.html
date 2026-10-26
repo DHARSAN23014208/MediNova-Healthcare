@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priority Specialist Appointments &amp; Live Tracking — MediNova Clinical AI</title>
+    <meta name="description" content="Schedule priority outpatient consultations with accredited clinical departments or track your existing appointment status in real time.">
+
+    <!-- Immediate Theme Application (Zero Flash) -->
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('medinova_theme');
+                if (stored === 'light' || stored === 'dark') {
+                    document.documentElement.setAttribute('data-theme', stored);
+                    return;
+                }
+            } catch (e) {}
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
+    <!-- Typography -->
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.0">
+
+    <style>
+        .appointments-hero-section {
+            padding-top: calc(90px + 3rem);
+            padding-bottom: 3.5rem;
+            position: relative;
+        }
+
+        .forma-page-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            margin-bottom: 1.25rem;
+        }
+
+        .forma-page-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .forma-hero-title {
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 700;
+            color: var(--text-heading);
+            letter-spacing: -0.03em;
+            line-height: 1.08;
+            margin: 0 0 1rem 0;
+        }
+
+        .forma-hero-sub {
+            font-size: clamp(1rem, 1.8vw, 1.15rem);
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 760px;
+            margin: 0 0 2rem 0;
+        }
+
+        /* Tabs Navigation Bar */
+        .forma-tabs-dock {
+            display: inline-flex;
+            gap: 6px;
+            background: var(--bg-surface-elevated);
+            padding: 5px;
+            border-radius: 10px;
+            border: 1px solid var(--border-glass);
+            margin-bottom: 2.25rem;
+        }
+
+        .forma-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .forma-tab-btn:hover {
+            color: var(--text-heading);
+        }
+
+        .forma-tab-btn.is-active {
+            background: var(--bg-surface);
+            color: var(--text-heading);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Elevated Card */
+        .forma-elevated-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: clamp(1.75rem, 4vw, 3rem);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 3rem;
+        }
+
+        /* Selected Hospital Callout Card */
+        .selected-hospital-panel {
+            background: var(--bg-surface-elevated);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+
+        .hosp-meta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            margin-bottom: 6px;
+        }
+
+        /* Hospital Required Missing State Card */
+        .missing-hospital-notice {
+            background: var(--bg-surface-elevated);
+            border: 1px dashed var(--border-glass);
+            border-radius: 14px;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Form Steps */
+        .flow-step-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .flow-step-badge {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            color: var(--text-heading);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flow-step-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-heading);
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .med-form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .med-form-group label {
+            display: block;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 0.45rem;
+            letter-spacing: 0.02em;
+        }
+
+        .med-form-group input,
+        .med-form-group select,
+        .med-form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9375rem;
+            box-sizing: border-box;
+            transition: all 0.15s ease;
+        }
+
+        .med-form-group input:focus,
+        .med-form-group select:focus,
+        .med-form-group textarea:focus {
+            outline: none;
+            border-color: var(--text-heading);
+            background: var(--bg-surface);
+        }
+
+        /* Buttons */
+        .btn-forma-primary {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border: 1px solid var(--btn-primary-border);
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-forma-primary:hover {
+            background: var(--btn-primary-hover-bg);
+            transform: translateY(-1px);
+        }
+
+        .btn-forma-secondary {
+            background: var(--bg-surface-elevated);
+            color: var(--text);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 9px 18px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-forma-secondary:hover {
+            border-color: var(--text-muted);
+        }
+
+        /* Timeline Stepper for Live Tracking */
+        .tracking-timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 2rem 0;
+            padding: 0 1rem;
+        }
+
+        .tracking-timeline::before {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: 2.5rem;
+            right: 2.5rem;
+            height: 2px;
+            background: var(--border-glass);
+            z-index: 1;
+        }
+
+        .timeline-step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 140px;
+        }
+
+        .timeline-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--bg-surface-elevated);
+            border: 2px solid var(--border-glass);
+            margin: 0 auto 8px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .timeline-step.is-done .timeline-dot {
+            background: #10b981;
+            border-color: #10b981;
+            color: #ffffff;
+        }
+
+        .timeline-step.is-active .timeline-dot {
+            background: var(--primary);
+            border-color: var(--primary-light);
+            color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(120, 86, 201, 0.25);
+        }
+
+        .timeline-title {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .timeline-step.is-done .timeline-title,
+        .timeline-step.is-active .timeline-title {
+            color: var(--text-heading);
+        }
+
+        /* Modal Backdrop */
+        .forma-modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .forma-modal-backdrop.is-active {
+            display: flex !important;
+        }
+
+        .forma-modal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            max-width: 620px;
+            width: 100%;
+            padding: 2.25rem;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+
+<body class="appointments-page">
+    <div class="mn-progress" data-scroll-progress></div>
+
+    <!-- Reusable Standardized Navigation -->
+    {% set active_page = 'appointments' %}
+    {% include 'components/ekon_navbar.html' %}
+
+    <main class="appointments-hero-section">
+        <div class="container" style="max-width: 1100px;">
+            
+            <!-- Category Tag -->
+            <div class="forma-page-tag mn-reveal">
+                <span>[03] &bull; PRIORITY OUTPATIENT COORDINATION</span>
+            </div>
+
+            <!-- Page Title -->
+            <div class="mn-reveal mn-delay-1">
+                <h1 class="forma-hero-title">
+                    Specialist Consultation.<br>
+                    <span style="color: var(--text-muted);">Priority Clinical Booking.</span>
+                </h1>
+                <p class="forma-hero-sub">
+                    Submit priority consultation requests to accredited clinical departments matching your screening results, or monitor live hospital confirmation using your reference ID.
+                </p>
+            </div>
+
+            <!-- Emergency Safety Notice Callout -->
+            <div class="mn-reveal mn-delay-1" style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: flex-start; gap: 14px;">
+                <span style="font-size: 1.5rem; line-height: 1;" aria-hidden="true">🚑</span>
+                <div style="font-size: 0.88rem; line-height: 1.5; color: var(--text);">
+                    <strong style="color: #ef4444;">Emergency Notice:</strong> For acute symptoms such as crushing chest pain, respiratory distress, acute stroke indicators, or loss of consciousness, do not submit an outpatient booking. Call emergency services immediately: <a href="tel:112" style="color: #ffffff; font-weight: bold; text-decoration: underline;">112</a> / <a href="tel:911" style="color: #ffffff; font-weight: bold; text-decoration: underline;">911</a>.
+                </div>
+            </div>
+
+            <!-- Two-Mode Switcher Tabs Dock -->
+            <div class="forma-tabs-dock mn-reveal mn-delay-2" role="tablist" aria-label="Appointment Actions">
+                <button id="tabBtnBook" class="forma-tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panelBooking" onclick="switchAppointmentTab('booking')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span>Request Priority Consultation</span>
+                </button>
+                <button id="tabBtnTrack" class="forma-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelTracking" onclick="switchAppointmentTab('tracking')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Track Live Status &amp; Digital Slip</span>
+                </button>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- TAB PANEL 1: APPOINTMENT BOOKING FORM                                      -->
+            <!-- ========================================================================= -->
+            <div id="panelBooking" class="appointments-panel" role="tabpanel" aria-labelledby="tabBtnBook" style="display: block;">
+                
+                <!-- STATE A: HOSPITAL IS SELECTED (Visible when hospital data is present) -->
+                <div id="selectedHospitalSection" class="forma-elevated-card" style="display: none;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <h2 style="font-size: 1.5rem; color: var(--text-heading); margin-bottom: 0.4rem;">
+                            Priority Consultation Request Form
+                        </h2>
+                        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
+                            Fill in your clinical details to request a consultation. The initial status will be recorded as <em>"Awaiting Hospital Confirmation"</em> until verified by the hospital care coordinator.
+                        </p>
+                    </div>
+                    
+                    <!-- Callout: Your Selected Hospital -->
+                    <div class="selected-hospital-panel">
+                        <div>
+                            <span class="hosp-meta-badge">✓ Preferred Healthcare Facility</span>
+                            <h3 id="displayHospName" style="font-size: 1.35rem; font-weight: 600; color: var(--text-heading); margin: 2px 0 6px 0;">
+                                {{ selected_hospital.name if selected_hospital else (prefill_hospital or '') }}
+                            </h3>
+                            <p id="displayHospAddress" style="font-size: 0.88rem; color: var(--text-muted); margin: 0 0 4px 0;">
+                                {{ selected_hospital.address if selected_hospital else (prefill_address or '') }}
+                            </p>
+                            <div style="font-size: 0.82rem; color: var(--text-subtle); display: flex; gap: 12px; flex-wrap: wrap;">
+                                <span id="displayHospSpecialty">Specialty: {{ selected_hospital.primary_specialty if selected_hospital else 'Clinical Department' }}</span>
+                                <span id="displayUserOrigin">Search Location: {{ prefill_location or 'Provided' }}</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <a id="btnChangeHospital" href="/contact?condition={{ prefill_condition }}&location={{ prefill_location }}" class="btn-forma-secondary">
+                                <span>↺ Change Hospital</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Appointment Booking Form -->
+                    <form id="appointmentForm" onsubmit="handleAppointmentSubmit(event)">
+                        <!-- Hidden Hospital Identifiers -->
+                        <input type="hidden" id="formHospitalId" name="hospital_id" value="{{ selected_hospital.id if selected_hospital else prefill_hospital_id }}">
+                        <input type="hidden" id="formHospitalName" name="hospital_name" value="{{ selected_hospital.name if selected_hospital else prefill_hospital }}">
+                        <input type="hidden" id="formHospitalAddress" name="hospital_address" value="{{ selected_hospital.address if selected_hospital else prefill_address }}">
+                        <input type="hidden" id="formUserLocation" name="user_location" value="{{ prefill_location }}">
+
+                        <!-- Step 1: Patient Information -->
+                        <div class="flow-step-header">
+                            <span class="flow-step-badge">01</span>
+                            <h3 class="flow-step-title">Patient Identification &amp; Contact Details</h3>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="med-form-group">
+                                <label for="patientName">Full Legal Name <span style="color: var(--danger);">*</span></label>
+                                <input type="text" id="patientName" name="patient_name" placeholder="e.g. Eleanor Vance" required autocomplete="name">
+                            </div>
+
+                            <div class="med-form-group">
+                                <label for="patientPhone">Contact Phone Number <span style="color: var(--danger);">*</span></label>
+                                <input type="tel" id="patientPhone" name="phone" placeholder="e.g. +91 98765 43210" required autocomplete="tel">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="med-form-group">
+                                <label for="patientEmail">Email Address (for calendar slips &amp; alerts) <span style="color: var(--danger);">*</span></label>
+                                <input type="email" id="patientEmail" name="email" placeholder="e.g. patient@example.com" required autocomplete="email">
+                            </div>
+
+                            <div class="med-form-group">
+                                <label for="patientAge">Patient Age &amp; Gender (Optional)</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="number" id="patientAge" name="patient_age" placeholder="Age" min="1" max="120" style="flex: 1;">
+                                    <select id="patientGender" name="patient_gender" style="flex: 1;">
+                                        <option value="">Gender</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Clinical Screening Context -->
+                        <div class="flow-step-header" style="margin-top: 2rem;">
+                            <span class="flow-step-badge">02</span>
+                            <h3 class="flow-step-title">Clinical Screening &amp; Organ Domain</h3>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="med-form-group">
+                                <label for="conditionId">Clinical Condition Tested <span style="color: var(--danger);">*</span></label>
+                                <select id="conditionId" name="condition_id" required>
+                                    <option value="heart" {% if prefill_condition == 'heart' %}selected{% endif %}>Cardiovascular / Heart Disease</option>
+                                    <option value="diabetes" {% if prefill_condition == 'diabetes' %}selected{% endif %}>Diabetes Mellitus &amp; Glycemic Panel</option>
+                                    <option value="pneumonia" {% if prefill_condition == 'pneumonia' %}selected{% endif %}>Pneumonia / Pulmonology (Chest Medicine)</option>
+                                    <option value="kidney" {% if prefill_condition == 'kidney' %}selected{% endif %}>Chronic Kidney Disease / Nephrology</option>
+                                    <option value="liver" {% if prefill_condition == 'liver' %}selected{% endif %}>Hepatic Disease &amp; Liver Function</option>
+                                    <option value="cancer" {% if prefill_condition in ['cancer', 'breast_cancer'] %}selected{% endif %}>Breast Cancer / Oncology</option>
+                                    <option value="thyroid" {% if prefill_condition == 'thyroid' %}selected{% endif %}>Thyroid Dysfunction / Endocrinology</option>
+                                    <option value="arrhythmia" {% if prefill_condition == 'arrhythmia' %}selected{% endif %}>Arrhythmia / Cardiac Electrophysiology</option>
+                                    <option value="malaria" {% if prefill_condition == 'malaria' %}selected{% endif %}>Malaria Parasitemia / Tropical Medicine</option>
+                                    <option value="general" {% if prefill_condition == 'general' %}selected{% endif %}>Internal Medicine / General Physician</option>
+                                </select>
+                            </div>
+
+                            <div class="med-form-group">
+                                <label for="consultationMode">Consultation Format <span style="color: var(--danger);">*</span></label>
+                                <select id="consultationMode" name="consultation_mode" required>
+                                    <option value="in_person" selected>🏥 In-Person Clinical Visit</option>
+                                    <option value="telemedicine">💻 Telemedicine Video Consultation</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="med-form-group">
+                            <label for="clinicalNotes">Clinical Symptoms / Brief Reason for Outpatient Consultation</label>
+                            <textarea id="clinicalNotes" name="clinical_notes" rows="2" placeholder="Describe symptoms duration, relevant medical history, or questions for the attending physician...">{{ prefill_result }}</textarea>
+                            <small style="color: var(--text-subtle); font-size: 0.78rem; display: block; margin-top: 4px;">
+                                🔒 Data Minimization: Clinical notes are transmitted securely to the clinic care coordinator with your informed consent.
+                            </small>
+                        </div>
+
+                        <!-- Step 3: Preferred Date & Time -->
+                        <div class="flow-step-header" style="margin-top: 2rem;">
+                            <span class="flow-step-badge">03</span>
+                            <h3 class="flow-step-title">Preferred Consultation Schedule</h3>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="med-form-group">
+                                <label for="preferredDate">Requested Appointment Date <span style="color: var(--danger);">*</span></label>
+                                <input type="date" id="preferredDate" name="preferred_date" required>
+                            </div>
+
+                            <div class="med-form-group">
+                                <label for="preferredTimeSlot">Preferred Session Slot <span style="color: var(--danger);">*</span></label>
+                                <select id="preferredTimeSlot" name="preferred_time_slot" required>
+                                    <option value="Morning (09:00 - 12:00)" selected>Morning (09:00 - 12:00)</option>
+                                    <option value="Afternoon (13:00 - 16:00)">Afternoon (13:00 - 16:00)</option>
+                                    <option value="Evening (17:00 - 20:00)">Evening (17:00 - 20:00)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Scheduling Status Disclaimer -->
+                        <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 14px 16px; margin: 1.5rem 0;">
+                            <div style="display: flex; gap: 10px; align-items: flex-start;">
+                                <span style="font-size: 1.2rem; line-height: 1;">⚠️</span>
+                                <div style="font-size: 0.85rem; color: var(--text); line-height: 1.5;">
+                                    <strong style="color: #f59e0b;">Scheduling Status Notice: Requested Slot vs Confirmed Appointment</strong><br>
+                                    The preferred date and time selected above represents your scheduling request. Appointments are confirmed upon hospital administration review and physician schedule alignment. Initial status will be recorded as <em>"Awaiting Hospital Confirmation"</em>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Consent & Submission -->
+                        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 8px; padding: 14px 16px; margin-bottom: 2rem;">
+                            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="consentCheckbox" required style="width: 18px; height: 18px; margin-top: 2px;">
+                                <span style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                                    I consent to MediNova securely transmitting my consultation request and screening parameters to the selected healthcare facility. I acknowledge this is an outpatient coordination request and not a replacement for emergency intervention.
+                                </span>
+                            </label>
+                        </div>
+
+                        <div style="text-align: right;">
+                            <button type="submit" id="btnSubmitAppointment" class="btn-forma-primary" style="padding: 12px 28px; font-size: 0.95rem;">
+                                <span id="btnSubmitText">Request Priority Appointment →</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- STATE B: HOSPITAL IS MISSING (Prompt user to select a hospital first) -->
+                <div id="missingHospitalSection" class="missing-hospital-notice" style="display: none;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🏥</div>
+                    <span class="forma-page-tag" style="margin-bottom: 1rem;">[HOSPITAL SELECTION REQUIRED]</span>
+                    <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--text-heading); margin: 0 0 0.5rem 0;">
+                        Hospital Selection Required
+                    </h2>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem auto; line-height: 1.6;">
+                        To schedule a priority specialist consultation, please first select a verified healthcare facility or apex medical centre from our accredited network.
+                    </p>
+                    <a href="/contact" class="btn-forma-primary" style="font-size: 1rem; padding: 12px 28px;">
+                        <span>Find Specialist Hospitals</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- TAB PANEL 2: LIVE APPOINTMENT STATUS TRACKING                             -->
+            <!-- ========================================================================= -->
+            <div id="panelTracking" class="appointments-panel" role="tabpanel" aria-labelledby="tabBtnTrack" style="display: none;">
+                <div class="forma-elevated-card">
+                    <div style="margin-bottom: 2rem;">
+                        <h2 style="font-size: 1.5rem; color: var(--text-heading); margin-bottom: 0.4rem;">
+                            Live Appointment Status &amp; Digital Slip
+                        </h2>
+                        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
+                            Track live hospital confirmation status, export calendar invites (.ics), or manage consultation requests using your reference ID.
+                        </p>
+                    </div>
+
+                    <!-- Search Lookup Form -->
+                    <form onsubmit="handleTrackingLookup(event)" style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem;">
+                        <input type="text" id="trackRefId" placeholder="Reference ID (e.g. APT-2026-AB12CD)" required style="flex: 1; min-width: 240px; padding: 0.8rem 1rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 8px; color: var(--text); font-family: var(--font-mono); font-size: 0.95rem;" value="{{ tracking_ref }}">
+                        <input type="text" id="trackContact" placeholder="Patient Email or Phone Number" required style="flex: 1; min-width: 240px; padding: 0.8rem 1rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 8px; color: var(--text); font-size: 0.95rem;">
+                        <button type="submit" id="btnTrackLookup" class="btn-forma-primary" style="padding: 0.8rem 1.75rem;">
+                            <span>Track Status →</span>
+                        </button>
+                    </form>
+
+                    <!-- Tracking Result Container -->
+                    <div id="trackingResultPanel" style="display: none; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 14px; padding: 2rem;">
+                        <!-- Dynamically filled by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Confirmation Receipt Modal -->
+    <div id="appointmentReceiptModal" class="forma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="forma-modal-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.25rem;">🩺</span>
+                    <h3 id="modalTitle" style="color: var(--text-heading); font-size: 1.25rem; margin: 0;">Consultation Request Submitted</h3>
+                </div>
+                <button type="button" onclick="closeReceiptModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; padding: 4px;">&times;</button>
+            </div>
+
+            <div id="receiptModalContent">
+                <!-- Populated dynamically by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable Footer -->
+    {% include 'components/ekon_footer.html' %}
+
+    <!-- Core Appointment Logic Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set minimum date to today
+            const todayStr = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('preferredDate');
+            if (dateInput) {
+                dateInput.min = todayStr;
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                dateInput.value = tomorrow.toISOString().split('T')[0];
+            }
+
+            // Determine if hospital is selected
+            hydrateHospitalSelection();
+
+            // Auto-trigger lookup if tracking ref provided
+            const trackRefInput = document.getElementById('trackRefId');
+            if (trackRefInput && trackRefInput.value) {
+                switchAppointmentTab('tracking');
+                document.getElementById('trackRefId').focus();
+            }
+        });
+
+        function hydrateHospitalSelection() {
+            const serverHospId = "{{ prefill_hospital_id }}".trim();
+            const serverHospName = "{{ prefill_hospital }}".trim();
+            const serverHospAddress = "{{ prefill_address }}".trim();
+            const serverUserLoc = "{{ prefill_location }}".trim();
+            const serverCondition = "{{ prefill_condition }}".trim();
+
+            let selection = null;
+
+            // 1. Check server-passed parameters
+            if (serverHospName || serverHospId) {
+                selection = {
+                    id: serverHospId || 'hosp-direct',
+                    name: serverHospName || 'Accredited Specialty Center',
+                    address: serverHospAddress || 'Verified Healthcare Location',
+                    specialty: 'Clinical Specialty Consultation',
+                    user_location: serverUserLoc,
+                    condition: serverCondition || 'general'
+                };
+            } else {
+                // 2. Check sessionStorage
+                try {
+                    const stored = sessionStorage.getItem('medinova_selected_hospital');
+                    if (stored) {
+                        selection = JSON.parse(stored);
+                    }
+                } catch (e) {
+                    console.warn('sessionStorage read error:', e);
+                }
+            }
+
+            const bookingCard = document.getElementById('selectedHospitalSection');
+            const missingCard = document.getElementById('missingHospitalSection');
+
+            if (selection && (selection.name || selection.id)) {
+                // State A: Hospital is selected
+                bookingCard.style.display = 'block';
+                missingCard.style.display = 'none';
+
+                document.getElementById('displayHospName').textContent = selection.name;
+                document.getElementById('displayHospAddress').textContent = selection.address || 'Verified Address';
+                if (selection.specialty) {
+                    document.getElementById('displayHospSpecialty').textContent = `Specialty: ${selection.specialty}`;
+                }
+                if (selection.user_location) {
+                    document.getElementById('displayUserOrigin').textContent = `Search Location: ${selection.user_location}`;
+                }
+
+                // Populate hidden form inputs
+                document.getElementById('formHospitalId').value = selection.id || '';
+                document.getElementById('formHospitalName').value = selection.name || '';
+                document.getElementById('formHospitalAddress').value = selection.address || '';
+                document.getElementById('formUserLocation').value = selection.user_location || '';
+
+                if (selection.condition) {
+                    const condSelect = document.getElementById('conditionId');
+                    if (condSelect) condSelect.value = selection.condition;
+                }
+
+                // Update Change Hospital link
+                const changeLink = document.getElementById('btnChangeHospital');
+                const condParam = selection.condition || '';
+                const locParam = encodeURIComponent(selection.user_location || '');
+                changeLink.href = `/contact?condition=${condParam}&location=${locParam}`;
+            } else {
+                // State B: Missing Hospital
+                bookingCard.style.display = 'none';
+                missingCard.style.display = 'block';
+            }
+        }
+
+        function switchAppointmentTab(tab) {
+            const isBooking = tab === 'booking';
+            document.getElementById('tabBtnBook').classList.toggle('is-active', isBooking);
+            document.getElementById('tabBtnTrack').classList.toggle('is-active', !isBooking);
+            document.getElementById('panelBooking').style.display = isBooking ? 'block' : 'none';
+            document.getElementById('panelTracking').style.display = isBooking ? 'none' : 'block';
+        }
+
+        async function handleAppointmentSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnSubmitAppointment');
+            const btnText = document.getElementById('btnSubmitText');
+
+            const hospName = document.getElementById('formHospitalName').value.trim();
+            if (!hospName) {
+                alert('A valid hospital must be selected before submitting an appointment.');
+                window.location.href = '/contact';
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.textContent = 'Submitting Request...';
+
+            const payload = {
+                patient_name: document.getElementById('patientName').value.trim(),
+                phone: document.getElementById('patientPhone').value.trim(),
+                email: document.getElementById('patientEmail').value.trim(),
+                patient_age: document.getElementById('patientAge').value ? parseInt(document.getElementById('patientAge').value) : null,
+                patient_gender: document.getElementById('patientGender').value || null,
+                condition_id: document.getElementById('conditionId').value,
+                condition_name: document.getElementById('conditionId').options[document.getElementById('conditionId').selectedIndex].text,
+                hospital_id: document.getElementById('formHospitalId').value,
+                hospital_name: hospName,
+                hospital_address: document.getElementById('formHospitalAddress').value,
+                consultation_mode: document.getElementById('consultationMode').value,
+                preferred_date: document.getElementById('preferredDate').value,
+                preferred_time_slot: document.getElementById('preferredTimeSlot').value,
+                clinical_notes: document.getElementById('clinicalNotes').value.trim()
+            };
+
+            try {
+                const resp = await fetch('/api/appointments/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+
+                if (resp.ok && data.success) {
+                    showReceiptModal(data.appointment, data.google_calendar_url, data.ics_url);
+                    try { sessionStorage.removeItem('medinova_selected_hospital'); } catch (e) {}
+                    document.getElementById('appointmentForm').reset();
+                } else {
+                    alert('Submission error: ' + (data.message || 'Validation failed.'));
+                }
+            } catch (err) {
+                console.error('Submission network error:', err);
+                alert('A network error occurred while submitting your request. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Request Priority Appointment →';
+            }
+        }
+
+        async function handleTrackingLookup(event) {
+            event.preventDefault();
+            const refId = document.getElementById('trackRefId').value.trim().toUpperCase();
+            const contact = document.getElementById('trackContact').value.trim();
+            const panel = document.getElementById('trackingResultPanel');
+
+            panel.style.display = 'block';
+            panel.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-muted);">Fetching live appointment record...</div>';
+
+            try {
+                const resp = await fetch('/api/appointments/lookup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reference_id: refId, contact: contact })
+                });
+                const data = await resp.json();
+
+                if (resp.ok && data.success) {
+                    renderTrackingDetails(data.appointment, data.google_calendar_url, data.ics_url);
+                } else {
+                    panel.innerHTML = `
+                        <div style="text-align:center; padding:1.5rem; color:#ef4444;">
+                            <strong>Lookup Failed</strong>
+                            <p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(data.message || 'No appointment found matching this Reference ID and Contact.')}</p>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                panel.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#ef4444;">Network connection error.</div>';
+            }
+        }
+
+        function renderTrackingDetails(apt, gcalUrl, icsUrl) {
+            const panel = document.getElementById('trackingResultPanel');
+            const isAwaiting = apt.status === 'Awaiting Hospital Confirmation';
+            const isConfirmed = apt.status === 'Confirmed by Hospital';
+            const isCompleted = apt.status === 'Completed';
+            const isCancelled = apt.status === 'Cancelled by Patient' || apt.status === 'Declined by Hospital';
+
+            let step1Class = isAwaiting || isConfirmed || isCompleted ? 'is-done' : '';
+            let step2Class = isConfirmed || isCompleted ? 'is-done' : (isAwaiting ? 'is-active' : '');
+            let step3Class = isCompleted ? 'is-done' : (isConfirmed ? 'is-active' : '');
+
+            let statusBadgeColor = '#f59e0b';
+            if (isConfirmed) statusBadgeColor = '#10b981';
+            if (isCompleted) statusBadgeColor = '#3b82f6';
+            if (isCancelled) statusBadgeColor = '#ef4444';
+
+            panel.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:1.5rem;">
+                    <div>
+                        <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-subtle); font-family:var(--font-mono);">Appointment Record</div>
+                        <h3 style="font-family:var(--font-mono); font-size:1.4rem; color:var(--text-heading); margin:2px 0 0 0;">${apt.reference_id}</h3>
+                    </div>
+                    <span style="background:${statusBadgeColor}20; color:${statusBadgeColor}; border:1px solid ${statusBadgeColor}40; padding:6px 14px; border-radius:999px; font-size:0.82rem; font-weight:600;">
+                        ${apt.status}
+                    </span>
+                </div>
+
+                <!-- Stepper -->
+                <div class="tracking-timeline">
+                    <div class="timeline-step ${step1Class}">
+                        <div class="timeline-dot">1</div>
+                        <div class="timeline-title">Requested</div>
+                    </div>
+                    <div class="timeline-step ${step2Class}">
+                        <div class="timeline-dot">2</div>
+                        <div class="timeline-title">Hospital Review</div>
+                    </div>
+                    <div class="timeline-step ${step3Class}">
+                        <div class="timeline-dot">3</div>
+                        <div class="timeline-title">${isCancelled ? 'Cancelled' : 'Completed'}</div>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; font-size:0.9rem; line-height:1.6;">
+                    <div><strong>Patient:</strong> ${escapeHtml(apt.patient_name)}</div>
+                    <div><strong>Hospital:</strong> ${escapeHtml(apt.hospital_name)}</div>
+                    <div><strong>Address:</strong> ${escapeHtml(apt.hospital_address)}</div>
+                    <div><strong>Specialty / Domain:</strong> ${escapeHtml(apt.condition_name)}</div>
+                    <div><strong>Consultation Format:</strong> ${apt.consultation_mode === 'telemedicine' ? '💻 Telemedicine' : '🏥 In-Person Outpatient'}</div>
+                    <div><strong>Requested Schedule:</strong> ${apt.preferred_date} (${apt.preferred_time_slot})</div>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+                    ${gcalUrl ? `<a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="btn-forma-secondary" style="font-size:0.85rem;">📅 Google Calendar</a>` : ''}
+                    ${icsUrl ? `<a href="${icsUrl}" class="btn-forma-secondary" style="font-size:0.85rem;">📥 Download .ics</a>` : ''}
+                    <button type="button" onclick="window.print()" class="btn-forma-secondary" style="font-size:0.85rem;">🖨️ Print Slip</button>
+                    ${!isCompleted && !isCancelled ? `<button type="button" onclick="cancelAppointmentPrompt('${apt.reference_id}')" class="btn-forma-secondary" style="border-color:rgba(239,68,68,0.4); color:#ef4444; font-size:0.85rem;">Cancel Consultation</button>` : ''}
+                </div>
+            `;
+        }
+
+        async function cancelAppointmentPrompt(refId) {
+            const contact = prompt('Please enter your contact phone or email to confirm cancellation:');
+            if (!contact) return;
+
+            try {
+                const resp = await fetch('/api/appointments/cancel', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reference_id: refId, contact: contact })
+                });
+                const data = await resp.json();
+                if (resp.ok && data.success) {
+                    alert('Appointment successfully cancelled.');
+                    document.getElementById('btnTrackLookup').click();
+                } else {
+                    alert('Cancellation failed: ' + (data.message || 'Error occurred.'));
+                }
+            } catch (e) {
+                alert('Connection failure while cancelling.');
+            }
+        }
+
+        function showReceiptModal(apt, gcalUrl, icsUrl) {
+            const content = document.getElementById('receiptModalContent');
+            content.innerHTML = `
+                <div style="text-align:center; padding-bottom:1.5rem;">
+                    <div style="font-size:2.5rem; margin-bottom:0.5rem;">✅</div>
+                    <h4 style="color:var(--text-heading); font-size:1.25rem; margin-bottom:0.25rem;">Consultation Request Submitted</h4>
+                    <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">Save your reference ID to track hospital review and confirmation.</p>
+                </div>
+
+                <div style="background:var(--bg-surface-elevated); border:1px dashed var(--border-glass); border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
+                    <div style="font-size:0.75rem; color:var(--text-subtle); text-transform:uppercase;">Cryptographic Reference ID</div>
+                    <div style="font-family:var(--font-mono); font-size:1.6rem; font-weight:700; color:var(--primary-light); letter-spacing:0.06em; margin:0.35rem 0;">${apt.reference_id}</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Initial Status: <em>Awaiting Hospital Confirmation</em></div>
+                </div>
+
+                <div style="font-size:0.88rem; line-height:1.6; color:var(--text); margin-bottom:1.75rem;">
+                    <div><strong>Patient:</strong> ${escapeHtml(apt.patient_name)}</div>
+                    <div><strong>Facility:</strong> ${escapeHtml(apt.hospital_name)}</div>
+                    <div><strong>Requested Date:</strong> ${apt.preferred_date} (${apt.preferred_time_slot})</div>
+                    <div><strong>Mode:</strong> ${apt.consultation_mode === 'telemedicine' ? 'Telemedicine' : 'In-Person'}</div>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                    ${gcalUrl ? `<a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="btn-forma-secondary" style="font-size:0.85rem;">Add to Google Calendar</a>` : ''}
+                    ${icsUrl ? `<a href="${icsUrl}" class="btn-forma-secondary" style="font-size:0.85rem;">Download .ics Slip</a>` : ''}
+                    <button type="button" onclick="window.print()" class="btn-forma-secondary" style="font-size:0.85rem;">Print Slip</button>
+                    <button type="button" onclick="closeReceiptModal()" class="btn-forma-primary" style="font-size:0.85rem;">Done</button>
+                </div>
+            `;
+
+            document.getElementById('appointmentReceiptModal').classList.add('is-active');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('appointmentReceiptModal').classList.remove('is-active');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+
+</html>

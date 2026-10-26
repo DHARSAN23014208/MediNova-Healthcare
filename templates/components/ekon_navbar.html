@@ -1,6 +1,6 @@
 <!-- ========================================================================= -->
-<!-- MEDINOVA EKON-INSPIRED FLOATING ISLAND NAVIGATION DOCK                     -->
-<!-- 3-Zone Architecture: Left Brand | Center Dock | Right Theme & CTA          -->
+<!-- MEDINOVA FORMA-INSPIRED CLINICAL NAVIGATION DOCK                           -->
+<!-- Standardized Navigation Component: Brand | Center Links | Theme & CTA      -->
 <!-- ========================================================================= -->
 <nav class="navbar mn-nav-wrap" role="navigation" aria-label="Main Navigation">
     <!-- Zone 1: Left Brand Anchor -->
@@ -22,23 +22,38 @@
         <a href="/features" class="nav-link {% if active_page == 'features' %}active{% endif %}">Disease Prediction</a>
         <a href="/features#scanner" class="nav-link">Lab Report Scanner</a>
         <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">Find Specialist Hospitals</a>
-        <a href="/contact#appointments" class="nav-link">Appointments</a>
+        <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}">Appointments</a>
         <a href="/#how-it-works" class="nav-link">How It Works</a>
     </div>
 
-    <!-- Zone 3: Right Controls & Actions -->
+    <!-- Zone 3: Right Controls & Actions (Unified Theme Dropdown & CTA) -->
     <div class="navbar-right mn-right-actions">
-        <!-- Ekon UI Kit Theme Controls -->
-        <div class="mn-theme-group" style="display: inline-flex; align-items: center; gap: 6px;">
-            <button id="themeToggleBtn" class="mn-theme-toggle theme-toggle-btn" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
-                <span data-theme-icon aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width: 18px; height: 18px; display: block;"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <!-- Unified Theme Dropdown (Forma Style) -->
+        <div class="mn-theme-selector-wrap" id="themeSelectorContainer">
+            <button id="themeDropdownBtn" class="mn-theme-dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Select color theme (Light, Dark, or System)" title="Theme mode">
+                <span class="theme-icon-slot" data-theme-active-icon aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; display: block;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
                 </span>
-                <span class="theme-mode-text" style="display: none;">Mode</span>
+                <span class="theme-mode-text" data-theme-label>Theme</span>
+                <svg class="theme-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px; margin-left: 2px;" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <button type="button" class="mn-button mn-button--small mn-theme-system-btn" data-theme-system hidden title="Restore system OS theme">
-                Auto
-            </button>
+            <div id="themeDropdownMenu" class="mn-theme-menu" role="menu" aria-label="Theme Options">
+                <button type="button" class="mn-theme-option" role="menuitemradio" data-theme-set="light" aria-checked="false">
+                    <span class="option-icon" aria-hidden="true">☀️</span>
+                    <span class="option-name">Light</span>
+                    <span class="option-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="mn-theme-option" role="menuitemradio" data-theme-set="dark" aria-checked="false">
+                    <span class="option-icon" aria-hidden="true">🌙</span>
+                    <span class="option-name">Dark</span>
+                    <span class="option-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="mn-theme-option" role="menuitemradio" data-theme-set="system" aria-checked="false">
+                    <span class="option-icon" aria-hidden="true">💻</span>
+                    <span class="option-name">System</span>
+                    <span class="option-check" aria-hidden="true">✓</span>
+                </button>
+            </div>
         </div>
 
         <!-- Start Diagnosis CTA Button -->
@@ -58,24 +73,31 @@
     </button>
 </nav>
 
-<!-- Accessible Mobile Navigation Drawer (Full-Featured Modal / Card) -->
+<!-- Accessible Mobile Navigation Drawer -->
 <div id="mobileNavDrawer" class="mobile-nav-drawer mn-mobile-drawer" role="menu" data-mobile-menu aria-label="Mobile Navigation">
     <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}" role="menuitem">Home</a>
     <a href="/features" class="nav-link {% if active_page == 'features' %}active{% endif %}" role="menuitem">Disease Prediction</a>
     <a href="/features#scanner" class="nav-link" role="menuitem">Lab Report Scanner</a>
     <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}" role="menuitem">Find Specialist Hospitals</a>
-    <a href="/contact#appointments" class="nav-link" role="menuitem">Appointments</a>
+    <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}" role="menuitem">Appointments</a>
     <a href="/#how-it-works" class="nav-link" role="menuitem">How It Works</a>
-    <div style="display: flex; gap: 8px; align-items: center; margin-top: 0.5rem;">
-        <button class="mn-theme-toggle theme-toggle-btn" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme" style="flex: 1; border-radius: 8px; height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-            <span data-theme-icon aria-hidden="true"></span>
-            <span style="font-size: 0.8125rem; font-weight: 500;">Switch Theme</span>
-        </button>
-        <button type="button" class="mn-button mn-button--small mn-theme-system-btn" data-theme-system hidden style="flex: 1; justify-content: center; border-radius: 8px;">
-            Auto Theme
-        </button>
+    
+    <div class="mobile-theme-section" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-glass);">
+        <span style="display: block; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-subtle); margin-bottom: 0.5rem;">Interface Theme</span>
+        <div class="mn-segmented-theme" role="radiogroup" aria-label="Mobile theme selection" style="display: flex; gap: 4px; background: var(--bg-surface-elevated); padding: 3px; border-radius: 8px; border: 1px solid var(--border-glass);">
+            <button type="button" class="mn-segment-btn" data-theme-set="light" role="radio" aria-checked="false" style="flex: 1; padding: 7px 0; border: none; background: transparent; border-radius: 6px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;">
+                ☀️ Light
+            </button>
+            <button type="button" class="mn-segment-btn" data-theme-set="dark" role="radio" aria-checked="false" style="flex: 1; padding: 7px 0; border: none; background: transparent; border-radius: 6px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;">
+                🌙 Dark
+            </button>
+            <button type="button" class="mn-segment-btn" data-theme-set="system" role="radio" aria-checked="false" style="flex: 1; padding: 7px 0; border: none; background: transparent; border-radius: 6px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;">
+                💻 System
+            </button>
+        </div>
     </div>
-    <a href="/features" class="btn-ekon-primary mn-button mn-button--primary" style="justify-content: center; margin-top: 0.5rem; border-radius: 8px; font-weight: 500;" role="menuitem">
+
+    <a href="/features" class="btn-ekon-primary mn-button mn-button--primary" style="justify-content: center; margin-top: 1rem; border-radius: 8px; font-weight: 500;" role="menuitem">
         <span>Start Diagnosis →</span>
     </a>
 </div>

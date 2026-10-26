@@ -438,5 +438,83 @@ class TestReportVerificationHMAC(unittest.TestCase):
         self.assertEqual(qr_bytes[:8], b'\x89PNG\r\n\x1a\n')
 
 
+class TestFormaNavigationAndAppointments(unittest.TestCase):
+    """Validation of dedicated appointment routing and Forma navigation & theme components."""
+
+    def setUp(self):
+        self.client = app.test_client()
+        self.client.testing = True
+
+    def test_appointments_dedicated_route_and_template(self):
+        """Dedicated /appointments page must render with HTTP 200 and include scheduling & tracking hubs."""
+        resp = self.client.get('/appointments')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.data.decode('utf-8')
+        self.assertIn("Specialist Consultation", html)
+        self.assertIn("Priority Consultation Request Form", html)
+        self.assertIn("Live Appointment Status", html)
+        self.assertIn('href="/appointments"', html)
+        self.assertIn('class="nav-link active"', html)
+
+    def test_unified_theme_control_in_navbar(self):
+        """Navbar must render the Forma-style unified theme control with Light/Dark/System options."""
+        resp = self.client.get('/')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.data.decode('utf-8')
+        self.assertIn('id="themeDropdownBtn"', html)
+        self.assertIn('data-theme-set="light"', html)
+        self.assertIn('data-theme-set="dark"', html)
+        self.assertIn('data-theme-set="system"', html)
+        self.assertNotIn('data-theme-system hidden', html)
+        self.assertNotIn('Use Device Theme', html)
+
+    def test_appointments_prefill_query_parameters(self):
+        """Navigating with query parameters pre-fills condition and hospital destination."""
+        resp = self.client.get('/appointments?condition=heart&hospital=Apollo+Main+Hospital')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.data.decode('utf-8')
+        self.assertIn('Apollo Main Hospital', html)
+
+    def test_hospitals_route_and_no_appointment_form_on_discovery(self):
+        """Find Specialist Hospitals page must render without duplicate appointment booking form."""
+        for endpoint in ['/hospitals', '/contact']:
+            resp = self.client.get(endpoint)
+            self.assertEqual(resp.status_code, 200)
+            html = resp.data.decode('utf-8')
+            self.assertIn("Find Specialist Care", html)
+            self.assertIn("Enter Location", html)
+            # Confirm no duplicate appointment booking form or booking submit buttons on discovery
+            self.assertNotIn('id="appointmentBookingForm"', html)
+            self.assertNotIn('Request Priority Appointment', html)
+
+    def test_appointments_workflow_hospital_selection_and_change(self):
+        """Appointments page displays verified hospital, change hospital link, and required state."""
+        # When hospital is selected via registry ID
+        resp = self.client.get('/appointments?hospital_id=hosp-delhi-aiims&condition=heart&location=Delhi')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.data.decode('utf-8')
+        self.assertIn("All India Institute of Medical Sciences (AIIMS New Delhi)", html)
+        self.assertIn("Change Hospital", html)
+        self.assertIn('href="/contact?condition=heart&location=Delhi"', html)
+
+        # When accessed with no hospital, shows selection required notice
+        resp_empty = self.client.get('/appointments')
+        self.assertEqual(resp_empty.status_code, 200)
+        html_empty = resp_empty.data.decode('utf-8')
+        self.assertIn("Hospital Selection Required", html_empty)
+        self.assertIn('href="/contact"', html_empty)
+
+    def test_api_hospital_record_lookup(self):
+        """API must return verified hospital details by registry ID."""
+        resp = self.client.get('/api/hospitals/hosp-delhi-aiims')
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertEqual(data["status"], "success")
+        self.assertEqual(data["hospital"]["name"], "All India Institute of Medical Sciences (AIIMS New Delhi)")
+
+        resp_404 = self.client.get('/api/hospitals/nonexistent-xyz')
+        self.assertEqual(resp_404.status_code, 404)
+
+
 if __name__ == '__main__':
     unittest.main()

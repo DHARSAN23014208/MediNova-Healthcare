@@ -52,7 +52,8 @@ from utils.hospital_service import (
     discover_hospitals_for_patient,
     resolve_any_address,
     geocode_address,
-    calculate_haversine_distance
+    calculate_haversine_distance,
+    get_hospital_by_id
 )
 from utils.appointment_db import (
     create_appointment,
@@ -1130,17 +1131,67 @@ def home():
 def features():
     return render_template('features.html')
 
+@app.route('/hospitals')
 @app.route('/contact')
 def contact():
     prefill_condition = request.args.get('condition', '').strip().lower()
     prefill_result = request.args.get('result', '').strip()
+    prefill_location = request.args.get('location', '').strip()
     tracking_ref = request.args.get('track', '').strip().upper()
     return render_template(
         'contact.html',
         prefill_condition=prefill_condition,
         prefill_result=prefill_result,
-        tracking_ref=tracking_ref
+        prefill_location=prefill_location,
+        tracking_ref=tracking_ref,
+        active_page='contact'
     )
+
+@app.route('/appointments')
+def appointments():
+    prefill_condition = request.args.get('condition', '').strip().lower()
+    prefill_result = request.args.get('result', '').strip()
+    prefill_hospital = request.args.get('hospital', '').strip()
+    prefill_hospital_id = request.args.get('hospital_id', '').strip()
+    prefill_address = request.args.get('address', '').strip()
+    prefill_location = request.args.get('location', '').strip()
+    tracking_ref = request.args.get('track', '').strip().upper()
+    
+    selected_hospital = None
+    if prefill_hospital_id:
+        selected_hospital = get_hospital_by_id(prefill_hospital_id)
+    
+    # If no registry record found by ID but name is provided, build client structure
+    if not selected_hospital and prefill_hospital:
+        selected_hospital = {
+            "id": prefill_hospital_id or "hosp-custom",
+            "name": prefill_hospital,
+            "address": prefill_address or "Accredited Medical Center",
+            "condition_ids": [prefill_condition] if prefill_condition else ["general"],
+            "primary_specialty": "Specialist Consultation",
+            "accreditation_status": "Verified Facility"
+        }
+
+    return render_template(
+        'appointments.html',
+        prefill_condition=prefill_condition,
+        prefill_result=prefill_result,
+        prefill_hospital=prefill_hospital,
+        prefill_hospital_id=prefill_hospital_id,
+        prefill_address=prefill_address,
+        prefill_location=prefill_location,
+        selected_hospital=selected_hospital,
+        tracking_ref=tracking_ref,
+        active_page='appointments'
+    )
+
+@app.route('/api/hospitals/<hospital_id>', methods=['GET'])
+def api_get_hospital_record(hospital_id):
+    """Retrieve verified hospital record by unique ID."""
+    hosp = get_hospital_by_id(hospital_id)
+    if hosp:
+        return jsonify({"status": "success", "hospital": hosp})
+    return jsonify({"status": "not_found", "message": f"Verified hospital with ID '{hospital_id}' not found."}), 404
 
 @app.route('/api/hospitals/specialties', methods=['GET'])
 def api_hospital_specialties():

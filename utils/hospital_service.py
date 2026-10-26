@@ -320,6 +320,17 @@ CURATED_GLOBAL_CENTRES: List[Dict[str, Any]] = [
 ]
 
 
+def get_hospital_by_id(hospital_id: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Retrieve verified hospital record by unique identifier from authoritative registry."""
+    if not hospital_id:
+        return None
+    h_clean = str(hospital_id).strip()
+    for h in VERIFIED_HOSPITAL_REGISTRY:
+        if h.get("id") == h_clean:
+            return dict(h)
+    return None
+
+
 def get_specialty_mapping(condition_id: Optional[str]) -> Dict[str, Any]:
     """Retrieve specialty mapping with alias normalization and strict unknown condition handling."""
     if not condition_id:

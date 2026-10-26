@@ -1,124 +1,203 @@
-/* MediNova UI interactions: theme mode, reveal motion, count-up, mobile navigation. */
+/* ==========================================================================
+   MediNova UI Engine — Forma Design System
+   Unified Theme Controller (Light/Dark/System), Reveal Motion,
+   Interactive Counters, Mobile Navigation, and Smooth Anchor Routing.
+   ========================================================================== */
 (() => {
   'use strict';
 
   const root = document.documentElement;
-  const storageKey = 'medinova-theme';
-  const legacyStorageKey = 'medinova_theme';
+  const storageKey = 'medinova_theme';
+  const legacyStorageKey = 'medinova-theme';
   const themeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
   const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+
+  const ICONS = {
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+  };
 
   function systemTheme() {
     return themeQuery && themeQuery.matches ? 'light' : 'dark';
   }
 
-  function getSavedTheme() {
+  function getSavedMode() {
     try {
-      const value = localStorage.getItem(storageKey);
-      if (value === 'light' || value === 'dark') return value;
-      const legacy = localStorage.getItem(legacyStorageKey);
-      if (legacy === 'light' || legacy === 'dark') return legacy;
-      return null;
+      const value = localStorage.getItem(storageKey) || localStorage.getItem(legacyStorageKey);
+      if (value === 'light' || value === 'dark' || value === 'system') return value;
+      return 'system';
     } catch (_) {
-      return null;
+      return 'system';
     }
   }
 
-  function setTheme(theme, mode = 'manual') {
-    const safeTheme = theme === 'light' ? 'light' : 'dark';
-    root.setAttribute('data-theme', safeTheme);
+  function applyThemeMode(mode) {
+    const effectiveTheme = mode === 'system' ? systemTheme() : mode;
+    root.setAttribute('data-theme', effectiveTheme);
     root.setAttribute('data-theme-mode', mode);
-    updateThemeControls(safeTheme, mode);
+
+    try {
+      localStorage.setItem(storageKey, mode);
+      localStorage.setItem(legacyStorageKey, mode);
+    } catch (_) {}
+
+    updateControls(effectiveTheme, mode);
   }
 
-  function updateThemeControls(theme, mode) {
-    document.querySelectorAll('[data-theme-toggle], #themeToggleBtn, .theme-toggle-btn').forEach((button) => {
-      const target = theme === 'dark' ? 'light' : 'dark';
-      button.setAttribute('aria-label', `Switch to ${target} theme`);
-      button.setAttribute('title', `Switch to ${target} theme`);
-      button.setAttribute('aria-pressed', String(mode === 'manual'));
-      const icon = button.querySelector('[data-theme-icon]');
-      if (icon) {
-        icon.innerHTML = theme === 'dark'
-          ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:20px;height:20px;display:block;"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
-          : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:20px;height:20px;display:block;"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
-      }
-      const textSpan = button.querySelector('.theme-mode-text');
-      if (textSpan) textSpan.textContent = theme === 'dark' ? 'Light' : 'Dark';
-      if (theme === 'light') {
-        button.classList.add('theme-is-light');
-        button.classList.remove('theme-is-dark');
-      } else {
-        button.classList.add('theme-is-dark');
-        button.classList.remove('theme-is-light');
-      }
+  function updateControls(effectiveTheme, mode) {
+    // 1. Update dropdown trigger button
+    const activeIconSlots = document.querySelectorAll('[data-theme-active-icon]');
+    activeIconSlots.forEach((slot) => {
+      slot.innerHTML = ICONS[mode] || ICONS[effectiveTheme];
     });
 
-    document.querySelectorAll('[data-theme-system]').forEach((button) => {
-      button.hidden = mode !== 'manual';
-      button.setAttribute('aria-label', 'Use device theme setting');
+    const activeLabels = document.querySelectorAll('[data-theme-label]');
+    activeLabels.forEach((lbl) => {
+      lbl.textContent = mode === 'system' ? 'Auto' : (mode === 'light' ? 'Light' : 'Dark');
+    });
+
+    const dropdownBtn = document.getElementById('themeDropdownBtn');
+    if (dropdownBtn) {
+      dropdownBtn.setAttribute('title', `Active theme: ${mode.toUpperCase()} (${effectiveTheme})`);
+    }
+
+    // 2. Update options in dropdown and mobile segments
+    document.querySelectorAll('[data-theme-set]').forEach((el) => {
+      const optMode = el.getAttribute('data-theme-set');
+      const isSelected = optMode === mode;
+      el.classList.toggle('is-active', isSelected);
+      el.setAttribute('aria-checked', String(isSelected));
+    });
+
+    // 3. Backward compatibility for legacy toggle buttons
+    document.querySelectorAll('[data-theme-toggle], #themeToggleBtn').forEach((btn) => {
+      const nextTarget = effectiveTheme === 'dark' ? 'light' : 'dark';
+      btn.setAttribute('aria-label', `Switch to ${nextTarget} theme`);
+      btn.setAttribute('title', `Active: ${mode} (${effectiveTheme})`);
+      const icon = btn.querySelector('[data-theme-icon]');
+      if (icon) icon.innerHTML = ICONS[effectiveTheme];
     });
   }
 
-  // Apply saved choice early; otherwise follow the operating system automatically.
-  const savedTheme = getSavedTheme();
-  setTheme(savedTheme || systemTheme(), savedTheme ? 'manual' : 'system');
+  // Early initialization
+  const initialMode = getSavedMode();
+  applyThemeMode(initialMode);
 
+  // Listen to OS system theme changes
+  if (themeQuery) {
+    const handleOSChange = () => {
+      if (getSavedMode() === 'system') {
+        applyThemeMode('system');
+      }
+    };
+    if (typeof themeQuery.addEventListener === 'function') {
+      themeQuery.addEventListener('change', handleOSChange);
+    } else if (typeof themeQuery.addListener === 'function') {
+      themeQuery.addListener(handleOSChange);
+    }
+  }
+
+  // Click & Event Delegation
   document.addEventListener('click', (event) => {
-    const toggle = event.target.closest('[data-theme-toggle], #themeToggleBtn, .theme-toggle-btn');
-    if (toggle) {
-      const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      setTheme(nextTheme, 'manual');
-      try {
-        localStorage.setItem(storageKey, nextTheme);
-        localStorage.setItem(legacyStorageKey, nextTheme);
-      } catch (_) { /* storage may be disabled */ }
+    // 1. Dropdown Toggle Click
+    const dropdownBtn = event.target.closest('#themeDropdownBtn');
+    const menu = document.getElementById('themeDropdownMenu');
+    if (dropdownBtn && menu) {
+      const isOpen = menu.classList.contains('is-open');
+      menu.classList.toggle('is-open', !isOpen);
+      dropdownBtn.setAttribute('aria-expanded', String(!isOpen));
       return;
     }
 
-    const useSystem = event.target.closest('[data-theme-system]');
-    if (useSystem) {
-      try {
-        localStorage.removeItem(storageKey);
-        localStorage.removeItem(legacyStorageKey);
-      } catch (_) { /* storage may be disabled */ }
-      setTheme(systemTheme(), 'system');
+    // 2. Theme Option Selection (Desktop Dropdown or Mobile Segment)
+    const themeOption = event.target.closest('[data-theme-set]');
+    if (themeOption) {
+      const chosenMode = themeOption.getAttribute('data-theme-set');
+      if (chosenMode) {
+        applyThemeMode(chosenMode);
+      }
+      if (menu) {
+        menu.classList.remove('is-open');
+        const trigger = document.getElementById('themeDropdownBtn');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
       return;
     }
 
+    // Close menu when clicking outside
+    if (menu && !menu.contains(event.target) && !event.target.closest('#themeDropdownBtn')) {
+      menu.classList.remove('is-open');
+      const trigger = document.getElementById('themeDropdownBtn');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    // 3. Legacy theme toggle button fallback
+    const legacyToggle = event.target.closest('[data-theme-toggle], #themeToggleBtn');
+    if (legacyToggle && !legacyToggle.closest('#themeDropdownBtn')) {
+      const current = root.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyThemeMode(next);
+      return;
+    }
+
+    // 4. Mobile Menu Drawer Toggle
     const menuButton = event.target.closest('[data-mobile-menu-toggle], #navToggleBtn, .nav-toggle-btn');
     if (menuButton) {
-      const menu = document.querySelector(menuButton.getAttribute('aria-controls') ? `#${CSS.escape(menuButton.getAttribute('aria-controls'))}` : '[data-mobile-menu], #mobileNavDrawer, .mobile-nav-drawer');
-      if (menu) {
-        const isOpen = menu.classList.toggle('open') || menu.classList.toggle('is-open');
+      const drawer = document.querySelector(
+        menuButton.getAttribute('aria-controls')
+          ? `#${CSS.escape(menuButton.getAttribute('aria-controls'))}`
+          : '[data-mobile-menu], #mobileNavDrawer, .mobile-nav-drawer'
+      );
+      if (drawer) {
+        const isOpen = drawer.classList.toggle('open') || drawer.classList.toggle('is-open');
         menuButton.setAttribute('aria-expanded', String(isOpen));
+      }
+      return;
+    }
+
+    // 5. Smooth Anchor Scrolling for on-page hash links
+    const anchorLink = event.target.closest('a[href*="#"]');
+    if (anchorLink) {
+      const href = anchorLink.getAttribute('href');
+      if (href && href.includes('#')) {
+        const [path, hash] = href.split('#');
+        const isCurrentPage = !path || path === window.location.pathname || (path === '/' && window.location.pathname === '/');
+        if (isCurrentPage && hash) {
+          const targetElem = document.getElementById(hash);
+          if (targetElem) {
+            event.preventDefault();
+            targetElem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.pushState(null, '', `#${hash}`);
+          }
+        }
       }
     }
   });
 
-  if (themeQuery && typeof themeQuery.addEventListener === 'function') {
-    themeQuery.addEventListener('change', () => {
-      if (!getSavedTheme()) setTheme(systemTheme(), 'system');
-    });
-  } else if (themeQuery && typeof themeQuery.addListener === 'function') {
-    themeQuery.addListener(() => {
-      if (!getSavedTheme()) setTheme(systemTheme(), 'system');
-    });
-  }
-
+  // Keyboard navigation & accessibility
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      document.querySelectorAll('[data-mobile-menu], #mobileNavDrawer, .mobile-nav-drawer').forEach((menu) => {
+      const menu = document.getElementById('themeDropdownMenu');
+      if (menu && menu.classList.contains('is-open')) {
         menu.classList.remove('is-open');
-        menu.classList.remove('open');
+        const trigger = document.getElementById('themeDropdownBtn');
+        if (trigger) {
+          trigger.setAttribute('aria-expanded', 'false');
+          trigger.focus();
+        }
+      }
+
+      document.querySelectorAll('[data-mobile-menu], #mobileNavDrawer, .mobile-nav-drawer').forEach((drawer) => {
+        drawer.classList.remove('is-open', 'open');
       });
-      document.querySelectorAll('[data-mobile-menu-toggle], #navToggleBtn, .nav-toggle-btn').forEach((button) => {
-        button.setAttribute('aria-expanded', 'false');
+      document.querySelectorAll('[data-mobile-menu-toggle], #navToggleBtn').forEach((btn) => {
+        btn.setAttribute('aria-expanded', 'false');
       });
     }
   });
 
-  // Reveal elements when they enter the viewport. Content remains visible if observer isn't supported.
+  // Scroll Reveal Animations via IntersectionObserver
   const revealItems = document.querySelectorAll('.mn-reveal');
   if (!reduceMotion && 'IntersectionObserver' in window && revealItems.length) {
     document.body.classList.add('mn-motion-ready');
@@ -129,19 +208,20 @@
           currentObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
     revealItems.forEach((item) => observer.observe(item));
   } else {
     revealItems.forEach((item) => item.classList.add('is-visible'));
   }
 
-  // Optional count-up elements: <span data-count="7" data-count-suffix=" modules">7 modules</span>.
+  // Metric Counters Animation
   const counters = document.querySelectorAll('[data-count]');
   function formatCounter(element, number) {
     const decimals = Number(element.dataset.countDecimals || 0);
     const formatted = number.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     return `${element.dataset.countPrefix || ''}${formatted}${element.dataset.countSuffix || ''}`;
   }
+
   function animateCounter(element) {
     const target = Number(element.dataset.count);
     if (!Number.isFinite(target)) return;
@@ -160,6 +240,7 @@
     };
     requestAnimationFrame(step);
   }
+
   if (counters.length) {
     if ('IntersectionObserver' in window && !reduceMotion) {
       const counterObserver = new IntersectionObserver((entries, observer) => {
@@ -169,14 +250,14 @@
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.5 });
-      counters.forEach((counter) => counterObserver.observe(counter));
+      }, { threshold: 0.4 });
+      counters.forEach((c) => counterObserver.observe(c));
     } else {
       counters.forEach(animateCounter);
     }
   }
 
-  // Optional reading progress line: place <div class="mn-progress" data-scroll-progress></div> in the body.
+  // Reading Scroll Progress Bar
   const progressBar = document.querySelector('[data-scroll-progress]');
   if (progressBar) {
     let ticking = false;

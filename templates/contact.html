@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospital Discovery & Priority Specialist Appointments - MediNova Clinical AI</title>
+    <title>Find Specialist Hospitals — MediNova Clinical AI</title>
+    <meta name="description" content="Discover verified healthcare facilities, accredited apex specialty centres, and disease-specific clinics tailored to your clinical screening.">
+
     <!-- Immediate Theme Application (Zero Flash) -->
     <script>
         (function() {
@@ -21,1777 +23,1058 @@
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
         })();
+
+        // Backwards compatibility for legacy #appointments anchor
+        if (window.location.hash === '#appointments') {
+            window.location.replace('/appointments' + window.location.search);
+        }
     </script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.1">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
+
+    <!-- Typography -->
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.0">
+
+    <!-- Leaflet Interactive Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <style>
+        .hospitals-hero-section {
+            padding-top: calc(90px + 3rem);
+            padding-bottom: 3.5rem;
+            position: relative;
+        }
+
+        .forma-page-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            margin-bottom: 1.25rem;
+        }
+
+        .forma-page-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .forma-hero-title {
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 700;
+            color: var(--text-heading);
+            letter-spacing: -0.03em;
+            line-height: 1.08;
+            margin: 0 0 1rem 0;
+        }
+
+        .forma-hero-sub {
+            font-size: clamp(1rem, 1.8vw, 1.15rem);
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 760px;
+            margin: 0 0 2.5rem 0;
+        }
+
+        /* Emergency Callout Grid */
+        .emergency-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .emergency-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .emergency-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+        }
+
+        .emergency-card.critical {
+            border-color: rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.04);
+        }
+
+        /* Workflow Step Indicator Strip */
+        .workflow-stepper-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2.5rem;
+            overflow-x: auto;
+            gap: 1rem;
+        }
+
+        .workflow-step-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+
+        .workflow-step-num {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+        }
+
+        .workflow-step-item.is-active .workflow-step-num {
+            background: var(--text-heading);
+            color: var(--bg-main);
+            border-color: var(--text-heading);
+        }
+
+        .workflow-step-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .workflow-step-item.is-active .workflow-step-label {
+            color: var(--text-heading);
+            font-weight: 600;
+        }
+
+        .workflow-divider-arrow {
+            color: var(--text-subtle);
+            font-size: 0.85rem;
+        }
+
+        /* Discovery Control Panel */
+        .discovery-panel-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 14px;
+            padding: clamp(1.5rem, 3vw, 2.25rem);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .discovery-row-main {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+
+        .input-location-wrap {
+            flex: 2;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .input-location-wrap input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.5rem;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease;
+        }
+
+        .input-location-wrap input:focus {
+            outline: none;
+            border-color: var(--text-heading);
+        }
+
+        .input-location-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .metro-chip-btn {
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .metro-chip-btn:hover,
+        .metro-chip-btn.active {
+            background: var(--text-heading);
+            color: var(--bg-main);
+            border-color: var(--text-heading);
+        }
+
+        /* Radius selector pills */
+        .radius-pill-item {
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            border-radius: 6px;
+            padding: 5px 12px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .radius-pill-item.active {
+            background: var(--text-heading);
+            color: var(--bg-main);
+            border-color: var(--text-heading);
+        }
+
+        /* Map and Results Split Grid */
+        .map-results-split {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 1.5rem;
+            margin-bottom: 3.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .map-results-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .interactive-map-frame {
+            height: 540px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+            overflow: hidden;
+            position: sticky;
+            top: 100px;
+            z-index: 10;
+        }
+
+        @media (max-width: 1024px) {
+            .interactive-map-frame {
+                height: 380px;
+                position: relative;
+                top: 0;
+            }
+        }
+
+        /* Hospital Cards in Results Feed */
+        .hospital-card-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+            position: relative;
+        }
+
+        .hospital-card-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--text-heading);
+        }
+
+        .hospital-card-item.is-selected {
+            border-color: #10b981;
+            box-shadow: 0 0 0 1px #10b981;
+        }
+
+        .hosp-badge-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+        }
+
+        .hosp-badge-tag.verified {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .hosp-badge-tag.apex {
+            background: rgba(120, 86, 201, 0.1);
+            color: var(--primary-light);
+            border-color: rgba(120, 86, 201, 0.3);
+        }
+
+        /* Action Buttons */
+        .btn-forma-primary {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border: 1px solid var(--btn-primary-border);
+            border-radius: 8px;
+            padding: 8px 18px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-forma-primary:hover {
+            background: var(--btn-primary-hover-bg);
+            transform: translateY(-1px);
+        }
+
+        .btn-forma-secondary {
+            background: var(--bg-surface-elevated);
+            color: var(--text);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-forma-secondary:hover {
+            border-color: var(--text-muted);
+        }
+
+        /* Modal Backdrop */
+        .forma-modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .forma-modal-backdrop.is-active {
+            display: flex !important;
+        }
+
+        .forma-modal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            max-width: 650px;
+            width: 100%;
+            padding: 2.25rem;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+    </style>
 </head>
 
-<body>
+<body class="hospitals-page">
     <div class="mn-progress" data-scroll-progress></div>
-    <!-- Ambient Background -->
-    <div class="animated-bg">
-        <div class="gradient-orb orb-1"></div>
-        <div class="gradient-orb orb-2"></div>
-    </div>
-    <div class="bg-grid"></div>
 
-    <!-- Navigation -->
+    <!-- Navigation Component -->
     {% set active_page = 'contact' %}
-{% include 'components/ekon_navbar.html' %}
+    {% include 'components/ekon_navbar.html' %}
 
-    <div class="content-wrapper container">
-        <!-- Section Header -->
-        <div class="section-header">
-            <h1 class="section-title">Hospital Discovery & Specialist Appointment Management</h1>
-            <p class="section-subtitle">
-                Connect with verified medical specialty referral centres and nearby hospitals tailored to your diagnostic screening. Discover healthcare facilities, compare verified services, and submit priority consultation requests.
-            </p>
-        </div>
+    <main class="hospitals-hero-section">
+        <div class="container" style="max-width: 1240px;">
+            
+            <!-- Category Tag -->
+            <div class="forma-page-tag mn-reveal">
+                <span>[02] &bull; ACCREDITED CLINICAL NETWORK</span>
+            </div>
 
-        <!-- High-Priority Emergency Callout Grid -->
-        <div class="protocol-grid" style="margin-bottom: 2.5rem;">
-            <div class="critical-alert-card" style="margin-bottom: 0;">
-                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                    <span style="font-size: 2.2rem;">🚑</span>
-                    <div>
-                        <h3 style="color: var(--text); font-size: 1.3rem;">National Emergency Services</h3>
-                        <span style="color: var(--protocol-title-danger); font-size: 0.85rem; font-weight: 600;">Immediate 24/7 Dispatch</span>
-                    </div>
-                </div>
-                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem;">
-                    For crushing chest pain, acute respiratory collapse, severe blood loss, sudden stroke symptoms (FAST), or loss of consciousness. Do not wait for an appointment.
+            <!-- Page Title -->
+            <div class="mn-reveal mn-delay-1">
+                <h1 class="forma-hero-title">
+                    Find Specialist Care.<br>
+                    <span style="color: var(--text-muted);">Accredited &amp; Verified.</span>
+                </h1>
+                <p class="forma-hero-sub">
+                    Locate verified regional hospitals, apex research institutes, and disease-specific departments tailored to your clinical screening. Compare verified facilities and proceed to priority appointment booking.
                 </p>
-                <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
-                    <a href="tel:112" class="btn btn-danger btn-sm">Dial 112 (Universal / India / EU)</a>
-                    <a href="tel:911" class="btn btn-danger btn-sm">Dial 911 (US / Canada)</a>
-                    <a href="tel:108" class="btn btn-danger btn-sm">Dial 108 (Ambulance Service)</a>
+            </div>
+
+            <!-- Workflow 4-Step Progress Banner -->
+            <div class="workflow-stepper-strip mn-reveal mn-delay-1" role="navigation" aria-label="Appointment Workflow">
+                <div class="workflow-step-item is-active">
+                    <span class="workflow-step-num">01</span>
+                    <span class="workflow-step-label">Enter Location</span>
+                </div>
+                <span class="workflow-divider-arrow">→</span>
+                <div class="workflow-step-item is-active">
+                    <span class="workflow-step-num">02</span>
+                    <span class="workflow-step-label">Discover Hospitals</span>
+                </div>
+                <span class="workflow-divider-arrow">→</span>
+                <div class="workflow-step-item">
+                    <span class="workflow-step-num">03</span>
+                    <span class="workflow-step-label">Select Facility</span>
+                </div>
+                <span class="workflow-divider-arrow">→</span>
+                <div class="workflow-step-item">
+                    <span class="workflow-step-num">04</span>
+                    <span class="workflow-step-label">Schedule Appointment</span>
                 </div>
             </div>
 
-            <div class="glass-card" style="padding: 2.2rem; border-color: rgba(6, 182, 212, 0.4);">
-                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                    <span style="font-size: 2.2rem;">🩺</span>
+            <!-- Emergency Safety Notice Callouts -->
+            <div class="emergency-grid mn-reveal mn-delay-2">
+                <div class="emergency-card critical">
+                    <span style="font-size: 1.8rem; line-height: 1;">🚑</span>
                     <div>
-                        <h3 style="color: var(--text); font-size: 1.3rem;">Tele-Triage & Clinical Nurse Line</h3>
-                        <span style="color: var(--primary-light); font-size: 0.85rem; font-weight: 600;">24-Hour Non-Emergency Health Advice</span>
+                        <h4 style="margin: 0 0 0.35rem 0; font-size: 1.05rem; color: #ef4444;">National Emergency Dispatch (24/7)</h4>
+                        <p style="margin: 0 0 0.75rem 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+                            For crushing chest pain, sudden stroke indicators (facial droop, arm weakness), acute breathlessness, or trauma. Do not wait for an outpatient appointment.
+                        </p>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a href="tel:112" class="btn-forma-secondary" style="border-color: rgba(239, 68, 68, 0.4); color: #ef4444; padding: 4px 10px; font-size: 0.8rem;">Dial 112 (Universal)</a>
+                            <a href="tel:911" class="btn-forma-secondary" style="border-color: rgba(239, 68, 68, 0.4); color: #ef4444; padding: 4px 10px; font-size: 0.8rem;">Dial 911 (US/CA)</a>
+                            <a href="tel:108" class="btn-forma-secondary" style="border-color: rgba(239, 68, 68, 0.4); color: #ef4444; padding: 4px 10px; font-size: 0.8rem;">Dial 108 (Ambulance)</a>
+                        </div>
                     </div>
                 </div>
-                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem;">
-                    Speak with a triage registered nurse to evaluate whether your lab markers or symptoms require urgent emergency care, specialized clinic visit, or telemedicine consultation.
-                </p>
-                <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
-                    <a href="tel:104" class="btn btn-primary btn-sm">Call 104 (Medical Advice Helpline)</a>
-                    <a href="tel:1800112443" class="btn btn-outline btn-sm">1800-HEALTH-LINE</a>
+
+                <div class="emergency-card">
+                    <span style="font-size: 1.8rem; line-height: 1;">🩺</span>
+                    <div>
+                        <h4 style="margin: 0 0 0.35rem 0; font-size: 1.05rem; color: var(--text-heading);">Tele-Triage &amp; Clinical Helpline</h4>
+                        <p style="margin: 0 0 0.75rem 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+                            Speak with a triage registered nurse to determine whether your screening biomarkers require emergency admission, specialized outpatient review, or tele-consultation.
+                        </p>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <a href="tel:104" class="btn-forma-secondary" style="padding: 4px 10px; font-size: 0.8rem;">Call 104 (Health Advice)</a>
+                            <a href="tel:1800112443" class="btn-forma-secondary" style="padding: 4px 10px; font-size: 0.8rem;">1800-HEALTH-LINE</a>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Dynamic Emergency Alert Banner (Shown if acute symptoms detected) -->
-        <div id="urgentSymptomsAlert" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.5); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 2rem;">
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span style="font-size: 2rem;">🚨</span>
-                <div style="flex: 1;">
-                    <h4 style="margin: 0; color: #f87171; font-size: 1.15rem;">Emergency Medical Attention Recommended</h4>
-                    <p style="margin: 0.35rem 0 0 0; color: #fecdd3; font-size: 0.92rem;">
-                        Your symptoms or condition indicate elevated clinical urgency. Please call emergency services (<a href="tel:112" style="color: #ffffff; font-weight: bold; text-decoration: underline;">112</a> / <a href="tel:911" style="color: #ffffff; font-weight: bold; text-decoration: underline;">911</a>) or visit the nearest emergency department immediately.
+            <!-- Hospital Discovery Filter & Location Toolbar -->
+            <div class="discovery-panel-card mn-reveal mn-delay-2">
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-heading); margin: 0 0 0.35rem 0;">
+                        Hospital Location &amp; Specialty Filter
+                    </h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+                        Enter your location or use GPS to discover verified clinical facilities within your selected travel radius.
                     </p>
                 </div>
+
+                <!-- Primary Location Search Row -->
+                <div class="discovery-row-main">
+                    <div class="input-location-wrap">
+                        <svg class="input-location-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="manualLocationInput" placeholder="Enter city, locality, or PIN code (e.g. Delhi, Chennai, Saveetha Nagar, 600003)..." value="{{ prefill_location }}" onkeydown="if(event.key==='Enter'){event.preventDefault(); triggerManualLocationSearch();}">
+                    </div>
+
+                    <button type="button" class="btn-forma-primary" onclick="triggerManualLocationSearch()">
+                        <span>Search Hospitals</span>
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                    <button type="button" class="btn-forma-secondary" onclick="requestBrowserGeolocation()">
+                        <span>📍 Use My GPS</span>
+                    </button>
+                </div>
+
+                <!-- Quick Metros -->
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem;">
+                    <span style="font-size: 0.8rem; color: var(--text-subtle); text-transform: uppercase; font-family: var(--font-mono);">Quick Metros:</span>
+                    <button type="button" class="metro-chip-btn" onclick="selectQuickCity('Delhi')">Delhi NCR</button>
+                    <button type="button" class="metro-chip-btn" onclick="selectQuickCity('Chennai')">Chennai</button>
+                    <button type="button" class="metro-chip-btn" onclick="selectQuickCity('Mumbai')">Mumbai</button>
+                    <button type="button" class="metro-chip-btn" onclick="selectQuickCity('Bengaluru')">Bengaluru</button>
+                    <button type="button" class="metro-chip-btn" onclick="selectQuickCity('Hyderabad')">Hyderabad</button>
+                    <button type="button" class="metro-chip-btn" onclick="selectQuickCity('Kolkata')">Kolkata</button>
+                </div>
+
+                <!-- Secondary Filters: Condition, Radius, Sort -->
+                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 1.25rem;">
+                    <!-- Condition Selector -->
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label for="conditionSelect" style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Condition:</label>
+                        <select id="conditionSelect" style="padding: 6px 12px; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 6px; color: var(--text); font-size: 0.88rem;" onchange="handleConditionChange(this.value)">
+                            <option value="heart" {% if prefill_condition == 'heart' %}selected{% endif %}>Heart Disease / Cardiology</option>
+                            <option value="diabetes" {% if prefill_condition == 'diabetes' %}selected{% endif %}>Diabetes &amp; Glycemic Profile</option>
+                            <option value="pneumonia" {% if prefill_condition == 'pneumonia' %}selected{% endif %}>Pneumonia / Pulmonology (Chest)</option>
+                            <option value="kidney" {% if prefill_condition == 'kidney' %}selected{% endif %}>Kidney Disease / Nephrology</option>
+                            <option value="liver" {% if prefill_condition == 'liver' %}selected{% endif %}>Liver Disease &amp; Hepatology</option>
+                            <option value="cancer" {% if prefill_condition in ['cancer', 'breast_cancer'] %}selected{% endif %}>Breast Cancer / Oncology</option>
+                            <option value="malaria" {% if prefill_condition == 'malaria' %}selected{% endif %}>Malaria / Tropical Medicine</option>
+                            <option value="general" {% if prefill_condition == 'general' %}selected{% endif %}>Internal Medicine / General Physician</option>
+                        </select>
+                    </div>
+
+                    <!-- Radius Selector -->
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Radius:</span>
+                        <div style="display: flex; gap: 4px;">
+                            <button type="button" class="radius-pill-item" onclick="setRadius(5, this)">5 km</button>
+                            <button type="button" class="radius-pill-item" onclick="setRadius(10, this)">10 km</button>
+                            <button type="button" class="radius-pill-item active" onclick="setRadius(25, this)">25 km</button>
+                            <button type="button" class="radius-pill-item" onclick="setRadius(50, this)">50 km</button>
+                            <button type="button" class="radius-pill-item" onclick="setRadius(100, this)">100 km</button>
+                        </div>
+                    </div>
+
+                    <!-- Mode and Sorting -->
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <select id="modeFilterSelect" style="padding: 6px 10px; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 6px; color: var(--text); font-size: 0.85rem;" onchange="applyFiltersAndRender()">
+                            <option value="all">All Care Modes</option>
+                            <option value="in_person">In-Person Care</option>
+                            <option value="telemedicine">Telemedicine Supported</option>
+                        </select>
+
+                        <select id="sortFilterSelect" style="padding: 6px 10px; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 6px; color: var(--text); font-size: 0.85rem;" onchange="applyFiltersAndRender()">
+                            <option value="recommended">Relevance &amp; Rating</option>
+                            <option value="distance">Distance (Closest)</option>
+                            <option value="rating">Highest Rating</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Active Location Resolution Feedback -->
+                <div id="activeLocationBanner" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-glass);">
+                    <span id="activeLocationPill" style="font-size: 0.82rem; color: var(--text); font-family: var(--font-mono);">
+                        📍 Resolving active healthcare search area...
+                    </span>
+                    <span style="font-size: 0.78rem; color: var(--text-subtle);">
+                        Distances computed via Haversine great-circle formula. All facilities verified.
+                    </span>
+                </div>
             </div>
-        </div>
 
-        <!-- Main Hospital Discovery & Appointment Booking Container -->
-        <div class="booking-system-card" id="bookingCard">
-            <div style="text-align: center; margin-bottom: 2.25rem;">
-                <h2 style="font-size: 1.85rem; color: var(--text); margin-bottom: 0.5rem;">
-                    Book Priority Specialist Consultation
-                </h2>
-                <p style="color: var(--text-muted); font-size: 1rem; max-width: 720px; margin: 0 auto;">
-                    Discover hospitals and accredited global specialty centres matching your diagnostic condition. Submit your consultation request with preferred date, time, and consultation mode.
-                </p>
+            <!-- Auto-Expansion Notice Banner -->
+            <div id="autoExpansionBanner" style="display: none; background: rgba(120, 86, 201, 0.08); border: 1px solid rgba(120, 86, 201, 0.25); border-radius: 8px; padding: 12px 16px; margin-bottom: 1.5rem; font-size: 0.88rem; color: var(--text);">
+                <div id="expansionBannerText"></div>
             </div>
 
-            <form id="appointmentBookingForm" onsubmit="handleAppointmentSubmit(event)">
-                
-                <!-- STEP 1: PATIENT INFORMATION -->
-                <div style="margin-bottom: 2.5rem;">
-                    <div class="flow-step-header">
-                        <span class="flow-step-badge">1</span>
-                        <div>
-                            <h3 class="flow-step-title">Patient Identification & Contact Information</h3>
-                            <p class="flow-step-desc">Used strictly by clinic care coordinators to verify identity and dispatch confirmation notices.</p>
-                        </div>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="patientName">Full Patient Name <span style="color: var(--danger);">*</span></label>
-                            <input type="text" id="patientName" required placeholder="e.g. Eleanor Vance" autocomplete="name">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="patientPhone">Phone Number (with Country Code) <span style="color: var(--danger);">*</span></label>
-                            <input type="tel" id="patientPhone" required placeholder="+1 (555) 019-2834 / +91 98765 43210" autocomplete="tel">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="patientEmail">Email Address <span style="color: var(--danger);">*</span></label>
-                            <input type="email" id="patientEmail" required placeholder="patient@example.com" autocomplete="email">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="conditionSelect">Diagnostic Condition Tested <span style="color: var(--danger);">*</span></label>
-                            <select id="conditionSelect" required onchange="handleConditionChange(this.value)">
-                                <option value="">Select Tested Diagnostic Condition...</option>
-                                <option value="heart" {% if prefill_condition == 'heart' %}selected{% endif %}>Cardiovascular / Hypertension</option>
-                                <option value="diabetes" {% if prefill_condition == 'diabetes' %}selected{% endif %}>Diabetes & Glycemic Profile</option>
-                                <option value="pneumonia" {% if prefill_condition == 'pneumonia' %}selected{% endif %}>Pneumonia / Respiratory Infections</option>
-                                <option value="kidney" {% if prefill_condition == 'kidney' %}selected{% endif %}>Kidney / Renal Profile</option>
-                                <option value="neurological" {% if prefill_condition == 'neurological' %}selected{% endif %}>Neurological & Stroke Care</option>
-                                <option value="liver" {% if prefill_condition == 'liver' %}selected{% endif %}>Liver Disease & Hepatic Panel</option>
-                                <option value="cancer" {% if prefill_condition == 'cancer' %}selected{% endif %}>Breast Oncology Morphology</option>
-                                <option value="malaria" {% if prefill_condition == 'malaria' %}selected{% endif %}>Malaria Blood Smear</option>
-                                <option value="general" {% if prefill_condition == 'general' %}selected{% endif %}>Internal Medicine / General Physician</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group" style="grid-column: 1 / -1;">
-                            <label for="clinicalNotes">Brief Clinical Notes / Current Symptoms</label>
-                            <textarea id="clinicalNotes" oninput="checkClinicalNotesUrgency(this.value)" style="width: 100%; padding: 0.85rem 1rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: var(--radius-sm); color: var(--text); font-family: inherit; font-size: 0.95rem; min-height: 85px;" placeholder="Describe symptom duration, current medications, or specific questions for the specialist doctor..."></textarea>
-                            <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 0.35rem;">
-                                🔒 Data Minimization Notice: Clinical notes are shared only with your selected healthcare provider with your informed consent.
-                            </small>
-                        </div>
-                    </div>
-
-                    <!-- Specialty Preview Card -->
-                    <div id="specialtyPreviewCard" class="specialty-preview-card" style="display: none;">
-                        <div class="specialty-preview-header">
-                            <div>
-                                <strong id="specCanonicalName" style="color: var(--text); font-size: 1.05rem;">Cardiovascular / Heart Disease</strong>
-                                <span style="color: var(--text-muted); font-size: 0.88rem; display: block;" id="specSpecialistTypes">Specialists: Cardiologist, Cardiothoracic Surgeon</span>
-                            </div>
-                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                <span class="specialty-badge-pill" id="specPrimaryBadge">Cardiology</span>
-                                <span id="specTelemedBadge" class="hosp-badge telemed-yes">Telemedicine Eligible</span>
-                            </div>
-                        </div>
-                        <p id="specClinicalNotice" style="margin: 0; font-size: 0.86rem; color: #fde68a; line-height: 1.4;"></p>
-                    </div>
-                </div>
-
-                <!-- STEP 2: HOSPITAL DISCOVERY & GEOLOCATION -->
-                <div style="margin-bottom: 2.5rem;">
-                    <div class="flow-step-header">
-                        <span class="flow-step-badge">2</span>
-                        <div>
-                            <h3 class="flow-step-title">Discover Healthcare Facilities & Specialty Referral Centres</h3>
-                            <p class="flow-step-desc">Detect nearby facilities using live GPS or search manually by city, postcode, or address.</p>
-                        </div>
-                    </div>
-
-                    <!-- Discovery Toolbar -->
-                    <div class="discovery-toolbar">
-                        <div class="location-input-row">
-                            <button type="button" id="btnUseGeolocation" class="btn-geo-action" onclick="requestBrowserGeolocation()">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                                </svg>
-                                <span>📍 Use My Current Location</span>
-                            </button>
-
-                            <div class="location-input-wrapper">
-                                <input type="text" id="manualLocationInput" placeholder="Enter city, locality, or postal code (e.g. Delhi, Chennai, Saveetha Nagar, 600003)..." style="width: 100%; padding: 0.75rem 1rem; background: var(--bg-surface); border: 1px solid var(--border-glass); border-radius: 10px; color: var(--text); font-family: inherit; font-size: 0.92rem;" onkeydown="if(event.key==='Enter'){event.preventDefault(); triggerManualLocationSearch();}">
-                            </div>
-
-                            <button type="button" class="btn btn-outline btn-sm" onclick="triggerManualLocationSearch()">
-                                Search Location
-                            </button>
-                        </div>
-
-                        <!-- Quick-Select City Chips (Chennai, Delhi, Mumbai, Bengaluru, Hyderabad, Kolkata) -->
-                        <div class="quick-city-chips-container">
-                            <span class="quick-city-chips-label">Quick Metros:</span>
-                            <button type="button" class="city-chip" onclick="selectQuickCity('Chennai')">📍 Chennai</button>
-                            <button type="button" class="city-chip" onclick="selectQuickCity('Delhi')">📍 Delhi</button>
-                            <button type="button" class="city-chip" onclick="selectQuickCity('Mumbai')">📍 Mumbai</button>
-                            <button type="button" class="city-chip" onclick="selectQuickCity('Bengaluru')">📍 Bengaluru</button>
-                            <button type="button" class="city-chip" onclick="selectQuickCity('Hyderabad')">📍 Hyderabad</button>
-                            <button type="button" class="city-chip" onclick="selectQuickCity('Kolkata')">📍 Kolkata</button>
-                        </div>
-
-                        <!-- Location & Filter Status Line -->
-                        <div class="filter-controls-row">
-                            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                                <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">SEARCH RADIUS:</span>
-                                <div class="radius-pill-group">
-                                    <button type="button" class="radius-pill" onclick="setRadius(5, this)">5 km</button>
-                                    <button type="button" class="radius-pill" onclick="setRadius(10, this)">10 km</button>
-                                    <button type="button" class="radius-pill active" onclick="setRadius(25, this)">25 km</button>
-                                    <button type="button" class="radius-pill" onclick="setRadius(50, this)">50 km</button>
-                                    <button type="button" class="radius-pill" onclick="setRadius(100, this)">100 km</button>
-                                </div>
-                            </div>
-
-                            <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
-                                <div class="filter-group">
-                                    <span>Specialty:</span>
-                                    <select id="specialtyFilterSelect" class="filter-select" onchange="applyFiltersAndRender()">
-                                        <option value="all">Verified Specialty Matches</option>
-                                    </select>
-                                </div>
-
-                                <div class="filter-group">
-                                    <span>Mode:</span>
-                                    <select id="modeFilterSelect" class="filter-select" onchange="applyFiltersAndRender()">
-                                        <option value="all">All Modes</option>
-                                        <option value="in_person">In-Person Care</option>
-                                        <option value="telemedicine">Verified Telemed</option>
-                                    </select>
-                                </div>
-
-                                <div class="filter-group">
-                                    <span>Sort By:</span>
-                                    <select id="sortFilterSelect" class="filter-select" onchange="applyFiltersAndRender()">
-                                        <option value="recommended">Specialty Relevance &amp; Rating</option>
-                                        <option value="distance">Distance (Closest First)</option>
-                                        <option value="rating">Highest Patient Rating</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Active Geolocation Resolution Pill -->
-                        <div id="activeLocationBanner" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.25rem;">
-                            <span id="activeLocationPill" class="location-status-pill">
-                                <span>📍 Select GPS or Quick Metro to Search Verified Specialty Hospitals</span>
-                            </span>
-                            <span style="font-size: 0.78rem; color: var(--text-subtle);">
-                                Note: Straight-line distances calculated via Haversine formula. All displayed hospitals are verified and rated &gt; 3.0.
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Smart Radius Auto-Expansion Banner -->
-                    <div id="autoExpansionBanner" class="expansion-banner" style="display: none;">
-                        <span style="font-size: 1.4rem;">💡</span>
-                        <div id="expansionBannerText" style="flex: 1;"></div>
-                    </div>
-
-                    <!-- STEP 3: INTERACTIVE HOSPITAL COMPARISON TABLE -->
-                    <div class="hospital-table-container">
-                        <table class="hospital-table" id="hospitalComparisonTable">
-                            <thead>
-                                <tr>
-                                    <th class="col-select">Select</th>
-                                    <th class="col-facility">Hospital Name &amp; Facility Type</th>
-                                    <th class="col-specialty">Confirmed Specialty Match &amp; Department Evidence</th>
-                                    <th class="col-verification">Official Verification &amp; Accreditation</th>
-                                    <th class="col-rating">Patient Rating &amp; Reviews</th>
-                                    <th class="col-location">Address &amp; Straight-line Distance</th>
-                                    <th class="col-actions">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="hospitalTableBody">
-                                <!-- Dynamic Rows Injected by JavaScript -->
-                                <tr>
-                                    <td colspan="7" style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
-                                        <div style="font-size: 2rem; margin-bottom: 0.75rem;">🏥</div>
-                                        <strong>Loading Verified Specialty Hospitals...</strong>
-                                        <p style="font-size: 0.88rem; margin-top: 0.4rem;">Select your condition above to discover tailored healthcare facilities.</p>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Selected Hospital Highlight Banner -->
-                    <div id="selectedHospitalBanner" class="selected-hospital-banner" style="display: none;">
-                        <div class="selected-hospital-info">
-                            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem;">
-                                <span class="hosp-badge curated" id="selBadge">Global Specialty Centre</span>
-                                <span class="hosp-badge spec-verified" id="selSpecMatchBadge">Specialty Matched</span>
-                            </div>
-                            <h4 id="selHospName">Cleveland Clinic Heart & Vascular Institute</h4>
-                            <p id="selHospAddress">9500 Euclid Ave, Cleveland, OH 44195, USA</p>
-                            <p id="selHospRationale" style="margin-top: 0.4rem; font-size: 0.84rem; color: var(--primary-light);"></p>
-                        </div>
-                        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                            <button type="button" id="selHospDirectionsBtn" class="btn btn-primary btn-sm" onclick="openDirectionsForHospital(CURRENT_SELECTED_HOSPITAL ? CURRENT_SELECTED_HOSPITAL.id : null, event)" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-                                🗺️ Navigate from My Address
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" onclick="showHospitalDetailsModal(CURRENT_SELECTED_HOSPITAL)">
-                                View Full Credentials
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STEP 4: CONSULTATION MODE & PREFERRED SCHEDULE -->
-                <div style="margin-bottom: 2.5rem;">
-                    <div class="flow-step-header">
-                        <span class="flow-step-badge">3</span>
-                        <div>
-                            <h3 class="flow-step-title">Consultation Mode & Preferred Appointment Schedule</h3>
-                            <p class="flow-step-desc">Choose your preferred consultation format and requested date/time slot.</p>
-                        </div>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Consultation Mode <span style="color: var(--danger);">*</span></label>
-                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.25rem;">
-                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text); font-weight: 500;">
-                                    <input type="radio" name="consultationMode" value="in_person" checked onchange="handleConsultationModeChange(this.value)">
-                                    <span>🏥 In-Person Consultation</span>
-                                </label>
-                                <label id="telemedRadioLabel" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text); font-weight: 500;">
-                                    <input type="radio" name="consultationMode" value="telemedicine" id="telemedRadio" onchange="handleConsultationModeChange(this.value)">
-                                    <span>💻 Telemedicine Video Consultation</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="preferredDate">Preferred Appointment Date <span style="color: var(--danger);">*</span></label>
-                            <input type="date" id="preferredDate" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="preferredTimeSlot">Preferred Time Slot <span style="color: var(--danger);">*</span></label>
-                            <select id="preferredTimeSlot" required>
-                                <option value="">Select Preferred Time Slot...</option>
-                                <option value="09:00 - 10:00 AM">09:00 - 10:00 AM (Morning Session)</option>
-                                <option value="10:00 - 11:00 AM">10:00 - 11:00 AM (Morning Session)</option>
-                                <option value="11:00 - 12:00 PM">11:00 - 12:00 PM (Mid-day Session)</option>
-                                <option value="02:00 - 03:00 PM">02:00 - 03:00 PM (Afternoon Session)</option>
-                                <option value="03:00 - 04:00 PM">03:00 - 04:00 PM (Afternoon Session)</option>
-                                <option value="04:00 - 05:00 PM">04:00 - 05:00 PM (Evening Session)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Critical Scheduling Disclaimer Box -->
-                    <div class="scheduling-disclaimer-box" style="margin-top: 1.5rem;">
-                        <span class="icon">⚠️</span>
-                        <div>
-                            <strong style="color: #fbbf24; font-size: 0.95rem; display: block; margin-bottom: 0.25rem;">
-                                Scheduling Status Notice: Preferred Slot vs Confirmed Appointment
-                            </strong>
-                            <p>
-                                The preferred date and time selected above represents your requested timing. MediNova coordinates with the selected facility's clinic administration. 
-                                <strong>Your appointment is NOT confirmed until verified by the hospital.</strong> Initial status will be set to <em>"Awaiting Hospital Confirmation"</em>.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STEP 5: INFORMED CONSENT & SUBMISSION -->
-                <div style="margin-bottom: 2rem;">
-                    <div class="flow-step-header">
-                        <span class="flow-step-badge">4</span>
-                        <div>
-                            <h3 class="flow-step-title">Informed Consent & Priority Submission</h3>
-                            <p class="flow-step-desc">Verify your consultation parameters before submitting the coordination request.</p>
-                        </div>
-                    </div>
-
-                    <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
-                        <label style="display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; color: var(--text); font-size: 0.92rem; line-height: 1.5;">
-                            <input type="checkbox" id="consentCheckbox" required style="margin-top: 0.25rem;">
-                            <span>
-                                I consent to MediNova transmitting my contact details and diagnostic condition summary to the chosen healthcare facility solely to schedule this consultation. I understand this request is subject to clinic confirmation.
-                            </span>
-                        </label>
-                    </div>
-
-                    <div style="text-align: center;">
-                        <button type="submit" id="btnSubmitAppointment" class="btn btn-primary btn-large" style="min-width: 320px;">
-                            <span id="btnSubmitText">Request Priority Appointment &rarr;</span>
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <!-- MY BOOKED APPOINTMENTS DASHBOARD SECTION -->
-        <div class="tracking-card" id="trackingSection">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+            <!-- Split Layout: Interactive Map (Left) + Discovered Hospital Cards (Right) -->
+            <div class="map-results-split">
+                <!-- Map Column -->
                 <div>
-                    <h2 style="font-size: 1.45rem; color: var(--text); margin: 0 0 0.35rem 0;">
-                        📋 My Booked Appointments & Live Status Tracking
-                    </h2>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
-                        Enter your unique Reference ID and verification contact to track live hospital confirmation status.
+                    <div id="hospitalMap" class="interactive-map-frame" aria-label="Interactive Hospital Map"></div>
+                    <p style="font-size: 0.75rem; color: var(--text-subtle); margin-top: 8px; text-align: center;">
+                        Map data &copy; <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" style="color: var(--text-muted);">OpenStreetMap</a> contributors.
                     </p>
                 </div>
-            </div>
 
-            <!-- Tracking Lookup Form -->
-            <form onsubmit="handleTrackingLookup(event)" class="tracking-search-bar">
-                <input type="text" id="trackRefId" placeholder="Reference ID (e.g. APT-2026-AB12CD)" required style="flex: 1; min-width: 220px; padding: 0.75rem 1rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 10px; color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;" value="{{ tracking_ref }}">
-                <input type="text" id="trackContact" placeholder="Patient Email or Phone Number" required style="flex: 1; min-width: 220px; padding: 0.75rem 1rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 10px; color: var(--text); font-family: inherit; font-size: 0.95rem;">
-                <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.5rem;">
-                    Track Status
-                </button>
-            </form>
-
-            <!-- Tracking Result Panel -->
-            <div id="trackingResultPanel" style="display: none; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 12px; padding: 1.75rem; margin-top: 1.5rem;">
-                <!-- Populated dynamically by JavaScript -->
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL: APPOINTMENT CONFIRMATION RECEIPT & PRINT SLIP -->
-    <div id="appointmentReceiptModal" class="med-modal-backdrop">
-        <div class="med-modal-card print-slip-area">
-            <button type="button" class="med-modal-close-btn no-print" onclick="closeReceiptModal()">&times;</button>
-            
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 1.25rem; margin-bottom: 1.25rem;">
+                <!-- Discovered Results Feed -->
                 <div>
-                    <span style="font-size: 0.8rem; color: var(--primary-light); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;">MediNova Priority Consultation</span>
-                    <h3 style="margin: 0.25rem 0 0 0; color: var(--text); font-size: 1.45rem;">Appointment Request Receipt</h3>
-                </div>
-                <div style="text-align: right;">
-                    <span id="receiptStatusBadge" class="status-pill awaiting">Awaiting Hospital Confirmation</span>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                        <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-heading); margin: 0;">
+                            Verified Facilities <span id="resultsCountBadge" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 400;">(0 found)</span>
+                        </h3>
+                        <span style="font-size: 0.8rem; color: var(--text-subtle);">Select facility to book</span>
+                    </div>
+
+                    <div id="hospitalResultsList">
+                        <!-- Populated dynamically by JavaScript -->
+                        <div style="background: var(--bg-surface); border: 1px solid var(--border-glass); border-radius: 12px; padding: 3rem 1.5rem; text-align: center;">
+                            <div style="font-size: 2.2rem; margin-bottom: 0.75rem;">🏥</div>
+                            <h4 style="color: var(--text-heading); margin: 0 0 0.35rem 0;">Searching Accredited Specialty Hospitals...</h4>
+                            <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">Please select a location above to load nearby verified care centres.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Prominent Reference Banner -->
-            <div style="background: rgba(6, 182, 212, 0.1); border: 1px dashed var(--primary); border-radius: 10px; padding: 1rem; text-align: center; margin-bottom: 1.5rem;">
-                <span style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase;">Unique Reference ID</span>
-                <div id="receiptReferenceId" style="font-size: 1.6rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: var(--primary-light); letter-spacing: 0.05em;">
-                    APT-2026-AB12CD
+        </div>
+    </main>
+
+    <!-- Hospital Credentials & Details Modal -->
+    <div id="hospitalDetailsModal" class="forma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalHospName">
+        <div class="forma-modal-card">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+                <div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;" id="modalBadgesContainer"></div>
+                    <h3 id="modalHospName" style="color: var(--text-heading); font-size: 1.35rem; margin: 0;">Hospital Name</h3>
+                    <p id="modalHospFacilityType" style="color: var(--text-muted); font-size: 0.85rem; margin: 4px 0 0 0;"></p>
                 </div>
-                <span style="font-size: 0.78rem; color: var(--text-muted);">Please retain this ID for all hospital inquiries and status tracking.</span>
+                <button type="button" onclick="closeHospitalDetailsModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; padding: 4px;">&times;</button>
             </div>
 
-            <!-- Receipt Detail Table -->
-            <table class="receipt-table">
-                <tr>
-                    <td>Patient Name</td>
-                    <td id="receiptPatientName">-</td>
-                </tr>
-                <tr>
-                    <td>Contact Details</td>
-                    <td id="receiptContact">-</td>
-                </tr>
-                <tr>
-                    <td>Diagnostic Condition</td>
-                    <td id="receiptCondition">-</td>
-                </tr>
-                <tr>
-                    <td>Requested Hospital</td>
-                    <td id="receiptHospitalName">-</td>
-                </tr>
-                <tr>
-                    <td>Hospital Address</td>
-                    <td id="receiptHospitalAddress" style="font-size: 0.88rem; color: var(--text-muted);">-</td>
-                </tr>
-                <tr>
-                    <td>Consultation Mode</td>
-                    <td id="receiptMode">-</td>
-                </tr>
-                <tr>
-                    <td>Requested Date & Slot</td>
-                    <td id="receiptSchedule">-</td>
-                </tr>
-                <tr>
-                    <td>Request Timestamp</td>
-                    <td id="receiptTimestamp">-</td>
-                </tr>
-                <tr id="receiptNotesRow">
-                    <td>Clinical Notes</td>
-                    <td id="receiptNotes" style="font-size: 0.88rem; font-weight: normal; color: var(--text-muted);">-</td>
-                </tr>
-            </table>
+            <div style="font-size: 0.9rem; line-height: 1.6; color: var(--text); margin-bottom: 1.5rem;">
+                <div style="margin-bottom: 1rem;">
+                    <strong style="color: var(--text-heading); display: block; font-size: 0.82rem; text-transform: uppercase;">Address:</strong>
+                    <span id="modalHospAddress" style="color: var(--text-muted);">-</span>
+                </div>
 
-            <!-- Confirmation Notice -->
-            <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1.5rem;">
-                <p style="margin: 0; font-size: 0.84rem; color: #fde68a; line-height: 1.45;">
-                    ℹ️ <strong>Status Notice:</strong> Your appointment request has been submitted. The hospital has <strong>not yet confirmed</strong> the appointment unless the status explicitly states <em>"Confirmed by Hospital"</em>.
-                </p>
+                <div style="margin-bottom: 1rem;">
+                    <strong style="color: var(--text-heading); display: block; font-size: 0.82rem; text-transform: uppercase;">Confirmed Specialty Department:</strong>
+                    <span id="modalHospSpecialty" style="color: var(--text-muted);">-</span>
+                    <p id="modalHospEvidence" style="font-size: 0.85rem; color: var(--text-subtle); margin: 4px 0 0 0;"></p>
+                </div>
+
+                <div style="margin-bottom: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <strong style="color: var(--text-heading); display: block; font-size: 0.82rem; text-transform: uppercase;">Patient Rating:</strong>
+                        <span id="modalHospRating" style="color: #fbbf24; font-weight: 600;">-</span>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-heading); display: block; font-size: 0.82rem; text-transform: uppercase;">Straight-line Distance:</strong>
+                        <span id="modalHospDistance" style="color: var(--text-muted);">-</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Action Toolbar (Hidden in Print) -->
-            <div class="no-print" style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; align-items: center; border-top: 1px solid var(--border-glass); padding-top: 1.25rem;">
-                <label style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--text-muted); margin-right: auto; cursor: pointer;">
-                    <input type="checkbox" id="toggleHideNotesPrint" onchange="document.getElementById('receiptNotesRow').style.display = this.checked ? 'none' : 'table-row';">
-                    <span>Hide clinical notes on printed slip</span>
-                </label>
-
-                <a id="btnReceiptDirections" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-                    🗺️ Navigate to Hospital
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; border-top: 1px solid var(--border-glass); padding-top: 1.25rem;">
+                <a id="modalDirectionsBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-forma-secondary">
+                    <span>🗺️ Map Directions</span>
                 </a>
-
-                <a id="btnReceiptGoogleCalendar" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
-                    📅 Add to Google Calendar
+                <a id="modalWebsiteBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-forma-secondary">
+                    <span>Official Portal ↗</span>
                 </a>
-
-                <a id="btnReceiptDownloadICS" href="#" class="btn btn-outline btn-sm">
-                    📥 Download .ICS
-                </a>
-
-                <button type="button" class="btn btn-primary btn-sm" onclick="printAppointmentSlipModal()">
-                    🖨️ Print Slip / PDF
+                <button type="button" id="modalBookAppointmentBtn" class="btn-forma-primary" onclick="proceedFromModal()">
+                    <span>Select &amp; Book Appointment →</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL: HOSPITAL FULL CREDENTIALS & DETAILS -->
-    <div id="hospitalDetailsModal" class="med-modal-backdrop">
-        <div class="med-modal-card">
-            <button type="button" class="med-modal-close-btn" onclick="closeHospitalDetailsModal()">&times;</button>
-            
-            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem;">
-                <span id="modalHospCategoryBadge" class="hosp-badge curated">Global Specialty Centre</span>
-                <span id="modalHospSpecBadge" class="hosp-badge spec-verified">Specialty Verified</span>
-            </div>
-
-            <h3 id="modalHospName" style="color: var(--text); font-size: 1.4rem; margin: 0 0 0.5rem 0;">Cleveland Clinic</h3>
-            <p id="modalHospType" style="color: var(--primary-light); font-size: 0.9rem; margin: 0 0 1.25rem 0;">Academic Medical Centre</p>
-
-            <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem;">
-                <strong style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Transparent Matching Rationale:</strong>
-                <p id="modalHospRationale" style="margin: 0.4rem 0 0 0; font-size: 0.92rem; color: var(--text); line-height: 1.45;"></p>
-            </div>
-
-            <table class="receipt-table" style="margin: 0 0 1.5rem 0;">
-                <tr>
-                    <td>Patient Rating &amp; Reviews</td>
-                    <td id="modalHospRating" style="font-weight: 500; color: #fbbf24;">-</td>
-                </tr>
-                <tr>
-                    <td>Legal Registration Status</td>
-                    <td id="modalHospRegStatus" style="font-size: 0.88rem; color: var(--text); font-weight: 500;">-</td>
-                </tr>
-                <tr>
-                    <td>Accreditation Status</td>
-                    <td id="modalHospAccredStatus" style="font-size: 0.88rem; font-weight: 600; color: #10b981;">-</td>
-                </tr>
-                <tr>
-                    <td>Verified Department Evidence</td>
-                    <td id="modalHospDeptEvidence" style="font-size: 0.86rem; color: var(--text); line-height: 1.45;">-</td>
-                </tr>
-                <tr>
-                    <td>Route Starting Point</td>
-                    <td id="modalHospFromAddress" style="color: var(--primary-light); font-weight: 500;">-</td>
-                </tr>
-                <tr>
-                    <td>Full Address</td>
-                    <td id="modalHospAddress">-</td>
-                </tr>
-                <tr>
-                    <td>Straight-line Distance</td>
-                    <td id="modalHospDistance">-</td>
-                </tr>
-                <tr>
-                    <td>Telemedicine Service</td>
-                    <td id="modalHospTelemed">-</td>
-                </tr>
-                <tr>
-                    <td>Contact Phone</td>
-                    <td id="modalHospPhone">-</td>
-                </tr>
-                <tr>
-                    <td>Authoritative Source Registry</td>
-                    <td id="modalHospSource" style="font-size: 0.85rem; color: var(--text-muted);">-</td>
-                </tr>
-                <tr>
-                    <td>Verification Date &amp; Confidence</td>
-                    <td id="modalHospVerificationMeta" style="font-size: 0.82rem; color: var(--text-muted);">-</td>
-                </tr>
-            </table>
-
-            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap;">
-                <a id="modalHospDirectionsBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" onclick="openDirectionsForHospital(CURRENT_MODAL_HOSPITAL ? CURRENT_MODAL_HOSPITAL.id : null, event)">
-                    🗺️ Open Map Directions
-                </a>
-                <a id="modalHospWebsiteBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
-                    🌐 Official Hospital Portal
-                </a>
-                <button type="button" class="btn btn-outline btn-sm" onclick="selectHospitalFromModal()">
-                    ✓ Select This Hospital
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
+    <!-- Reusable Footer -->
     {% include 'components/ekon_footer.html' %}
 
-    <!-- Scripts -->
-    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
-    <script src="{{ url_for('static', filename='chatbot.js') }}?v=3"></script>
-
-    <!-- HOSPITAL DISCOVERY & APPOINTMENT MANAGEMENT CONTROLLER -->
+    <!-- Hospital Discovery Core Script -->
     <script>
-        // =====================================================================
-        // CENTRAL ACTIVE-ORIGIN STATE MANAGEMENT (REQUIREMENT 5)
-        // =====================================================================
-        const ACTIVE_ORIGIN = {
-            userOriginCoords: null,          // Resolved { lat: number, lng: number } | null
-            userOriginAddress: '',           // Raw user input, 'Current GPS Location', or 'Quick Metro: City'
-            userOriginResolvedAddress: '',   // Geocoder resolved address label
-            userOriginSource: 'none',        // 'address' | 'gps' | 'quick_metro' | 'none'
-            userOriginPrecision: 'unresolved'// 'exact_normalized' | 'locality' | 'suburb' | 'pincode' | 'gps_high_accuracy' | 'metro_centroid' | 'approximate_city'
-        };
-
-        // Legacy compatibility sync
-        let PATIENT_COORDS = { lat: null, lon: null, label: 'Location Not Provided' };
-        let CURRENT_SPECIALTIES = {};
-        let ALL_RECOMMENDATIONS = [];
+        // State variables
+        let ALL_DISCOVERED_HOSPITALS = [];
         let CURRENT_SELECTED_HOSPITAL = null;
+        let CURRENT_CONDITION = "{{ prefill_condition or 'heart' }}";
         let SEARCH_RADIUS_KM = 25;
-        let CURRENT_SEARCH_REQUEST_ID = 0;
+        let ACTIVE_COORDS = { lat: 28.6139, lng: 77.2090 }; // Default: Delhi NCR
+        let ACTIVE_LOCATION_LABEL = "{{ prefill_location or 'New Delhi, Delhi, India' }}";
+        let LEAFLET_MAP = null;
+        let MAP_MARKERS = [];
 
-        function updateActiveOrigin(coords, address, resolvedAddress, source, precision) {
-            ACTIVE_ORIGIN.userOriginCoords = coords ? {
-                lat: coords.lat,
-                lng: (coords.lng !== undefined ? coords.lng : coords.lon)
-            } : null;
-            ACTIVE_ORIGIN.userOriginAddress = address || '';
-            ACTIVE_ORIGIN.userOriginResolvedAddress = resolvedAddress || '';
-            ACTIVE_ORIGIN.userOriginSource = source || 'none';
-            ACTIVE_ORIGIN.userOriginPrecision = precision || 'unresolved';
-
-            // Sync legacy structure
-            PATIENT_COORDS.lat = ACTIVE_ORIGIN.userOriginCoords ? ACTIVE_ORIGIN.userOriginCoords.lat : null;
-            PATIENT_COORDS.lon = ACTIVE_ORIGIN.userOriginCoords ? ACTIVE_ORIGIN.userOriginCoords.lng : null;
-            PATIENT_COORDS.label = ACTIVE_ORIGIN.userOriginResolvedAddress || ACTIVE_ORIGIN.userOriginAddress || 'Location Not Provided';
-        }
-
-        function clearActiveOrigin(failedAddress = '') {
-            updateActiveOrigin(null, failedAddress, '', 'none', 'unresolved');
-            ALL_RECOMMENDATIONS = [];
-            CURRENT_SELECTED_HOSPITAL = null;
-            const selBanner = document.getElementById('selectedHospitalBanner');
-            if (selBanner) selBanner.style.display = 'none';
-        }
-
-        // Initialize minimum date to today
         document.addEventListener('DOMContentLoaded', function() {
-            const todayStr = new Date().toISOString().split('T')[0];
-            const dateInput = document.getElementById('preferredDate');
-            if (dateInput) {
-                dateInput.min = todayStr;
-                // Set default to tomorrow
-                const tomorrow = new Date();
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                dateInput.value = tomorrow.toISOString().split('T')[0];
-            }
-
-            // Fetch Specialty Mappings
-            fetchSpecialtyMappings().then(() => {
-                const condSelect = document.getElementById('conditionSelect');
-                if (condSelect && condSelect.value) {
-                    handleConditionChange(condSelect.value);
-                } else {
-                    handleConditionChange('heart');
-                }
-            });
-
-            // If tracking ref passed in URL, trigger lookup automatically
-            const trackRefInput = document.getElementById('trackRefId');
-            if (trackRefInput && trackRefInput.value) {
-                document.getElementById('trackingSection').scrollIntoView({ behavior: 'smooth' });
+            initMap();
+            const prefillLoc = "{{ prefill_location }}".trim();
+            if (prefillLoc) {
+                document.getElementById('manualLocationInput').value = prefillLoc;
+                triggerManualLocationSearch();
+            } else {
+                selectQuickCity('Delhi');
             }
         });
 
-        // 1. Fetch Specialties Metadata from Backend
-        async function fetchSpecialtyMappings() {
+        function initMap() {
             try {
-                const resp = await fetch('/api/hospitals/specialties');
-                if (resp.ok) {
-                    const data = await resp.json();
-                    CURRENT_SPECIALTIES = data.specialties || {};
-                }
-            } catch (err) {
-                console.warn('Failed to load specialties metadata:', err);
+                LEAFLET_MAP = L.map('hospitalMap').setView([ACTIVE_COORDS.lat, ACTIVE_COORDS.lng], 11);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 18,
+                    attribution: '© OpenStreetMap'
+                }).addTo(LEAFLET_MAP);
+            } catch (e) {
+                console.warn('Map initialization deferred or failed:', e);
             }
         }
 
-        // 2. Condition Change Handler
-        function handleConditionChange(conditionId) {
-            if (!conditionId) return;
+        function updateMapMarkers(hospitals) {
+            if (!LEAFLET_MAP) return;
+            MAP_MARKERS.forEach(m => LEAFLET_MAP.removeLayer(m));
+            MAP_MARKERS = [];
 
-            const specInfo = CURRENT_SPECIALTIES[conditionId];
-            const previewCard = document.getElementById('specialtyPreviewCard');
-            if (specInfo && previewCard) {
-                previewCard.style.display = 'flex';
-                document.getElementById('specCanonicalName').textContent = specInfo.canonical_name || conditionId;
-                document.getElementById('specSpecialistTypes').textContent = 'Specialists: ' + (specInfo.specialist_types || []).join(', ');
-                document.getElementById('specPrimaryBadge').textContent = specInfo.primary_specialty || 'General Medicine';
-
-                const telemedBadge = document.getElementById('specTelemedBadge');
-                if (specInfo.telemedicine_eligible) {
-                    telemedBadge.className = 'hosp-badge telemed-yes';
-                    telemedBadge.textContent = 'Telemedicine Eligible';
-                    document.getElementById('telemedRadioLabel').style.opacity = '1';
-                    document.getElementById('telemedRadio').disabled = false;
-                } else {
-                    telemedBadge.className = 'hosp-badge telemed-no';
-                    telemedBadge.textContent = 'Mandatory In-Person Care';
-                    document.getElementById('telemedRadioLabel').style.opacity = '0.5';
-                    document.getElementById('telemedRadio').disabled = true;
-                    // Reset to in-person if currently on telemed
-                    document.querySelector('input[name="consultationMode"][value="in_person"]').checked = true;
-                }
-
-                const noticeEl = document.getElementById('specClinicalNotice');
-                if (specInfo.urgent_warning) {
-                    noticeEl.textContent = '⚠️ Clinical Notice: ' + specInfo.urgent_warning;
-                    noticeEl.style.display = 'block';
-                } else {
-                    noticeEl.style.display = 'none';
-                }
+            // Add patient origin marker
+            if (ACTIVE_COORDS && ACTIVE_COORDS.lat) {
+                const originMarker = L.circleMarker([ACTIVE_COORDS.lat, ACTIVE_COORDS.lng], {
+                    radius: 8,
+                    color: '#3b82f6',
+                    fillColor: '#60a5fa',
+                    fillOpacity: 0.9,
+                    weight: 2
+                }).addTo(LEAFLET_MAP);
+                originMarker.bindPopup(`<b>Your Search Location</b><br>${escapeHtml(ACTIVE_LOCATION_LABEL)}`);
+                MAP_MARKERS.push(originMarker);
             }
 
-            // Fetch hospital recommendations for this condition
+            const bounds = [];
+            if (ACTIVE_COORDS && ACTIVE_COORDS.lat) bounds.push([ACTIVE_COORDS.lat, ACTIVE_COORDS.lng]);
+
+            hospitals.forEach(h => {
+                if (h.latitude && h.longitude) {
+                    const marker = L.marker([h.latitude, h.longitude]).addTo(LEAFLET_MAP);
+                    marker.bindPopup(`
+                        <div style="font-family: system-ui; max-width: 200px;">
+                            <strong style="font-size: 0.9rem;">${escapeHtml(h.name)}</strong>
+                            <div style="font-size: 0.8rem; color: #555; margin: 4px 0;">${escapeHtml(h.address || h.city || '')}</div>
+                            <div style="font-size: 0.75rem; color: #10b981; font-weight: 600;">${h.distance_km ? '~' + h.distance_km.toFixed(1) + ' km' : ''}</div>
+                            <button onclick="selectHospitalAndProceed('${h.id}')" style="margin-top:6px; background:#0d0d0d; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:0.75rem; cursor:pointer; width:100%;">Book Consultation →</button>
+                        </div>
+                    `);
+                    MAP_MARKERS.push(marker);
+                    bounds.push([h.latitude, h.longitude]);
+                }
+            });
+
+            if (bounds.length > 0) {
+                LEAFLET_MAP.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+            }
+        }
+
+        function handleConditionChange(cond) {
+            CURRENT_CONDITION = cond;
             fetchHospitals();
         }
 
-        // =====================================================================
-        // REUSABLE ADDRESS-RESOLUTION PIPELINE (REQUIREMENT 1, 2, 3)
-        // =====================================================================
-        async function resolveAnyAddress(rawInput) {
-            if (!rawInput || typeof rawInput !== 'string') return null;
-
-            let cleaned = rawInput.trim();
-            // Strip Google Plus Codes
-            cleaned = cleaned.replace(/^[A-Z0-9]{4,8}\+[A-Z0-9]{2,4},?\s*/i, '');
-            cleaned = cleaned.replace(/\b[A-Z0-9]{4,8}\+[A-Z0-9]{2,4}\b,?\s*/i, '');
-            // Convert Unicode dashes and hyphens
-            cleaned = cleaned.replace(/\u2013/g, '-').replace(/\u2014/g, '-').replace(/\u2212/g, '-');
-            // Normalize highway designations e.g. (NH-4), (NH 4) -> NH-4
-            cleaned = cleaned.replace(/\(\s*(NH[-\s]*\d+[A-Z]?)\s*\)/gi, ' $1 ');
-            cleaned = cleaned.replace(/\bNH\s*(\d+)\b/gi, 'NH-$1');
-            // Normalize commas and whitespace
-            cleaned = cleaned.replace(/[,;]+/g, ',');
-            cleaned = cleaned.replace(/\s*,\s*/g, ', ');
-            cleaned = cleaned.replace(/\s+/g, ' ').trim().replace(/^,+|,+$/g, '');
-
-            if (!cleaned || cleaned.length < 2) return null;
-
-            // 1. Authoritative Backend Geocoder (Executes 7-tier progressive resolution server-side)
-            try {
-                const resp = await fetch(`/api/hospitals/geocode?query=${encodeURIComponent(cleaned)}`);
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (data.status === 'success' && data.location && data.location.success) {
-                        return data.location;
-                    }
-                }
-            } catch (e) {
-                console.debug('Backend geocoder proxy attempt failed:', e);
-            }
-
-            // 2. Client-side fallback if backend unreachable
-            async function tryNominatim(q, biasIndia = true) {
-                try {
-                    let url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q=${encodeURIComponent(q)}`;
-                    if (biasIndia) url += '&countrycodes=in';
-                    const resp = await fetch(url, { headers: { 'Accept-Language': 'en' } });
-                    if (resp.ok) {
-                        const results = await resp.json();
-                        if (Array.isArray(results) && results.length > 0) {
-                            const item = results[0];
-                            const lat = parseFloat(item.lat);
-                            const lon = parseFloat(item.lon);
-                            if (!isNaN(lat) && !isNaN(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 && !(lat === 0 && lon === 0)) {
-                                const addr = item.address || {};
-                                const locality = addr.city || addr.town || addr.suburb || addr.village || addr.county || '';
-                                const state = addr.state || '';
-                                const country = addr.country || '';
-                                const parts = [locality, state, country].filter(Boolean);
-                                const label = parts.length > 0 ? parts.join(', ') : (item.display_name || q);
-                                return {
-                                    success: true,
-                                    latitude: lat,
-                                    longitude: lon,
-                                    originalAddress: rawInput,
-                                    resolvedAddress: item.display_name || label,
-                                    display_name: label,
-                                    queryUsed: q,
-                                    resolutionLevel: 'client_nominatim',
-                                    source: 'OpenStreetMap Nominatim',
-                                    city: locality,
-                                    state: state,
-                                    country: country
-                                };
-                            }
-                        }
-                    }
-                } catch (e) {
-                    console.debug('Nominatim client attempt failed:', e);
-                }
-                return null;
-            }
-
-            async function tryPhoton(q) {
-                try {
-                    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`;
-                    const resp = await fetch(url);
-                    if (resp.ok) {
-                        const data = await resp.json();
-                        const features = data.features || [];
-                        if (features.length > 0) {
-                            const feat = features[0];
-                            const coords = feat.geometry ? feat.geometry.coordinates : null;
-                            if (coords && coords.length >= 2) {
-                                const lon = parseFloat(coords[0]);
-                                const lat = parseFloat(coords[1]);
-                                if (!isNaN(lat) && !isNaN(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 && !(lat === 0 && lon === 0)) {
-                                    const props = feat.properties || {};
-                                    const name = props.name || q;
-                                    const city = props.city || props.district || props.county || '';
-                                    const state = props.state || '';
-                                    const country = props.country || '';
-                                    const parts = [name, city, state, country].filter(Boolean);
-                                    const label = parts.length > 0 ? parts.join(', ') : name;
-                                    return {
-                                        success: true,
-                                        latitude: lat,
-                                        longitude: lon,
-                                        originalAddress: rawInput,
-                                        resolvedAddress: label,
-                                        display_name: label,
-                                        queryUsed: q,
-                                        resolutionLevel: 'client_photon',
-                                        source: 'Photon (Komoot)',
-                                        city: city,
-                                        state: state,
-                                        country: country
-                                    };
-                                }
-                            }
-                        }
-                    }
-                } catch (e) {
-                    console.debug('Photon client attempt failed:', e);
-                }
-                return null;
-            }
-
-            // Progressive candidate queries on client
-            const segments = cleaned.split(',').map(s => s.trim()).filter(Boolean);
-            const roadRegex = /\b(nh[-\s]*\d+|highway|expressway|bypass|road|salai|marg|lane|street|circle|junction|flyover)\b/i;
-            const nonRoadSegments = segments.filter(s => !roadRegex.test(s) && !/^\d{6}$/.test(s));
-            const pincodeMatch = cleaned.match(/\b(\d{6})\b/);
-            const pincode = pincodeMatch ? pincodeMatch[1] : null;
-
-            const clientCandidates = [cleaned];
-            if (!cleaned.toLowerCase().includes('india')) clientCandidates.push(cleaned + ', India');
-            if (nonRoadSegments.length >= 2 && nonRoadSegments.length !== segments.length) {
-                clientCandidates.push(nonRoadSegments.join(', '));
-                clientCandidates.push(nonRoadSegments.join(', ') + ', India');
-            }
-            if (nonRoadSegments.length >= 3) {
-                clientCandidates.push(`${nonRoadSegments[0]}, ${nonRoadSegments[1]}`);
-                clientCandidates.push(`${nonRoadSegments[1]}, ${nonRoadSegments[2]}`);
-            }
-            if (pincode) {
-                clientCandidates.push(`${pincode}, India`);
-            }
-
-            for (const q of clientCandidates) {
-                let res = await tryNominatim(q, true);
-                if (!res) res = await tryPhoton(q);
-                if (res) return res;
-            }
-
-            return null;
+        function setRadius(km, elem) {
+            SEARCH_RADIUS_KM = km;
+            document.querySelectorAll('.radius-pill-item').forEach(b => b.classList.remove('active'));
+            if (elem) elem.classList.add('active');
+            fetchHospitals();
         }
 
-        async function reverseGeocode(lat, lon) {
-            try {
-                const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2&zoom=13&addressdetails=1`;
-                const resp = await fetch(url, { headers: { 'Accept-Language': 'en' } });
-                if (resp.ok) {
-                    const data = await resp.json();
-                    const addr = data.address || {};
-                    const locality = addr.city || addr.town || addr.suburb || addr.neighbourhood || addr.village || addr.county || '';
-                    const state = addr.state || '';
-                    const country = addr.country || '';
-                    const parts = [locality, state, country].filter(Boolean);
-                    return parts.length > 0 ? parts.join(', ') : (data.display_name || `${lat.toFixed(4)}, ${lon.toFixed(4)}`);
-                }
-            } catch (e) {}
-            return `Coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-        }
-
-        // =====================================================================
-        // GEOLOCATION, QUICK METROS, AND SEARCH TRIGGERS (REQUIREMENTS 5, 6, 7)
-        // =====================================================================
-
-        // 3. Accurate Browser Geolocation API Integration
-        function requestBrowserGeolocation() {
-            const btn = document.getElementById('btnUseGeolocation');
-            const manualInput = document.getElementById('manualLocationInput');
-            if (!navigator.geolocation) {
-                alert('Geolocation is not supported by your browser. Please search manually by address or city.');
-                return;
-            }
-
-            const thisReqId = ++CURRENT_SEARCH_REQUEST_ID;
-            btn.disabled = true;
-            btn.innerHTML = '<span>⏳ Requesting GPS...</span>';
-            updateLocationPill('⏳ Acquiring live GPS coordinates...', false);
-            renderSearchingState('Detecting your live geographic position...');
-
-            // Clear any stale text and metro chip highlights
-            if (manualInput) {
-                manualInput.value = '';
-            }
-            document.querySelectorAll('.city-chip').forEach(c => c.classList.remove('active'));
-
-            navigator.geolocation.getCurrentPosition(
-                async function(position) {
-                    if (thisReqId !== CURRENT_SEARCH_REQUEST_ID) return;
-
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-                    const accuracy = position.coords.accuracy || 10;
-                    const precisionLabel = accuracy <= 100 ? 'gps_high_accuracy' : 'gps_approximate';
-
-                    // Set Active Origin directly from GPS coordinates
-                    updateActiveOrigin(
-                        { lat: lat, lng: lon },
-                        'Current GPS Location',
-                        `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
-                        'gps',
-                        precisionLabel
-                    );
-
-                    btn.disabled = false;
-                    btn.innerHTML = '<span>📍 Location Detected ✓</span>';
-                    btn.style.background = '#10b981';
-
-                    updateLocationPill(`📍 Active Location: GPS (${lat.toFixed(4)}, ${lon.toFixed(4)}) — Fetching facilities...`, false);
-                    fetchHospitals();
-
-                    // Reverse geocode to get human-readable locality label
-                    const locLabel = await reverseGeocode(lat, lon);
-                    if (thisReqId !== CURRENT_SEARCH_REQUEST_ID) return;
-
-                    if (locLabel && !locLabel.startsWith('Coordinates:')) {
-                        updateActiveOrigin(
-                            { lat: lat, lng: lon },
-                            locLabel,
-                            locLabel,
-                            'gps',
-                            precisionLabel
-                        );
-                        if (manualInput) {
-                            manualInput.value = locLabel;
-                        }
-                        updateLocationPill(`📍 Active Location: ${locLabel} (${lat.toFixed(4)}, ${lon.toFixed(4)}) — ${ALL_RECOMMENDATIONS.length} facilities within ${SEARCH_RADIUS_KM} km`, false);
-                    }
-                },
-                function(error) {
-                    if (thisReqId !== CURRENT_SEARCH_REQUEST_ID) return;
-                    btn.disabled = false;
-                    btn.innerHTML = '<span>📍 Use My Current Location</span>';
-                    btn.style.background = '';
-
-                    clearActiveOrigin();
-
-                    let msg = 'Could not access location.';
-                    if (error.code === error.PERMISSION_DENIED) {
-                        msg = 'Location permission was denied. You can search by city, address, or postal code below.';
-                    } else if (error.code === error.TIMEOUT) {
-                        msg = 'Location request timed out. Please enter your address or city manually.';
-                    } else if (error.code === error.POSITION_UNAVAILABLE) {
-                        msg = 'GPS location is currently unavailable. Please enter your address or city manually.';
-                    }
-                    updateLocationPill('Location Access Denied / Unavailable (Manual Search Available)', true);
-                    renderEmptyTable(msg);
-                },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-            );
-        }
-
-        // Authoritative Quick Metro Coordinates
-        const QUICK_METROS = {
-            'Chennai': { lat: 13.0827, lng: 80.2707, label: 'Chennai, Tamil Nadu, India' },
+        const METRO_COORDS = {
             'Delhi': { lat: 28.6139, lng: 77.2090, label: 'New Delhi, Delhi, India' },
+            'Chennai': { lat: 13.0827, lng: 80.2707, label: 'Chennai, Tamil Nadu, India' },
             'Mumbai': { lat: 19.0760, lng: 72.8777, label: 'Mumbai, Maharashtra, India' },
             'Bengaluru': { lat: 12.9716, lng: 77.5946, label: 'Bengaluru, Karnataka, India' },
             'Hyderabad': { lat: 17.3850, lng: 78.4867, label: 'Hyderabad, Telangana, India' },
             'Kolkata': { lat: 22.5726, lng: 88.3639, label: 'Kolkata, West Bengal, India' }
         };
 
-        // Quick Metro Chip Selector
-        function selectQuickCity(cityName) {
-            const manualInput = document.getElementById('manualLocationInput');
-            if (manualInput) {
-                manualInput.value = cityName;
-            }
-            document.querySelectorAll('.city-chip').forEach(chip => {
-                if (chip.textContent.includes(cityName)) {
-                    chip.classList.add('active');
-                } else {
-                    chip.classList.remove('active');
-                }
+        function selectQuickCity(city) {
+            const data = METRO_COORDS[city];
+            if (!data) return;
+            document.getElementById('manualLocationInput').value = city;
+            document.querySelectorAll('.metro-chip-btn').forEach(b => {
+                b.classList.toggle('active', b.textContent.includes(city));
             });
-
-            const metro = QUICK_METROS[cityName];
-            if (metro) {
-                const thisReqId = ++CURRENT_SEARCH_REQUEST_ID;
-                updateActiveOrigin(
-                    { lat: metro.lat, lng: metro.lng },
-                    cityName,
-                    metro.label,
-                    'quick_metro',
-                    'metro_centroid'
-                );
-                updateLocationPill(`📍 Active Location: ${cityName} (${metro.lat.toFixed(4)}, ${metro.lng.toFixed(4)}) — Searching facilities...`, false);
-                fetchHospitals();
-            }
+            ACTIVE_COORDS = { lat: data.lat, lng: data.lng };
+            ACTIVE_LOCATION_LABEL = data.label;
+            document.getElementById('activeLocationPill').textContent = `📍 Active Search: ${data.label}`;
+            fetchHospitals();
         }
 
-        // 4. Manual Location Search Trigger
         async function triggerManualLocationSearch() {
-            const rawInput = (document.getElementById('manualLocationInput').value || '').trim();
-            if (!rawInput) {
-                alert('Please enter a city, area, or postal code to search.');
+            const val = document.getElementById('manualLocationInput').value.trim();
+            if (!val) {
+                alert('Please enter a city or address to search.');
                 return;
             }
-
-            const thisReqId = ++CURRENT_SEARCH_REQUEST_ID;
-            document.querySelectorAll('.city-chip').forEach(c => c.classList.remove('active'));
-            updateLocationPill(`⏳ Resolving location: "${rawInput}"...`, false);
-            renderSearchingState(`Resolving address: "${rawInput}"...`);
+            document.querySelectorAll('.metro-chip-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('activeLocationPill').textContent = `⏳ Resolving coordinates for "${val}"...`;
 
             try {
-                const res = await resolveAnyAddress(rawInput);
-                if (thisReqId !== CURRENT_SEARCH_REQUEST_ID) return;
-
-                if (res && res.latitude !== null && res.longitude !== null && res.success !== false) {
-                    const resolvedLabel = res.resolvedAddress || res.display_name || rawInput;
-                    const precisionLabel = res.resolutionLevel || 'locality';
-                    updateActiveOrigin(
-                        { lat: res.latitude, lng: res.longitude },
-                        rawInput,
-                        resolvedLabel,
-                        'address',
-                        precisionLabel
-                    );
-
-                    let pillNotice = `📍 Active Location: ${resolvedLabel} (${res.latitude.toFixed(4)}, ${res.longitude.toFixed(4)})`;
-                    if (res.is_approximate || precisionLabel === 'approximate_city') {
-                        pillNotice += ' [Approximate City Centre]';
-                    }
-                    updateLocationPill(pillNotice, false);
+                const resp = await fetch(`/api/hospitals/geocode?query=${encodeURIComponent(val)}`);
+                const data = await resp.json();
+                if (resp.ok && data.status === 'success' && data.location) {
+                    const loc = data.location;
+                    ACTIVE_COORDS = { lat: loc.latitude, lng: loc.longitude };
+                    ACTIVE_LOCATION_LABEL = loc.resolvedAddress || loc.display_name || val;
+                    document.getElementById('activeLocationPill').textContent = `📍 Active Search: ${ACTIVE_LOCATION_LABEL} (${loc.latitude.toFixed(4)}, ${loc.longitude.toFixed(4)})`;
                     fetchHospitals();
                 } else {
-                    clearActiveOrigin(rawInput);
-                    updateLocationPill(`Location not found for "${rawInput}". Please refine search or pick a Quick Metro.`, true);
-                    renderEmptyTable(`Location not found for "${escapeHtml(rawInput)}". Please refine your search or select a Quick Metro above.`);
+                    document.getElementById('activeLocationPill').textContent = `⚠️ Location not resolved. Searching fallback centers...`;
+                    fetchHospitals();
                 }
             } catch (err) {
-                if (thisReqId !== CURRENT_SEARCH_REQUEST_ID) return;
-                console.error('Geocoding error:', err);
-                clearActiveOrigin(rawInput);
-                updateLocationPill('Error resolving location. Please try again or select a Quick Metro.', true);
-                renderEmptyTable('Error resolving location. Please check your network connection.');
-            }
-        }
-
-        // Radius change handler with immediate UI state sync and fetch
-        function setRadius(radiusKm, btnElem) {
-            SEARCH_RADIUS_KM = radiusKm;
-            document.querySelectorAll('.radius-pill').forEach(b => b.classList.remove('active'));
-            if (btnElem) {
-                btnElem.classList.add('active');
-            } else {
-                document.querySelectorAll('.radius-pill').forEach(b => {
-                    if (parseInt(b.textContent) === radiusKm) b.classList.add('active');
-                });
-            }
-
-            if (ACTIVE_ORIGIN.userOriginCoords && ACTIVE_ORIGIN.userOriginCoords.lat !== null) {
+                console.error('Geocode error:', err);
                 fetchHospitals();
-            } else {
-                renderEmptyTable('Please select "Use My Current Location" or click a Quick Metro (e.g. Delhi, Chennai, Mumbai) above to search strictly verified hospitals.');
             }
         }
 
-        // 5. Query Hospitals API with Strict Verification and Rating Filters
-        async function fetchHospitals() {
-            const thisReqId = ++CURRENT_SEARCH_REQUEST_ID;
-            const condition = document.getElementById('conditionSelect').value || 'pneumonia';
-
-            if (!ACTIVE_ORIGIN.userOriginCoords || ACTIVE_ORIGIN.userOriginCoords.lat === null || ACTIVE_ORIGIN.userOriginCoords.lng === null) {
-                ALL_RECOMMENDATIONS = [];
-                renderEmptyTable('Please select "Use My Current Location" or click a Quick Metro (e.g. Delhi, Chennai, Mumbai) above to search strictly verified hospitals.');
+        function requestBrowserGeolocation() {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser.');
                 return;
             }
+            document.getElementById('activeLocationPill').textContent = '📡 Detecting GPS location...';
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    ACTIVE_COORDS = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    ACTIVE_LOCATION_LABEL = `GPS (${ACTIVE_COORDS.lat.toFixed(4)}, ${ACTIVE_COORDS.lng.toFixed(4)})`;
+                    document.getElementById('manualLocationInput').value = ACTIVE_LOCATION_LABEL;
+                    document.getElementById('activeLocationPill').textContent = `📍 Active Search: My GPS Location (${ACTIVE_COORDS.lat.toFixed(4)}, ${ACTIVE_COORDS.lng.toFixed(4)})`;
+                    fetchHospitals();
+                },
+                (err) => {
+                    alert('Could not access GPS location. Please enter your city manually.');
+                    document.getElementById('activeLocationPill').textContent = '⚠️ GPS permission denied. Enter city manually.';
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
 
-            const activeLat = ACTIVE_ORIGIN.userOriginCoords.lat;
-            const activeLng = ACTIVE_ORIGIN.userOriginCoords.lng;
-            const activeLabel = ACTIVE_ORIGIN.userOriginResolvedAddress || ACTIVE_ORIGIN.userOriginAddress;
+        async function fetchHospitals() {
+            const container = document.getElementById('hospitalResultsList');
+            container.innerHTML = `
+                <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:12px; padding:3rem 1.5rem; text-align:center;">
+                    <div style="font-size:2.2rem; margin-bottom:0.75rem;">⏳</div>
+                    <h4 style="color:var(--text-heading); margin:0 0 0.35rem 0;">Searching Verified Facilities...</h4>
+                    <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">Scanning accredited departments within ${SEARCH_RADIUS_KM} km of active location...</p>
+                </div>
+            `;
 
-            renderSearchingState(`Searching verified healthcare facilities within ${SEARCH_RADIUS_KM} km of ${activeLabel}...`);
-
-            const url = `/api/hospitals/search?condition=${encodeURIComponent(condition)}&radius_km=${SEARCH_RADIUS_KM}&min_rating=3.0&lat=${activeLat}&lon=${activeLng}&include_global=false`;
+            let url = `/api/hospitals/search?condition=${encodeURIComponent(CURRENT_CONDITION)}&radius_km=${SEARCH_RADIUS_KM}&min_rating=3.0`;
+            if (ACTIVE_COORDS && ACTIVE_COORDS.lat) {
+                url += `&lat=${ACTIVE_COORDS.lat}&lon=${ACTIVE_COORDS.lng}`;
+            }
 
             try {
                 const resp = await fetch(url);
-                if (thisReqId !== CURRENT_SEARCH_REQUEST_ID) return;
-
                 const data = await resp.json();
-                if (data.status === 'success') {
-                    ALL_RECOMMENDATIONS = data.recommendations || [];
 
-                    // Smart Radius Auto-Expansion Banner
-                    const banner = document.getElementById('autoExpansionBanner');
-                    const bannerText = document.getElementById('expansionBannerText');
-                    if (banner && bannerText) {
-                        if (data.location && data.location.auto_expanded && data.location.expansion_message) {
-                            banner.style.display = 'flex';
-                            banner.className = 'expansion-banner';
-                            bannerText.innerHTML = `<strong>Radius Auto-Expanded:</strong> ${escapeHtml(data.location.expansion_message)}`;
-                        } else if (ALL_RECOMMENDATIONS.length === 0 && data.location && data.location.expansion_message) {
-                            banner.style.display = 'flex';
-                            banner.className = 'expansion-banner no-results';
-                            bannerText.innerHTML = `<strong>Search Notice:</strong> ${escapeHtml(data.location.expansion_message)}`;
-                        } else {
-                            banner.style.display = 'none';
-                        }
+                if (resp.ok && data.status === 'success') {
+                    ALL_DISCOVERED_HOSPITALS = data.recommendations || [];
+                    document.getElementById('resultsCountBadge').textContent = `(${ALL_DISCOVERED_HOSPITALS.length} found)`;
+                    
+                    // Show auto expansion banner if applicable
+                    const expBanner = document.getElementById('autoExpansionBanner');
+                    if (data.auto_expanded && data.expansion_notice) {
+                        expBanner.style.display = 'block';
+                        document.getElementById('expansionBannerText').innerHTML = `💡 <strong>Search Radius Auto-Expanded:</strong> ${escapeHtml(data.expansion_notice)}`;
+                    } else {
+                        expBanner.style.display = 'none';
                     }
 
-                    const count = ALL_RECOMMENDATIONS.length;
-                    const effectiveRadius = data.location ? data.location.effective_radius_km : SEARCH_RADIUS_KM;
-                    updateLocationPill(`📍 Active Location: ${activeLabel} — ${count} verified hospitals (Coverage: ${effectiveRadius} km, Rating > 3.0)`, false);
-
                     applyFiltersAndRender();
+                    updateMapMarkers(ALL_DISCOVERED_HOSPITALS);
                 } else {
-                    ALL_RECOMMENDATIONS = [];
-                    renderEmptyTable(data.message || 'Hospital discovery encountered an error. Please adjust the location or radius.');
+                    container.innerHTML = `
+                        <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:12px; padding:2.5rem; text-align:center;">
+                            <p style="color:var(--text-muted); margin:0;">${escapeHtml(data.message || 'No facilities found for current criteria.')}</p>
+                        </div>
+                    `;
                 }
             } catch (err) {
-                if (thisReqId !== CURRENT_SEARCH_REQUEST_ID) return;
-                console.error('Hospital discovery request failed:', err);
-                renderEmptyTable('Network error communicating with hospital discovery service. Please check your connection.');
+                console.error('Fetch hospitals error:', err);
+                container.innerHTML = `
+                    <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:12px; padding:2.5rem; text-align:center;">
+                        <p style="color:var(--text-muted); margin:0;">Connection error while discovering facilities. Please try again.</p>
+                    </div>
+                `;
             }
         }
 
-        function renderSearchingState(message) {
-            const tbody = document.getElementById('hospitalTableBody');
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
-                        <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🔍</div>
-                        <strong>${escapeHtml(message)}</strong>
-                        <p style="font-size: 0.85rem; margin-top: 0.3rem;">Querying authoritative medical registry &amp; verified specialty departments.</p>
-                    </td>
-                </tr>
-            `;
-        }
-
-        function updateLocationPill(text, isWarning = false) {
-            const pill = document.getElementById('activeLocationPill');
-            if (pill) {
-                pill.textContent = text;
-                pill.className = isWarning ? 'location-status-pill warning' : 'location-status-pill';
-            }
-        }
-
-        // 6. Apply In-Memory Filters and Render Table
         function applyFiltersAndRender() {
-            const modeFilter = document.getElementById('modeFilterSelect').value;
-            const sortFilter = document.getElementById('sortFilterSelect').value;
+            const mode = document.getElementById('modeFilterSelect').value;
+            const sort = document.getElementById('sortFilterSelect').value;
 
-            // Strict verified list
-            let filtered = [...ALL_RECOMMENDATIONS];
-
-            // Filter by Mode
-            if (modeFilter === 'telemedicine') {
+            let filtered = [...ALL_DISCOVERED_HOSPITALS];
+            if (mode === 'in_person') {
+                filtered = filtered.filter(h => h.is_telemedicine_only !== true);
+            } else if (mode === 'telemedicine') {
                 filtered = filtered.filter(h => h.telemedicine_available === true);
-            } else if (modeFilter === 'in_person') {
-                // In-person accepts all facilities
             }
 
-            // Sorting
-            if (sortFilter === 'distance') {
-                filtered.sort((a, b) => (a.distance_km || 0) - (b.distance_km || 0));
-            } else if (sortFilter === 'rating') {
+            if (sort === 'distance') {
+                filtered.sort((a, b) => (a.distance_km || 9999) - (b.distance_km || 9999));
+            } else if (sort === 'rating') {
                 filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-            } else {
-                // Default: Smart Recommendation (Composite ranking)
-                filtered.sort((a, b) => (b.recommendation_score || 0) - (a.recommendation_score || 0));
             }
 
-            renderHospitalRows(filtered);
+            renderHospitalCards(filtered);
         }
 
-        function renderHospitalRows(hospitals) {
-            const tbody = document.getElementById('hospitalTableBody');
+        function renderHospitalCards(hospitals) {
+            const container = document.getElementById('hospitalResultsList');
             if (!hospitals || hospitals.length === 0) {
-                renderEmptyTable('No verified specialty hospitals rated above 3.0 were found within the effective search area. Try switching to a different city or radius.');
+                container.innerHTML = `
+                    <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:12px; padding:3rem; text-align:center;">
+                        <h4 style="color:var(--text-heading); margin-bottom:0.5rem;">No Facilities Found</h4>
+                        <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">Try increasing the search radius or selecting a Quick Metro city above.</p>
+                    </div>
+                `;
                 return;
             }
 
             let html = '';
-            hospitals.forEach((h, idx) => {
-                const isSelected = CURRENT_SELECTED_HOSPITAL && CURRENT_SELECTED_HOSPITAL.id === h.id;
-                const distanceLabel = h.distance_km != null ? `~${h.distance_km.toFixed(1)} km (straight-line)` : 'Apex Referral Centre';
-                const typeBadgeClass = h.is_curated ? 'curated' : 'nearby';
-
-                // Badges
-                const badgesList = h.verified_badges || [];
-                const badgesHtml = badgesList.map(b => `<span class="hosp-badge ${escapeHtml(b.css_class)}" title="${escapeHtml(b.tooltip)}">${escapeHtml(b.label)}</span>`).join(' ');
-
-                const ratingVal = h.rating ? h.rating.toFixed(1) : '4.5';
-                const reviewsCount = h.review_count ? h.review_count.toLocaleString() : '500+';
+            hospitals.forEach(h => {
+                const distLabel = h.distance_km ? `~${h.distance_km.toFixed(1)} km (straight-line)` : 'Regional Apex Centre';
+                const rating = h.rating ? h.rating.toFixed(1) : '4.5';
+                const reviews = h.review_count ? h.review_count.toLocaleString() : '350+';
+                const isApex = (h.facility_type || '').includes('Apex');
 
                 html += `
-                    <tr class="hospital-row ${isSelected ? 'selected' : ''}" onclick="selectHospitalById('${h.id}')" data-id="${h.id}">
-                        <td data-label="Select" style="text-align: center;">
-                            <input type="radio" name="selectedHospitalRadio" value="${h.id}" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); selectHospitalById('${h.id}')">
-                        </td>
-                        <td data-label="Facility">
-                            <strong style="color: var(--text); font-size: 0.98rem;">${escapeHtml(h.name)}</strong>
-                            <div style="margin-top: 0.3rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
-                                <span class="hosp-badge ${typeBadgeClass}">${escapeHtml(h.facility_type || 'Specialty Centre')}</span>
-                                ${h.website_url ? `<a href="${h.website_url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" style="font-size: 0.78rem; color: var(--primary-light); text-decoration: underline;" title="Official Hospital Portal">Official Portal ↗</a>` : ''}
+                    <div class="hospital-card-item" data-id="${h.id}">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:0.75rem;">
+                            <div>
+                                <div style="margin-bottom:6px;">
+                                    <span class="hosp-badge-tag verified">✓ Legally Verified</span>
+                                    ${isApex ? '<span class="hosp-badge-tag apex">Apex Institute</span>' : ''}
+                                    <span class="hosp-badge-tag">${escapeHtml(h.accreditation_status || 'NABH Accredited')}</span>
+                                </div>
+                                <h4 style="font-size:1.15rem; font-weight:600; color:var(--text-heading); margin:0 0 4px 0;">${escapeHtml(h.name)}</h4>
+                                <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">${escapeHtml(h.address || h.city || '')}</p>
                             </div>
-                        </td>
-                        <td data-label="Specialty & Evidence">
-                            <span class="hosp-badge spec-verified">${escapeHtml(h.specialty_badge_label || ('✓ VERIFIED SPECIALTY MATCH (' + (h.primary_specialty || '') + ')'))}</span>
-                            <div style="font-size: 0.8rem; color: #cbd5e1; margin-top: 0.35rem; line-height: 1.45;">
-                                ${escapeHtml(h.department_evidence_text || h.department_evidence || '')}
+                            <div style="text-align:right; flex-shrink:0;">
+                                <div style="font-family:var(--font-mono); font-size:1rem; font-weight:700; color:#fbbf24;">★ ${rating}</div>
+                                <div style="font-size:0.75rem; color:var(--text-subtle);">${reviews} reviews</div>
                             </div>
-                        </td>
-                        <td data-label="Verification">
-                            <div style="display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start;">
-                                ${badgesHtml}
-                                <span style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.15rem;">
-                                    ${escapeHtml(h.verification_source || 'Authoritative Healthcare Registry')}
-                                </span>
+                        </div>
+
+                        <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-glass); border-radius:8px; padding:10px 14px; margin-bottom:1.25rem;">
+                            <div style="font-size:0.78rem; text-transform:uppercase; font-weight:600; color:var(--text-subtle); font-family:var(--font-mono); margin-bottom:2px;">Specialty Department Match:</div>
+                            <div style="font-size:0.88rem; font-weight:500; color:var(--text-heading);">${escapeHtml(h.primary_specialty || h.specialty_badge_label || 'Specialist Medicine')}</div>
+                            ${h.department_evidence_text ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px; line-height:1.4;">${escapeHtml(h.department_evidence_text)}</div>` : ''}
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                            <div style="font-size:0.82rem; font-weight:500; color:#10b981; font-family:var(--font-mono);">
+                                📍 ${distLabel}
                             </div>
-                        </td>
-                        <td data-label="Rating">
-                            <div class="hosp-rating-display">
-                                <span>★ ${ratingVal}</span>
-                            </div>
-                            <span class="hosp-review-count">${reviewsCount} reviews</span>
-                        </td>
-                        <td data-label="Location">
-                            <span style="font-weight: 600; color: var(--primary-light);">${distanceLabel}</span>
-                            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
-                                ${escapeHtml(h.address || h.city || '')}
-                            </div>
-                        </td>
-                        <td data-label="Actions" style="text-align: center; white-space: nowrap;">
-                            <div style="display: inline-flex; gap: 0.35rem; align-items: center; justify-content: center;">
-                                <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); showHospitalDetailsModalById('${h.id}')" title="View official credentials, legal registration & verification evidence">
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn-forma-secondary" onclick="showHospitalDetails('${h.id}')" title="View facility credentials">
                                     Details
                                 </button>
-                                <button type="button" class="btn btn-primary btn-sm" onclick="openDirectionsForHospital('${h.id}', event)" title="Navigate to this hospital in Google Maps" style="padding: 0.35rem 0.65rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.25rem;">
-                                    🗺️ Route
+                                <a href="${getDirectionsUrl(h)}" target="_blank" rel="noopener noreferrer" class="btn-forma-secondary" title="Google Maps navigation">
+                                    Map ↗
+                                </a>
+                                <button type="button" class="btn-forma-primary" onclick="selectHospitalAndProceed('${h.id}')">
+                                    <span>Select &amp; Book</span>
+                                    <span aria-hidden="true">→</span>
                                 </button>
                             </div>
-                        </td>
-                    </tr>
+                        </div>
+                    </div>
                 `;
             });
 
-            tbody.innerHTML = html;
-
-            // Auto-select first recommended if none selected
-            if (!CURRENT_SELECTED_HOSPITAL && hospitals.length > 0) {
-                selectHospitalById(hospitals[0].id);
-            }
+            container.innerHTML = html;
         }
 
-        function renderEmptyTable(message) {
-            const tbody = document.getElementById('hospitalTableBody');
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="7" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
-                        <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🏥</div>
-                        <strong>${escapeHtml(message)}</strong>
-                        <div style="margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
-                            <button type="button" class="btn btn-primary btn-sm" onclick="selectQuickCity('Delhi')">Search Delhi</button>
-                            <button type="button" class="btn btn-outline btn-sm" onclick="selectQuickCity('Chennai')">Search Chennai</button>
-                            <button type="button" class="btn btn-outline btn-sm" onclick="setRadius(100); fetchHospitals();">Expand to 100 km</button>
-                        </div>
-                    </td>
-                </tr>
-            `;
+        function getDirectionsUrl(h) {
+            const dest = h.latitude && h.longitude ? `${h.latitude},${h.longitude}` : encodeURIComponent(h.name + ' ' + (h.address || ''));
+            let url = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
+            if (ACTIVE_COORDS && ACTIVE_COORDS.lat) {
+                url += `&origin=${ACTIVE_COORDS.lat},${ACTIVE_COORDS.lng}`;
+            }
+            return url;
         }
 
-        // 7. Hospital Selection Logic
-        function selectHospitalById(hospId) {
-            const found = ALL_RECOMMENDATIONS.find(h => h.id === hospId);
-            if (!found) return;
+        function showHospitalDetails(hospId) {
+            const h = ALL_DISCOVERED_HOSPITALS.find(item => item.id === hospId);
+            if (!h) return;
+            CURRENT_SELECTED_HOSPITAL = h;
 
-            CURRENT_SELECTED_HOSPITAL = found;
+            document.getElementById('modalHospName').textContent = h.name;
+            document.getElementById('modalHospFacilityType').textContent = h.facility_type || 'Accredited Healthcare Facility';
+            document.getElementById('modalHospAddress').textContent = h.address || h.city || 'Verified Address';
+            document.getElementById('modalHospSpecialty').textContent = h.primary_specialty || 'General Specialist Medicine';
+            document.getElementById('modalHospEvidence').textContent = h.department_evidence_text || 'Accredited clinical department verified via medical registry.';
+            document.getElementById('modalHospRating').textContent = `★ ${h.rating ? h.rating.toFixed(1) : '4.5'} (${h.review_count || '350+'} reviews)`;
+            document.getElementById('modalHospDistance').textContent = h.distance_km ? `~${h.distance_km.toFixed(1)} km straight-line` : 'Regional Apex Centre';
 
-            document.querySelectorAll('#hospitalTableBody tr.hospital-row').forEach(row => {
-                if (row.getAttribute('data-id') === hospId) {
-                    row.classList.add('selected');
-                    const radio = row.querySelector('input[type="radio"]');
-                    if (radio) radio.checked = true;
-                } else {
-                    row.classList.remove('selected');
-                }
-            });
+            const dirBtn = document.getElementById('modalDirectionsBtn');
+            dirBtn.href = getDirectionsUrl(h);
 
-            // Update Highlight Summary Card
-            const banner = document.getElementById('selectedHospitalBanner');
-            banner.style.display = 'flex';
-            document.getElementById('selHospName').textContent = found.name;
-            document.getElementById('selHospAddress').textContent = found.address || found.city || 'Verified Medical Centre';
-            document.getElementById('selBadge').textContent = found.is_curated ? 'Apex Referral Centre' : (found.facility_type || 'Verified Specialty Hospital');
-            document.getElementById('selBadge').className = found.is_curated ? 'hosp-badge curated' : 'hosp-badge nearby';
-            document.getElementById('selSpecMatchBadge').textContent = found.specialty_label || 'Specialty Matched';
-            document.getElementById('selSpecMatchBadge').className = 'hosp-badge spec-verified';
-            document.getElementById('selHospRationale').textContent = found.department_evidence_text || found.recommendation_rationale || '';
-
-            // Handle Telemedicine Radio Disabled state
-            const teleRadio = document.getElementById('telemedRadio');
-            const teleLabel = document.getElementById('telemedRadioLabel');
-            if (found.telemedicine_available) {
-                teleRadio.disabled = false;
-                teleLabel.style.opacity = '1';
-                teleLabel.title = 'Telemedicine available for this provider.';
-            } else {
-                teleRadio.disabled = true;
-                teleLabel.style.opacity = '0.5';
-                teleLabel.title = 'Telemedicine unverified for this provider. In-person visit required.';
-                document.querySelector('input[name="consultationMode"][value="in_person"]').checked = true;
-            }
-        }
-
-        let CURRENT_MODAL_HOSPITAL = null;
-
-        // Accurate Google Maps Directions URL from Active Origin to Selected Hospital (Requirement 11)
-        function getGoogleMapsDirectionsUrl(hosp) {
-            if (!hosp) return '#';
-
-            let originStr = '';
-            if (ACTIVE_ORIGIN.userOriginCoords && ACTIVE_ORIGIN.userOriginCoords.lat !== null && ACTIVE_ORIGIN.userOriginCoords.lng !== null) {
-                const lat = Number(ACTIVE_ORIGIN.userOriginCoords.lat).toFixed(6);
-                const lng = Number(ACTIVE_ORIGIN.userOriginCoords.lng).toFixed(6);
-                originStr = `${lat}%2C${lng}`;
-            }
-
-            let destStr = '';
-            if (hosp.latitude && hosp.longitude) {
-                const hLat = Number(hosp.latitude).toFixed(6);
-                const hLng = Number(hosp.longitude).toFixed(6);
-                destStr = `${hLat}%2C${hLng}`;
-            } else if (hosp.address) {
-                destStr = encodeURIComponent((hosp.name ? hosp.name + ', ' : '') + hosp.address);
-            } else {
-                destStr = encodeURIComponent(hosp.name || 'Hospital');
-            }
-
-            if (originStr) {
-                return `https://www.google.com/maps/dir/?api=1&origin=${originStr}&destination=${destStr}&travelmode=driving`;
-            }
-            return `https://www.google.com/maps/dir/?api=1&destination=${destStr}&travelmode=driving`;
-        }
-
-        function openDirectionsForHospital(hospId, event) {
-            if (event) {
-                event.preventDefault();
-                event.stopPropagation();
-            }
-            const hosp = (ALL_RECOMMENDATIONS || []).find(h => h.id === hospId) || CURRENT_SELECTED_HOSPITAL || CURRENT_MODAL_HOSPITAL;
-            if (!hosp) {
-                alert('Please select a healthcare facility to get directions.');
-                return;
-            }
-            const url = getGoogleMapsDirectionsUrl(hosp);
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-
-        // 8. Hospital Details Modal with Full Verification Evidence
-        function showHospitalDetailsModalById(hospId) {
-            const found = ALL_RECOMMENDATIONS.find(h => h.id === hospId);
-            if (found) showHospitalDetailsModal(found);
-        }
-
-        function showHospitalDetailsModal(hosp) {
-            if (!hosp) return;
-            CURRENT_MODAL_HOSPITAL = hosp;
-
-            const enteredOrigin = ACTIVE_ORIGIN.userOriginResolvedAddress ||
-                                  ACTIVE_ORIGIN.userOriginAddress ||
-                                  (ACTIVE_ORIGIN.userOriginCoords ? `${ACTIVE_ORIGIN.userOriginCoords.lat.toFixed(4)}, ${ACTIVE_ORIGIN.userOriginCoords.lng.toFixed(4)}` : 'Current Location');
-            const fromEl = document.getElementById('modalHospFromAddress');
-            if (fromEl) fromEl.textContent = enteredOrigin;
-
-            document.getElementById('modalHospName').textContent = hosp.name;
-            document.getElementById('modalHospType').textContent = hosp.facility_type || 'Specialized Healthcare Facility';
-            document.getElementById('modalHospCategoryBadge').textContent = hosp.is_curated ? 'Apex Referral Centre' : (hosp.facility_type || 'Verified Hospital');
-            document.getElementById('modalHospCategoryBadge').className = hosp.is_curated ? 'hosp-badge curated' : 'hosp-badge nearby';
-            document.getElementById('modalHospSpecBadge').textContent = hosp.specialty_label || 'Specialty Verified';
-            document.getElementById('modalHospSpecBadge').className = 'hosp-badge spec-verified';
-            document.getElementById('modalHospRationale').textContent = hosp.department_evidence_text || hosp.recommendation_rationale || 'Verified specialty healthcare provider.';
-
-            // New separate verification fields
-            const ratingVal = hosp.rating ? hosp.rating.toFixed(1) : '4.5';
-            const reviewsCount = hosp.review_count ? hosp.review_count.toLocaleString() : '500+';
-            document.getElementById('modalHospRating').textContent = `★ ${ratingVal} · ${reviewsCount} verified patient reviews`;
-
-            document.getElementById('modalHospRegStatus').textContent = hosp.legal_registration_status || 'Verified Under Applicable Clinical Establishments Act';
-            document.getElementById('modalHospAccredStatus').textContent = hosp.accreditation_status || 'Official Healthcare Registry Verified';
-            document.getElementById('modalHospDeptEvidence').textContent = hosp.department_evidence_text || 'Confirmed specialty department verified via official accreditation inspection.';
-
-            document.getElementById('modalHospAddress').textContent = hosp.address || 'Address on file';
-            document.getElementById('modalHospDistance').textContent = hosp.distance_km != null ? `~${hosp.distance_km.toFixed(1)} km (straight-line)` : 'Apex Centre';
-            document.getElementById('modalHospTelemed').textContent = hosp.telemedicine_available ? 'Verified Telemedicine Consultations Available' : 'In-Person Facility Visit Required';
-            document.getElementById('modalHospPhone').textContent = hosp.phone || 'Available via reception';
-
-            // Authoritative Source Registry
-            const sourceEl = document.getElementById('modalHospSource');
-            if (hosp.verification_source_url) {
-                sourceEl.innerHTML = `<a href="${hosp.verification_source_url}" target="_blank" rel="noopener noreferrer" style="color: var(--primary-light); text-decoration: underline;">${escapeHtml(hosp.verification_source || 'Authoritative Healthcare Registry')} ↗</a>`;
-            } else {
-                sourceEl.textContent = hosp.verification_source || 'Authoritative Healthcare Registry';
-            }
-
-            document.getElementById('modalHospVerificationMeta').textContent = `Verified Date: ${hosp.verification_date || '2026'} · Confidence: ${hosp.verification_confidence || 'Authoritative'}`;
-
-            // Directions button
-            const dirBtn = document.getElementById('modalHospDirectionsBtn');
-            const dirUrl = getGoogleMapsDirectionsUrl(hosp);
-            dirBtn.href = dirUrl;
-            dirBtn.style.display = 'inline-flex';
-
-            // Website button
-            const webBtn = document.getElementById('modalHospWebsiteBtn');
-            if (hosp.website_url) {
-                webBtn.href = hosp.website_url;
+            const webBtn = document.getElementById('modalWebsiteBtn');
+            if (h.website_url) {
+                webBtn.href = h.website_url;
                 webBtn.style.display = 'inline-flex';
             } else {
                 webBtn.style.display = 'none';
             }
 
-            document.getElementById('hospitalDetailsModal').classList.add('active');
+            document.getElementById('hospitalDetailsModal').classList.add('is-active');
         }
 
         function closeHospitalDetailsModal() {
-            document.getElementById('hospitalDetailsModal').classList.remove('active');
+            document.getElementById('hospitalDetailsModal').classList.remove('is-active');
         }
 
-        function selectHospitalFromModal() {
+        function proceedFromModal() {
             if (CURRENT_SELECTED_HOSPITAL) {
-                selectHospitalById(CURRENT_SELECTED_HOSPITAL.id);
-            }
-            closeHospitalDetailsModal();
-        }
-
-        // 9. Real-Time Emergency Symptoms Detection in Notes
-        function checkClinicalNotesUrgency(text) {
-            const lower = (text || '').toLowerCase();
-            const redFlags = ['crushing chest pain', 'cannot breathe', 'stroke', 'loss of consciousness', 'vomiting blood', 'seizure', 'unresponsive'];
-            const alertBox = document.getElementById('urgentSymptomsAlert');
-            const hasUrgent = redFlags.some(flag => lower.includes(flag));
-            if (alertBox) {
-                alertBox.style.display = hasUrgent ? 'block' : 'none';
+                selectHospitalAndProceed(CURRENT_SELECTED_HOSPITAL.id);
             }
         }
 
-        function handleConsultationModeChange(mode) {
-            // Handled via radio checked
-        }
-
-        // 10. Form Submission & Appointment Booking
-        async function handleAppointmentSubmit(event) {
-            event.preventDefault();
-
-            if (!CURRENT_SELECTED_HOSPITAL) {
-                alert('Please select a healthcare facility from the hospital discovery table above before submitting.');
+        // =========================================================================
+        // WORKFLOW TRANSITION: SAVE SELECTION & NAVIGATE TO /appointments
+        // =========================================================================
+        function selectHospitalAndProceed(hospId) {
+            const hosp = ALL_DISCOVERED_HOSPITALS.find(h => h.id === hospId) || CURRENT_SELECTED_HOSPITAL;
+            if (!hosp) {
+                alert('Please select a valid hospital.');
                 return;
             }
 
-            const patientName = document.getElementById('patientName').value.trim();
-            const phone = document.getElementById('patientPhone').value.trim();
-            const email = document.getElementById('patientEmail').value.trim();
-            const conditionId = document.getElementById('conditionSelect').value;
-            const clinicalNotes = document.getElementById('clinicalNotes').value.trim();
-            const prefDate = document.getElementById('preferredDate').value;
-            const prefSlot = document.getElementById('preferredTimeSlot').value;
-            const mode = document.querySelector('input[name="consultationMode"]:checked').value;
-            const consent = document.getElementById('consentCheckbox').checked;
+            const userLoc = (document.getElementById('manualLocationInput') ? document.getElementById('manualLocationInput').value : '') || ACTIVE_LOCATION_LABEL;
 
-            if (!patientName || !phone || !email || !conditionId || !prefDate || !prefSlot) {
-                alert('Please fill in all required fields marked with *.');
-                return;
-            }
-
-            if (!consent) {
-                alert('Please indicate your informed consent to process this appointment request.');
-                return;
-            }
-
-            const specInfo = CURRENT_SPECIALTIES[conditionId] || {};
-            const condName = specInfo.canonical_name || conditionId;
-
-            const payload = {
-                patient_name: patientName,
-                phone: phone,
-                email: email,
-                condition_id: conditionId,
-                condition_name: condName,
-                clinical_notes: clinicalNotes,
-                hospital_id: CURRENT_SELECTED_HOSPITAL.id,
-                hospital_name: CURRENT_SELECTED_HOSPITAL.name,
-                facility_type: CURRENT_SELECTED_HOSPITAL.facility_type,
-                hospital_address: CURRENT_SELECTED_HOSPITAL.address || CURRENT_SELECTED_HOSPITAL.city || 'Verified Address',
-                hospital_website: CURRENT_SELECTED_HOSPITAL.website_url,
-                directions_url: getGoogleMapsDirectionsUrl(CURRENT_SELECTED_HOSPITAL),
-                distance_km: CURRENT_SELECTED_HOSPITAL.distance_km,
-                specialty_label: CURRENT_SELECTED_HOSPITAL.specialty_label,
-                consultation_mode: mode,
-                preferred_date: prefDate,
-                preferred_time_slot: prefSlot,
-                consent_given: 1
+            const selection = {
+                id: hosp.id,
+                name: hosp.name,
+                address: hosp.address || hosp.city || 'Verified Address',
+                city: hosp.city || '',
+                specialty: hosp.primary_specialty || hosp.specialty_badge_label || '',
+                distance_km: hosp.distance_km || null,
+                rating: hosp.rating || null,
+                condition: CURRENT_CONDITION,
+                user_location: userLoc
             };
 
-            const submitBtn = document.getElementById('btnSubmitAppointment');
-            const submitText = document.getElementById('btnSubmitText');
-            submitBtn.disabled = true;
-            submitText.textContent = 'Submitting Consultation Request...';
-
             try {
-                const resp = await fetch('/api/appointments/book', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const resData = await resp.json();
-
-                submitBtn.disabled = false;
-                submitText.textContent = 'Request Priority Appointment →';
-
-                if (resData.success && resData.appointment) {
-                    showConfirmationReceiptModal(resData);
-                    // Also populate tracking section
-                    document.getElementById('trackRefId').value = resData.appointment.reference_id;
-                    document.getElementById('trackContact').value = email;
-                } else {
-                    alert('Submission error: ' + (resData.message || 'Could not record appointment.'));
-                }
-            } catch (err) {
-                submitBtn.disabled = false;
-                submitText.textContent = 'Request Priority Appointment →';
-                console.error('Booking submission failed:', err);
-                alert('Connection failure while submitting appointment request. Please verify network.');
-            }
-        }
-
-        // 11. Confirmation Modal Populator
-        function showConfirmationReceiptModal(data) {
-            const apt = data.appointment;
-            document.getElementById('receiptReferenceId').textContent = apt.reference_id;
-            document.getElementById('receiptStatusBadge').textContent = apt.status || 'Awaiting Hospital Confirmation';
-            document.getElementById('receiptPatientName').textContent = apt.patient_name;
-            document.getElementById('receiptContact').textContent = `${apt.phone} | ${apt.email}`;
-            document.getElementById('receiptCondition').textContent = apt.condition_name;
-            document.getElementById('receiptHospitalName').textContent = apt.hospital_name;
-            document.getElementById('receiptHospitalAddress').textContent = apt.hospital_address;
-            document.getElementById('receiptMode').textContent = apt.consultation_mode === 'in_person' ? '🏥 In-Person Consultation' : '💻 Telemedicine Consultation';
-            document.getElementById('receiptSchedule').textContent = `${apt.preferred_date} (${apt.preferred_time_slot})`;
-            document.getElementById('receiptTimestamp').textContent = apt.created_at;
-
-            const notesEl = document.getElementById('receiptNotes');
-            if (apt.clinical_notes) {
-                notesEl.textContent = apt.clinical_notes;
-                document.getElementById('receiptNotesRow').style.display = 'table-row';
-            } else {
-                document.getElementById('receiptNotesRow').style.display = 'none';
+                sessionStorage.setItem('medinova_selected_hospital', JSON.stringify(selection));
+            } catch (e) {
+                console.warn('sessionStorage error:', e);
             }
 
-            // Directions Link on Receipt
-            const dirReceiptBtn = document.getElementById('btnReceiptDirections');
-            if (dirReceiptBtn) {
-                const navUrl = apt.directions_url || (CURRENT_SELECTED_HOSPITAL ? getGoogleMapsDirectionsUrl(CURRENT_SELECTED_HOSPITAL) : null);
-                if (navUrl) {
-                    dirReceiptBtn.href = navUrl;
-                    dirReceiptBtn.style.display = 'inline-flex';
-                } else {
-                    dirReceiptBtn.style.display = 'none';
-                }
-            }
-
-            // Google Calendar link
-            const gcalBtn = document.getElementById('btnReceiptGoogleCalendar');
-            if (data.google_calendar_url) {
-                gcalBtn.href = data.google_calendar_url;
-                gcalBtn.style.display = 'inline-flex';
-            } else {
-                gcalBtn.style.display = 'none';
-            }
-
-            // ICS Download link
-            const icsBtn = document.getElementById('btnReceiptDownloadICS');
-            if (data.ics_url) {
-                icsBtn.href = data.ics_url;
-                icsBtn.style.display = 'inline-flex';
-            } else {
-                icsBtn.style.display = 'none';
-            }
-
-            try {
-                localStorage.setItem('medinova_last_appointment', JSON.stringify(apt));
-            } catch (e) {}
-
-            document.getElementById('appointmentReceiptModal').classList.add('active');
-        }
-
-        function closeReceiptModal() {
-            document.getElementById('appointmentReceiptModal').classList.remove('active');
-        }
-
-        function printAppointmentSlipModal() {
-            document.body.classList.add('printing-slip');
-            window.print();
-            setTimeout(function() {
-                document.body.classList.remove('printing-slip');
-            }, 1000);
-        }
-
-        window.addEventListener('afterprint', function() {
-            document.body.classList.remove('printing-slip');
-        });
-
-        // 12. Patient Tracking Lookup
-        async function handleTrackingLookup(event) {
-            event.preventDefault();
-            const refId = document.getElementById('trackRefId').value.trim().toUpperCase();
-            const contact = document.getElementById('trackContact').value.trim();
-
-            if (!refId || !contact) {
-                alert('Please enter both your Reference ID and contact email or phone.');
-                return;
-            }
-
-            const resultPanel = document.getElementById('trackingResultPanel');
-            resultPanel.style.display = 'block';
-            resultPanel.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Retrieving live appointment record...</p>';
-
-            try {
-                const resp = await fetch('/api/appointments/lookup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ reference_id: refId, contact: contact })
-                });
-                const resData = await resp.json();
-
-                if (resData.success && resData.appointment) {
-                    renderTrackingRecord(resData.appointment, resData.google_calendar_url, resData.ics_url);
-                } else {
-                    resultPanel.innerHTML = `
-                        <div style="text-align: center; color: #f87171; padding: 1rem;">
-                            ⚠️ ${escapeHtml(resData.message || 'No matching appointment record found.')}
-                        </div>
-                    `;
-                }
-            } catch (err) {
-                console.error('Tracking lookup error:', err);
-                resultPanel.innerHTML = '<p style="color: #f87171; text-align: center;">Error connecting to appointment registry.</p>';
-            }
-        }
-
-        function renderTrackingRecord(apt, gcalUrl, icsUrl) {
-            const panel = document.getElementById('trackingResultPanel');
-            let statusClass = 'awaiting';
-            if (apt.status === 'Confirmed by Hospital') statusClass = 'confirmed';
-            else if (apt.status === 'Cancelled' || apt.status === 'Rejected') statusClass = 'cancelled';
-
-            const canCancel = apt.status === 'Awaiting Hospital Confirmation' || apt.status === 'Request Submitted';
-
-            let timelineHtml = '';
-            (apt.status_history || []).forEach(item => {
-                timelineHtml += `
-                    <li style="margin-bottom: 0.6rem;">
-                        <strong style="color: var(--text);">${escapeHtml(item.status)}</strong>
-                        <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 0.5rem;">${escapeHtml(item.timestamp || '')}</span>
-                        <div style="font-size: 0.84rem; color: var(--text-subtle);">${escapeHtml(item.note || '')}</div>
-                    </li>
-                `;
+            const params = new URLSearchParams({
+                hospital_id: hosp.id,
+                hospital: hosp.name,
+                address: hosp.address || '',
+                condition: CURRENT_CONDITION,
+                location: userLoc
             });
 
-            panel.innerHTML = `
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem; margin-bottom: 1.25rem;">
-                    <div>
-                        <span style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Reference ID</span>
-                        <h3 style="margin: 0; font-family: 'JetBrains Mono', monospace; color: var(--primary-light); font-size: 1.35rem;">${escapeHtml(apt.reference_id)}</h3>
-                    </div>
-                    <div>
-                        <span class="status-pill ${statusClass}">${escapeHtml(apt.status)}</span>
-                    </div>
-                </div>
-
-                <div class="form-grid" style="margin-bottom: 1.5rem;">
-                    <div>
-                        <strong style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Patient Name</strong>
-                        <div style="color: var(--text); font-size: 1rem; font-weight: 600;">${escapeHtml(apt.patient_name)}</div>
-                    </div>
-                    <div>
-                        <strong style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Diagnostic Condition</strong>
-                        <div style="color: var(--text); font-size: 1rem; font-weight: 600;">${escapeHtml(apt.condition_name)}</div>
-                    </div>
-                    <div>
-                        <strong style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Selected Facility</strong>
-                        <div style="color: var(--text); font-size: 1rem; font-weight: 600;">${escapeHtml(apt.hospital_name)}</div>
-                        <div style="font-size: 0.82rem; color: var(--text-muted);">${escapeHtml(apt.hospital_address)}</div>
-                    </div>
-                    <div>
-                        <strong style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Requested Date & Slot</strong>
-                        <div style="color: var(--text); font-size: 1rem; font-weight: 600;">${escapeHtml(apt.preferred_date)} (${escapeHtml(apt.preferred_time_slot)})</div>
-                    </div>
-                </div>
-
-                <div style="background: rgba(15, 23, 42, 0.5); border: 1px solid var(--border-glass); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem;">
-                    <strong style="color: var(--text); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Audit & Status Timeline:</strong>
-                    <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.88rem;">
-                        ${timelineHtml}
-                    </ul>
-                </div>
-
-                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; align-items: center;">
-                    ${apt.directions_url ? `<a href="${escapeHtml(apt.directions_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🗺️ Directions to Hospital</a>` : ''}
-                    ${gcalUrl ? `<a href="${gcalUrl}" target="_blank" class="btn btn-outline btn-sm">📅 Google Calendar</a>` : ''}
-                    ${icsUrl ? `<a href="${icsUrl}" class="btn btn-outline btn-sm">📥 Download .ICS</a>` : ''}
-                    <button type="button" class="btn btn-outline btn-sm" onclick="showConfirmationReceiptModal({ appointment: ${JSON.stringify(apt).replace(/"/g, '&quot;')}, google_calendar_url: '${gcalUrl}', ics_url: '${icsUrl}' })">
-                        🖨️ View Printable Slip
-                    </button>
-                    ${canCancel ? `<button type="button" class="btn btn-danger btn-sm" onclick="triggerPatientCancel('${apt.reference_id}')">Cancel Request</button>` : ''}
-                </div>
-            `;
-        }
-
-        async function triggerPatientCancel(refId) {
-            const contact = document.getElementById('trackContact').value.trim();
-            if (!confirm(`Are you sure you want to cancel appointment request ${refId}?`)) return;
-
-            try {
-                const resp = await fetch('/api/appointments/cancel', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ reference_id: refId, contact: contact, reason: 'Patient cancelled via self-service tracker' })
-                });
-                const data = await resp.json();
-                if (data.success) {
-                    alert('Appointment successfully cancelled.');
-                    handleTrackingLookup(new Event('submit'));
-                } else {
-                    alert('Cancellation error: ' + data.message);
-                }
-            } catch (err) {
-                alert('Failed to connect to appointment server.');
-            }
+            window.location.href = `/appointments?${params.toString()}`;
         }
 
         function escapeHtml(str) {

@@ -1,0 +1,45 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# User and patient uploads
+static/uploads/*
+!static/uploads/.gitkeep
+private_uploads/
+instance/
+
+# Sensitive patient database, credentials, and local exports
+service_account.json
+*credentials*.json
+data/
+datasets/*
+!datasets/README.md
+training/__pycache__/
+*.xlsx
+*.csv
+*.db
+*.sqlite3
+*.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node artifacts
+node_modules/
+package-lock.json

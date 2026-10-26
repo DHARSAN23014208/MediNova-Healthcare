@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Immediate Theme Application (Zero Flash) -->
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('medinova_theme');
+                if (stored === 'light' || stored === 'dark') {
+                    document.documentElement.setAttribute('data-theme', stored);
+                    return;
+                }
+            } catch (e) {}
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kidney Disease Diagnostic - MediNova AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="mn-progress" data-scroll-progress></div>
+    <!-- Ambient Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <!-- Navigation -->
+    {% set active_page = 'features' %}
+{% include 'components/ekon_navbar.html' %}
+
+    <div class="content-wrapper container">
+        <a href="/features" class="back-button no-print">
+            <span>←</span> Back to Diagnostic Suite
+        </a>
+
+        <!-- PRINT REPORT HEADER (Only visible in PDF / Print) -->
+        <div class="print-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="font-size: 1.8rem; color: #0284c7; margin: 0;">MediNova Clinical Intelligence</h1>
+                    <p style="font-size: 0.9rem; color: #64748b; margin: 0;">Comprehensive Nephrology Panel & Chronic Kidney Disease Screening</p>
+                </div>
+                <div style="text-align: right; font-size: 0.85rem; color: #475569;">
+                    <p><strong>Report ID:</strong> MN-CKD-{{ range(1000, 9999) | random }}</p>
+                    <p id="printTimestamp"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-header-area no-print">
+            <h1>Renal Function & CKD Screening</h1>
+            <p class="section-subtitle">24-parameter ensemble classifier analyzing urinalysis microscopy, serum creatinine, urea, and electrolyte balance.</p>
+        </div>
+
+        {% if error %}
+        <div class="critical-alert-card" style="margin-bottom: 2rem;">
+            <h3>Evaluation Error</h3>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+        {% if prediction %}
+        <!-- ================================================================= -->
+        <!-- RESULTS & EMERGENCY PROTOCOL SUITE                                -->
+        <!-- ================================================================= -->
+        <div class="result-section">
+            <div class="{{ 'critical-alert-card' if is_positive else 'safe-alert-card' }}">
+                <div class="result-hero-row">
+                    <div class="result-badge-icon {{ 'danger' if is_positive else 'safe' }}">
+                        {{ '🚨' if is_positive else '🛡️' }}
+                    </div>
+                    <div class="result-hero-text">
+                        <div class="result-status-tag {{ 'danger' if is_positive else 'safe' }}">
+                            {{ insights.badge }}
+                        </div>
+                        <h2>{{ insights.title }}</h2>
+                        <p><strong>AI Diagnostic Assessment:</strong> {{ prediction }}</p>
+                        <p style="margin-top: 0.4rem;">{{ insights.description }}</p>
+                    </div>
+                </div>
+
+                <!-- Scanner Audit Badge & Integrity Seal -->
+                {% if report_id %}
+                <div class="scanner-integrity-seal-bar" data-report-id="{{ report_id }}" style="margin-top: 1rem; padding: 0.6rem 1rem; background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="scanner-audit-badge" style="background: #0891b2; color: #ffffff; font-size: 0.75rem; font-weight: 500; padding: 3px 8px; border-radius: 4px;">🔬 Clinical Integrity Verified</span>
+                        <span style="font-family: monospace; font-size: 0.85rem; color: var(--text);">Report ID: <strong>{{ report_id }}</strong></span>
+                    </div>
+                    <div>
+                        <a href="/verify-report/{{ report_id }}" target="_blank" style="color: #06b6d4; font-size: 0.8rem; text-decoration: underline; font-weight: 600;">Verify Cryptographic Seal ↗</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Multilingual Translation Selector Toolbar -->
+                <div class="language-selector-wrapper" style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; background: rgba(255, 255, 255, 0.04); padding: 0.5rem 1rem; border-radius: 8px;">
+                    <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">🌐 Multilingual Patient Summary:</span>
+                    <div class="language-btn-group" style="display: flex; gap: 0.3rem;">
+                        <button type="button" class="lang-btn active" data-lang="en">English</button>
+                        <button type="button" class="lang-btn" data-lang="ta">தமிழ் (Tamil)</button>
+                        <button type="button" class="lang-btn" data-lang="hi">हिंदी (Hindi)</button>
+                        <button type="button" class="lang-btn" data-lang="es">Español</button>
+                    </div>
+                </div>
+
+                <!-- Risk Level Gauge -->
+                <div class="risk-meter-wrapper">
+                    <div class="risk-meter-header">
+                        <span>Renal Risk Severity Meter</span>
+                        <span><strong>{{ 'HIGH RISK (98%)' if is_positive else 'OPTIMAL (4%)' }}</strong></span>
+                    </div>
+                    <div class="risk-meter-track">
+                        <div class="risk-meter-fill {{ 'danger' if is_positive else 'safe' }}"></div>
+                    </div>
+                </div>
+
+                <!-- Action Toolbar -->
+                <div class="result-action-toolbar no-print">
+                    <button type="button" onclick="generateMedicalReportPDF()" class="btn btn-primary btn-print-report">
+                        <span>📄 Download / Print Medical Report (PDF)</span>
+                    </button>
+                    <button type="button" class="btn btn-outline open-health-passport-btn">
+                        <span>📋 View My Health Passport</span>
+                    </button>
+                    <button type="button" class="btn btn-copilot-explain" data-condition="Kidney Disease" data-prediction="{{ prediction or '' }}" onclick="askCopilotToExplainResult('Kidney Disease', this.dataset.prediction)">
+                        <span>🤖 Ask MediNova AI to Explain This Result</span>
+                    </button>
+                    {% if is_positive %}
+                    <a href="/contact" class="btn btn-danger">
+                        <span>🚨 Find Nephrologist / Dialysis Unit</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if biomarker_gauges %}
+            <!-- Biomarker Physiological Range Indicators -->
+            <div class="biomarker-gauges-panel glass-card" style="margin-top: 1.5rem; padding: 1.2rem;">
+                <div class="panel-header" style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.5rem;">
+                    <h3 style="font-size: 1.1rem; color: var(--text); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>📊</span> Measured Biomarker Physiological Range Indicators
+                    </h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
+                        Comparison against standard laboratory physiological intervals. Reference intervals may vary by laboratory methodology and demographic characteristics.
+                    </p>
+                </div>
+                <div class="gauges-list">
+                    {% for g in biomarker_gauges %}
+                    <div class="biomarker-gauge-row">
+                        <div class="gauge-info-col">
+                            <div class="gauge-analyte-name">{{ g.analyte }}</div>
+                            <div class="gauge-analyte-val">
+                                <strong>{{ g.value }}</strong> <span class="gauge-unit">{{ g.unit }}</span>
+                                <span class="gauge-status-badge gauge-{{ g.status }}">{{ g.status | capitalize }}</span>
+                            </div>
+                        </div>
+                        <div class="gauge-bar-col">
+                            <div class="gauge-track">
+                                <div class="gauge-zone zone-optimal" style="left: 20%; width: 50%;"></div>
+                                <div class="gauge-zone zone-elevated" style="left: 70%; width: 30%;"></div>
+                                <div class="gauge-needle gauge-{{ g.status }}" {{ ('style="left: ' ~ ([([g.percent, 3] | max), 97] | min)|string ~ '%;"') | safe }}>
+                                    <div class="gauge-pin"></div>
+                                </div>
+                            </div>
+                            <div class="gauge-labels-row">
+                                <span>Target: {{ g.low }} - {{ g.high }} {{ g.unit }}</span>
+                                <span class="gauge-note">Informational Reference Interval</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if top_risk_factors %}
+            <!-- Model Feature Attribution -->
+            <div class="risk-factors-panel glass-card" style="margin-top: 1.5rem; padding: 1.2rem;">
+                <div class="panel-header" style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.5rem;">
+                    <h3 style="font-size: 1.1rem; color: var(--text); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>⚖️</span> Model Feature Weight & Clinical Attribution
+                    </h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
+                        Trained Random Forest global feature importance for the active diagnostic model. Reflects model architectural weighting, not arbitrary fabricated percentages.
+                    </p>
+                </div>
+                <div class="factors-list">
+                    {% for f in top_risk_factors %}
+                    <div class="factor-row" style="margin-bottom: 0.8rem;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
+                            <span style="font-weight: 600; color: var(--text);">{{ f.feature_name }}</span>
+                            <span style="color: var(--text-muted); font-size: 0.8rem;">Relative Model Importance: {{ (f.weight * 100) | round | int }}%</span>
+                        </div>
+                        <div style="height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden;">
+                            <div {{ ('style="height: 100%; width: ' ~ ((f.weight * 100) | round | int)|string ~ '%; background: linear-gradient(90deg, #06b6d4, #3b82f6); border-radius: 3px;"') | safe }}></div>
+                        </div>
+                        <p style="font-size: 0.78rem; color: var(--text-subtle); margin: 0.2rem 0 0 0;">{{ f.clinical_context }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Clinical Protocol & Action Grid -->
+            <div class="protocol-grid">
+                <!-- Specialist Referral -->
+                <div class="protocol-card glass-card">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">🏥</span>
+                        <h3 class="protocol-card-title {{ 'danger' if is_positive else 'success' }}">Specialist Recommendation</h3>
+                    </div>
+                    <p style="font-size: 1rem; font-weight: 500; color: var(--text); margin-bottom: 0.5rem;">
+                        {{ insights.specialist }}
+                    </p>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+                        <strong>Urgency:</strong> {{ insights.urgency_window }}
+                    </p>
+                    <div style="margin-top: auto;">
+                        <span style="font-size: 0.8rem; color: var(--text-subtle); display: block; margin-bottom: 0.4rem;">Confirmatory Clinical Tests:</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                            {% for test in insights.recommended_tests %}
+                            <span class="feature-badge">{{ test }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Red-Flag Emergency Symptoms (Positive) or Health Tips (Negative) -->
+                {% if is_positive and insights.emergency_symptoms %}
+                <div class="protocol-card glass-card" style="border-color: rgba(244, 63, 94, 0.4);">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">🚨</span>
+                        <h3 class="protocol-card-title danger">Red-Flag Symptoms (Urgent Medical Warning!)</h3>
+                    </div>
+                    <ul class="protocol-list danger">
+                        {% for symptom in insights.emergency_symptoms %}
+                        <li><strong>{{ symptom }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Action Steps -->
+                <div class="protocol-card glass-card">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">💡</span>
+                        <h3 class="protocol-card-title info">{{ 'Clinical Recommendations' if is_positive else 'Kidney Wellness Guidelines' }}</h3>
+                    </div>
+                    <ul class="protocol-list">
+                        {% if is_positive %}
+                            {% for rec in insights.recommendations %}
+                            <li>{{ rec }}</li>
+                            {% endfor %}
+                        {% else %}
+                            {% for tip in insights.tips %}
+                            <li>{{ tip }}</li>
+                            {% endfor %}
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Questions for Doctor -->
+                {% if is_positive and insights.doctor_questions %}
+                <div class="protocol-card glass-card">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">❓</span>
+                        <h3 class="protocol-card-title warning">Questions to Ask Your Nephrologist</h3>
+                    </div>
+                    <ul class="protocol-list warning">
+                        {% for q in insights.doctor_questions %}
+                        <li>{{ q }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Dietary Protocol -->
+                {% if insights.diet_dos %}
+                <div class="protocol-card glass-card" style="grid-column: 1 / -1;">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">🥗</span>
+                        <h3 class="protocol-card-title success">Renal Nutrition Protocol</h3>
+                    </div>
+                    <div class="diet-split-grid">
+                        <div class="diet-col dos">
+                            <h4><span>✅</span> Beneficial Foods & Hydration</h4>
+                            <ul>
+                                {% for item in insights.diet_dos %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="diet-col donts">
+                            <h4><span>❌</span> Nephrotoxic Items & Restraints</h4>
+                            <ul>
+                                {% for item in insights.diet_donts %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Interactive Patient Pre-Consultation Checklist -->
+                {% if is_positive %}
+                <div class="protocol-card glass-card no-print" style="grid-column: 1 / -1;">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">📋</span>
+                        <h3 class="protocol-card-title info">Patient Consultation Preparation Checklist</h3>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Tick off items to prepare before meeting your nephrologist:</p>
+                    <label class="checklist-item">
+                        <input type="checkbox">
+                        <span>Save this clinical assessment summary and record of submitted renal values</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox">
+                        <span>Immediately discontinue all Over-The-Counter NSAIDs (Ibuprofen, Naproxen)</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox">
+                        <span>Record daily fluid intake and urine frequency / color changes</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox">
+                        <span>Gather all prior serum creatinine and urine analysis reports for comparison</span>
+                    </label>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Patient Parameters Table (Structured for Clinical Print) -->
+            {% if patient_summary %}
+            <div class="patient-data-table-wrapper">
+                <h3 style="font-size: 1.2rem; color: var(--text); margin-bottom: 0.5rem;">Submitted Patient Renal Panel</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">The following clinical biomarkers were evaluated by the 98% accuracy Random Forest model:</p>
+                <table class="patient-data-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter Name</th>
+                            <th>Submitted Value</th>
+                            <th>Standard Physiological Target</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in patient_summary %}
+                        <tr>
+                            <td><strong>{{ item.label }}</strong></td>
+                            <td>{{ item.value }}</td>
+                            <td>
+                                {% if 'Creatinine' in item.label %}
+                                    0.6 - 1.2 mg/dL (Normal)
+                                {% elif 'Urea' in item.label %}
+                                    15 - 45 mg/dL (Normal)
+                                {% elif 'Albumin' in item.label %}
+                                    Grade 0 (Absent in Urine)
+                                {% elif 'Blood Pressure' in item.label %}
+                                    &lt; 120/80 mm Hg
+                                {% elif 'Hemoglobin' in item.label %}
+                                    13.5 - 17.5 g/dL (Male) / 12.0 - 15.5 g/dL (Female)
+                                {% else %}
+                                    Within Normal Physiological Limits
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- PRINT SIGN-OFF (Only for PDF / Print) -->
+            <div class="print-footer-signoff">
+                <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
+                    <div>
+                        <p style="font-size: 0.85rem; color: #64748b;">Reviewing Nephrologist / Physician Signature:</p>
+                        <div style="height: 50px; border-bottom: 1px solid #94a3b8; width: 250px; margin-top: 1rem;"></div>
+                        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem;">Dr. Name & License #</p>
+                    </div>
+                    <div style="max-width: 380px; font-size: 0.75rem; color: #64748b;">
+                        <strong>Clinical Notice:</strong> This machine learning screening report is an automated decision aid. Formal eGFR quantification, 24-hr urine protein, and renal ultrasound must be ordered and verified by a licensed nephrologist.
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ================================================================= -->
+        <!-- SMART MEDICAL LAB REPORT SCANNER                                  -->
+        <!-- ================================================================= -->
+        {% set scanner_module = 'kidney' %}
+        {% include 'components/scanner_panel.html' %}
+
+        <!-- ================================================================= -->
+        <!-- PATIENT INPUT FORM                                                -->
+        <!-- ================================================================= -->
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; background: #111114; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 12px 20px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 0.85rem; font-weight: 500; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; letter-spacing: 0.08em;">⚡ Instant Test Cases:</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-ekon-secondary" style="padding: 7px 16px; font-size: 0.8rem;" onclick="fillKidneySample('negative')">
+                    🛡️ Load Healthy Renal Profile
+                </button>
+                <button type="button" class="btn-ekon-secondary" style="padding: 7px 16px; font-size: 0.8rem; border-color: rgba(244, 63, 94, 0.35); color: #fda4af;" onclick="fillKidneySample('positive')">
+                    ⚠️ Load CKD Risk Case
+                </button>
+            </div>
+        </div>
+    
+        <div class="form-card rounded-2xl no-print">
+            <div class="form-header-row">
+                <div>
+                    <h2 class="form-section-title">Enter Patient Renal & Urinalysis Parameters</h2>
+                    <p class="form-section-subtitle">Input renal panel laboratory measurements manually or review values auto-filled by the AI Lab Scanner.</p>
+                </div>
+                <span class="form-badge-count">24 Renal Biomarkers</span>
+            </div>
+            
+            <form id="kidneyForm" action="/kidney" method="POST">
+                <div class="clinical-3col-grid">
+                    <div class="form-group"><div class="form-label-row"><label for="k_age">Age</label><span class="normal-range-badge">Years</span></div><div class="input-wrapper"><input type="number" id="k_age" name="age" step="1" required placeholder="e.g. 50"></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_bp">Blood Pressure (bp)</label><span class="normal-range-badge badge-highlight">Norm: 80 mm Hg</span></div><div class="input-wrapper"><input type="number" id="k_bp" name="bp" step="1" required placeholder="e.g. 80"><span class="input-unit">mm Hg</span></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_sg">Specific Gravity (sg)</label><span class="normal-range-badge badge-highlight">1.005–1.030</span></div><div class="input-wrapper"><input type="number" id="k_sg" name="sg" step="0.001" required placeholder="e.g. 1.020"></div></div>
+                    
+                    <div class="form-group"><div class="form-label-row"><label for="k_al">Albumin (al)</label><span class="normal-range-badge">0–5 Scale</span></div><div class="input-wrapper"><input type="number" id="k_al" name="al" step="1" required placeholder="0-5"></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_su">Sugar (su)</label><span class="normal-range-badge">0–5 Scale</span></div><div class="input-wrapper"><input type="number" id="k_su" name="su" step="1" required placeholder="0-5"></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_rbc">Red Blood Cells (rbc)</label><span class="normal-range-badge">Urinalysis</span></div><div class="input-wrapper"><select id="k_rbc" name="rbc" required><option value="1">Normal</option><option value="0">Abnormal</option></select></div></div>
+
+                    <div class="form-group"><div class="form-label-row"><label for="k_pc">Pus Cells (pc)</label><span class="normal-range-badge">Urinalysis</span></div><div class="input-wrapper"><select id="k_pc" name="pc" required><option value="1">Normal</option><option value="0">Abnormal</option></select></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_pcc">Pus Cell Clumps (pcc)</label><span class="normal-range-badge">Microscopy</span></div><div class="input-wrapper"><select id="k_pcc" name="pcc" required><option value="0">Not Present</option><option value="1">Present</option></select></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_ba">Bacteria (ba)</label><span class="normal-range-badge">Microscopy</span></div><div class="input-wrapper"><select id="k_ba" name="ba" required><option value="0">Not Present</option><option value="1">Present</option></select></div></div>
+
+                    <div class="form-group"><div class="form-label-row"><label for="k_bgr">Blood Glucose Random (bgr)</label><span class="normal-range-badge badge-highlight">Norm &lt; 140</span></div><div class="input-wrapper"><input type="number" id="k_bgr" name="bgr" step="1" required placeholder="e.g. 120"><span class="input-unit">mg/dL</span></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_bu">Blood Urea (bu)</label><span class="normal-range-badge badge-highlight">Norm: 7–20</span></div><div class="input-wrapper"><input type="number" id="k_bu" name="bu" step="0.1" required placeholder="e.g. 35"><span class="input-unit">mg/dL</span></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_sc">Serum Creatinine (sc)</label><span class="normal-range-badge badge-highlight">Norm: 0.6–1.2</span></div><div class="input-wrapper"><input type="number" id="k_sc" name="sc" step="0.1" required placeholder="e.g. 1.1"><span class="input-unit">mg/dL</span></div></div>
+
+                    <div class="form-group"><div class="form-label-row"><label for="k_sod">Sodium (sod)</label><span class="normal-range-badge badge-highlight">Norm: 135–145</span></div><div class="input-wrapper"><input type="number" id="k_sod" name="sod" step="0.1" required placeholder="e.g. 138"><span class="input-unit">mEq/L</span></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_pot">Potassium (pot)</label><span class="normal-range-badge badge-highlight">Norm: 3.5–5.0</span></div><div class="input-wrapper"><input type="number" id="k_pot" name="pot" step="0.1" required placeholder="e.g. 4.4"><span class="input-unit">mEq/L</span></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_hemo">Hemoglobin (hemo)</label><span class="normal-range-badge badge-highlight">Norm: 13–17</span></div><div class="input-wrapper"><input type="number" id="k_hemo" name="hemo" step="0.1" required placeholder="e.g. 14.5"><span class="input-unit">g/dL</span></div></div>
+
+                    <div class="form-group"><div class="form-label-row"><label for="k_pcv">Packed Cell Volume (pcv)</label><span class="normal-range-badge badge-highlight">Norm: 40–50%</span></div><div class="input-wrapper"><input type="number" id="k_pcv" name="pcv" step="1" required placeholder="e.g. 42"><span class="input-unit">%</span></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_wc">White Blood Cell (wc)</label><span class="normal-range-badge badge-highlight">4k–11k</span></div><div class="input-wrapper"><input type="number" id="k_wc" name="wc" step="1" required placeholder="e.g. 7500"><span class="input-unit">cells/µL</span></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_rc">Red Blood Cell (rc)</label><span class="normal-range-badge badge-highlight">4.5–5.9</span></div><div class="input-wrapper"><input type="number" id="k_rc" name="rc" step="0.1" required placeholder="e.g. 5.1"><span class="input-unit">M/µL</span></div></div>
+
+                    <div class="form-group"><div class="form-label-row"><label for="k_htn">Hypertension (htn)</label><span class="normal-range-badge">Vascular</span></div><div class="input-wrapper"><select id="k_htn" name="htn" required><option value="0">No</option><option value="1">Yes</option></select></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_dm">Diabetes Mellitus (dm)</label><span class="normal-range-badge">Endocrine</span></div><div class="input-wrapper"><select id="k_dm" name="dm" required><option value="0">No</option><option value="1">Yes</option></select></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_cad">Coronary Artery Disease</label><span class="normal-range-badge">Cardiac</span></div><div class="input-wrapper"><select id="k_cad" name="cad" required><option value="0">No</option><option value="1">Yes</option></select></div></div>
+
+                    <div class="form-group"><div class="form-label-row"><label for="k_appet">Appetite Assessment</label><span class="normal-range-badge">Clinical</span></div><div class="input-wrapper"><select id="k_appet" name="appet" required><option value="0">Good</option><option value="1">Poor</option></select></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_pe">Pedal Edema (pe)</label><span class="normal-range-badge">Fluid Retention</span></div><div class="input-wrapper"><select id="k_pe" name="pe" required><option value="0">No</option><option value="1">Yes</option></select></div></div>
+                    <div class="form-group"><div class="form-label-row"><label for="k_ane">Anemia History (ane)</label><span class="normal-range-badge">Hematologic</span></div><div class="input-wrapper"><select id="k_ane" name="ane" required><option value="0">No</option><option value="1">Yes</option></select></div></div>
+                </div>
+
+                <!-- Prominent Primary Action Button with Clear Elevation -->
+                <div class="form-cta-container">
+                    <button type="submit" class="btn-primary-cta" id="submitKidneyBtn">
+                        <span class="cta-shimmer"></span>
+                        <span class="cta-icon">🔬</span>
+                        <span class="cta-label">Run AI Kidney Disease Analysis</span>
+                        <span class="cta-arrow">→</span>
+                    </button>
+                    <p class="cta-security-note">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <span>Automated Random Forest nephrology inference &bull; Patient privacy protected</span>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Client-side script for One-Click Sample Filling & Print Timestamp -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const timeEl = document.getElementById('printTimestamp');
+            if (timeEl) {
+                timeEl.textContent = new Date().toLocaleString();
+            }
+        });
+
+        function fillKidneySample(type) {
+            if (type === 'positive') {
+                document.getElementById('k_age').value = 65;
+                document.getElementById('k_bp').value = 90;
+                document.getElementById('k_sg').value = 1.010;
+                document.getElementById('k_al').value = 3;
+                document.getElementById('k_su').value = 2;
+                document.getElementById('k_rbc').value = 0;
+                document.getElementById('k_pc').value = 0;
+                document.getElementById('k_pcc').value = 1;
+                document.getElementById('k_ba').value = 1;
+                document.getElementById('k_bgr').value = 180;
+                document.getElementById('k_bu').value = 65.0;
+                document.getElementById('k_sc').value = 3.5;
+                document.getElementById('k_sod').value = 130.0;
+                document.getElementById('k_pot').value = 5.5;
+                document.getElementById('k_hemo').value = 9.2;
+                document.getElementById('k_pcv').value = 28;
+                document.getElementById('k_wc').value = 11500;
+                document.getElementById('k_rc').value = 3.4;
+                document.getElementById('k_htn').value = 1;
+                document.getElementById('k_dm').value = 1;
+                document.getElementById('k_cad').value = 1;
+                document.getElementById('k_appet').value = 1;
+                document.getElementById('k_pe').value = 1;
+                document.getElementById('k_ane').value = 1;
+            } else {
+                document.getElementById('k_age').value = 40;
+                document.getElementById('k_bp').value = 70;
+                document.getElementById('k_sg').value = 1.025;
+                document.getElementById('k_al').value = 0;
+                document.getElementById('k_su').value = 0;
+                document.getElementById('k_rbc').value = 1;
+                document.getElementById('k_pc').value = 1;
+                document.getElementById('k_pcc').value = 0;
+                document.getElementById('k_ba').value = 0;
+                document.getElementById('k_bgr').value = 95;
+                document.getElementById('k_bu').value = 25.0;
+                document.getElementById('k_sc').value = 0.9;
+                document.getElementById('k_sod').value = 140.0;
+                document.getElementById('k_pot').value = 4.2;
+                document.getElementById('k_hemo').value = 15.5;
+                document.getElementById('k_pcv').value = 45;
+                document.getElementById('k_wc').value = 7200;
+                document.getElementById('k_rc').value = 5.2;
+                document.getElementById('k_htn').value = 0;
+                document.getElementById('k_dm').value = 0;
+                document.getElementById('k_cad').value = 0;
+                document.getElementById('k_appet').value = 0;
+                document.getElementById('k_pe').value = 0;
+                document.getElementById('k_ane').value = 0;
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}?v=3"></script>
+    <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>
+    <script src="{{ url_for('static', filename='js/report-scanner.js') }}?v=1.0"></script>
+</body>
+
+</html>

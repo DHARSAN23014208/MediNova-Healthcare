@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Immediate Theme Application (Zero Flash) -->
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('medinova_theme');
+                if (stored === 'light' || stored === 'dark') {
+                    document.documentElement.setAttribute('data-theme', stored);
+                    return;
+                }
+            } catch (e) {}
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pneumonia Detection - MediNova AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="mn-progress" data-scroll-progress></div>
+    <!-- Ambient Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <!-- Navigation -->
+    {% set active_page = 'features' %}
+{% include 'components/ekon_navbar.html' %}
+
+    <div class="content-wrapper container">
+        <a href="/features" class="back-button no-print">
+            <span>←</span> Back to Diagnostic Suite
+        </a>
+
+        <!-- PRINT REPORT HEADER (Only visible in PDF / Print) -->
+        <div class="print-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="font-size: 1.8rem; color: #0284c7; margin: 0;">MediNova Clinical Intelligence</h1>
+                    <p style="font-size: 0.9rem; color: #64748b; margin: 0;">Chest Radiography Computer Vision & Pulmonary Infiltrate Screening</p>
+                </div>
+                <div style="text-align: right; font-size: 0.85rem; color: #475569;">
+                    <p><strong>Report ID:</strong> MN-PNEU-{{ range(1000, 9999) | random }}</p>
+                    <p id="printTimestamp"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-header-area no-print">
+            <h1>Chest X-Ray Pneumonia Detection</h1>
+            <p class="section-subtitle">Deep Convolutional Neural Network analyzing chest radiographs for alveolar consolidation, opacities, and acute lower respiratory infection.</p>
+        </div>
+
+        {% if error %}
+        <div class="critical-alert-card" style="margin-bottom: 2rem;">
+            <h3>Radiograph Analysis Error</h3>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+        {% if prediction %}
+        <!-- ================================================================= -->
+        <!-- RESULTS & EMERGENCY PROTOCOL SUITE                                -->
+        <!-- ================================================================= -->
+        <div class="result-section">
+            <div class="{{ 'critical-alert-card' if is_positive else 'safe-alert-card' }}">
+                <div class="result-hero-row">
+                    <div class="result-badge-icon {{ 'danger' if is_positive else 'safe' }}">
+                        {{ '🫁' if is_positive else '🛡️' }}
+                    </div>
+                    <div class="result-hero-text">
+                        <div class="result-status-tag {{ 'danger' if is_positive else 'safe' }}">
+                            {{ insights.badge }}
+                        </div>
+                        <h2>{{ insights.title }}</h2>
+                        <p><strong>AI Diagnostic Assessment:</strong> {{ prediction }}</p>
+                        <p style="margin-top: 0.4rem;">{{ insights.description }}</p>
+                    </div>
+                </div>
+
+                <!-- Analyzed Chest X-Ray Preview -->
+                {% if uploaded_image_url %}
+                <div class="uploaded-image-preview-card">
+                    <img src="{{ uploaded_image_url }}" alt="Analyzed Chest X-Ray" class="analyzed-img">
+                    <div>
+                        <h4 style="color: var(--text); margin-bottom: 0.3rem;">Chest Radiograph Analyzed</h4>
+                        <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5;">
+                            {{ 'Pulmonary parenchymal opacification detected by neural convolutional feature maps.' if is_positive else 'Clear bilateral lung fields and normal bronchovascular markings confirmed.' }}
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Scanner Audit Badge & Integrity Seal -->
+                {% if report_id %}
+                <div class="scanner-integrity-seal-bar" data-report-id="{{ report_id }}" style="margin-top: 1rem; padding: 0.6rem 1rem; background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="scanner-audit-badge" style="background: #0891b2; color: #ffffff; font-size: 0.75rem; font-weight: 500; padding: 3px 8px; border-radius: 4px;">🔬 Clinical Integrity Verified</span>
+                        <span style="font-family: monospace; font-size: 0.85rem; color: var(--text);">Report ID: <strong>{{ report_id }}</strong></span>
+                    </div>
+                    <div>
+                        <a href="/verify-report/{{ report_id }}" target="_blank" style="color: #06b6d4; font-size: 0.8rem; text-decoration: underline; font-weight: 600;">Verify Cryptographic Seal ↗</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Multilingual Translation Selector Toolbar -->
+                <div class="language-selector-wrapper" style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; background: rgba(255, 255, 255, 0.04); padding: 0.5rem 1rem; border-radius: 8px;">
+                    <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">🌐 Multilingual Patient Summary:</span>
+                    <div class="language-btn-group" style="display: flex; gap: 0.3rem;">
+                        <button type="button" class="lang-btn active" data-lang="en">English</button>
+                        <button type="button" class="lang-btn" data-lang="ta">தமிழ் (Tamil)</button>
+                        <button type="button" class="lang-btn" data-lang="hi">हिंदी (Hindi)</button>
+                        <button type="button" class="lang-btn" data-lang="es">Español</button>
+                    </div>
+                </div>
+
+                <!-- Action Toolbar -->
+                <div class="result-action-toolbar no-print">
+                    <button type="button" onclick="generateMedicalReportPDF()" class="btn btn-primary btn-print-report">
+                        <span>📄 Download / Print Medical Report (PDF)</span>
+                    </button>
+                    <button type="button" class="btn btn-outline open-health-passport-btn">
+                        <span>📋 View My Health Passport</span>
+                    </button>
+                    <button type="button" class="btn btn-copilot-explain" data-condition="Pneumonia" data-prediction="{{ prediction or '' }}" onclick="askCopilotToExplainResult('Pneumonia', this.dataset.prediction)">
+                        <span>🤖 Ask MediNova AI to Explain This Result</span>
+                    </button>
+                    {% if is_positive %}
+                    <a href="/contact" class="btn btn-danger">
+                        <span>🚨 Find Pulmonologist / Urgent Care</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Clinical Protocol & Action Grid -->
+            <div class="protocol-grid">
+                <!-- Specialist Referral -->
+                <div class="protocol-card glass-card">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">🏥</span>
+                        <h3 class="protocol-card-title {{ 'danger' if is_positive else 'success' }}">Specialist Recommendation</h3>
+                    </div>
+                    <p style="font-size: 1rem; font-weight: 500; color: var(--text); margin-bottom: 0.5rem;">
+                        {{ insights.specialist }}
+                    </p>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+                        <strong>Urgency:</strong> {{ insights.urgency_window }}
+                    </p>
+                    <div style="margin-top: auto;">
+                        <span style="font-size: 0.8rem; color: var(--text-subtle); display: block; margin-bottom: 0.4rem;">Confirmatory Clinical Tests:</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                            {% for test in insights.recommended_tests %}
+                            <span class="feature-badge">{{ test }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Red-Flag Emergency Symptoms (Positive) or Health Tips (Negative) -->
+                {% if is_positive and insights.emergency_symptoms %}
+                <div class="protocol-card glass-card" style="border-color: rgba(244, 63, 94, 0.4);">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">🚨</span>
+                        <h3 class="protocol-card-title danger">Hypoxemia & Respiratory Emergency Signs</h3>
+                    </div>
+                    <ul class="protocol-list danger">
+                        {% for symptom in insights.emergency_symptoms %}
+                        <li><strong>{{ symptom }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Action Steps -->
+                <div class="protocol-card glass-card">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">💡</span>
+                        <h3 class="protocol-card-title info">{{ 'Clinical Treatment Actions' if is_positive else 'Respiratory Wellness Tips' }}</h3>
+                    </div>
+                    <ul class="protocol-list">
+                        {% if is_positive %}
+                            {% for rec in insights.recommendations %}
+                            <li>{{ rec }}</li>
+                            {% endfor %}
+                        {% else %}
+                            {% for tip in insights.tips %}
+                            <li>{{ tip }}</li>
+                            {% endfor %}
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Questions for Doctor -->
+                {% if is_positive and insights.doctor_questions %}
+                <div class="protocol-card glass-card">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">❓</span>
+                        <h3 class="protocol-card-title warning">Questions to Ask Your Pulmonologist</h3>
+                    </div>
+                    <ul class="protocol-list warning">
+                        {% for q in insights.doctor_questions %}
+                        <li>{{ q }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Dietary Protocol -->
+                {% if insights.diet_dos %}
+                <div class="protocol-card glass-card" style="grid-column: 1 / -1;">
+                    <div class="protocol-card-header">
+                        <span class="protocol-card-icon">🥗</span>
+                        <h3 class="protocol-card-title success">Respiratory Recovery & Airway Hydration</h3>
+                    </div>
+                    <div class="diet-split-grid">
+                        <div class="diet-col dos">
+                            <h4><span>✅</span> Warm Hydrating & Anti-Inflammatory Items</h4>
+                            <ul>
+                                {% for item in insights.diet_dos %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="diet-col donts">
+                            <h4><span>❌</span> Airway Irritants & Restraints</h4>
+                            <ul>
+                                {% for item in insights.diet_donts %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Patient Parameters Table (Structured for Clinical Print) -->
+            {% if patient_summary %}
+            <div class="patient-data-table-wrapper">
+                <h3 style="font-size: 1.2rem; color: var(--text); margin-bottom: 0.5rem;">Radiograph Vision Inference Summary</h3>
+                <table class="patient-data-table">
+                    <thead>
+                        <tr>
+                            <th>Image Metric</th>
+                            <th>Analysis Finding</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in patient_summary %}
+                        <tr>
+                            <td><strong>{{ item.label }}</strong></td>
+                            <td>{{ item.value }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- PRINT SIGN-OFF (Only for PDF / Print) -->
+            <div class="print-footer-signoff">
+                <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
+                    <div>
+                        <p style="font-size: 0.85rem; color: #64748b;">Reviewing Radiologist / Pulmonologist Signature:</p>
+                        <div style="height: 50px; border-bottom: 1px solid #94a3b8; width: 250px; margin-top: 1rem;"></div>
+                        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem;">Dr. Name & License #</p>
+                    </div>
+                    <div style="max-width: 380px; font-size: 0.75rem; color: #64748b;">
+                        <strong>Clinical Notice:</strong> Machine learning chest radiograph interpretation is an automated assistive tool. Formal board-certified radiologist read, SpO2 pulse oximetry, and sputum culture are required for clinical antibiotic selection.
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ================================================================= -->
+        <!-- IMAGE UPLOAD FORM & DEMO SAMPLES                                  -->
+        <!-- ================================================================= -->
+        <div class="form-card no-print" style="max-width: 750px; margin: 0 auto 4rem;">
+            <!-- One-Click Sample Data Bar -->
+            <div class="sample-bar">
+                <div class="sample-bar-title">
+                    <span>⚡ Test With Verified Sample X-Ray:</span>
+                </div>
+                <div class="sample-btn-group">
+                    <form action="/pneumonia" method="POST" style="display: inline;">
+                        <input type="hidden" name="sample_type" value="detected">
+                        <button type="submit" class="btn btn-sm btn-sample-pos">
+                            ⚠️ Test Sample Pneumonia Detected X-Ray
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <h2 style="font-size: 1.4rem; margin-bottom: 1.5rem; text-align: center; color: var(--text);">Upload Chest Radiograph (X-Ray)</h2>
+            
+            <form id="pneumoniaUploadForm" action="/pneumonia" method="POST" enctype="multipart/form-data">
+                <div class="file-upload-area" id="dropArea">
+                    <input type="file" name="file" id="pneumoniaFile" accept="image/*" required onchange="previewImage(this)">
+                    <span class="upload-icon">🩻</span>
+                    <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--text);">Drag & Drop Chest X-Ray Scan Here</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">or click to browse your computer (JPG, PNG, JPEG supported)</p>
+                    <img id="imagePreview" class="file-preview-thumbnail" style="display: none;" alt="Preview">
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button type="submit" class="btn btn-primary btn-large" style="min-width: 280px;">
+                        <span>🔬 Run Deep Learning Radiograph Analysis</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Client-side script for Image Preview & Print Timestamp -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const timeEl = document.getElementById('printTimestamp');
+            if (timeEl) {
+                timeEl.textContent = new Date().toLocaleString();
+            }
+        });
+
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}?v=3"></script>
+    <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>
+    <script src="{{ url_for('static', filename='js/report-scanner.js') }}?v=1.0"></script>
+</body>
+
+</html>

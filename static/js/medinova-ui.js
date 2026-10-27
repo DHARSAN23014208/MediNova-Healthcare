@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MediNova UI Engine — Forma Design System
-   Unified Theme Controller (Light/Dark/System), Reveal Motion,
-   Interactive Counters, Mobile Navigation, and Smooth Anchor Routing.
+   MediNova UI Engine — Forma Design Studio Interface
+   Unified Theme Controller (Light/Dark/System), Full-Screen Menu Overlay,
+   Reveal Motion, Metric Counters, Smooth Anchor Routing, and Accessibility.
    ========================================================================== */
 (() => {
   'use strict';
@@ -13,9 +13,9 @@
   const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
 
   const ICONS = {
-    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-    system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:block;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="width:15px;height:15px;display:block;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:block;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
   };
 
   function systemTheme() {
@@ -62,7 +62,7 @@
       dropdownBtn.setAttribute('title', `Active theme: ${mode.toUpperCase()} (${effectiveTheme})`);
     }
 
-    // 2. Update options in dropdown and mobile segments
+    // 2. Update options in dropdown and overlay chips
     document.querySelectorAll('[data-theme-set]').forEach((el) => {
       const optMode = el.getAttribute('data-theme-set');
       const isSelected = optMode === mode;
@@ -98,9 +98,57 @@
     }
   }
 
+  // Forma Navigation Menu Overlay Controllers
+  function openFormaMenu() {
+    const overlay = document.getElementById('formaMenuOverlay');
+    const openBtn = document.getElementById('formaMenuOpenBtn');
+    if (overlay) {
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('forma-menu-locked');
+      if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  function closeFormaMenu() {
+    const overlay = document.getElementById('formaMenuOverlay');
+    const openBtn = document.getElementById('formaMenuOpenBtn');
+    if (overlay) {
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('forma-menu-locked');
+      if (openBtn) {
+        openBtn.setAttribute('aria-expanded', 'false');
+        openBtn.focus();
+      }
+    }
+  }
+
   // Click & Event Delegation
   document.addEventListener('click', (event) => {
-    // 1. Dropdown Toggle Click
+    // 1. Forma Menu Open Trigger
+    const menuOpen = event.target.closest('#formaMenuOpenBtn, .forma-menu-trigger');
+    if (menuOpen) {
+      openFormaMenu();
+      return;
+    }
+
+    // 2. Forma Menu Close Trigger
+    const menuClose = event.target.closest('#formaMenuCloseBtn, .forma-overlay-close-btn');
+    if (menuClose) {
+      closeFormaMenu();
+      return;
+    }
+
+    // 3. Navigation link clicked inside Forma Menu Overlay
+    const overlayLink = event.target.closest('.forma-menu-overlay a');
+    if (overlayLink) {
+      closeFormaMenu();
+      // Allow navigation to proceed
+      return;
+    }
+
+    // 4. Dropdown Toggle Click (Theme dropdown)
     const dropdownBtn = event.target.closest('#themeDropdownBtn');
     const menu = document.getElementById('themeDropdownMenu');
     if (dropdownBtn && menu) {
@@ -110,7 +158,7 @@
       return;
     }
 
-    // 2. Theme Option Selection (Desktop Dropdown or Mobile Segment)
+    // 5. Theme Option Selection (Top Dropdown or Overlay Chips)
     const themeOption = event.target.closest('[data-theme-set]');
     if (themeOption) {
       const chosenMode = themeOption.getAttribute('data-theme-set');
@@ -125,38 +173,14 @@
       return;
     }
 
-    // Close menu when clicking outside
+    // Close theme menu when clicking outside
     if (menu && !menu.contains(event.target) && !event.target.closest('#themeDropdownBtn')) {
       menu.classList.remove('is-open');
       const trigger = document.getElementById('themeDropdownBtn');
       if (trigger) trigger.setAttribute('aria-expanded', 'false');
     }
 
-    // 3. Legacy theme toggle button fallback
-    const legacyToggle = event.target.closest('[data-theme-toggle], #themeToggleBtn');
-    if (legacyToggle && !legacyToggle.closest('#themeDropdownBtn')) {
-      const current = root.getAttribute('data-theme') || 'dark';
-      const next = current === 'dark' ? 'light' : 'dark';
-      applyThemeMode(next);
-      return;
-    }
-
-    // 4. Mobile Menu Drawer Toggle
-    const menuButton = event.target.closest('[data-mobile-menu-toggle], #navToggleBtn, .nav-toggle-btn');
-    if (menuButton) {
-      const drawer = document.querySelector(
-        menuButton.getAttribute('aria-controls')
-          ? `#${CSS.escape(menuButton.getAttribute('aria-controls'))}`
-          : '[data-mobile-menu], #mobileNavDrawer, .mobile-nav-drawer'
-      );
-      if (drawer) {
-        const isOpen = drawer.classList.toggle('open') || drawer.classList.toggle('is-open');
-        menuButton.setAttribute('aria-expanded', String(isOpen));
-      }
-      return;
-    }
-
-    // 5. Smooth Anchor Scrolling for on-page hash links
+    // 6. Smooth Anchor Scrolling for on-page hash links
     const anchorLink = event.target.closest('a[href*="#"]');
     if (anchorLink) {
       const href = anchorLink.getAttribute('href');
@@ -178,6 +202,13 @@
   // Keyboard navigation & accessibility
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      // Close Forma Menu Overlay
+      const overlay = document.getElementById('formaMenuOverlay');
+      if (overlay && overlay.classList.contains('is-open')) {
+        closeFormaMenu();
+      }
+
+      // Close Theme dropdown
       const menu = document.getElementById('themeDropdownMenu');
       if (menu && menu.classList.contains('is-open')) {
         menu.classList.remove('is-open');
@@ -187,13 +218,6 @@
           trigger.focus();
         }
       }
-
-      document.querySelectorAll('[data-mobile-menu], #mobileNavDrawer, .mobile-nav-drawer').forEach((drawer) => {
-        drawer.classList.remove('is-open', 'open');
-      });
-      document.querySelectorAll('[data-mobile-menu-toggle], #navToggleBtn').forEach((btn) => {
-        btn.setAttribute('aria-expanded', 'false');
-      });
     }
   });
 

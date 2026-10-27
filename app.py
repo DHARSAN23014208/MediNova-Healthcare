@@ -131,6 +131,7 @@ init_report_verifier_db()
 
 # Clinical Security & Session Hardening
 app.config.update(
+    TEMPLATES_AUTO_RELOAD=True,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=IS_PRODUCTION,

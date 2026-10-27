@@ -1,143 +1,172 @@
 <!-- ========================================================================= -->
-<!-- MEDINOVA FORMA-INSPIRED CLINICAL NAVIGATION DOCK                           -->
-<!-- Standardized Navigation Component: Brand | Center Links | Theme & CTA      -->
+<!-- MEDINOVA FORMA DESIGN STUDIO TOP INFORMATION ROW & MENU OVERLAY             -->
+<!-- Starburst ✳ MEDINOVA | Platform Metadata | Contact | Registry | [ ≡ MENU ] -->
 <!-- ========================================================================= -->
-<nav class="navbar mn-nav-wrap" role="navigation" aria-label="Main Navigation">
-    <!-- Zone 1: Left Brand Anchor -->
-    <div class="navbar-left">
-        <a href="/" class="nav-brand mn-brand" aria-label="MediNova Clinical AI Home">
-            <div class="brand-icon-wrapper mn-brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" style="width: 17px; height: 17px; fill: currentColor;">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+
+<header class="forma-header" role="banner">
+    <div class="forma-top-nav">
+        <!-- Brand Wordmark with Geometric 8-Point Asterisk Starburst -->
+        <a href="/" class="forma-brand" aria-label="MediNova Clinical AI Home">
+            <span class="forma-brand-asterisk" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                    <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
                 </svg>
-            </div>
-            <span class="brand-gradient">MediNova</span>
-            <span class="brand-tag">Clinical AI</span>
+            </span>
+            <span class="forma-brand-wordmark">MEDINOVA</span>
         </a>
-    </div>
 
-    <!-- Zone 2: Center Floating Dock (Single-Row Desktop Navigation) -->
-    <div class="navbar-center mn-center-dock">
-        <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a>
-        <a href="/features" class="nav-link {% if active_page == 'features' %}active{% endif %}">Disease Prediction</a>
-        <a href="/features#scanner" class="nav-link">Lab Report Scanner</a>
-        <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">Find Specialist Hospitals</a>
-        <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}">Appointments</a>
-        <a href="/#how-it-works" class="nav-link">How It Works</a>
-    </div>
+        <!-- Metadata Column 1: Platform Architecture -->
+        <div class="forma-top-meta-col forma-hide-mobile">
+            <span class="forma-meta-label">Clinical Platform</span>
+            <span class="forma-meta-value">Deterministic AI</span>
+        </div>
 
-    <!-- Zone 3: Right Controls & Actions (Unified Theme Dropdown & CTA) -->
-    <div class="navbar-right mn-right-actions">
-        <!-- Unified Theme Dropdown (Forma Style) -->
-        <div class="mn-theme-selector-wrap" id="themeSelectorContainer">
-            <button id="themeDropdownBtn" class="mn-theme-dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Select color theme (Light, Dark, or System)" title="Theme mode">
-                <span class="theme-icon-slot" data-theme-active-icon aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; display: block;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <!-- Metadata Column 2: Emergency & Support Lines -->
+        <div class="forma-top-meta-col forma-hide-mobile">
+            <span class="forma-meta-label">Emergency: 112 / 911</span>
+            <a href="mailto:support@medinova.ai" class="forma-meta-link">support@medinova.ai</a>
+        </div>
+
+        <!-- Metadata Column 3: Guidelines & Registry External Pointers -->
+        <div class="forma-top-meta-col forma-hide-mobile">
+            <a href="/features" class="forma-meta-sublink">Clinical Guidelines ↗</a>
+            <a href="/contact" class="forma-meta-sublink">Specialist Registry ↗</a>
+        </div>
+
+        <!-- Far Right: Compact Theme Dropdown & Forma Signature Pill MENU Trigger Button -->
+        <div class="forma-top-actions">
+            <div class="forma-theme-wrap">
+                <button id="themeDropdownBtn" class="forma-theme-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Toggle display theme">
+                    <span id="themeCurrentIcon" aria-hidden="true">🌙</span>
+                    <span id="themeCurrentLabel" class="forma-hide-mobile">Theme</span>
+                </button>
+                <div id="themeDropdownMenu" class="forma-theme-dropdown" role="menu">
+                    <button type="button" class="forma-theme-opt" data-theme-set="light" role="menuitem">☀️ Light</button>
+                    <button type="button" class="forma-theme-opt" data-theme-set="dark" role="menuitem">🌙 Dark</button>
+                    <button type="button" class="forma-theme-opt" data-theme-set="system" role="menuitem">💻 System</button>
+                </div>
+            </div>
+
+            <button id="formaMenuOpenBtn" class="forma-menu-trigger" type="button" aria-expanded="false" aria-controls="formaMenuOverlay" aria-label="Open Navigation Menu">
+                <span class="forma-menu-bars" aria-hidden="true">
+                    <span></span>
+                    <span></span>
                 </span>
-                <span class="theme-mode-text" data-theme-label>Theme</span>
-                <svg class="theme-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px; margin-left: 2px;" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="forma-menu-label">MENU</span>
             </button>
-            <div id="themeDropdownMenu" class="mn-theme-menu" role="menu" aria-label="Theme Options">
-                <button type="button" class="mn-theme-option" role="menuitemradio" data-theme-set="light" aria-checked="false">
-                    <span class="option-icon" aria-hidden="true">☀️</span>
-                    <span class="option-name">Light</span>
-                    <span class="option-check" aria-hidden="true">✓</span>
+        </div>
+    </div>
+</header>
+
+<!-- ========================================================================= -->
+<!-- FORMA FULL-SCREEN NAVIGATION OVERLAY DRAWER                                 -->
+<!-- ========================================================================= -->
+<div id="formaMenuOverlay" class="forma-menu-overlay" role="dialog" aria-modal="true" aria-label="Main Navigation Menu" aria-hidden="true">
+    <!-- Overlay Top Bar -->
+    <div class="forma-overlay-top">
+        <a href="/" class="forma-brand" aria-label="MediNova Home">
+            <span class="forma-brand-asterisk" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                    <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
+                </svg>
+            </span>
+            <span class="forma-brand-wordmark">MEDINOVA</span>
+        </a>
+
+        <div class="forma-overlay-center-tag">
+            <span>[ NAVIGATION DIRECTORY ]</span>
+        </div>
+
+        <button id="formaMenuCloseBtn" class="forma-overlay-close-btn" type="button" aria-label="Close Navigation Menu">
+            <span>CLOSE</span>
+            <span class="forma-close-icon" aria-hidden="true">✕</span>
+        </button>
+    </div>
+
+    <!-- Overlay Primary Nav Links (Oversized Editorial Typography) -->
+    <nav class="forma-overlay-nav" role="navigation" aria-label="Full Menu">
+        <ul class="forma-nav-list">
+            <li class="forma-nav-item">
+                <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">
+                    <span class="forma-nav-num">01</span>
+                    <span class="forma-nav-text">Home</span>
+                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+            <li class="forma-nav-item">
+                <a href="/features" class="nav-link {% if active_page == 'features' %}active{% endif %}">
+                    <span class="forma-nav-num">02</span>
+                    <span class="forma-nav-text">Disease Prediction</span>
+                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+            <li class="forma-nav-item">
+                <a href="/features#scanner" class="nav-link">
+                    <span class="forma-nav-num">03</span>
+                    <span class="forma-nav-text">Lab Report Scanner</span>
+                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+            <li class="forma-nav-item">
+                <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">
+                    <span class="forma-nav-num">04</span>
+                    <span class="forma-nav-text">Find Specialist Hospitals</span>
+                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+            <li class="forma-nav-item">
+                <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}">
+                    <span class="forma-nav-num">05</span>
+                    <span class="forma-nav-text">Appointments &amp; Tracking</span>
+                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+            <li class="forma-nav-item">
+                <a href="/#how-it-works" class="nav-link">
+                    <span class="forma-nav-num">06</span>
+                    <span class="forma-nav-text">How It Works</span>
+                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Overlay Bottom Footer Strip: Theme Switcher, Emergency Hotline, Direct CTA -->
+    <div class="forma-overlay-bottom">
+        <div class="forma-overlay-theme-group">
+            <span class="forma-overlay-subhead">Theme Mode</span>
+            <div class="forma-theme-pill-group" role="radiogroup" aria-label="Select theme mode">
+                <button type="button" class="forma-theme-chip" data-theme-set="light" role="radio" aria-checked="false">
+                    ☀️ Light
                 </button>
-                <button type="button" class="mn-theme-option" role="menuitemradio" data-theme-set="dark" aria-checked="false">
-                    <span class="option-icon" aria-hidden="true">🌙</span>
-                    <span class="option-name">Dark</span>
-                    <span class="option-check" aria-hidden="true">✓</span>
+                <button type="button" class="forma-theme-chip" data-theme-set="dark" role="radio" aria-checked="false">
+                    🌙 Dark
                 </button>
-                <button type="button" class="mn-theme-option" role="menuitemradio" data-theme-set="system" aria-checked="false">
-                    <span class="option-icon" aria-hidden="true">💻</span>
-                    <span class="option-name">System</span>
-                    <span class="option-check" aria-hidden="true">✓</span>
+                <button type="button" class="forma-theme-chip" data-theme-set="system" role="radio" aria-checked="false">
+                    💻 System
                 </button>
             </div>
         </div>
 
-        <!-- Start Diagnosis CTA Button -->
-        <a href="/features" class="nav-cta-btn mn-button mn-button--primary mn-button--small">
-            <span>Start Diagnosis</span>
-            <span style="font-size: 1rem; line-height: 1;" aria-hidden="true">→</span>
-        </a>
-    </div>
+        <div class="forma-overlay-contact-group">
+            <span class="forma-overlay-subhead">Clinical Emergency Support</span>
+            <div class="forma-overlay-contact-lines">
+                <span>National Emergency: <strong>112 / 911</strong></span>
+                <a href="mailto:support@medinova.ai">support@medinova.ai</a>
+            </div>
+        </div>
 
-    <!-- Mobile Hamburger Toggle Button (Active below 1140px) -->
-    <button id="navToggleBtn" class="nav-toggle-btn mn-menu-toggle" type="button" data-mobile-menu-toggle aria-controls="mobileNavDrawer" aria-label="Toggle Navigation Menu" aria-expanded="false">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-    </button>
-</nav>
-
-<!-- Accessible Mobile Navigation Drawer -->
-<div id="mobileNavDrawer" class="mobile-nav-drawer mn-mobile-drawer" role="menu" data-mobile-menu aria-label="Mobile Navigation">
-    <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}" role="menuitem">Home</a>
-    <a href="/features" class="nav-link {% if active_page == 'features' %}active{% endif %}" role="menuitem">Disease Prediction</a>
-    <a href="/features#scanner" class="nav-link" role="menuitem">Lab Report Scanner</a>
-    <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}" role="menuitem">Find Specialist Hospitals</a>
-    <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}" role="menuitem">Appointments</a>
-    <a href="/#how-it-works" class="nav-link" role="menuitem">How It Works</a>
-    
-    <div class="mobile-theme-section" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-glass);">
-        <span style="display: block; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-subtle); margin-bottom: 0.5rem;">Interface Theme</span>
-        <div class="mn-segmented-theme" role="radiogroup" aria-label="Mobile theme selection" style="display: flex; gap: 4px; background: var(--bg-surface-elevated); padding: 3px; border-radius: 8px; border: 1px solid var(--border-glass);">
-            <button type="button" class="mn-segment-btn" data-theme-set="light" role="radio" aria-checked="false" style="flex: 1; padding: 7px 0; border: none; background: transparent; border-radius: 6px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;">
-                ☀️ Light
-            </button>
-            <button type="button" class="mn-segment-btn" data-theme-set="dark" role="radio" aria-checked="false" style="flex: 1; padding: 7px 0; border: none; background: transparent; border-radius: 6px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;">
-                🌙 Dark
-            </button>
-            <button type="button" class="mn-segment-btn" data-theme-set="system" role="radio" aria-checked="false" style="flex: 1; padding: 7px 0; border: none; background: transparent; border-radius: 6px; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;">
-                💻 System
-            </button>
+        <div class="forma-overlay-cta-group">
+            <a href="/features" class="forma-overlay-action-btn">
+                <span>Start Clinical Consultation</span>
+                <span class="forma-action-arrow" aria-hidden="true">→</span>
+            </a>
         </div>
     </div>
-
-    <a href="/features" class="btn-ekon-primary mn-button mn-button--primary" style="justify-content: center; margin-top: 1rem; border-radius: 8px; font-weight: 500;" role="menuitem">
-        <span>Start Diagnosis →</span>
-    </a>
 </div>
-
-<script>
-    (function() {
-        var toggle = document.getElementById('navToggleBtn');
-        var drawer = document.getElementById('mobileNavDrawer');
-        if (toggle && drawer) {
-            toggle.addEventListener('click', function() {
-                var isOpen = drawer.classList.contains('open') || drawer.classList.contains('is-open');
-                if (isOpen) {
-                    drawer.classList.remove('open');
-                    drawer.classList.remove('is-open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                } else {
-                    drawer.classList.add('open');
-                    drawer.classList.add('is-open');
-                    toggle.setAttribute('aria-expanded', 'true');
-                }
-            });
-
-            // Close when pressing Escape key
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && (drawer.classList.contains('open') || drawer.classList.contains('is-open'))) {
-                    drawer.classList.remove('open');
-                    drawer.classList.remove('is-open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                    toggle.focus();
-                }
-            });
-
-            // Close when clicking outside
-            document.addEventListener('click', function(e) {
-                if (!drawer.contains(e.target) && !toggle.contains(e.target) && (drawer.classList.contains('open') || drawer.classList.contains('is-open'))) {
-                    drawer.classList.remove('open');
-                    drawer.classList.remove('is-open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                }
-            });
-        }
-    })();
-</script>

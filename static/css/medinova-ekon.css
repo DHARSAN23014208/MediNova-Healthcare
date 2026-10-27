@@ -1125,3 +1125,1848 @@ p {
   border: 1px solid rgba(244, 63, 94, 0.35);
   color: #F43F5E;
 }
+
+
+/* ==========================================================================
+   FORMA DESIGN STUDIO DESIGN SYSTEM & ARCHITECTURE
+   Exact Recreation of Forma Layout, Typography, Section Flow & Components
+   ========================================================================== */
+
+/* Prevent scrolling when full-screen menu overlay is open */
+body.forma-menu-locked {
+  overflow: hidden !important;
+}
+
+body.forma-body {
+  background-color: #000000;
+  color: #FFFFFF;
+}
+
+.forma-container {
+  max-width: 1540px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3.5vw, 3rem);
+  width: 100%;
+}
+
+/* ==========================================================================
+   Forma Top Information Row (Navigation Header)
+   ========================================================================== */
+.forma-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  z-index: 990;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+[data-theme="light"] .forma-header {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+.forma-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 0.95rem clamp(1.25rem, 3.5vw, 3rem);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.forma-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #FFFFFF;
+  transition: opacity 0.2s ease;
+}
+
+[data-theme="light"] .forma-brand {
+  color: #0D0E15;
+}
+
+.forma-brand:hover {
+  opacity: 0.85;
+}
+
+.forma-brand-asterisk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+
+.forma-brand-asterisk svg {
+  display: block;
+  stroke: currentColor;
+}
+
+.forma-brand-wordmark {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.forma-top-meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.forma-meta-label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #767784;
+}
+
+.forma-meta-value,
+.forma-meta-link,
+.forma-meta-sublink {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #E5E5EB;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+[data-theme="light"] .forma-meta-value,
+[data-theme="light"] .forma-meta-link,
+[data-theme="light"] .forma-meta-sublink {
+  color: #171821;
+}
+
+.forma-meta-link:hover,
+.forma-meta-sublink:hover {
+  color: #00D9E8;
+}
+
+[data-theme="light"] .forma-meta-link:hover,
+[data-theme="light"] .forma-meta-sublink:hover {
+  color: #6B47C0;
+}
+
+.forma-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.forma-theme-wrap {
+  position: relative;
+}
+
+.forma-theme-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  padding: 7px 14px;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+[data-theme="light"] .forma-theme-btn {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #0D0E15;
+}
+
+.forma-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+[data-theme="light"] .forma-theme-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+.forma-theme-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 140px;
+  background: #111218;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  z-index: 1001;
+}
+
+[data-theme="light"] .forma-theme-dropdown {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.forma-theme-dropdown.is-open {
+  display: flex;
+  animation: formaMenuPop 0.18s cubic-bezier(.16, 1, .3, 1);
+}
+
+@keyframes formaMenuPop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.forma-theme-opt {
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #AAAAB8;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+
+[data-theme="light"] .forma-theme-opt {
+  color: #4A4B59;
+}
+
+.forma-theme-opt:hover,
+.forma-theme-opt.is-active {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .forma-theme-opt:hover,
+[data-theme="light"] .forma-theme-opt.is-active {
+  background: rgba(0, 0, 0, 0.05);
+  color: #0D0E15;
+}
+
+.forma-menu-trigger {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  padding: 8px 20px;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  transition: all 0.2s cubic-bezier(.16, 1, .3, 1);
+}
+
+[data-theme="light"] .forma-menu-trigger {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.18);
+  color: #0D0E15;
+}
+
+.forma-menu-trigger:hover {
+  background: #FFFFFF;
+  color: #000000;
+  border-color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="light"] .forma-menu-trigger:hover {
+  background: #0D0E15;
+  color: #FFFFFF;
+  border-color: #0D0E15;
+}
+
+.forma-menu-bars {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 14px;
+}
+
+.forma-menu-bars span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+.forma-direct-cta {
+  background: #FFFFFF;
+  color: #000000;
+  border-radius: 9999px;
+  padding: 8px 18px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="light"] .forma-direct-cta {
+  background: #0D0E15;
+  color: #FFFFFF;
+}
+
+.forma-direct-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="light"] .forma-direct-cta:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* ==========================================================================
+   Forma Full-Screen Navigation Overlay Drawer
+   ========================================================================== */
+.forma-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: #070709;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.5rem, 5vw, 4.5rem);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-12px);
+  transition: opacity 0.3s cubic-bezier(.16, 1, .3, 1), transform 0.3s cubic-bezier(.16, 1, .3, 1);
+  overflow-y: auto;
+}
+
+[data-theme="light"] .forma-menu-overlay {
+  background: #F9F9FA;
+}
+
+.forma-menu-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.forma-overlay-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] .forma-overlay-top {
+  border-bottom-color: rgba(0, 0, 0, 0.1);
+}
+
+.forma-overlay-center-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #767784;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.forma-overlay-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  padding: 8px 18px;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+[data-theme="light"] .forma-overlay-close-btn {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.18);
+  color: #0D0E15;
+}
+
+.forma-overlay-close-btn:hover {
+  background: #FFFFFF;
+  color: #000000;
+  border-color: #FFFFFF;
+}
+
+[data-theme="light"] .forma-overlay-close-btn:hover {
+  background: #0D0E15;
+  color: #FFFFFF;
+}
+
+.forma-overlay-nav {
+  margin: auto 0;
+  padding: clamp(1.5rem, 3vh, 3rem) 0;
+}
+
+.forma-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2vh, 1.4rem);
+}
+
+.forma-nav-link,
+.forma-nav-item .nav-link {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  text-decoration: none;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: clamp(1.8rem, 4.4vw, 3.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  transition: transform 0.2s cubic-bezier(.16, 1, .3, 1), color 0.2s ease;
+}
+
+[data-theme="light"] .forma-nav-link,
+[data-theme="light"] .forma-nav-item .nav-link {
+  color: #0D0E15;
+}
+
+.forma-nav-link:hover,
+.forma-nav-link.is-active,
+.forma-nav-item .nav-link:hover,
+.forma-nav-item .nav-link.active {
+  transform: translateX(14px);
+  color: #00D9E8;
+}
+
+[data-theme="light"] .forma-nav-link:hover,
+[data-theme="light"] .forma-nav-link.is-active,
+[data-theme="light"] .forma-nav-item .nav-link:hover,
+[data-theme="light"] .forma-nav-item .nav-link.active {
+  color: #6B47C0;
+}
+
+.forma-nav-num {
+  font-family: var(--font-mono);
+  font-size: clamp(0.85rem, 1.4vw, 1.2rem);
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 400;
+}
+
+[data-theme="light"] .forma-nav-num {
+  color: rgba(0, 0, 0, 0.35);
+}
+
+.forma-nav-arrow {
+  margin-left: auto;
+  font-size: clamp(1.2rem, 2vw, 2rem);
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: all 0.2s cubic-bezier(.16, 1, .3, 1);
+}
+
+.forma-nav-link:hover .forma-nav-arrow,
+.forma-nav-item .nav-link:hover .forma-nav-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.forma-overlay-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+}
+
+[data-theme="light"] .forma-overlay-bottom {
+  border-top-color: rgba(0, 0, 0, 0.1);
+}
+
+.forma-overlay-subhead {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #767784;
+  margin-bottom: 6px;
+}
+
+.forma-theme-pill-group {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 3px;
+  border-radius: 8px;
+}
+
+[data-theme="light"] .forma-theme-pill-group {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.forma-theme-chip {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #AAAAB8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+[data-theme="light"] .forma-theme-chip {
+  color: #4A4B59;
+}
+
+.forma-theme-chip:hover,
+.forma-theme-chip.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .forma-theme-chip:hover,
+[data-theme="light"] .forma-theme-chip.is-active {
+  background: #FFFFFF;
+  color: #0D0E15;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.forma-overlay-contact-lines {
+  font-size: 0.85rem;
+  color: #AAAAB8;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[data-theme="light"] .forma-overlay-contact-lines {
+  color: #4A4B59;
+}
+
+.forma-overlay-contact-lines a {
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+[data-theme="light"] .forma-overlay-contact-lines a {
+  color: #0D0E15;
+}
+
+.forma-overlay-action-btn {
+  background: #FFFFFF;
+  color: #000000;
+  border-radius: 9999px;
+  padding: 12px 24px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="light"] .forma-overlay-action-btn {
+  background: #0D0E15;
+  color: #FFFFFF;
+}
+
+.forma-overlay-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================================
+   Forma Hero Architecture (Center Avatar + Floating Grid + Bottom Display)
+   ========================================================================== */
+.forma-hero {
+  position: relative;
+  height: 100vh;
+  min-height: 720px;
+  max-height: 1080px;
+  width: 100%;
+  background: #000000;
+  overflow: hidden;
+}
+
+.forma-avatar-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.forma-avatar-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  filter: contrast(1.05) brightness(0.98);
+}
+
+.forma-avatar-vignette {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 25vh;
+  background: linear-gradient(to top, #000000 15%, rgba(0, 0, 0, 0.6) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Floating distributed labels around the figure */
+.forma-floating-grid {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  max-width: 1540px;
+  padding: 0 clamp(1.5rem, 4vw, 4rem);
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3.2rem, 7vh, 5rem);
+}
+
+.forma-grid-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.forma-grid-item {
+  font-family: var(--font-sans);
+  font-size: clamp(0.72rem, 1vw, 0.85rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+}
+
+.forma-grid-plus {
+  font-size: clamp(1rem, 1.4vw, 1.3rem);
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 300;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+/* Governed Protocol Notice Alert */
+.forma-alert-container {
+  position: absolute;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: 1400px;
+  padding: 0 clamp(1.5rem, 4vw, 3.5rem);
+  width: 100%;
+}
+
+.forma-critical-alert {
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #F43F5E;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+/* Anchored Bottom Hero Layout */
+.forma-hero-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  width: 100%;
+  padding: 0 clamp(1.5rem, 4vw, 4rem) clamp(2rem, 4.5vh, 3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+}
+
+.forma-hero-corner--left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 48%;
+}
+
+.forma-hero-corner--right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 48%;
+}
+
+.forma-hero-display {
+  font-family: var(--font-sans);
+  font-size: clamp(3.2rem, 7.2vw, 8.4rem);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  color: #FFFFFF;
+  margin: 0;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.forma-hero-display--left {
+  text-align: left;
+}
+
+.forma-hero-display--right {
+  text-align: right;
+}
+
+.forma-hero-desc {
+  max-width: 340px;
+  font-size: clamp(0.85rem, 1.05vw, 0.95rem);
+  color: #FFFFFF;
+  opacity: 0.85;
+  line-height: 1.48;
+  margin: 1.25rem 0 0 4px;
+}
+
+.forma-hero-cta-wrapper {
+  margin-bottom: 1.5rem;
+}
+
+.forma-hero-cta-btn {
+  background: #FFFFFF;
+  color: #000000;
+  border-radius: 9999px;
+  padding: 8px 22px 8px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.2s cubic-bezier(.16, 1, .3, 1), box-shadow 0.2s ease;
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.15);
+}
+
+.forma-hero-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px rgba(255, 255, 255, 0.3);
+}
+
+.forma-cta-circle-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #000000;
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+.forma-hero-cta-btn:hover .forma-cta-circle-arrow {
+  transform: translateX(2px) translateY(-1px);
+}
+
+/* ==========================================================================
+   01 // MediNova in Figures Section (4-Column Metric Strip)
+   ========================================================================== */
+.forma-figures-section {
+  padding: clamp(3rem, 6vh, 5rem) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #000000;
+}
+
+.forma-figures-header {
+  margin-bottom: 2.25rem;
+}
+
+.forma-section-index {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+}
+
+.forma-figures-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.forma-figure-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  padding-left: 1.5rem;
+}
+
+.forma-figure-num-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.forma-figure-idx {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.forma-figure-val {
+  font-family: var(--font-sans);
+  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.forma-figure-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0 0 6px 0;
+}
+
+.forma-figure-desc {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ==========================================================================
+   (About MediNova) Editorial Statement & Architecture Pillars
+   ========================================================================== */
+.forma-about-section {
+  padding: clamp(4rem, 8vh, 7rem) 0;
+  background: #000000;
+}
+
+.forma-section-tag {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.05em;
+}
+
+.forma-editorial-h2 {
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 4.2vw, 3.8rem);
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  max-width: 1200px;
+  margin: 0 0 3.5rem 0;
+}
+
+.forma-about-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 2.5rem;
+}
+
+.forma-pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.forma-pillar-idx {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #00D9E8;
+  letter-spacing: 0.06em;
+}
+
+.forma-pillar-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.forma-pillar-desc {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ==========================================================================
+   (Diagnostic Engines) Selected Screening Modules
+   ========================================================================== */
+.forma-modules-section {
+  padding: clamp(4rem, 8vh, 6rem) 0;
+  background: #000000;
+}
+
+.forma-section-header-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.forma-section-title {
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.forma-link-arrow {
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s ease;
+}
+
+.forma-link-arrow:hover {
+  color: #00D9E8;
+}
+
+.forma-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.75rem;
+}
+
+.forma-project-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 280px;
+  background: #0C0C0E;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  text-decoration: none;
+  transition: transform 0.25s cubic-bezier(.16, 1, .3, 1), border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.forma-project-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.35);
+  background: #131419;
+}
+
+.forma-project-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.forma-project-index {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.forma-project-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: #00D9E8;
+  background: rgba(0, 217, 232, 0.08);
+  border: 1px solid rgba(0, 217, 232, 0.2);
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+.forma-project-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 0.75rem 0;
+  letter-spacing: -0.02em;
+}
+
+.forma-project-desc {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.forma-project-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: 1.5rem;
+}
+
+.forma-project-action {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.forma-project-arrow {
+  font-size: 1.1rem;
+  color: #FFFFFF;
+  transition: transform 0.2s ease;
+}
+
+.forma-project-card:hover .forma-project-arrow {
+  transform: translateX(4px);
+}
+
+/* ==========================================================================
+   (Services We Offer) Numbered Rows with Hairline Dividers
+   ========================================================================== */
+.forma-services-section {
+  padding: clamp(4rem, 8vh, 6rem) 0;
+  background: #000000;
+}
+
+.forma-services-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.forma-service-row {
+  display: grid;
+  grid-template-columns: 80px 1.2fr 2fr 60px;
+  align-items: center;
+  gap: 2rem;
+  padding: clamp(1.75rem, 3.5vh, 2.5rem) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background-color 0.2s ease;
+}
+
+.forma-service-row:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.forma-service-index {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.forma-service-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 4px 0;
+}
+
+.forma-service-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #00D9E8;
+  letter-spacing: 0.05em;
+}
+
+.forma-service-desc {
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.6;
+}
+
+.forma-service-action {
+  text-align: right;
+}
+
+.forma-service-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 1.1rem;
+  transition: all 0.2s ease;
+}
+
+.forma-service-row:hover .forma-service-link {
+  background: #FFFFFF;
+  color: #000000;
+  border-color: #FFFFFF;
+  transform: scale(1.05);
+}
+
+/* ==========================================================================
+   (Feature Spotlight) Report Scanner & Hospital Discovery
+   ========================================================================== */
+.forma-feature-spotlight,
+.forma-hospital-spotlight {
+  padding: clamp(3rem, 6vh, 5rem) 0;
+  background: #000000;
+}
+
+.forma-spotlight-card {
+  background: #0B0B0E;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: clamp(2rem, 4vw, 3.5rem);
+}
+
+.forma-spotlight-card--bordered {
+  border-color: rgba(0, 217, 232, 0.25);
+}
+
+.forma-spotlight-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.forma-spotlight-heading {
+  font-family: var(--font-sans);
+  font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem 0;
+  line-height: 1.18;
+}
+
+.forma-spotlight-p {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.65;
+  margin: 0 0 1.75rem 0;
+}
+
+.forma-feature-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+}
+
+.forma-spec-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.5;
+}
+
+.forma-spec-bullet {
+  font-family: var(--font-mono);
+  color: #00D9E8;
+  font-weight: 700;
+}
+
+.forma-spotlight-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.forma-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding: 12px 24px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.forma-pill-btn--primary {
+  background: #FFFFFF;
+  color: #000000;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.15);
+}
+
+.forma-pill-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(255, 255, 255, 0.25);
+}
+
+.forma-pill-btn--secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+.forma-pill-btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.forma-report-preview-box,
+.forma-hospital-preview-box {
+  background: #14151C;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.forma-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.forma-preview-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.forma-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 8px #10B981;
+}
+
+.forma-preview-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.06em;
+  margin-left: 6px;
+}
+
+.forma-preview-body {
+  padding: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.forma-code-k {
+  color: #00D9E8;
+  font-weight: 600;
+}
+
+.forma-code-s {
+  color: #10B981;
+  font-weight: 600;
+}
+
+.forma-code-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.forma-tag-alert {
+  color: #F43F5E;
+  font-size: 0.75rem;
+}
+
+.forma-tag-ok {
+  color: #10B981;
+  font-size: 0.75rem;
+}
+
+.forma-tag-warn {
+  color: #F59E0B;
+  font-size: 0.75rem;
+}
+
+.forma-code-footer {
+  margin-top: 12px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+}
+
+.forma-hospital-card-mockup {
+  padding: 1.5rem;
+}
+
+.forma-mockup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.forma-mockup-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #00D9E8;
+  font-weight: 600;
+}
+
+.forma-mockup-rating {
+  font-size: 0.82rem;
+  color: #fbbf24;
+}
+
+.forma-mockup-name {
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 6px 0;
+}
+
+.forma-mockup-loc {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0 0 1rem 0;
+}
+
+.forma-mockup-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.forma-mockup-tags span {
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.forma-mockup-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.forma-action-code {
+  color: #10B981;
+}
+
+.forma-action-nav {
+  color: #00D9E8;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   (How MediNova Works) 3-Stage Transparent Lifecycle
+   ========================================================================== */
+.forma-workflow-section {
+  padding: clamp(4rem, 8vh, 6rem) 0;
+  background: #000000;
+}
+
+.forma-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+}
+
+.forma-workflow-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 2rem;
+}
+
+.forma-workflow-step {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.forma-workflow-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.forma-workflow-desc {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ==========================================================================
+   (QnA) Minimalist Clinical FAQ Accordion
+   ========================================================================== */
+.forma-faq-section {
+  padding: clamp(4rem, 8vh, 6rem) 0;
+  background: #000000;
+}
+
+.forma-faq-accordion {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.forma-faq-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 1.5rem 0;
+}
+
+.forma-faq-question {
+  font-family: var(--font-sans);
+  font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+  font-weight: 600;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.forma-faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.forma-faq-question:hover {
+  color: #00D9E8;
+}
+
+.forma-faq-icon {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.5);
+  transition: transform 0.2s ease;
+}
+
+.forma-faq-item[open] .forma-faq-icon {
+  transform: rotate(45deg);
+  color: #00D9E8;
+}
+
+.forma-faq-answer {
+  padding-top: 1rem;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.65;
+  max-width: 900px;
+}
+
+/* ==========================================================================
+   Forma Statement Footer (Oversized Statement CTA & Directory)
+   ========================================================================== */
+.forma-footer {
+  padding: clamp(4rem, 8vh, 7rem) 0 3rem 0;
+  background: #000000;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.forma-footer-cta-block {
+  padding-bottom: clamp(3rem, 6vh, 5rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: clamp(3rem, 6vh, 4rem);
+}
+
+.forma-footer-statement {
+  font-family: var(--font-sans);
+  font-size: clamp(2.4rem, 5.5vw, 5.2rem);
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  max-width: 1100px;
+  margin: 0 0 2rem 0;
+}
+
+.forma-footer-btn-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.forma-footer-cta-btn {
+  background: #FFFFFF;
+  color: #000000;
+  border-radius: 9999px;
+  padding: 14px 32px;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.forma-footer-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(255, 255, 255, 0.3);
+}
+
+.forma-footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  margin-bottom: 3rem;
+}
+
+.forma-footer-summary {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.6;
+  max-width: 380px;
+  margin-bottom: 1.25rem;
+}
+
+.forma-footer-cert-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.forma-tag-chip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #00D9E8;
+  background: rgba(0, 217, 232, 0.08);
+  border: 1px solid rgba(0, 217, 232, 0.2);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.forma-footer-col-title {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 1.25rem 0;
+}
+
+.forma-footer-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.forma-footer-nav a {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: color 0.15s ease;
+}
+
+.forma-footer-nav a:hover {
+  color: #FFFFFF;
+}
+
+.forma-footer-dev-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 2rem;
+}
+
+.forma-dev-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.forma-dev-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(0, 217, 232, 0.12);
+  border: 1px solid rgba(0, 217, 232, 0.3);
+  color: #00D9E8;
+  font-size: 0.95rem;
+}
+
+.forma-dev-role {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.06em;
+}
+
+.forma-dev-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+}
+
+.forma-dev-hash {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #10B981;
+}
+
+.forma-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.forma-medical-disclaimer {
+  max-width: 650px;
+  line-height: 1.5;
+  font-size: 0.75rem;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints for Forma Design System
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .forma-figures-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .forma-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+}
+
+@media (max-width: 992px) {
+  .forma-hide-mobile {
+    display: none !important;
+  }
+  .forma-spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+  .forma-about-pillars {
+    grid-template-columns: 1fr;
+  }
+  .forma-workflow-grid {
+    grid-template-columns: 1fr;
+  }
+  .forma-projects-grid {
+    grid-template-columns: 1fr;
+  }
+  .forma-service-row {
+    grid-template-columns: 50px 1fr auto;
+    gap: 1rem;
+  }
+  .forma-service-desc {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    position: relative !important;
+  }
+  .forma-hero {
+    overflow: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    min-height: 600px !important;
+  }
+  .forma-header {
+    width: 100% !important;
+    max-width: 100vw !important;
+    left: 0 !important;
+    right: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .forma-top-nav {
+    padding: 0.75rem 1.25rem !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+  .forma-menu-trigger {
+    padding: 6px 14px;
+    gap: 6px;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+  .forma-brand {
+    flex-shrink: 0;
+  }
+  .forma-brand-wordmark {
+    font-size: 0.95rem;
+  }
+  .forma-hero-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 0 1.25rem 2rem 1.25rem;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100vw;
+  }
+  .forma-hero-corner--left,
+  .forma-hero-corner--right {
+    max-width: 100%;
+    width: 100%;
+    align-items: flex-start;
+  }
+  .forma-hero-display {
+    font-size: clamp(2.6rem, 11.5vw, 3.8rem);
+    line-height: 0.88;
+  }
+  .forma-hero-display--right {
+    text-align: left;
+  }
+  .forma-hero-cta-wrapper {
+    order: 2;
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+  }
+  .forma-floating-grid {
+    display: none !important;
+  }
+  .forma-figures-grid {
+    grid-template-columns: 1fr;
+  }
+  .forma-footer-grid {
+    grid-template-columns: 1fr;
+  }
+  .forma-footer-dev-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .forma-top-nav {
+    padding: 0.6rem 0.85rem !important;
+  }
+  .forma-top-actions {
+    gap: 8px;
+    margin-right: 0;
+  }
+  .forma-menu-trigger {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+  }
+  .forma-brand-wordmark {
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+  }
+}

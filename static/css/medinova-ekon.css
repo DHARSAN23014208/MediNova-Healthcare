@@ -1703,15 +1703,15 @@ body.forma-body {
 .forma-grid-item:focus-visible {
   animation-play-state: paused !important;
   color: #FFFFFF;
-  background-color: rgba(0, 217, 232, 0.09);
-  border-color: rgba(0, 217, 232, 0.55);
-  transform: translateY(-5px) scale(1.05) !important;
+  background-color: rgba(0, 217, 232, 0.12);
+  border-color: rgba(0, 217, 232, 0.65);
+  transform: translateY(-7px) scale(1.06) !important;
   box-shadow: 
-    0 12px 28px rgba(0, 0, 0, 0.75), 
-    0 0 20px rgba(0, 217, 232, 0.32);
+    0 16px 36px rgba(0, 0, 0, 0.85), 
+    0 0 26px rgba(0, 217, 232, 0.42);
   text-shadow: 
-    0 0 14px rgba(0, 217, 232, 0.85),
-    0 2px 8px rgba(0, 0, 0, 0.95);
+    0 0 16px rgba(0, 217, 232, 0.9),
+    0 2px 10px rgba(0, 0, 0, 0.95);
 }
 
 .forma-grid-plus {
@@ -1738,31 +1738,31 @@ body.forma-body {
   opacity: 1;
 }
 
-/* Organic Floating Animations for Letters Only */
+/* Organic Floating Animations for Letters Only - Slightly Enhanced Amplitude */
 @keyframes formaLettersFloatA {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-7px);
+    transform: translateY(-12px) rotate(-0.5deg);
   }
 }
 
 @keyframes formaLettersFloatB {
   0%, 100% {
-    transform: translateY(-5px);
+    transform: translateY(-8px) rotate(0.4deg);
   }
   50% {
-    transform: translateY(2px);
+    transform: translateY(4px) rotate(-0.3deg);
   }
 }
 
 @keyframes formaLettersFloatC {
   0%, 100% {
-    transform: translateY(-1px);
+    transform: translateY(-2px) rotate(-0.4deg);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-13px) rotate(0.5deg);
   }
 }
 
@@ -1772,8 +1772,8 @@ body.forma-body {
     opacity: 0.45;
   }
   50% {
-    transform: translateY(-3.5px) rotate(12deg);
-    opacity: 0.75;
+    transform: translateY(-6px) rotate(18deg);
+    opacity: 0.85;
   }
 }
 
@@ -3208,4 +3208,410 @@ select:focus-visible {
     transform: none !important;
     transition: none !important;
   }
+}
+
+/* ==========================================================================
+   Comprehensive Full Home Page Hover Micro-Interactions (Editorial Forma Design)
+   ========================================================================== */
+
+/* Navbar Brand & CTA Hover */
+.forma-brand {
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forma-brand:hover {
+  opacity: 1 !important;
+  transform: scale(1.01);
+}
+
+.forma-brand:hover .forma-brand-asterisk {
+  transform: rotate(45deg);
+  color: #00D9E8;
+  filter: drop-shadow(0 0 8px rgba(0, 217, 232, 0.7));
+}
+
+.forma-brand:hover .forma-brand-wordmark {
+  color: #FFFFFF;
+  text-shadow: 0 0 14px rgba(0, 217, 232, 0.45);
+}
+
+.nav-cta-btn:hover {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border-color: #00D9E8 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.35), 0 0 16px rgba(0, 217, 232, 0.3) !important;
+}
+
+/* Hero Corner Titles & CTA */
+.forma-hero-display {
+  transition: text-shadow 0.35s ease, color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forma-hero-display:hover {
+  color: #FFFFFF;
+  text-shadow: 0 0 35px rgba(0, 217, 232, 0.35), 0 0 60px rgba(255, 255, 255, 0.15);
+  transform: scale(1.01);
+}
+
+.forma-hero-cta-btn {
+  transition: transform 0.25s cubic-bezier(.16, 1, .3, 1), box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.forma-hero-cta-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 32px rgba(255, 255, 255, 0.4), 0 0 20px rgba(0, 217, 232, 0.3);
+}
+
+.forma-hero-cta-btn:hover .forma-cta-circle-arrow {
+  transform: translateX(4px) rotate(-15deg);
+  background: #00D9E8;
+  color: #000000;
+  box-shadow: 0 0 12px rgba(0, 217, 232, 0.6);
+}
+
+/* Section Tags & Indexes Hover Interaction */
+.forma-section-tag,
+.forma-section-index {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              background 0.25s ease,
+              color 0.25s ease,
+              box-shadow 0.25s ease;
+  cursor: default;
+}
+
+.forma-section-tag:hover,
+.forma-section-index:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 217, 232, 0.5) !important;
+  background: rgba(0, 217, 232, 0.08) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 14px rgba(0, 217, 232, 0.25);
+}
+
+/* 01 // Figures Strip Hover */
+.forma-figure-col {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  cursor: default;
+}
+
+.forma-figure-col:hover {
+  transform: translateY(-4px);
+  border-left-color: #00D9E8 !important;
+  background: linear-gradient(90deg, rgba(0, 217, 232, 0.06) 0%, transparent 100%);
+  box-shadow: -4px 0 18px rgba(0, 217, 232, 0.18);
+}
+
+.forma-figure-col:hover .forma-figure-val {
+  color: #FFFFFF;
+  text-shadow: 0 0 20px rgba(0, 217, 232, 0.55);
+}
+
+.forma-figure-col:hover .forma-figure-idx {
+  color: #00D9E8;
+}
+
+.forma-figure-col:hover .forma-figure-title {
+  color: #FFFFFF;
+}
+
+/* About Pillars Cards Hover */
+.forma-pillar-card {
+  transition: transform 0.28s cubic-bezier(.16, 1, .3, 1),
+              background-color 0.25s ease,
+              border-color 0.25s ease,
+              box-shadow 0.28s ease;
+  cursor: default;
+}
+
+.forma-pillar-card:hover {
+  transform: translateY(-5px);
+  background: #11131c !important;
+  border-color: rgba(0, 217, 232, 0.4) !important;
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.75), 0 0 22px rgba(0, 217, 232, 0.14) !important;
+}
+
+.forma-pillar-card:hover .forma-pillar-idx {
+  color: #00D9E8;
+}
+
+.forma-pillar-card:hover .forma-pillar-title {
+  color: #FFFFFF;
+  text-shadow: 0 0 12px rgba(0, 217, 232, 0.25);
+}
+
+.forma-pillar-card:hover .forma-pillar-desc {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Diagnostic Modules Grid Cards Hover */
+.forma-project-card {
+  transition: transform 0.28s cubic-bezier(.16, 1, .3, 1),
+              border-color 0.25s ease,
+              background-color 0.25s ease,
+              box-shadow 0.28s cubic-bezier(.16, 1, .3, 1);
+}
+
+.forma-project-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0, 217, 232, 0.45);
+  background: #11131e;
+  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.8), 0 0 28px rgba(0, 217, 232, 0.18);
+}
+
+.forma-project-card:hover .forma-project-index {
+  color: #00D9E8;
+  text-shadow: 0 0 12px rgba(0, 217, 232, 0.4);
+}
+
+.forma-project-card:hover .forma-project-badge {
+  transform: translateY(-2px);
+  border-color: #00D9E8;
+  background: rgba(0, 217, 232, 0.18);
+  box-shadow: 0 0 14px rgba(0, 217, 232, 0.35);
+}
+
+.forma-project-card:hover .forma-project-title {
+  color: #FFFFFF;
+  text-shadow: 0 0 14px rgba(0, 217, 232, 0.3);
+}
+
+.forma-project-card:hover .forma-project-desc {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.forma-project-card:hover .forma-project-action {
+  color: #00D9E8;
+}
+
+.forma-project-card:hover .forma-project-arrow {
+  transform: translateX(6px) translateY(-1px);
+  color: #00D9E8;
+}
+
+.forma-link-arrow {
+  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forma-link-arrow:hover {
+  color: #00D9E8;
+  transform: translateX(4px);
+}
+
+.forma-link-arrow:hover span[aria-hidden="true"] {
+  transform: translateX(4px);
+}
+
+/* Services Rows Hover */
+.forma-service-row {
+  transition: background-color 0.25s ease, transform 0.25s cubic-bezier(.16, 1, .3, 1), border-bottom-color 0.25s ease;
+}
+
+.forma-service-row:hover {
+  background-color: rgba(0, 217, 232, 0.045);
+  transform: translateX(8px);
+  border-bottom-color: rgba(0, 217, 232, 0.35);
+}
+
+.forma-service-row:hover .forma-service-index {
+  color: #00D9E8;
+  text-shadow: 0 0 12px rgba(0, 217, 232, 0.5);
+}
+
+.forma-service-row:hover .forma-service-title {
+  color: #00D9E8;
+}
+
+.forma-service-row:hover .forma-service-desc {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.forma-service-row:hover .forma-service-link {
+  background: #00D9E8;
+  color: #000000;
+  border-color: #00D9E8;
+  transform: scale(1.15) rotate(15deg);
+  box-shadow: 0 0 20px rgba(0, 217, 232, 0.5);
+}
+
+/* Feature Spotlight & Telemetry Box Hover */
+.forma-spotlight-card {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.forma-spotlight-card:hover {
+  border-color: rgba(0, 217, 232, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 217, 232, 0.12);
+}
+
+.forma-spec-item {
+  transition: transform 0.2s ease;
+}
+
+.forma-spec-item:hover {
+  transform: translateX(5px);
+}
+
+.forma-spec-item:hover .forma-spec-bullet {
+  color: #00D9E8;
+}
+
+.forma-report-preview-box,
+.forma-hospital-preview-box {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.forma-report-preview-box:hover,
+.forma-hospital-preview-box:hover {
+  animation-play-state: paused !important;
+  transform: translateY(-6px) scale(1.01) !important;
+  border-color: rgba(0, 217, 232, 0.5) !important;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85), 0 0 32px rgba(0, 217, 232, 0.22) !important;
+}
+
+.forma-code-row {
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.forma-code-row:hover {
+  background: rgba(0, 217, 232, 0.08);
+  transform: translateX(4px);
+}
+
+.forma-mockup-tags span {
+  transition: all 0.2s ease;
+}
+
+.forma-mockup-tags span:hover {
+  border-color: #00D9E8;
+  color: #FFFFFF;
+  background: rgba(0, 217, 232, 0.14);
+  transform: translateY(-2px);
+  box-shadow: 0 0 10px rgba(0, 217, 232, 0.3);
+}
+
+.forma-pill-btn {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+.forma-pill-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 255, 255, 0.35), 0 0 16px rgba(0, 217, 232, 0.25);
+}
+
+.forma-pill-btn--secondary:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(0, 217, 232, 0.45);
+  color: #FFFFFF;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 14px rgba(0, 217, 232, 0.2);
+}
+
+/* Workflow Steps Hover */
+.forma-workflow-col {
+  transition: transform 0.25s cubic-bezier(.16, 1, .3, 1),
+              border-top-color 0.25s ease;
+  cursor: default;
+}
+
+.forma-workflow-col:hover {
+  transform: translateY(-5px);
+  border-top-color: #00D9E8;
+}
+
+.forma-workflow-col:hover .forma-workflow-step {
+  color: #00D9E8;
+  text-shadow: 0 0 16px rgba(0, 217, 232, 0.5);
+  transform: scale(1.08);
+}
+
+.forma-workflow-col:hover .forma-workflow-title {
+  color: #FFFFFF;
+}
+
+.forma-workflow-col:hover .forma-workflow-desc {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* FAQ Accordion Items Hover */
+.forma-faq-item {
+  transition: border-bottom-color 0.25s ease, background 0.25s ease, padding 0.25s ease;
+  border-radius: 8px;
+}
+
+.forma-faq-item:hover {
+  border-bottom-color: rgba(0, 217, 232, 0.45);
+  background: rgba(0, 217, 232, 0.02);
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.forma-faq-question {
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.forma-faq-question:hover {
+  color: #00D9E8;
+  transform: translateX(4px);
+}
+
+.forma-faq-icon {
+  transition: transform 0.25s cubic-bezier(.16, 1, .3, 1), color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.forma-faq-question:hover .forma-faq-icon {
+  color: #00D9E8;
+  transform: scale(1.3);
+  text-shadow: 0 0 14px rgba(0, 217, 232, 0.7);
+}
+
+/* Footer Section Hover */
+.forma-footer-cta-btn {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.forma-footer-cta-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 35px rgba(255, 255, 255, 0.4), 0 0 20px rgba(0, 217, 232, 0.3);
+}
+
+.forma-footer-cta-btn:hover span[aria-hidden="true"] {
+  transform: translateX(4px);
+}
+
+.forma-footer-nav a {
+  transition: color 0.2s ease, transform 0.2s cubic-bezier(.16, 1, .3, 1);
+}
+
+.forma-footer-nav a:hover {
+  color: #00D9E8;
+  transform: translateX(4px);
+}
+
+.forma-tag-chip {
+  transition: all 0.2s ease;
+  cursor: default;
+}
+
+.forma-tag-chip:hover {
+  border-color: rgba(0, 217, 232, 0.5);
+  color: #FFFFFF;
+  background: rgba(0, 217, 232, 0.12);
+  box-shadow: 0 0 10px rgba(0, 217, 232, 0.25);
+}
+
+.forma-footer-dev-strip {
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.forma-footer-dev-strip:hover {
+  border-color: rgba(0, 217, 232, 0.35);
+  background: rgba(0, 217, 232, 0.02);
+  box-shadow: 0 0 25px rgba(0, 217, 232, 0.1);
+}
+
+.forma-footer-dev-strip:hover .forma-dev-badge {
+  transform: scale(1.2) rotate(15deg);
+  box-shadow: 0 0 14px rgba(0, 217, 232, 0.6);
 }

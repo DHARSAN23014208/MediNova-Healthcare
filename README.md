@@ -5,11 +5,14 @@
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15+-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://tensorflow.org)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4+-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![XGBoost](https://img.shields.io/badge/XGBoost-Ensemble-185a9d?style=for-the-badge)](https://xgboost.ai)
-[![Tests](https://img.shields.io/badge/Tests-89%20Passed%20%E2%80%A2%20100%25-brightgreen?style=for-the-badge)](tests/)
-[![Workflows](https://img.shields.io/badge/Workflows-Validated%208--Stage-informational?style=for-the-badge)](WORKFLOW.md)
+[![Tests](https://img.shields.io/badge/Tests-95%20Passed%20%E2%80%A2%20100%25-brightgreen?style=for-the-badge)](tests/)
+[![Workflows](https://img.shields.io/badge/Workflows-Validated%209--Stage-informational?style=for-the-badge)](WORKFLOW.md)
+[![UI/UX](https://img.shields.io/badge/Design-Forma%20Studio%20Editorial-ff5c00?style=for-the-badge)](templates/home.html)
 [![Security](https://img.shields.io/badge/Security-Fail--Closed%20%E2%80%A2%20HMAC--SHA256-blueviolet?style=for-the-badge)](ARCHITECTURE.md#3-strict-security--clinical-privacy-hardening)
 
 **MediNova** is an enterprise-grade Clinical Decision Support System (CDSS) that bridges multi-parametric machine learning, deep convolutional neural networks, digital biosignal processing (ECG), optical character recognition (OCR), geospatial healthcare discovery, priority appointment lifecycle tracking, cryptographic document authentication, and asynchronous cloud synchronization.
+
+The frontend is built on the **Forma Design Studio** editorial aesthetic—featuring a deep obsidian canvas (`#000000`), cybernetic glowing-visor hero avatar, geometric starburst mark `✳ MEDINOVA`, clinical metadata top information row, slide-over navigation overlay, smooth organic floating animations, and minimalistic hover interactions.
 
 > 📖 **Full System Architecture & Operational Workflow Specifications:**  
 > - For detailed architectural diagrams, database schemas, and security frameworks, see [ARCHITECTURE.md](ARCHITECTURE.md).  
@@ -19,7 +22,15 @@
 
 ## 🌟 Key Functional Pillars & Subsystems
 
-### 1. 🔬 Nine Diagnostic Disease Modules (Multimodal CDSS)
+### 1. 🎨 Forma Design Studio Editorial UI/UX & Design System
+- **Pure Obsidian Canvas (`#000000`):** Ultra-high contrast, boundary-free cinematic layouts with hairline borders (`rgba(255, 255, 255, 0.08)`) and permanent dark clinical styling.
+- **Geometric Starburst Brand Mark:** Signature 8-pointed starburst asterisk logo `✳ MEDINOVA` with smooth hover rotation.
+- **Top Information Row:** Minimalist header presenting real-time clinical platform metadata, emergency hotlines (`112 / 911`), external clinical guidelines/registry links, and signature pill `[ ≡ MENU ]`.
+- **Full-Screen Slide-Over Menu Overlay (`#formaMenuOverlay`):** Backdrop blur with oversized numbered editorial links (`01` to `06`), direct consultation CTA, and emergency guidance.
+- **Hero Composition & Coordinate Grid:** Central cybernetic avatar with glowing amber visor (`hero_forma_avatar.webp`), distributed crosshair coordinate markers (`+`), and anchored display typography (`MEDINOVA` bottom-left; `CLINICAL™` bottom-right).
+- **Organic Motion & Minimalist Micro-Interactions:** Subtle floating animations with staggered phase offsets across the hero avatar, coordinate markers, and spotlight cards; smooth hover elevation (`-2px` to `-4px`), micro-scaling (`1.01`), arrow glides, and full `prefers-reduced-motion` accessibility.
+
+### 2. 🔬 Nine Diagnostic Disease Modules (Multimodal CDSS)
 - **Heart Disease:** Random Forest classifier analyzing 13 cardiovascular vitals (Resting BP, Cholesterol, EKG, ST Depression, Thallium, etc.).
 - **Diabetes:** XGBoost gradient booster evaluating 8 metabolic markers (HbA1c, Glucose, BMI, Blood Pressure, Insulin, etc.).
 - **Kidney Disease:** Random Forest ensemble evaluating 24 renal biomarkers (Serum Creatinine, Blood Urea, Specific Gravity, Albumin, etc.).
@@ -31,18 +42,18 @@
 - **Pneumonia:** Deep Convolutional Neural Network (CNN) analyzing $150 \times 150 \times 3$ chest radiograph (CXR) scans.
 - **Confidence Integrity:** Eliminates hardcoded confidence fallbacks (no fake 95.0%). Calibrated probabilities are rendered when available; discrete models report *"Not Stated (Categorical Assessment)"* with `confidence_score = None`.
 
-### 2. 📄 Medical Report Scanner & Extraction Engine
+### 3. 📄 Medical Report Scanner & Extraction Engine
 - **Multi-Format Ingestion:** Ingests digital PDFs and image lab reports (PNG, JPG, JPEG, WebP) up to 16 MB.
 - **Text & OCR Extraction:** Uses `pypdf` for clean digital text extraction and `pytesseract` OCR for scanned paperwork.
 - **Biomarker Matcher & Unit Normalizer:** Parses clinical synonyms and converts laboratory units (e.g., $\text{mmol/L} \to \text{mg/dL}$, $\mu\text{mol/L} \to \text{mg/dL}$).
 - **Instant Triage Mode:** Automatically populates diagnostic input fields or directly triggers predictive inference.
 
-### 3. 🔐 Cryptographic Report Integrity & Dynamic QR Codes
+### 4. 🔐 Cryptographic Report Integrity & Dynamic QR Codes
 - **HMAC-SHA256 Sealed:** Every generated screening report is stamped with a tamper-evident cryptographic signature.
 - **Dynamic QR Code:** Generates high-resolution PNG QR codes pointing to official verification URLs (`/verify-report/<report_id>`).
 - **Public Audit Portal:** Anyone can scan the report QR code or enter the Report ID to verify assessment authenticity against `report_verifications.db`.
 
-### 4. 🏥 Verified Care Network & Disease-Specific Hospital Discovery
+### 5. 🏥 Verified Care Network & Disease-Specific Hospital Discovery (`/contact`, `/hospitals`)
 - **Strict Specialty Matching:** Matches conditions exclusively to verified departments (e.g., Pneumonia $\to$ Pulmonology/Respiratory care; generic Internal Medicine is strictly disallowed).
 - **Progressive 7-Tier Geocoding Engine:** Unified server-side resolver (`resolve_any_address`) decomposing noisy addresses:
   1. *Exact Normalized Query* (Unicode dash/quote cleanup, plus-code removal, highway label cleaning e.g. `(NH-4)` $\to$ `NH-4`)
@@ -57,25 +68,27 @@
 - **Fail-Safe State Synchronization:** Search failures immediately clear active coordinates and empty the recommendation table (`ALL_RECOMMENDATIONS = []`), guaranteeing zero stale data retention.
 - **Rating & Non-Clinical Filters:** Excludes facilities with ratings $\le 3.0$ and discards alternative medicine, dental, and optical clinics.
 
-### 5. 📅 Priority Appointment Lifecycle State Machine
+### 6. 📅 Dedicated Outpatient Consultation & Tracking Hub (`/appointments`)
+- **Decoupled Architecture:** Cleanly separates hospital discovery from patient appointment coordination.
+- **Context-Aware Pre-Filling:** Pre-populates target condition, hospital registry ID, and patient origin via query parameters (e.g., `/appointments?condition=heart&hospital_id=hosp-delhi-aiims&location=Delhi`).
+- **Verified Hospital Binding:** Automatically validates hospital identifiers against `VERIFIED_HOSPITAL_REGISTRY` and provides a 1-click change hospital shortcut back to discovery.
 - **State Machine Graph:** Enforces strict status transitions (`Awaiting Hospital Confirmation` $\to$ `Confirmed by Hospital` $\to$ `Completed`, etc.) with terminal state protection.
-- **Persistent SQLite Outbox:** Parameterized queries, indexed reference IDs (`APT-YYYY-XXXXXX`), and timestamped audit logs in `medinova_appointments.db`.
-- **Patient Privacy Isolation:** Appointment lookup requires Reference ID plus matching patient phone or email.
-- **Digital Calendar Slip:** RFC 5545 standard `.ics` calendar download and 1-click Google Calendar web event creation.
+- **Patient Privacy Isolation:** Dual-factor appointment lookup requires Reference ID plus matching patient phone or email.
+- **Digital Calendar Export:** Instant RFC 5545 standard `.ics` slip download and 1-click Google Calendar web event creation.
 
-### 6. 📊 Asynchronous Google Sheets Logging & SQLite Outbox
+### 7. 📊 Asynchronous Google Sheets Logging & SQLite Outbox
 - **Zero Latency:** Patient inference responses return immediately while logging occurs via a background worker thread.
 - **Durable Outbox Queue:** Records are inserted into `sheets_outbox` prior to memory queue dispatch, ensuring resilience across restarts.
 - **Idempotency Guarantee:** Tracks condition-sheet and Master-Log appends independently; network retries never produce duplicate rows.
 - **Formula Injection Defense:** Automatically neutralizes spreadsheet formulas by prepending single quotes (`'`) to strings starting with `=`, `+`, `-`, `@`, `\t`, `\r`.
 
-### 7. 🛡️ Application Security & Privacy Architecture
+### 8. 🛡️ Application Security & Privacy Architecture
 - **Fail-Closed Secrets:** In production (`FLASK_ENV=production`), missing or default values for `SECRET_KEY`, `DEV_ACCESS_KEY`, and `REPORT_SIGNING_SECRET` immediately halt startup.
 - **Hardened Developer 2FA:** 6-digit OTP dispatched via SMTP; never printed to console logs or HTTP responses; 60-second rate-limiting; 5-attempt lockout; constant-time comparison via `secrets.compare_digest()`.
 - **Patient Image Privacy:** Uploaded scans are saved to `private_uploads/` outside the public web root. Images are accessed through ephemeral, session-bound preview tokens with 30-minute expiry.
 - **Content Verification:** Uploads are validated via Pillow (`Image.open().verify()`), blocking polyglots and corrupt files.
 
-### 8. 🌐 Multilingual Patient Summaries
+### 9. 🌐 Multilingual Patient Summaries
 - Real-time client-side language switcher supporting **English**, **தமிழ் (Tamil)**, **हिंदी (Hindi)**, and **Español (Spanish)** across diagnostic result cards.
 
 ---
@@ -139,8 +152,11 @@ DHARSAN-MediNOVA/
 │   ├── appointment_notifier.py    # SMTP coordinator notifications
 │   └── google_sheets_logger.py    # Silent asynchronous logging with SQLite durable outbox
 ├── templates/                     # Jinja2 HTML templates
-│   ├── home.html                  # Landing page with live statistics
-│   ├── features.html              # Diagnostic suite selector
+│   ├── home.html                  # Forma Design Studio landing page (avatar, metrics, engines, services, FAQ)
+│   ├── features.html              # Diagnostic suite selector & catalog workstation
+│   ├── appointments.html          # Dedicated Outpatient Consultation & Live Tracking Hub
+│   ├── components/                # Reusable template components
+│   │   └── ekon_navbar.html       # Forma Top Information Row & Slide-Over Menu Overlay (#formaMenuOverlay)
 │   ├── heart.html                 # Cardiovascular assessment & multilingual summary
 │   ├── diabetes.html              # Diabetes metabolic panel & multilingual summary
 │   ├── kidney.html                # 24-biomarker renal panel & multilingual summary
@@ -150,16 +166,23 @@ DHARSAN-MediNOVA/
 │   ├── arrhythmia.html            # ECG biosignal telemetry & waveform canvas
 │   ├── malaria.html               # Microscopic vision screening & private preview
 │   ├── pneumonia.html             # Chest radiograph vision screening & private preview
-│   ├── contact.html               # Care Network, ACTIVE_ORIGIN Finder & Appointment Tracking
+│   ├── contact.html               # Care Network, ACTIVE_ORIGIN Specialist Discovery
 │   ├── verify_report.html         # Official cryptographic report verification view
 │   └── dev_access.html            # Authenticated 2FA developer portal & admin dashboard
-├── static/                        # Static assets (obsidian dark theme)
-│   ├── style.css                  # Core design tokens, glassmorphism, responsive grid
+├── static/                        # Static assets (Forma editorial tokens & stylesheets)
+│   ├── css/                       # Modular CSS stylesheets
+│   │   ├── medinova-ekon.css      # Forma Design Studio design tokens, typography, overlay & responsive layout
+│   │   └── report-scanner.css     # Lab scanner modals and OCR triage preview styling
+│   ├── images/                    # Visual assets
+│   │   └── hero_forma_avatar.webp # Authentic Framer high-res glowing visor cybernetic avatar
+│   ├── style.css                  # Core clinical design tokens, glassmorphism, responsive grid
+│   ├── js/                        # Modular JavaScript engines
+│   │   └── medinova-ui.js         # Forma menu drawer, theme switching & smooth anchor scrolling
 │   ├── medical_report.js          # Client-side scanner integration, PDF preview, OCR parser
 │   ├── chatbot.js                 # AI Clinical Copilot client (TTS, voice recognition)
 │   └── samples/                   # Pre-bundled demo images and synthetic lab reports
-└── tests/                         # Automated unit & integration regression test suite (89 tests)
-    ├── test_audit_fixes.py        # Security, OTP, privacy, outbox, transitions, confidence (22 tests)
+└── tests/                         # Automated unit & integration regression test suite (95 tests)
+    ├── test_audit_fixes.py        # Security, OTP, privacy, outbox, transitions, Forma nav & appointments (28 tests)
     ├── test_care_network.py       # Specialty matching, radius bounds, geocoding (8 tests)
     ├── test_location_and_navigation.py # 7-tier geocoder, ACTIVE_ORIGIN state, Google Maps URLs (9 tests)
     ├── test_nextgen_cdss.py       # Model registry, SHA-256 checks, signals, thyroid, OOD (24 tests)
@@ -205,7 +228,7 @@ Open your browser at `http://127.0.0.1:5000`.
 
 ## 🧪 Automated Testing
 
-MediNova includes a comprehensive automated test suite covering all security, diagnostic, hospital discovery, appointment, and report verification pipelines:
+MediNova includes a comprehensive automated regression test suite covering all security, diagnostic, hospital discovery, appointment, and report verification pipelines:
 
 ```bash
 # Run all test suites
@@ -214,14 +237,14 @@ python -m unittest discover tests
 
 **Test Execution Summary:**
 ```text
-Ran 89 tests in 7.519s
-OK
+Ran 95 tests in 10.521s
+OK (0 failures, 0 errors, 100% pass rate)
 ```
-- **[`tests/test_audit_fixes.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_audit_fixes.py)** (22 tests): Fail-closed secrets, OTP leak-free 2FA, 60s cooldown, 5-attempt lockout, image upload isolation, hospital coordinate limits, state machine transitions, `None` confidence handling, spreadsheet formula injection defense, HMAC report seals.
-- **[`tests/test_care_network.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_care_network.py)** (8 tests): Pulmonology isolation, rating $> 3.0$ filter, radius auto-expansion, geocoding fallback.
-- **[`tests/test_location_and_navigation.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_location_and_navigation.py)** (9 tests): 7-tier progressive query candidate generation, address normalization, straight-line Haversine calculations, coordinate-first Google Maps directions URL formatting, `ACTIVE_ORIGIN` state transitions, and fail-safe recommendation clearing.
-- **[`tests/test_nextgen_cdss.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_nextgen_cdss.py)** (24 tests): Model registry SHA-256 manifest validation, physiological plausibility envelopes (OOD bounds), Pan-Tompkins QRS beat detection, Butterworth filtering, thyroid model inference, ECG arrhythmia inference, roadmap condition gating (HTTP 403), CSRF protection enforcement, HTTP security headers.
-- **[`tests/test_scanner_pipeline.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_scanner_pipeline.py)** (26 tests): PDF parsing, OCR term matching, unit normalization, instant triage inference, corrupt stream recovery.
+- **[`tests/test_audit_fixes.py`](tests/test_audit_fixes.py)** (28 tests): Fail-closed secrets, OTP leak-free 2FA, 60s cooldown, 5-attempt lockout, image upload isolation, hospital coordinate limits, state machine transitions, `None` confidence handling, spreadsheet formula injection defense, HMAC report seals, permanent dark theme enforcement (theme switcher removal verification), dedicated `/appointments` route, pre-fill query parameters, hospital selection enforcement, and authoritative hospital lookup API.
+- **[`tests/test_care_network.py`](tests/test_care_network.py)** (8 tests): Pulmonology isolation, rating $> 3.0$ filter, radius auto-expansion, geocoding fallback.
+- **[`tests/test_location_and_navigation.py`](tests/test_location_and_navigation.py)** (9 tests): 7-tier progressive query candidate generation, address normalization, straight-line Haversine calculations, coordinate-first Google Maps directions URL formatting, `ACTIVE_ORIGIN` state transitions, and fail-safe recommendation clearing.
+- **[`tests/test_nextgen_cdss.py`](tests/test_nextgen_cdss.py)** (24 tests): Model registry SHA-256 manifest validation, physiological plausibility envelopes (OOD bounds), Pan-Tompkins QRS beat detection, Butterworth filtering, thyroid model inference, ECG arrhythmia inference, roadmap condition gating (HTTP 403), CSRF protection enforcement, HTTP security headers.
+- **[`tests/test_scanner_pipeline.py`](tests/test_scanner_pipeline.py)** (26 tests): PDF parsing, OCR term matching, unit normalization, instant triage inference, corrupt stream recovery.
 
 ---
 

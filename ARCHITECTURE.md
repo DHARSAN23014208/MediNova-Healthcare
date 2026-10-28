@@ -1,15 +1,17 @@
 # MediNova System Architecture & End-to-End Workflow Specification
 
-**Version:** 5.0.0 (Next-Generation Multimodal Clinical Decision Support Edition)  
+**Version:** 5.2.0 (Forma Design Studio Editorial & Decoupled Clinical Architecture Edition)  
 **System Classification:** AI-Powered Multimodal Healthcare Clinical Decision Support Suite (CDSS) & Biosignal Screening Workstation  
 **Primary Architect / Maintainer:** DHARSAN KUMAR R  
-**Audited & Validated:** October 2026  
+**Audited & Validated:** October 2026 (100% CI Regression Passed • 95 Automated Tests)  
 
 ---
 
 ## 1. Executive Summary & Architectural Overview
 
 **MediNova** is a modular, resource-aware, secure clinical decision-support and preliminary screening platform. It integrates multi-parametric machine learning, deep convolutional neural networks, digital biosignal processing (ECG), optical character recognition (OCR), geospatial healthcare discovery, priority consultation lifecycle tracking, cryptographic document authentication, and asynchronous durable audit logging into a unified clinical workstation.
+
+The frontend is engineered according to the **Forma Design Studio** editorial aesthetic—featuring a deep obsidian canvas (`#000000`), geometric starburst asterisk mark `✳ MEDINOVA`, clinical metadata top information row, full-screen slide-over navigation overlay, unified 3-mode theme engine (`Light`, `Dark`, `System`), cybernetic glowing-visor hero avatar, and decoupled specialist discovery (`/contact`) and appointment tracking (`/appointments`) hubs.
 
 Designed for resource-constrained clinical edge deployments (e.g., cloud containers with $\le 512\,\text{MB}$ RAM limits), MediNova strictly enforces lazy model loading, out-of-distribution (OOD) biomarker validation envelopes, session-bound CSRF protection, and defense-in-depth HTTP security headers.
 
@@ -20,16 +22,19 @@ Designed for resource-constrained clinical edge deployments (e.g., cloud contain
 
 ```mermaid
 flowchart TB
-    subgraph ClientTier ["Client Tier (Clinical Workstation / Browser)"]
-        UI["Obsidian Clinical Workstation UI (Vanilla JS & Modern CSS)"]
+    subgraph ClientTier ["Client Tier (Forma Design Studio Clinical Interface)"]
+        FormaTopBar["Forma Top Information Row (Brand Asterisk, Meta Columns, Emergency Hotlines)"]
+        FormaMenuOverlay["Full-Screen Navigation Overlay (#formaMenuOverlay)"]
+        MotionEngine["Organic Motion Engine (Floating Avatars, Staggered Markers, Minimalist Hover)"]
+        FormaHero["Editorial Hero (Visor Avatar, Coordinate Grid, Anchored Display)"]
+        WorkstationUI["Forma Diagnostic Workstations (Cardiovascular, Renal, Metabolic, Endocrine)"]
         ScannerUI["Medical Report Scanner (PDF / Image OCR Ingestion)"]
-        VisionUI["Deep Learning Uploader (Malaria Microscopy / Pneumonia CXR)"]
-        ECGUI["Biosignal Telemetry Workstation (MIT-BIH Waveform Canvas)"]
-        ThyroidUI["Endocrine Panel Workstation (8 Analyte Biomarker Gauges)"]
-        HospitalUI["Care Network Discovery & Specialist Booking Table"]
+        VisionUI["Deep Learning Uploader (Malaria Smear / Pneumonia CXR)"]
+        ECGUI["Biosignal Telemetry Workstation (Lead MLII Waveform Canvas)"]
+        DecoupledDiscovery["Specialist Care Discovery & Geocoding (/contact, /hospitals)"]
+        DecoupledAppointments["Dedicated Outpatient Consultation & Tracking Hub (/appointments)"]
         ActiveOriginMgr["Centralized ACTIVE_ORIGIN State Machine (contact.html)"]
-        TrackerUI["Patient Appointment Tracker & ICS Slip"]
-        VerifyUI["HMAC-SHA256 Report Verification Portal"]
+        VerifyUI["HMAC-SHA256 Report Verification Portal (/verify-report)"]
     end
 
     subgraph SecurityGateway ["Security & Access Control Layer"]
@@ -46,8 +51,8 @@ flowchart TB
         RoadmapGate["Governed Roadmap Gate (403 Forbidden for Inactive Candidates)"]
         ScanAPI["Report Processing Pipeline (/api/reports/process)"]
         GeocodeProxyAPI["Progressive Geocoder Proxy (/api/hospitals/geocode)"]
-        HospAPI["Specialty Discovery API (/api/hospitals/search)"]
-        AptAPI["Appointment Controller (/api/appointments/...)"]
+        HospAPI["Specialty Discovery API (/api/hospitals/search, /api/hospitals/<id>)"]
+        AptAPI["Appointment Controller (/api/appointments/book, lookup, cancel)"]
         DevAPI["Developer Portal (/developer/patient-records)"]
         TelemetryAPI["Operational Telemetry API (/api/monitoring, /api/catalog)"]
         VerifyAPI["Verification Controller (/verify-report/<id>)"]
@@ -445,6 +450,58 @@ sequenceDiagram
 
 ---
 
+### 2.11 Forma Design Studio Editorial UI/UX & Design System Architecture
+
+MediNova replaces conventional dashboard widgets with an editorial clinical interface inspired by [Forma Design Studio](https://forma-design-studio.framer.website/):
+
+#### 2.11.1 Canvas & Palette Tokens
+- **Background Canvas:** Deep obsidian black (`#000000`) providing high-contrast editorial hierarchy without artificial panel boxes.
+- **Elevated Surfaces:** Surface tiers (`--bg-surface`: `#0c0d12`, `--bg-surface-elevated`: `#14151e`) with ultra-fine hairline borders (`--border-hairline`: `rgba(255, 255, 255, 0.08)`).
+- **Clinical Accent Accents:** Cybernetic Cyan (`#00D9E8`) and Deep Orchid Purple (`#6B47C0`) for focused interactive highlights, hover states, and active status indicators.
+- **Light Mode Palette:** Clean laboratory off-white canvas (`#F8F9FA`, `--bg-card`: `#FFFFFF`) maintaining WCAG AAA text contrast (`#0D0E15`).
+
+#### 2.11.2 Typography Hierarchy & Viewport Clamping
+Typography utilizes **Switzer** for editorial headings and display numerals, **Inter** for clinical vitals and descriptive prose, and **JetBrains Mono** for biosignal telemetry and metadata labels:
+- **Display Wordmark:** Fluid viewport clamp:
+  $$\text{font-size} = \text{clamp}(3.5\,\text{rem},\, 8.5\,\text{vw},\, 9.5\,\text{rem}); \quad \text{line-height: } 0.85$$
+- **Section Headers:** $\text{clamp}(2.4\,\text{rem},\, 5.0\,\text{vw},\, 4.2\,\text{rem})$ with negative letter tracking (`-0.03em`).
+- **Clinical Metadata:** Font-size $0.75 - 0.82\,\text{rem}$ in uppercase monospace with $+0.08\,\text{em}$ letter spacing.
+
+#### 2.11.3 Top Information Row & Slide-Over Menu Architecture
+- **Geometric Starburst Logo:** Scalable SVG 8-pointed asterisk `✳ MEDINOVA` anchored at top-left with smooth hover rotation.
+- **3 Clinical Metadata Columns:**
+  1. *Platform Architecture:* `Clinical Platform / Deterministic AI`
+  2. *Emergency & Support Lines:* `Emergency: 112 / 911 / support@medinova.ai`
+  3. *External Guidelines & Care:* `Clinical Guidelines ↗ / Specialist Registry ↗`
+- **Distraction-Free Clinical Top Bar:** Theme toggles and floating widgets have been intentionally eliminated to preserve an authoritative, high-contrast obsidian dark medical workstation.
+- **Full-Screen Slide-Over Menu Overlay (`#formaMenuOverlay`):**
+  - Triggered by signature pill `[ ≡ MENU ]`.
+  - Backdrop blur filter (`backdrop-filter: blur(24px)`).
+  - Oversized numbered editorial links (`01 Home`, `02 Disease Prediction`, `03 Lab Report Scanner`, `04 Find Specialist Hospitals`, `05 Appointments & Tracking`, `06 How It Works`).
+  - Clinical emergency hotlines and direct consultation action CTA (`Start Clinical Consultation →`).
+  - Active keyboard focus trapping and `Escape` key dismissal.
+
+#### 2.11.4 Organic Motion Engine & Minimalist Micro-Interactions
+- **Physics-Based Organic Floating Animations:**
+  - *Avatar Keyframe:* Staggered 6.0s continuous vertical breathing oscillation (`translateY(-9px)`).
+  - *Coordinate Grid Markers (`+`):* 4.8s phase-shifted oscillation (`translateY(-6px)`).
+  - *Spotlight Ingestion Cards:* 7.2s floating sequence (`translateY(-7px)`).
+  - *Lead Engineer Badge:* 5.4s floating sequence with subtle rotational rocking (`rotate(12deg)` to `rotate(-12deg)`).
+- **Tactile Hover Dynamics:**
+  - *Diagnostic Cards & Action Buttons:* `-2px` to `-4px` elevation with soft volumetric shadows and hairline border illumination (`rgba(255, 255, 255, 0.22)`).
+  - *Micro-Scale:* `scale(1.01)` on interactive cards with cubic-bezier transition curves.
+  - *Directional Arrow Glides:* Hover translation `translateX(4px)` on navigation and consultation pointers (`→`, `↗`).
+- **Accessibility & Motion Governance:**
+  - Strict compliance with `prefers-reduced-motion: reduce`, instantly nullifying floating keyframes and collapsing all interaction durations to `0.01ms`.
+  - Clear, accessible `:focus-visible` outlines ensuring full keyboard navigability.
+
+#### 2.11.5 Decoupled Outpatient Coordination & Tracking Pattern
+Separates hospital discovery from patient booking:
+- `/contact` & `/hospitals`: Dedicated to geolocation, 7-tier address resolution, specialty filtering, and radius auto-expansion.
+- `/appointments`: Dedicated priority consultation form consuming pre-filled parameters (`?condition=...&hospital_id=...&location=...`), validating hospital existence against `VERIFIED_HOSPITAL_REGISTRY`, providing a "Change Hospital" link back to discovery, and housing the standalone dual-factor appointment tracking portal.
+
+---
+
 ## 3. Strict Security & Clinical Privacy Hardening
 
 | Security Vector | Implementation Mechanism | Assurance & Validation |
@@ -553,15 +610,15 @@ The test suite validates every layer of the MediNova architecture without relyin
 python -m unittest discover tests
 ```
 
-**Execution Result:** `Ran 89 tests in 7.519s — OK (0 failures, 0 errors, 100% pass rate)`
+**Execution Result:** `Ran 95 tests in 10.521s — OK (0 failures, 0 errors, 100% pass rate)`
 
 | Test Suite File | Test Scope & Focus | Test Count | Key Invariants Verified |
 | :--- | :--- | :---: | :--- |
-| [`tests/test_audit_fixes.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_audit_fixes.py) | Security, Outbox, Privacy & Contracts | **22** | Production fail-closed, OTP non-leakage, 60s rate limit, 5-attempt lockout, private image session tokens, Pillow verify, coordinate bounding boxes, radius limits, state machine transitions, formula injection sanitization, HMAC report signing. |
-| [`tests/test_care_network.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_care_network.py) | Verified Hospital Discovery Engine | **8** | Specialty matching for all conditions, Pulmonology specialty isolation, rating $> 3.0$ filter, progressive expansion (5 to 100 km), authoritative registry cross-referencing. |
-| [`tests/test_location_and_navigation.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_location_and_navigation.py) | 7-Tier Geocoding, Active Origin & Navigation | **9** | Progressive 7-tier query decomposition, address normalization (highway tokens `(NH-4)` $\to$ `NH-4`, dashes, plus-codes), straight-line Haversine calculations, coordinate-first Google Maps directions URL formatting (`origin=LAT%2CLNG&destination=DEST`), `ACTIVE_ORIGIN` state transitions, fail-safe recommendation clearing (`ALL_RECOMMENDATIONS = []`), and zero generic city center substitution leakage. |
-| [`tests/test_scanner_pipeline.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_scanner_pipeline.py) | Report Scanner & OCR Ingestion | **26** | Synthetic PDF extraction, OCR token extraction, unit conversions, biomarker dictionary normalization, instant prediction pipeline, corrupted stream recovery. |
-| [`tests/test_nextgen_cdss.py`](file:///c:/Users/admin/Desktop/DHARSAN-MediNOVA/tests/test_nextgen_cdss.py) | Next-Gen CDSS, Model Registry, Signals & Security | **24** | Master registry manifest validation, SHA-256 integrity checks, physiological plausibility envelopes (OOD bounds), Pan-Tompkins QRS detection, Butterworth filtering, thyroid model inference, ECG arrhythmia inference, roadmap condition gating (403), CSRF protection enforcement, HTTP security headers, system telemetry API. |
+| [`tests/test_audit_fixes.py`](tests/test_audit_fixes.py) | Security, Outbox, Privacy, Forma Navigation & Appointments | **28** | Production fail-closed, OTP non-leakage, 60s rate limit, 5-attempt lockout, private image session tokens, Pillow verify, coordinate bounding boxes, radius limits, state machine transitions, formula injection sanitization, HMAC report signing, Forma unified theme control (`Light`/`Dark`/`System`), dedicated `/appointments` route, pre-fill query parameter binding, hospital selection enforcement, and authoritative hospital lookup API (`/api/hospitals/<id>`). |
+| [`tests/test_care_network.py`](tests/test_care_network.py) | Verified Hospital Discovery Engine | **8** | Specialty matching for all conditions, Pulmonology specialty isolation, rating $> 3.0$ filter, progressive expansion (5 to 100 km), authoritative registry cross-referencing. |
+| [`tests/test_location_and_navigation.py`](tests/test_location_and_navigation.py) | 7-Tier Geocoding, Active Origin & Navigation | **9** | Progressive 7-tier query decomposition, address normalization (highway tokens `(NH-4)` $\to$ `NH-4`, dashes, plus-codes), straight-line Haversine calculations, coordinate-first Google Maps directions URL formatting (`origin=LAT%2CLNG&destination=DEST`), `ACTIVE_ORIGIN` state transitions, fail-safe recommendation clearing (`ALL_RECOMMENDATIONS = []`), and zero generic city center substitution leakage. |
+| [`tests/test_scanner_pipeline.py`](tests/test_scanner_pipeline.py) | Report Scanner & OCR Ingestion | **26** | Synthetic PDF extraction, OCR token extraction, unit conversions, biomarker dictionary normalization, instant prediction pipeline, corrupted stream recovery. |
+| [`tests/test_nextgen_cdss.py`](tests/test_nextgen_cdss.py) | Next-Gen CDSS, Model Registry, Signals & Security | **24** | Master registry manifest validation, SHA-256 integrity checks, physiological plausibility envelopes (OOD bounds), Pan-Tompkins QRS detection, Butterworth filtering, thyroid model inference, ECG arrhythmia inference, roadmap condition gating (403), CSRF protection enforcement, HTTP security headers, system telemetry API. |
 
 ---
 

@@ -1,101 +1,17 @@
 /* ==========================================================================
    MediNova UI Engine — Forma Design Studio Interface
-   Unified Theme Controller (Light/Dark/System), Full-Screen Menu Overlay,
-   Reveal Motion, Metric Counters, Smooth Anchor Routing, and Accessibility.
+   Full-Screen Menu Overlay, Reveal Motion, Metric Counters,
+   Smooth Anchor Routing, and Accessibility Interactions.
    ========================================================================== */
 (() => {
   'use strict';
 
   const root = document.documentElement;
-  const storageKey = 'medinova_theme';
-  const legacyStorageKey = 'medinova-theme';
-  const themeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
   const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
 
-  const ICONS = {
-    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:block;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="width:15px;height:15px;display:block;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-    system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:block;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
-  };
-
-  function systemTheme() {
-    return themeQuery && themeQuery.matches ? 'light' : 'dark';
-  }
-
-  function getSavedMode() {
-    try {
-      const value = localStorage.getItem(storageKey) || localStorage.getItem(legacyStorageKey);
-      if (value === 'light' || value === 'dark' || value === 'system') return value;
-      return 'system';
-    } catch (_) {
-      return 'system';
-    }
-  }
-
-  function applyThemeMode(mode) {
-    const effectiveTheme = mode === 'system' ? systemTheme() : mode;
-    root.setAttribute('data-theme', effectiveTheme);
-    root.setAttribute('data-theme-mode', mode);
-
-    try {
-      localStorage.setItem(storageKey, mode);
-      localStorage.setItem(legacyStorageKey, mode);
-    } catch (_) {}
-
-    updateControls(effectiveTheme, mode);
-  }
-
-  function updateControls(effectiveTheme, mode) {
-    // 1. Update dropdown trigger button
-    const activeIconSlots = document.querySelectorAll('[data-theme-active-icon]');
-    activeIconSlots.forEach((slot) => {
-      slot.innerHTML = ICONS[mode] || ICONS[effectiveTheme];
-    });
-
-    const activeLabels = document.querySelectorAll('[data-theme-label]');
-    activeLabels.forEach((lbl) => {
-      lbl.textContent = mode === 'system' ? 'Auto' : (mode === 'light' ? 'Light' : 'Dark');
-    });
-
-    const dropdownBtn = document.getElementById('themeDropdownBtn');
-    if (dropdownBtn) {
-      dropdownBtn.setAttribute('title', `Active theme: ${mode.toUpperCase()} (${effectiveTheme})`);
-    }
-
-    // 2. Update options in dropdown and overlay chips
-    document.querySelectorAll('[data-theme-set]').forEach((el) => {
-      const optMode = el.getAttribute('data-theme-set');
-      const isSelected = optMode === mode;
-      el.classList.toggle('is-active', isSelected);
-      el.setAttribute('aria-checked', String(isSelected));
-    });
-
-    // 3. Backward compatibility for legacy toggle buttons
-    document.querySelectorAll('[data-theme-toggle], #themeToggleBtn').forEach((btn) => {
-      const nextTarget = effectiveTheme === 'dark' ? 'light' : 'dark';
-      btn.setAttribute('aria-label', `Switch to ${nextTarget} theme`);
-      btn.setAttribute('title', `Active: ${mode} (${effectiveTheme})`);
-      const icon = btn.querySelector('[data-theme-icon]');
-      if (icon) icon.innerHTML = ICONS[effectiveTheme];
-    });
-  }
-
-  // Early initialization
-  const initialMode = getSavedMode();
-  applyThemeMode(initialMode);
-
-  // Listen to OS system theme changes
-  if (themeQuery) {
-    const handleOSChange = () => {
-      if (getSavedMode() === 'system') {
-        applyThemeMode('system');
-      }
-    };
-    if (typeof themeQuery.addEventListener === 'function') {
-      themeQuery.addEventListener('change', handleOSChange);
-    } else if (typeof themeQuery.addListener === 'function') {
-      themeQuery.addListener(handleOSChange);
-    }
+  // Preserve permanent appearance: Dark Theme
+  if (!root.getAttribute('data-theme')) {
+    root.setAttribute('data-theme', 'dark');
   }
 
   // Forma Navigation Menu Overlay Controllers
@@ -148,39 +64,7 @@
       return;
     }
 
-    // 4. Dropdown Toggle Click (Theme dropdown)
-    const dropdownBtn = event.target.closest('#themeDropdownBtn');
-    const menu = document.getElementById('themeDropdownMenu');
-    if (dropdownBtn && menu) {
-      const isOpen = menu.classList.contains('is-open');
-      menu.classList.toggle('is-open', !isOpen);
-      dropdownBtn.setAttribute('aria-expanded', String(!isOpen));
-      return;
-    }
-
-    // 5. Theme Option Selection (Top Dropdown or Overlay Chips)
-    const themeOption = event.target.closest('[data-theme-set]');
-    if (themeOption) {
-      const chosenMode = themeOption.getAttribute('data-theme-set');
-      if (chosenMode) {
-        applyThemeMode(chosenMode);
-      }
-      if (menu) {
-        menu.classList.remove('is-open');
-        const trigger = document.getElementById('themeDropdownBtn');
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
-      }
-      return;
-    }
-
-    // Close theme menu when clicking outside
-    if (menu && !menu.contains(event.target) && !event.target.closest('#themeDropdownBtn')) {
-      menu.classList.remove('is-open');
-      const trigger = document.getElementById('themeDropdownBtn');
-      if (trigger) trigger.setAttribute('aria-expanded', 'false');
-    }
-
-    // 6. Smooth Anchor Scrolling for on-page hash links
+    // 4. Smooth Anchor Scrolling for on-page hash links
     const anchorLink = event.target.closest('a[href*="#"]');
     if (anchorLink) {
       const href = anchorLink.getAttribute('href');
@@ -206,17 +90,6 @@
       const overlay = document.getElementById('formaMenuOverlay');
       if (overlay && overlay.classList.contains('is-open')) {
         closeFormaMenu();
-      }
-
-      // Close Theme dropdown
-      const menu = document.getElementById('themeDropdownMenu');
-      if (menu && menu.classList.contains('is-open')) {
-        menu.classList.remove('is-open');
-        const trigger = document.getElementById('themeDropdownBtn');
-        if (trigger) {
-          trigger.setAttribute('aria-expanded', 'false');
-          trigger.focus();
-        }
       }
     }
   });

@@ -456,17 +456,16 @@ class TestFormaNavigationAndAppointments(unittest.TestCase):
         self.assertIn('href="/appointments"', html)
         self.assertIn('class="nav-link active"', html)
 
-    def test_unified_theme_control_in_navbar(self):
-        """Navbar must render the Forma-style unified theme control with Light/Dark/System options."""
+    def test_theme_control_removed_from_navbar(self):
+        """Theme toggle button and dropdown must be completely removed from the website."""
         resp = self.client.get('/')
         self.assertEqual(resp.status_code, 200)
         html = resp.data.decode('utf-8')
-        self.assertIn('id="themeDropdownBtn"', html)
-        self.assertIn('data-theme-set="light"', html)
-        self.assertIn('data-theme-set="dark"', html)
-        self.assertIn('data-theme-set="system"', html)
-        self.assertNotIn('data-theme-system hidden', html)
+        self.assertNotIn('id="themeDropdownBtn"', html)
+        self.assertNotIn('data-theme-set', html)
         self.assertNotIn('Use Device Theme', html)
+        self.assertNotIn('forma-theme-btn', html)
+        self.assertNotIn('forma-theme-wrap', html)
 
     def test_appointments_prefill_query_parameters(self):
         """Navigating with query parameters pre-fills condition and hospital destination."""

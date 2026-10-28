@@ -1,739 +1,1533 @@
 /**
- * MediNova Clinical AI Advisor — Interactive Doctor Advisor & Situation-Handling Engine
- * Version: 3.0 (Self-contained, DOM & CSS auto-injected, high-specificity z-index: 2147483647)
+ * MediNova Real-Time AI Chat Assistant & Clinical Decision Support Copilot
+ * Version: 4.0 (ChatGPT / Gemini-Style Streaming AI Assistant)
+ * Powered by Google Gemini 3.8 Flash via Flask Server-Sent Events (SSE)
  */
 
 (function () {
     'use strict';
 
-    // Guard against multiple initializations
-    if (window.__MEDINOVA_CHATBOT_INITIALIZED__) return;
-    window.__MEDINOVA_CHATBOT_INITIALIZED__ = true;
+    if (window.__MEDINOVA_CHATBOT_V4_INITIALIZED__) return;
+    window.__MEDINOVA_CHATBOT_V4_INITIALIZED__ = true;
 
-    // Inject styles
+    // Remove legacy chatbot container if present
+    const legacyEl = document.getElementById('medinova-chatbot-root') || document.querySelector('.mn-fab');
+    if (legacyEl && legacyEl.parentNode) {
+        try { legacyEl.parentNode.removeChild(legacyEl); } catch (e) {}
+    }
+
+    const STORAGE_KEY = 'medinova_ai_sessions_v4';
+    const ACTIVE_SESSION_KEY = 'medinova_ai_active_session_id';
+
+    // State
+    let sessions = [];
+    let activeSessionId = null;
+    let isGenerating = false;
+    let activeAbortController = null;
+    let isSidebarOpen = false;
+    let isMaximized = false;
+    let userScrolledUp = false;
+
+    // DOM Elements Cache
+    let dom = {};
+
+    /* ==========================================================================
+       1. SESSION & STORAGE MANAGEMENT
+       ========================================================================== */
+
+    function loadSessions() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            sessions = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(sessions)) sessions = [];
+        } catch (e) {
+            sessions = [];
+        }
+
+        activeSessionId = localStorage.getItem(ACTIVE_SESSION_KEY);
+        if (!activeSessionId || !sessions.find(s => s.id === activeSessionId)) {
+            if (sessions.length > 0) {
+                activeSessionId = sessions[0].id;
+            } else {
+                createNewSession(false);
+            }
+        }
+    }
+
+    function saveSessions() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+            if (activeSessionId) {
+                localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+            }
+        } catch (e) {
+            console.warn('[MediNova AI] Could not save sessions to localStorage:', e);
+        }
+    }
+
+    function getActiveSession() {
+        return sessions.find(s => s.id === activeSessionId) || sessions[0];
+    }
+
+    function createNewSession(autoFocus = true) {
+        const newSession = {
+            id: 'session_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+            title: 'New Consultation',
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            messages: []
+        };
+        sessions.unshift(newSession);
+        activeSessionId = newSession.id;
+        saveSessions();
+        renderSidebar();
+        renderActiveMessages();
+        if (autoFocus && dom.textarea) {
+            dom.textarea.focus();
+        }
+        return newSession;
+    }
+
+    function deleteSession(sessionId, e) {
+        if (e) e.stopPropagation();
+        sessions = sessions.filter(s => s.id !== sessionId);
+        if (activeSessionId === sessionId) {
+            if (sessions.length > 0) {
+                activeSessionId = sessions[0].id;
+            } else {
+                createNewSession(false);
+            }
+        }
+        saveSessions();
+        renderSidebar();
+        renderActiveMessages();
+    }
+
+    function generateTitleFromMessage(text) {
+        if (!text) return 'Consultation';
+        let clean = text.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+        const words = clean.split(/\s+/).slice(0, 5);
+        if (words.length === 0 || !words[0]) return 'Clinical Inquiry';
+        let title = words.join(' ');
+        return title.charAt(0).toUpperCase() + title.slice(1);
+    }
+
+    /* ==========================================================================
+       2. MARKDOWN & CODE RENDERING ENGINE
+       ========================================================================== */
+
+    function escapeHtml(str) {
+        return (str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function renderMarkdown(raw) {
+        if (!raw) return '';
+
+        // Extract fenced code blocks first to protect them from regex replacements
+        const codeBlocks = [];
+        let text = raw.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, function (match, lang, code) {
+            const index = codeBlocks.length;
+            codeBlocks.push({ lang: lang || 'text', code: code });
+            return `__CODE_BLOCK_${index}__`;
+        });
+
+        // Basic HTML escape for all non-code text
+        text = escapeHtml(text);
+
+        // Headings
+        text = text.replace(/^#### (.*$)/gim, '<h5 class="mn-ai-h5">$1</h5>');
+        text = text.replace(/^### (.*$)/gim, '<h4 class="mn-ai-h4">$1</h4>');
+        text = text.replace(/^## (.*$)/gim, '<h3 class="mn-ai-h3">$1</h3>');
+
+        // Horizontal rules
+        text = text.replace(/^---$/gim, '<hr class="mn-ai-hr">');
+
+        // Bold & Italic
+        text = text.replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>');
+        text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        text = text.replace(/~~(.*?)~~/g, '<del>$1</del>');
+
+        // Inline code
+        text = text.replace(/`([^`]+)`/g, '<code class="mn-ai-inline-code">$1</code>');
+
+        // Tables support
+        text = text.replace(/((\|[^\n]+\|\r?\n)((?:\|:?[-]+:?)+\|)(\r?\n(?:\|[^\n]+\|\r?\n?)*))/g, function (tableBlock) {
+            const lines = tableBlock.trim().split('\n');
+            if (lines.length < 2) return tableBlock;
+
+            let html = '<div class="mn-ai-table-wrap"><table class="mn-ai-table">';
+            // Header
+            const headers = lines[0].split('|').filter((c, i, a) => i > 0 && i < a.length - 1);
+            html += '<thead><tr>';
+            headers.forEach(h => html += `<th>${h.trim()}</th>`);
+            html += '</tr></thead><tbody>';
+
+            // Rows (skipping divider line lines[1])
+            for (let i = 2; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                const cells = line.split('|').filter((c, idx, a) => idx > 0 && idx < a.length - 1);
+                html += '<tr>';
+                cells.forEach(c => html += `<td>${c.trim()}</td>`);
+                html += '</tr>';
+            }
+            html += '</tbody></table></div>';
+            return html;
+        });
+
+        // Unordered lists (- or *)
+        text = text.replace(/(?:^|\n)[-\*]\s+(.*)(?=\n[-\*]\s+|\n\n|$)/gim, function (match, item) {
+            return `\n<li class="mn-ai-li">${item}</li>`;
+        });
+        text = text.replace(/(<li class="mn-ai-li">[\s\S]*?<\/li>)/gim, '<ul class="mn-ai-ul">$1</ul>');
+
+        // Ordered lists (1. 2. etc.)
+        text = text.replace(/(?:^|\n)\d+\.\s+(.*)(?=\n\d+\.\s+|\n\n|$)/gim, function (match, item) {
+            return `\n<li class="mn-ai-oli">${item}</li>`;
+        });
+        text = text.replace(/(<li class="mn-ai-oli">[\s\S]*?<\/li>)/gim, '<ol class="mn-ai-ol">$1</ol>');
+
+        // Links [Label](url)
+        text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="mn-ai-link" target="_self">$1</a>');
+
+        // Paragraph line breaks
+        text = text.replace(/\n\n+/g, '</p><p class="mn-ai-p">');
+        text = text.replace(/\n/g, '<br>');
+
+        // Re-inject fenced code blocks with Copy Button
+        codeBlocks.forEach((item, index) => {
+            const escapedCode = escapeHtml(item.code);
+            const blockHtml = `
+                <div class="mn-ai-codeblock">
+                    <div class="mn-ai-codeheader">
+                        <span class="mn-ai-codelang">${escapeHtml(item.lang || 'code')}</span>
+                        <button type="button" class="mn-ai-copycode-btn" onclick="window.__mnCopyCode(this)">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            <span>Copy Code</span>
+                        </button>
+                    </div>
+                    <pre><code class="language-${escapeHtml(item.lang)}">${escapedCode}</code></pre>
+                </div>
+            `;
+            text = text.replace(`__CODE_BLOCK_${index}__`, blockHtml);
+        });
+
+        return `<p class="mn-ai-p">${text}</p>`;
+    }
+
+    // Global copy helpers for HTML buttons
+    window.__mnCopyCode = function (btn) {
+        const codeEl = btn.closest('.mn-ai-codeblock').querySelector('code');
+        if (!codeEl) return;
+        const text = codeEl.innerText || codeEl.textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            const span = btn.querySelector('span');
+            const orig = span.textContent;
+            span.textContent = 'Copied! ✓';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                span.textContent = orig;
+                btn.classList.remove('copied');
+            }, 2000);
+        }).catch(err => console.error('Copy failed:', err));
+    };
+
+    window.__mnCopyMessage = function (btn, messageId) {
+        const session = getActiveSession();
+        const msg = session.messages.find(m => m.id === messageId);
+        if (!msg) return;
+        navigator.clipboard.writeText(msg.content).then(() => {
+            const span = btn.querySelector('span');
+            const orig = span ? span.textContent : '';
+            if (span) span.textContent = 'Copied! ✓';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                if (span) span.textContent = orig;
+                btn.classList.remove('copied');
+            }, 2000);
+        }).catch(err => console.error('Copy failed:', err));
+    };
+
+    window.__mnRetryLast = function () {
+        const session = getActiveSession();
+        if (!session || session.messages.length === 0) return;
+        
+        // Find last user message
+        let lastUserIdx = -1;
+        for (let i = session.messages.length - 1; i >= 0; i--) {
+            if (session.messages[i].role === 'user') {
+                lastUserIdx = i;
+                break;
+            }
+        }
+        if (lastUserIdx === -1) return;
+
+        const lastUserPrompt = session.messages[lastUserIdx].content;
+        // Truncate to that point
+        session.messages = session.messages.slice(0, lastUserIdx);
+        saveSessions();
+        renderActiveMessages();
+        sendUserMessage(lastUserPrompt);
+    };
+
+    /* ==========================================================================
+       3. INJECT STYLESHEET (DARK THEME & RESPONSIVE)
+       ========================================================================== */
+
     function injectStyles() {
-        if (document.getElementById('medinova-chatbot-styles')) return;
+        if (document.getElementById('medinova-ai-chat-styles')) return;
 
         const style = document.createElement('style');
-        style.id = 'medinova-chatbot-styles';
+        style.id = 'medinova-ai-chat-styles';
         style.textContent = `
-            /* High-specificity FAB Launcher */
-            .mn-fab {
+            /* Floating Action Button Launcher */
+            .mn-ai-fab {
                 position: fixed !important;
                 bottom: 24px !important;
                 right: 24px !important;
-                z-index: 2147483647 !important;
+                z-index: 2147483640 !important;
                 display: flex !important;
                 align-items: center !important;
                 gap: 10px !important;
-                padding: 12px 20px !important;
-                background: #0f172a !important;
-                color: #f8fafc !important;
-                border: 1.5px solid #06b6d4 !important;
+                padding: 10px 18px !important;
+                background: #08090C !important;
+                color: #FFFFFF !important;
+                border: 1px solid rgba(0, 217, 232, 0.45) !important;
                 border-radius: 9999px !important;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-                font-size: 14px !important;
+                font-family: -apple-system, BlinkMacSystemFont, "Switzer", "Inter", sans-serif !important;
+                font-size: 13.5px !important;
                 font-weight: 600 !important;
                 cursor: pointer !important;
-                pointer-events: auto !important;
-                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 16px rgba(6, 182, 212, 0.45) !important;
-                transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 217, 232, 0.28) !important;
+                transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
                 user-select: none !important;
-                outline: none !important;
             }
-            .mn-fab:hover {
-                transform: translateY(-2px) scale(1.02) !important;
-                box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.7), 0 0 24px rgba(6, 182, 212, 0.75) !important;
-                border-color: #22d3ee !important;
+            .mn-ai-fab:hover {
+                transform: translateY(-3px) scale(1.02) !important;
+                border-color: #00D9E8 !important;
+                box-shadow: 0 14px 38px rgba(0, 0, 0, 0.85), 0 0 28px rgba(0, 217, 232, 0.45) !important;
             }
-            .mn-fab:active {
-                transform: translateY(0) scale(0.98) !important;
+            .mn-ai-fab-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #00D9E8;
+                box-shadow: 0 0 8px #00D9E8;
+                animation: mnPulse 2s infinite ease-in-out;
             }
-            .mn-fab-dot {
-                width: 9px !important;
-                height: 9px !important;
-                background-color: #10b981 !important;
-                border-radius: 50% !important;
-                box-shadow: 0 0 8px #10b981 !important;
-                display: inline-block !important;
-                animation: mn-pulse 2s infinite ease-in-out !important;
-            }
-            @keyframes mn-pulse {
-                0%, 100% { transform: scale(1); opacity: 1; }
-                50% { transform: scale(1.25); opacity: 0.7; }
+            @keyframes mnPulse {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50% { opacity: 0.4; transform: scale(0.85); }
             }
 
-            /* Glassmorphic Drawer Window */
-            .mn-drawer {
+            /* Main Chat Panel Container */
+            .mn-ai-panel {
                 position: fixed !important;
-                bottom: 90px !important;
+                bottom: 84px !important;
                 right: 24px !important;
-                width: 390px !important;
-                height: 560px !important;
-                max-height: calc(100vh - 120px) !important;
-                z-index: 2147483647 !important;
-                background: #070b14 !important;
-                border: 1.5px solid rgba(6, 182, 212, 0.35) !important;
+                width: 440px !important;
+                max-width: calc(100vw - 32px) !important;
+                height: 680px !important;
+                max-height: calc(100vh - 110px) !important;
+                background: #08090C !important;
+                border: 1px solid rgba(255, 255, 255, 0.12) !important;
                 border-radius: 18px !important;
-                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 30px rgba(6, 182, 212, 0.2) !important;
-                display: none;
-                flex-direction: column !important;
-                overflow: hidden !important;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-                color: #f8fafc !important;
-                pointer-events: auto !important;
-                transform: translateY(12px) !important;
-                opacity: 0 !important;
-                visibility: hidden !important;
-                transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease !important;
-            }
-            .mn-drawer.mn-open {
                 display: flex !important;
                 flex-direction: column !important;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 217, 232, 0.15) !important;
+                z-index: 2147483641 !important;
+                overflow: hidden !important;
+                font-family: -apple-system, BlinkMacSystemFont, "Switzer", "Inter", sans-serif !important;
+                opacity: 0;
+                transform: translateY(20px) scale(0.97);
+                pointer-events: none;
+                transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .mn-ai-panel.open {
                 opacity: 1 !important;
-                visibility: visible !important;
+                transform: translateY(0) scale(1) !important;
                 pointer-events: auto !important;
-                transform: translateY(0) !important;
+            }
+            .mn-ai-panel.maximized {
+                width: 860px !important;
+                height: 85vh !important;
+                max-height: 85vh !important;
             }
 
             /* Header */
-            .mn-header {
-                display: flex !important;
-                align-items: center !important;
-                justify-content: space-between !important;
-                padding: 14px 16px !important;
-                background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
-                border-bottom: 1px solid rgba(6, 182, 212, 0.2) !important;
+            .mn-ai-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 14px 18px;
+                background: #0D0E15;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                flex-shrink: 0;
             }
-            .mn-header-info {
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 2px !important;
+            .mn-ai-header-left {
+                display: flex;
+                align-items: center;
+                gap: 10px;
             }
-            .mn-header-title {
-                font-size: 14.5px !important;
-                font-weight: 700 !important;
-                color: #f8fafc !important;
-                display: flex !important;
-                align-items: center !important;
-                gap: 6px !important;
-                margin: 0 !important;
+            .mn-ai-icon-btn {
+                background: transparent;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.7);
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                padding: 0;
             }
-            .mn-header-subtitle {
-                font-size: 11.5px !important;
-                color: #94a3b8 !important;
-                margin: 0 !important;
+            .mn-ai-icon-btn:hover {
+                color: #FFFFFF;
+                border-color: rgba(0, 217, 232, 0.5);
+                background: rgba(0, 217, 232, 0.08);
             }
-            .mn-header-actions {
-                display: flex !important;
-                align-items: center !important;
-                gap: 6px !important;
+            .mn-ai-title-wrap {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
             }
-            .mn-btn-header {
-                background: rgba(255, 255, 255, 0.08) !important;
-                border: 1px solid rgba(255, 255, 255, 0.12) !important;
-                color: #cbd5e1 !important;
-                border-radius: 8px !important;
-                padding: 5px 9px !important;
-                font-size: 12px !important;
-                cursor: pointer !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                transition: all 0.18s ease !important;
-                outline: none !important;
+            .mn-ai-title {
+                font-size: 13.5px;
+                font-weight: 700;
+                color: #FFFFFF;
+                letter-spacing: -0.01em;
             }
-            .mn-btn-header:hover {
-                background: rgba(6, 182, 212, 0.25) !important;
-                color: #ffffff !important;
-                border-color: #06b6d4 !important;
+            .mn-ai-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11px;
+                color: #00D9E8;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: 0.02em;
             }
-
-            /* Messages Container */
-            .mn-messages {
-                flex: 1 !important;
-                overflow-y: auto !important;
-                padding: 16px !important;
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 14px !important;
-                scroll-behavior: smooth !important;
+            .mn-ai-badge-pulse {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #00D9E8;
+                box-shadow: 0 0 6px #00D9E8;
             }
-            .mn-messages::-webkit-scrollbar {
-                width: 6px !important;
-            }
-            .mn-messages::-webkit-scrollbar-thumb {
-                background: rgba(255, 255, 255, 0.18) !important;
-                border-radius: 3px !important;
+            .mn-ai-header-right {
+                display: flex;
+                align-items: center;
+                gap: 6px;
             }
 
-            /* Chat Bubbles */
-            .mn-msg {
-                display: flex !important;
-                flex-direction: column !important;
-                max-width: 90% !important;
-                animation: mn-fade-in 0.2s ease-out !important;
+            /* Layout Body (Sidebar + Messages View) */
+            .mn-ai-body {
+                flex: 1;
+                display: flex;
+                overflow: hidden;
+                position: relative;
             }
-            @keyframes mn-fade-in {
+
+            /* History Sidebar Drawer */
+            .mn-ai-sidebar {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 260px;
+                height: 100%;
+                background: #090A0F;
+                border-right: 1px solid rgba(255, 255, 255, 0.08);
+                z-index: 10;
+                transform: translateX(-100%);
+                transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+                display: flex;
+                flex-direction: column;
+            }
+            .mn-ai-sidebar.open {
+                transform: translateX(0);
+            }
+            .mn-ai-sidebar-header {
+                padding: 12px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            }
+            .mn-ai-newchat-btn {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 9px 14px;
+                background: rgba(0, 217, 232, 0.1);
+                border: 1px solid rgba(0, 217, 232, 0.4);
+                color: #00D9E8;
+                border-radius: 8px;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .mn-ai-newchat-btn:hover {
+                background: #00D9E8;
+                color: #000000;
+                box-shadow: 0 0 15px rgba(0, 217, 232, 0.4);
+            }
+            .mn-ai-session-list {
+                flex: 1;
+                overflow-y: auto;
+                padding: 10px 8px;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+            .mn-ai-session-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 9px 12px;
+                border-radius: 8px;
+                color: rgba(255, 255, 255, 0.7);
+                font-size: 12.5px;
+                cursor: pointer;
+                transition: all 0.18s ease;
+                border: 1px solid transparent;
+            }
+            .mn-ai-session-item:hover {
+                background: rgba(255, 255, 255, 0.04);
+                color: #FFFFFF;
+            }
+            .mn-ai-session-item.active {
+                background: #13141F;
+                color: #00D9E8;
+                border-color: rgba(0, 217, 232, 0.3);
+            }
+            .mn-ai-session-title {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 175px;
+            }
+            .mn-ai-session-del {
+                opacity: 0;
+                background: transparent;
+                border: none;
+                color: rgba(255, 255, 255, 0.4);
+                cursor: pointer;
+                padding: 2px 4px;
+                font-size: 12px;
+                transition: all 0.18s ease;
+            }
+            .mn-ai-session-item:hover .mn-ai-session-del {
+                opacity: 1;
+            }
+            .mn-ai-session-del:hover {
+                color: #EF4444;
+            }
+
+            /* Messages Thread */
+            .mn-ai-messages-wrap {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+                padding: 16px;
+                gap: 16px;
+                scroll-behavior: smooth;
+            }
+
+            /* Welcome Screen / Empty State */
+            .mn-ai-welcome {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                margin: auto 0;
+                padding: 20px 10px;
+            }
+            .mn-ai-welcome-logo {
+                width: 48px;
+                height: 48px;
+                border-radius: 12px;
+                background: linear-gradient(135deg, rgba(0, 217, 232, 0.2) 0%, rgba(120, 86, 201, 0.2) 100%);
+                border: 1px solid rgba(0, 217, 232, 0.4);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 14px;
+                box-shadow: 0 0 20px rgba(0, 217, 232, 0.25);
+            }
+            .mn-ai-welcome-h3 {
+                color: #FFFFFF;
+                font-size: 16px;
+                font-weight: 700;
+                margin: 0 0 6px 0;
+            }
+            .mn-ai-welcome-p {
+                color: rgba(255, 255, 255, 0.65);
+                font-size: 12.5px;
+                line-height: 1.5;
+                max-width: 320px;
+                margin: 0 0 16px 0;
+            }
+            .mn-ai-chips-grid {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: center;
+                max-width: 380px;
+            }
+            .mn-ai-chip {
+                background: #111218;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.85);
+                border-radius: 9999px;
+                padding: 6px 14px;
+                font-size: 12px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                user-select: none;
+            }
+            .mn-ai-chip:hover {
+                border-color: rgba(0, 217, 232, 0.5);
+                background: rgba(0, 217, 232, 0.08);
+                color: #FFFFFF;
+                transform: translateY(-2px);
+                box-shadow: 0 0 12px rgba(0, 217, 232, 0.2);
+            }
+
+            /* Message Bubbles */
+            .mn-ai-message {
+                display: flex;
+                flex-direction: column;
+                max-width: 88%;
+                animation: mnFadeIn 0.25s ease;
+            }
+            @keyframes mnFadeIn {
                 from { opacity: 0; transform: translateY(6px); }
                 to { opacity: 1; transform: translateY(0); }
             }
-            .mn-msg-user {
-                align-self: flex-end !important;
-                background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
-                color: #ffffff !important;
-                padding: 10px 14px !important;
-                border-radius: 14px 14px 3px 14px !important;
-                font-size: 13.5px !important;
-                line-height: 1.45 !important;
-                box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25) !important;
-                word-break: break-word !important;
+            .mn-ai-message--user {
+                align-self: flex-end;
             }
-            .mn-msg-bot {
-                align-self: flex-start !important;
-                background: rgba(15, 23, 42, 0.9) !important;
-                border: 1px solid rgba(255, 255, 255, 0.1) !important;
-                color: #e2e8f0 !important;
-                padding: 12px 14px !important;
-                border-radius: 14px 14px 14px 3px !important;
-                font-size: 13.5px !important;
-                line-height: 1.5 !important;
-                word-break: break-word !important;
-                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
-            }
-            .mn-msg-bot h3, .mn-msg-bot h4 {
-                color: #38bdf8 !important;
-                margin: 6px 0 4px 0 !important;
-                font-size: 14px !important;
-                font-weight: 700 !important;
-            }
-            .mn-msg-bot p {
-                margin: 0 0 6px 0 !important;
-            }
-            .mn-msg-bot p:last-child {
-                margin-bottom: 0 !important;
-            }
-            .mn-msg-bot ul, .mn-msg-bot ol {
-                margin: 4px 0 6px 18px !important;
-                padding: 0 !important;
-            }
-            .mn-msg-bot li {
-                margin-bottom: 4px !important;
-            }
-            .mn-msg-bot blockquote {
-                border-left: 3px solid #06b6d4 !important;
-                background: rgba(6, 182, 212, 0.08) !important;
-                margin: 8px 0 !important;
-                padding: 6px 10px !important;
-                border-radius: 0 8px 8px 0 !important;
-                font-size: 12.5px !important;
-                color: #cbd5e1 !important;
-            }
-            .mn-msg-bot strong {
-                color: #ffffff !important;
+            .mn-ai-message--assistant {
+                align-self: flex-start;
+                max-width: 95%;
             }
 
-            /* Quick Reply Chips */
-            .mn-chips-container {
-                display: flex !important;
-                flex-wrap: wrap !important;
-                gap: 6px !important;
-                margin-top: 10px !important;
-            }
-            .mn-chip {
-                background: rgba(15, 23, 42, 0.95) !important;
-                border: 1px solid rgba(6, 182, 212, 0.5) !important;
-                color: #38bdf8 !important;
-                padding: 6px 12px !important;
-                border-radius: 9999px !important;
-                font-size: 12px !important;
-                font-weight: 500 !important;
-                cursor: pointer !important;
-                transition: all 0.18s ease !important;
-                user-select: none !important;
-                outline: none !important;
-                display: inline-flex !important;
-                align-items: center !important;
-            }
-            .mn-chip:hover {
-                background: rgba(6, 182, 212, 0.2) !important;
-                color: #ffffff !important;
-                border-color: #38bdf8 !important;
-                transform: translateY(-1px) !important;
+            .mn-ai-bubble-user {
+                background: #161824;
+                border: 1px solid rgba(0, 217, 232, 0.4);
+                color: #FFFFFF;
+                border-radius: 16px 16px 4px 16px;
+                padding: 10px 15px;
+                font-size: 13.5px;
+                line-height: 1.5;
+                word-break: break-word;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
             }
 
-            /* Action Buttons (Screening Links) */
-            .mn-actions-container {
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 6px !important;
-                margin-top: 10px !important;
-            }
-            .mn-action-btn {
-                display: inline-flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                gap: 6px !important;
-                background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%) !important;
-                color: #ffffff !important;
-                padding: 8px 14px !important;
-                border-radius: 8px !important;
-                font-size: 12.5px !important;
-                font-weight: 600 !important;
-                text-decoration: none !important;
-                box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3) !important;
-                transition: transform 0.18s ease, box-shadow 0.18s ease !important;
-            }
-            .mn-action-btn:hover {
-                transform: translateY(-1px) !important;
-                box-shadow: 0 6px 16px rgba(6, 182, 212, 0.45) !important;
-                color: #ffffff !important;
+            .mn-ai-bubble-assistant {
+                background: #0E0F17;
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                color: rgba(255, 255, 255, 0.92);
+                border-radius: 4px 16px 16px 16px;
+                padding: 14px 16px;
+                font-size: 13.5px;
+                line-height: 1.6;
+                word-break: break-word;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+                position: relative;
             }
 
-            /* Typing Indicator */
-            .mn-typing {
-                align-self: flex-start !important;
-                background: rgba(15, 23, 42, 0.8) !important;
-                border: 1px solid rgba(255, 255, 255, 0.08) !important;
-                padding: 10px 14px !important;
-                border-radius: 14px 14px 14px 3px !important;
-                display: none;
-                align-items: center !important;
-                gap: 8px !important;
-                font-size: 12.5px !important;
-                color: #94a3b8 !important;
+            /* Streaming Cursor Blinker */
+            .mn-ai-cursor {
+                display: inline-block;
+                width: 7px;
+                height: 14px;
+                background: #00D9E8;
+                margin-left: 4px;
+                vertical-align: middle;
+                animation: mnBlink 0.8s infinite;
             }
-            .mn-typing.active {
-                display: flex !important;
-            }
-            .mn-dots {
-                display: flex !important;
-                gap: 4px !important;
-            }
-            .mn-dot {
-                width: 6px !important;
-                height: 6px !important;
-                background: #06b6d4 !important;
-                border-radius: 50% !important;
-                animation: mn-dot-bounce 1.4s infinite ease-in-out both !important;
-            }
-            .mn-dot:nth-child(1) { animation-delay: -0.32s !important; }
-            .mn-dot:nth-child(2) { animation-delay: -0.16s !important; }
-            @keyframes mn-dot-bounce {
-                0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
-                40% { transform: scale(1); opacity: 1; }
+            @keyframes mnBlink {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0; }
             }
 
-            /* Footer & Input */
-            .mn-footer {
-                padding: 12px !important;
-                background: #070b14 !important;
-                border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            /* Message Markdown Elements */
+            .mn-ai-p { margin: 0 0 10px 0; }
+            .mn-ai-p:last-child { margin-bottom: 0; }
+            .mn-ai-h3 { font-size: 15px; color: #FFFFFF; margin: 12px 0 6px 0; font-weight: 700; }
+            .mn-ai-h4 { font-size: 14px; color: #00D9E8; margin: 10px 0 4px 0; font-weight: 600; }
+            .mn-ai-h5 { font-size: 13px; color: #FFFFFF; margin: 8px 0 4px 0; font-weight: 600; }
+            .mn-ai-hr { border: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 12px 0; }
+            .mn-ai-ul, .mn-ai-ol { margin: 6px 0 10px 20px; padding: 0; }
+            .mn-ai-li, .mn-ai-oli { margin-bottom: 4px; line-height: 1.5; }
+            .mn-ai-inline-code {
+                background: rgba(0, 217, 232, 0.1);
+                color: #00D9E8;
+                padding: 2px 5px;
+                border-radius: 4px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
             }
-            .mn-input-box {
-                display: flex !important;
-                align-items: center !important;
-                gap: 8px !important;
-                background: #0f172a !important;
-                border: 1px solid rgba(6, 182, 212, 0.3) !important;
-                border-radius: 12px !important;
-                padding: 6px 10px !important;
-                transition: border-color 0.2s ease !important;
+            .mn-ai-link {
+                color: #00D9E8;
+                text-decoration: underline;
+                font-weight: 500;
+                transition: color 0.15s ease;
             }
-            .mn-input-box:focus-within {
-                border-color: #06b6d4 !important;
-                box-shadow: 0 0 10px rgba(6, 182, 212, 0.3) !important;
+            .mn-ai-link:hover { color: #FFFFFF; }
+
+            /* Code Block */
+            .mn-ai-codeblock {
+                background: #06070A;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 8px;
+                overflow: hidden;
+                margin: 10px 0;
             }
-            .mn-input {
-                flex: 1 !important;
-                background: transparent !important;
-                border: none !important;
-                outline: none !important;
-                color: #f8fafc !important;
-                font-size: 13.5px !important;
-                font-family: inherit !important;
-                padding: 4px !important;
+            .mn-ai-codeheader {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 5px 12px;
+                background: #111218;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             }
-            .mn-input::placeholder {
-                color: #64748b !important;
+            .mn-ai-codelang {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 11px;
+                color: rgba(255, 255, 255, 0.5);
+                text-transform: uppercase;
             }
-            .mn-send-btn {
-                background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%) !important;
-                border: none !important;
-                color: #ffffff !important;
-                width: 32px !important;
-                height: 32px !important;
-                border-radius: 8px !important;
-                cursor: pointer !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                font-size: 13px !important;
-                font-weight: bold !important;
-                transition: transform 0.15s ease, opacity 0.15s ease !important;
-                outline: none !important;
-                flex-shrink: 0 !important;
+            .mn-ai-copycode-btn {
+                background: transparent;
+                border: none;
+                color: rgba(255, 255, 255, 0.6);
+                font-size: 11px;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                cursor: pointer;
+                transition: color 0.15s ease;
             }
-            .mn-send-btn:hover {
-                transform: scale(1.06) !important;
-            }
-            .mn-send-btn:active {
-                transform: scale(0.95) !important;
-            }
-            .mn-disclaimer {
-                font-size: 10px !important;
-                color: #64748b !important;
-                text-align: center !important;
-                margin-top: 6px !important;
-                line-height: 1.3 !important;
+            .mn-ai-copycode-btn:hover { color: #00D9E8; }
+            .mn-ai-copycode-btn.copied { color: #10B981; }
+            .mn-ai-codeblock pre {
+                margin: 0;
+                padding: 12px;
+                overflow-x: auto;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 12px;
+                line-height: 1.5;
+                color: #E2E8F0;
             }
 
-            /* Mobile & Print Responsiveness */
-            @media (max-width: 480px) {
-                .mn-drawer {
-                    width: calc(100vw - 32px) !important;
-                    right: 16px !important;
-                    bottom: 84px !important;
-                    height: calc(100vh - 110px) !important;
+            /* Tables */
+            .mn-ai-table-wrap {
+                overflow-x: auto;
+                margin: 10px 0;
+            }
+            .mn-ai-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 12px;
+                text-align: left;
+            }
+            .mn-ai-table th {
+                background: #161824;
+                color: #FFFFFF;
+                padding: 8px 10px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                font-weight: 600;
+            }
+            .mn-ai-table td {
+                padding: 8px 10px;
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                color: rgba(255, 255, 255, 0.85);
+            }
+            .mn-ai-table tr:nth-child(even) {
+                background: rgba(255, 255, 255, 0.02);
+            }
+
+            /* Message Footer Actions (Copy, Retry, Timestamp) */
+            .mn-ai-msg-footer {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-top: 6px;
+                padding: 0 4px;
+            }
+            .mn-ai-action-btn {
+                background: transparent;
+                border: none;
+                color: rgba(255, 255, 255, 0.45);
+                font-size: 11.5px;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                transition: color 0.15s ease;
+                padding: 2px 4px;
+                border-radius: 4px;
+            }
+            .mn-ai-action-btn:hover {
+                color: #00D9E8;
+            }
+            .mn-ai-action-btn.copied {
+                color: #10B981;
+            }
+            .mn-ai-time {
+                font-size: 11px;
+                color: rgba(255, 255, 255, 0.35);
+                font-family: "JetBrains Mono", monospace;
+            }
+
+            /* Action Buttons (Suggested routes like /heart, /contact) */
+            .mn-ai-actions-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin-top: 10px;
+            }
+            .mn-ai-route-btn {
+                background: #111218;
+                border: 1px solid rgba(0, 217, 232, 0.35);
+                color: #00D9E8;
+                font-size: 12px;
+                font-weight: 500;
+                padding: 5px 12px;
+                border-radius: 6px;
+                text-decoration: none;
+                transition: all 0.2s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            }
+            .mn-ai-route-btn:hover {
+                background: #00D9E8;
+                color: #000000;
+                box-shadow: 0 0 12px rgba(0, 217, 232, 0.4);
+            }
+
+            /* Typing Indicator Dots */
+            .mn-ai-typing {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                padding: 10px 14px;
+            }
+            .mn-ai-typing-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #00D9E8;
+                animation: mnTypingDot 1.4s infinite ease-in-out;
+            }
+            .mn-ai-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+            .mn-ai-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+            @keyframes mnTypingDot {
+                0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+                30% { transform: translateY(-5px); opacity: 1; }
+            }
+
+            /* Input Zone */
+            .mn-ai-input-zone {
+                padding: 12px 16px 14px 16px;
+                background: #0D0E15;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .mn-ai-input-wrap {
+                display: flex;
+                align-items: flex-end;
+                gap: 8px;
+                background: #13141F;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 12px;
+                padding: 8px 12px;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+            .mn-ai-input-wrap:focus-within {
+                border-color: #00D9E8;
+                box-shadow: 0 0 14px rgba(0, 217, 232, 0.2);
+            }
+            .mn-ai-textarea {
+                flex: 1;
+                background: transparent;
+                border: none;
+                outline: none;
+                color: #FFFFFF;
+                font-family: inherit;
+                font-size: 13.5px;
+                line-height: 1.45;
+                resize: none;
+                max-height: 110px;
+                min-height: 22px;
+                padding: 0;
+            }
+            .mn-ai-textarea::placeholder {
+                color: rgba(255, 255, 255, 0.4);
+            }
+            .mn-ai-send-btn {
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                border: none;
+                background: #00D9E8;
+                color: #000000;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                flex-shrink: 0;
+            }
+            .mn-ai-send-btn:disabled {
+                background: rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.3);
+                cursor: not-allowed;
+            }
+            .mn-ai-send-btn:not(:disabled):hover {
+                transform: scale(1.05);
+                box-shadow: 0 0 14px rgba(0, 217, 232, 0.5);
+            }
+
+            /* Stop Button */
+            .mn-ai-stop-btn {
+                background: rgba(239, 68, 68, 0.15);
+                border: 1px solid rgba(239, 68, 68, 0.4);
+                color: #EF4444;
+                font-size: 12px;
+                font-weight: 600;
+                padding: 5px 12px;
+                border-radius: 6px;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                align-self: center;
+                transition: all 0.2s ease;
+            }
+            .mn-ai-stop-btn:hover {
+                background: #EF4444;
+                color: #FFFFFF;
+                box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+            }
+
+            .mn-ai-footer-note {
+                font-size: 10.5px;
+                color: rgba(255, 255, 255, 0.35);
+                text-align: center;
+                line-height: 1.3;
+            }
+
+            /* Mobile Responsiveness */
+            @media (max-width: 640px) {
+                .mn-ai-panel {
+                    bottom: 0 !important;
+                    right: 0 !important;
+                    width: 100vw !important;
+                    height: 100vh !important;
+                    max-height: 100vh !important;
+                    border-radius: 0 !important;
+                    border: none !important;
                 }
-                .mn-fab {
+                .mn-ai-fab {
                     bottom: 16px !important;
                     right: 16px !important;
-                    padding: 10px 16px !important;
-                    font-size: 13px !important;
-                }
-            }
-            @media print {
-                .mn-fab, .mn-drawer, .medinova-chat-fab, .medinova-chat-widget, #medinova-chat-root {
-                    display: none !important;
                 }
             }
         `;
         document.head.appendChild(style);
     }
 
-    // Markdown-like formatting helper
-    function renderMarkdown(text) {
-        if (!text) return '';
-        let html = text
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+    /* ==========================================================================
+       4. CONSTRUCT HTML DOM STRUCTURE
+       ========================================================================== */
 
-        // Headings
-        html = html.replace(/^### (.*$)/gim, '<h4>$1</h4>');
-        html = html.replace(/^#### (.*$)/gim, '<h4>$1</h4>');
+    function createDOM() {
+        // FAB Button
+        const fab = document.createElement('button');
+        fab.className = 'mn-ai-fab';
+        fab.setAttribute('aria-label', 'Open MediNova AI Assistant');
+        fab.innerHTML = `
+            <span class="mn-ai-fab-dot"></span>
+            <span>MediNova AI</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+        `;
+        document.body.appendChild(fab);
 
-        // Bold & Italic
-        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        // Main Panel
+        const panel = document.createElement('div');
+        panel.className = 'mn-ai-panel';
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-label', 'MediNova Clinical AI Assistant');
+        panel.innerHTML = `
+            <!-- Panel Header -->
+            <div class="mn-ai-header">
+                <div class="mn-ai-header-left">
+                    <button type="button" class="mn-ai-icon-btn" id="mnAiSidebarToggle" title="Toggle Chat History">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="mn-ai-title-wrap">
+                        <div class="mn-ai-title">MediNova AI Assistant</div>
+                        <div class="mn-ai-badge" id="mnAiStatusBadge">
+                            <span class="mn-ai-badge-pulse"></span>
+                            <span id="mnAiModelLabel">Gemini 3.8 Flash</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mn-ai-header-right">
+                    <button type="button" class="mn-ai-icon-btn" id="mnAiNewChatBtn" title="New Consultation">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                    <button type="button" class="mn-ai-icon-btn" id="mnAiMaximizeBtn" title="Toggle Size">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <polyline points="9 21 3 21 3 15"></polyline>
+                            <line x1="21" y1="3" x2="14" y2="10"></line>
+                            <line x1="3" y1="21" x2="10" y2="14"></line>
+                        </svg>
+                    </button>
+                    <button type="button" class="mn-ai-icon-btn" id="mnAiCloseBtn" title="Close Assistant">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
 
-        // Blockquotes
-        html = html.replace(/^&gt; (.*$)/gim, '<blockquote>$1</blockquote>');
+            <!-- Panel Body -->
+            <div class="mn-ai-body">
+                <!-- Sidebar Sessions Drawer -->
+                <div class="mn-ai-sidebar" id="mnAiSidebar">
+                    <div class="mn-ai-sidebar-header">
+                        <button type="button" class="mn-ai-newchat-btn" id="mnAiSidebarNewChat">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Start New Chat</span>
+                        </button>
+                    </div>
+                    <div class="mn-ai-session-list" id="mnAiSessionList"></div>
+                </div>
 
-        // Unordered lists
-        html = html.replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>');
-        html = html.replace(/(<li>.*<\/li>)/gims, '<ul>$1</ul>');
-        html = html.replace(/<\/ul>\s*<ul>/g, '');
+                <!-- Messages Thread -->
+                <div class="mn-ai-messages-wrap" id="mnAiMessagesWrap" role="log" aria-live="polite"></div>
+            </div>
 
-        // Paragraph breaks
-        html = html.replace(/\n{2,}/g, '</p><p>');
-        html = html.replace(/\n/g, '<br/>');
+            <!-- Stop Generation Overlay (if streaming) -->
+            <div id="mnAiStopContainer" style="display: none; padding: 6px 0; background: #0D0E15; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                <button type="button" class="mn-ai-stop-btn" id="mnAiStopBtn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                    </svg>
+                    <span>Stop Generating</span>
+                </button>
+            </div>
 
-        return `<p>${html}</p>`;
+            <!-- Input Zone -->
+            <div class="mn-ai-input-zone">
+                <div class="mn-ai-input-wrap">
+                    <textarea class="mn-ai-textarea" id="mnAiTextarea" placeholder="Ask MediNova anything (symptoms, lab report values, medical questions)..." rows="1"></textarea>
+                    <button type="button" class="mn-ai-send-btn" id="mnAiSendBtn" disabled title="Send message">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+                <div class="mn-ai-footer-note">
+                    MediNova AI provides educational decision support. Not a doctor. In emergencies call 112 / 911 / 108.
+                </div>
+            </div>
+        `;
+        document.body.appendChild(panel);
+
+        // Cache references
+        dom = {
+            fab: fab,
+            panel: panel,
+            sidebar: panel.querySelector('#mnAiSidebar'),
+            sidebarToggle: panel.querySelector('#mnAiSidebarToggle'),
+            sidebarNewChat: panel.querySelector('#mnAiSidebarNewChat'),
+            sessionList: panel.querySelector('#mnAiSessionList'),
+            messagesWrap: panel.querySelector('#mnAiMessagesWrap'),
+            textarea: panel.querySelector('#mnAiTextarea'),
+            sendBtn: panel.querySelector('#mnAiSendBtn'),
+            stopContainer: panel.querySelector('#mnAiStopContainer'),
+            stopBtn: panel.querySelector('#mnAiStopBtn'),
+            closeBtn: panel.querySelector('#mnAiCloseBtn'),
+            maximizeBtn: panel.querySelector('#mnAiMaximizeBtn'),
+            newChatBtn: panel.querySelector('#mnAiNewChatBtn'),
+            statusBadge: panel.querySelector('#mnAiStatusBadge'),
+            modelLabel: panel.querySelector('#mnAiModelLabel')
+        };
+
+        setupEventListeners();
     }
 
-    // Build the chatbot DOM elements
-    let drawerEl = null;
-    let fabEl = null;
-    let messagesEl = null;
-    let typingEl = null;
-    let inputEl = null;
+    /* ==========================================================================
+       5. EVENT LISTENERS & UI INTERACTIONS
+       ========================================================================== */
 
-    const INITIAL_GREETING = "Hi! I'm your **MediNova Clinical AI Advisor**. Tell me how you're feeling or pick a situation below—I'll ask a couple of quick clinical questions and guide you step-by-step on how to handle it safely.";
-    const INITIAL_CHIPS = [
-        "🫀 Chest pain or high BP",
-        "🩸 High blood sugar / Diabetes advice",
-        "🌡️ Fever, chills, or persistent cough",
-        "🧪 Kidney or Liver symptom check",
-        "📊 Explain my latest test result"
-    ];
+    function setupEventListeners() {
+        // Toggle panel visibility
+        dom.fab.addEventListener('click', togglePanel);
+        dom.closeBtn.addEventListener('click', () => setPanelOpen(false));
 
-    function buildChatbotDOM() {
-        // Remove old duplicate roots or buttons if present
-        const oldRoot = document.getElementById('medinova-chat-root');
-        if (oldRoot) oldRoot.remove();
-        const oldFab = document.getElementById('medinova-chat-fab');
-        if (oldFab) oldFab.remove();
-        const oldWidget = document.getElementById('medinova-chat-widget');
-        if (oldWidget) oldWidget.remove();
-
-        // 1. Create working FAB
-        fabEl = document.createElement('button');
-        fabEl.className = 'mn-fab';
-        fabEl.setAttribute('type', 'button');
-        fabEl.setAttribute('aria-label', 'Open MediNova AI Doctor Advisor');
-        fabEl.innerHTML = `
-            <span class="mn-fab-dot"></span>
-            <span>🤖 MediNova AI</span>
-        `;
-        fabEl.addEventListener('click', function (e) {
-            e.stopPropagation();
-            toggleMediNovaChat();
+        // Maximize toggle
+        dom.maximizeBtn.addEventListener('click', () => {
+            isMaximized = !isMaximized;
+            dom.panel.classList.toggle('maximized', isMaximized);
         });
 
-        // 2. Create Drawer
-        drawerEl = document.createElement('div');
-        drawerEl.className = 'mn-drawer';
-        drawerEl.setAttribute('role', 'dialog');
-        drawerEl.setAttribute('aria-label', 'MediNova Clinical AI Advisor');
-        drawerEl.innerHTML = `
-            <div class="mn-header">
-                <div class="mn-header-info">
-                    <div class="mn-header-title">🩺 MediNova AI Advisor</div>
-                    <div class="mn-header-subtitle">Interactive Symptom & Situation Guide</div>
-                </div>
-                <div class="mn-header-actions">
-                    <button class="mn-btn-header mn-reset-btn" type="button" title="Reset consultation">↺ Reset</button>
-                    <button class="mn-btn-header mn-close-btn" type="button" title="Close window">✕</button>
-                </div>
-            </div>
+        // Sidebar toggle
+        dom.sidebarToggle.addEventListener('click', () => {
+            isSidebarOpen = !isSidebarOpen;
+            dom.sidebar.classList.toggle('open', isSidebarOpen);
+        });
 
-            <div class="mn-messages" id="mn-messages"></div>
+        // New Chat buttons
+        dom.newChatBtn.addEventListener('click', () => {
+            createNewSession(true);
+            if (isSidebarOpen) {
+                isSidebarOpen = false;
+                dom.sidebar.classList.remove('open');
+            }
+        });
+        dom.sidebarNewChat.addEventListener('click', () => {
+            createNewSession(true);
+            isSidebarOpen = false;
+            dom.sidebar.classList.remove('open');
+        });
 
-            <div class="mn-typing" id="mn-typing">
-                <div class="mn-dots">
-                    <div class="mn-dot"></div>
-                    <div class="mn-dot"></div>
-                    <div class="mn-dot"></div>
-                </div>
-                <span>MediNova AI is analyzing...</span>
-            </div>
+        // Textarea auto-resize and Enter handlers
+        dom.textarea.addEventListener('input', () => {
+            dom.textarea.style.height = 'auto';
+            dom.textarea.style.height = Math.min(dom.textarea.scrollHeight, 110) + 'px';
+            dom.sendBtn.disabled = !dom.textarea.value.trim() || isGenerating;
+        });
 
-            <div class="mn-footer">
-                <div class="mn-input-box">
-                    <input class="mn-input" id="mn-input-field" type="text" placeholder="Describe symptoms or reply..." autocomplete="off" />
-                    <button class="mn-send-btn" id="mn-send-button" type="button" title="Send Message">➤</button>
-                </div>
-                <div class="mn-disclaimer">
-                    MediNova provides preliminary clinical risk support. For medical emergencies, call 112 / 911 / 108.
-                </div>
-            </div>
-        `;
-
-        document.body.appendChild(fabEl);
-        document.body.appendChild(drawerEl);
-
-        messagesEl = drawerEl.querySelector('#mn-messages');
-        typingEl = drawerEl.querySelector('#mn-typing');
-        inputEl = drawerEl.querySelector('#mn-input-field');
-
-        // Header event listeners
-        drawerEl.querySelector('.mn-close-btn').addEventListener('click', closeMediNovaChat);
-        drawerEl.querySelector('.mn-reset-btn').addEventListener('click', resetMediNovaChat);
-
-        // Input send listeners
-        drawerEl.querySelector('#mn-send-button').addEventListener('click', handleUserSend);
-        inputEl.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
+        dom.textarea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                handleUserSend();
+                if (!dom.sendBtn.disabled) {
+                    handleSendMessage();
+                }
             }
         });
 
-        // Insert initial message and quick replies
-        appendBotMessage(INITIAL_GREETING, INITIAL_CHIPS, []);
-    }
+        // Send Button
+        dom.sendBtn.addEventListener('click', handleSendMessage);
 
-    function toggleMediNovaChat() {
-        if (!drawerEl) return;
-        const isOpen = drawerEl.classList.contains('mn-open');
-        if (isOpen) {
-            closeMediNovaChat();
-        } else {
-            openMediNovaChat();
-        }
-    }
+        // Stop Button
+        dom.stopBtn.addEventListener('click', () => {
+            if (activeAbortController) {
+                activeAbortController.abort();
+            }
+        });
 
-    function openMediNovaChat(initialMessage) {
-        if (!drawerEl) return;
-        drawerEl.classList.add('mn-open');
-        if (inputEl) {
-            setTimeout(() => inputEl.focus(), 150);
-        }
-        if (initialMessage && typeof initialMessage === 'string' && initialMessage.trim()) {
-            sendMessageToAPI(initialMessage.trim());
-        }
-    }
+        // User scroll tracking to prevent fighting user's manual scroll-up
+        dom.messagesWrap.addEventListener('scroll', () => {
+            const distanceFromBottom = dom.messagesWrap.scrollHeight - dom.messagesWrap.scrollTop - dom.messagesWrap.clientHeight;
+            userScrolledUp = distanceFromBottom > 70;
+        });
 
-    function closeMediNovaChat() {
-        if (!drawerEl) return;
-        drawerEl.classList.remove('mn-open');
-    }
-
-    function appendUserMessage(text) {
-        const msgDiv = document.createElement('div');
-        msgDiv.className = 'mn-msg mn-msg-user';
-        msgDiv.textContent = text;
-        messagesEl.appendChild(msgDiv);
-        scrollToBottom();
-    }
-
-    function appendBotMessage(replyMarkdown, quickReplies, actions) {
-        const msgDiv = document.createElement('div');
-        msgDiv.className = 'mn-msg mn-msg-bot';
-        msgDiv.innerHTML = renderMarkdown(replyMarkdown);
-
-        // Render Action buttons (e.g. Open Heart Screening)
-        if (actions && actions.length > 0) {
-            const actionsContainer = document.createElement('div');
-            actionsContainer.className = 'mn-actions-container';
-            actions.forEach(act => {
-                if (act.url) {
-                    const a = document.createElement('a');
-                    a.className = 'mn-action-btn';
-                    a.href = act.url;
-                    a.textContent = act.label || 'Open Diagnostic Suite';
-                    actionsContainer.appendChild(a);
+        // Fetch backend AI status
+        fetch('/api/chat/status')
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.model) {
+                    dom.modelLabel.textContent = data.has_api_key ? data.model : 'Copilot Standby';
                 }
-            });
-            msgDiv.appendChild(actionsContainer);
-        }
+            })
+            .catch(() => {});
+    }
 
-        // Render Quick Reply chips
-        if (quickReplies && quickReplies.length > 0) {
-            const chipsContainer = document.createElement('div');
-            chipsContainer.className = 'mn-chips-container';
-            quickReplies.forEach(chipText => {
-                const btn = document.createElement('button');
-                btn.className = 'mn-chip';
-                btn.type = 'button';
-                btn.textContent = chipText;
-                btn.addEventListener('click', function () {
-                    appendUserMessage(chipText);
-                    sendMessageToAPI(chipText);
-                });
-                chipsContainer.appendChild(btn);
-            });
-            msgDiv.appendChild(chipsContainer);
-        }
+    function togglePanel() {
+        const isOpen = dom.panel.classList.contains('open');
+        setPanelOpen(!isOpen);
+    }
 
-        messagesEl.appendChild(msgDiv);
-        scrollToBottom();
+    function setPanelOpen(open) {
+        dom.panel.classList.toggle('open', open);
+        if (open) {
+            dom.textarea.focus();
+            scrollToBottom();
+        } else {
+            if (isSidebarOpen) {
+                isSidebarOpen = false;
+                dom.sidebar.classList.remove('open');
+            }
+        }
     }
 
     function scrollToBottom() {
-        if (!messagesEl) return;
-        setTimeout(() => {
-            messagesEl.scrollTop = messagesEl.scrollHeight;
-        }, 50);
+        if (userScrolledUp) return;
+        dom.messagesWrap.scrollTop = dom.messagesWrap.scrollHeight;
     }
 
-    function showTyping() {
-        if (typingEl) typingEl.classList.add('active');
+    /* ==========================================================================
+       6. RENDERING SESSIONS & MESSAGES
+       ========================================================================== */
+
+    function renderSidebar() {
+        dom.sessionList.innerHTML = '';
+        sessions.forEach(sess => {
+            const item = document.createElement('div');
+            item.className = 'mn-ai-session-item' + (sess.id === activeSessionId ? ' active' : '');
+            item.innerHTML = `
+                <span class="mn-ai-session-title">${escapeHtml(sess.title || 'Consultation')}</span>
+                <button type="button" class="mn-ai-session-del" title="Delete conversation">&times;</button>
+            `;
+            item.addEventListener('click', () => {
+                activeSessionId = sess.id;
+                isSidebarOpen = false;
+                dom.sidebar.classList.remove('open');
+                saveSessions();
+                renderSidebar();
+                renderActiveMessages();
+            });
+            const delBtn = item.querySelector('.mn-ai-session-del');
+            delBtn.addEventListener('click', (e) => deleteSession(sess.id, e));
+            dom.sessionList.appendChild(item);
+        });
+    }
+
+    function renderActiveMessages() {
+        const session = getActiveSession();
+        dom.messagesWrap.innerHTML = '';
+
+        if (!session || !session.messages || session.messages.length === 0) {
+            renderWelcomeScreen();
+            return;
+        }
+
+        session.messages.forEach(msg => {
+            appendMessageToDOM(msg, false);
+        });
+
+        userScrolledUp = false;
         scrollToBottom();
     }
 
-    function hideTyping() {
-        if (typingEl) typingEl.classList.remove('active');
+    function renderWelcomeScreen() {
+        const welcome = document.createElement('div');
+        welcome.className = 'mn-ai-welcome';
+        welcome.innerHTML = `
+            <div class="mn-ai-welcome-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00D9E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M8 12h8"></path>
+                    <path d="M12 8v8"></path>
+                </svg>
+            </div>
+            <h3 class="mn-ai-welcome-h3">MediNova Clinical AI Assistant</h3>
+            <p class="mn-ai-welcome-p">
+                Real-time clinical intelligence powered by Google Gemini. Ask medical questions, analyze lab biomarkers, or explore our 9 validated screening suites.
+            </p>
+            <div class="mn-ai-chips-grid">
+                <button type="button" class="mn-ai-chip" onclick="window.__mnSendPrompt('Can you explain my blood pressure and cardiovascular risk?')">🫀 Chest & Blood Pressure</button>
+                <button type="button" class="mn-ai-chip" onclick="window.__mnSendPrompt('What are normal fasting glucose and HbA1c ranges?')">🩸 Fasting Sugar & HbA1c</button>
+                <button type="button" class="mn-ai-chip" onclick="window.__mnSendPrompt('Explain what serum creatinine and eGFR mean for kidneys.')">🧪 Kidney Biomarkers</button>
+                <button type="button" class="mn-ai-chip" onclick="window.__mnSendPrompt('Explain my latest MediNova test results.')">📊 Explain My Results</button>
+            </div>
+        `;
+        dom.messagesWrap.appendChild(welcome);
     }
 
-    function handleUserSend() {
-        if (!inputEl) return;
-        const text = inputEl.value.trim();
-        if (!text) return;
-        inputEl.value = '';
-        appendUserMessage(text);
-        sendMessageToAPI(text);
-    }
-
-    function sendMessageToAPI(text) {
-        showTyping();
-        fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                message: text,
-                current_page: window.location.pathname
-            })
-        })
-        .then(res => res.json())
-        .then(data => {
-            hideTyping();
-            const reply = data.reply || "I am analyzing your situation. How can I further assist you?";
-            const chips = data.quick_replies || data.follow_up_chips || [];
-            const actions = data.actions || data.suggested_actions || [];
-            appendBotMessage(reply, chips, actions);
-        })
-        .catch(err => {
-            hideTyping();
-            console.error('MediNova Chat Error:', err);
-            appendBotMessage(
-                "I encountered a temporary connection issue. Please check your network and try again, or consult local emergency services (**112 / 911 / 108**) if experiencing an acute medical emergency.",
-                INITIAL_CHIPS,
-                []
-            );
-        });
-    }
-
-    function resetMediNovaChat() {
-        showTyping();
-        fetch('/api/chat/reset', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' }
-        })
-        .then(res => res.json())
-        .then(data => {
-            hideTyping();
-            messagesEl.innerHTML = '';
-            const reply = data.reply || INITIAL_GREETING;
-            const chips = data.quick_replies || INITIAL_CHIPS;
-            const actions = data.actions || [];
-            appendBotMessage(reply, chips, actions);
-        })
-        .catch(() => {
-            hideTyping();
-            messagesEl.innerHTML = '';
-            appendBotMessage(INITIAL_GREETING, INITIAL_CHIPS, []);
-        });
-    }
-
-    // Expose global methods
-    window.toggleMediNovaChat = toggleMediNovaChat;
-    window.openMediNovaChat = openMediNovaChat;
-    window.closeMediNovaChat = closeMediNovaChat;
-    window.resetMediNovaChat = resetMediNovaChat;
-    window.askCopilotToExplainResult = function (condition, prediction) {
-        var query = condition ? ("Explain my " + condition + " result" + (prediction ? (": " + prediction) : "")) : "Explain my latest test result";
-        openMediNovaChat(query);
+    window.__mnSendPrompt = function (text) {
+        if (dom.textarea) {
+            dom.textarea.value = text;
+            dom.sendBtn.disabled = false;
+            handleSendMessage();
+        }
     };
 
-    // Bind any static page buttons (e.g. .btn-copilot-explain or hero buttons)
-    function bindStaticButtons() {
-        document.querySelectorAll('.btn-copilot-explain, [onclick*="askCopilotToExplainResult"], [onclick*="toggleMediNovaChat"]').forEach(btn => {
-            btn.onclick = function (e) {
-                e.preventDefault();
-                var cond = btn.getAttribute('data-condition');
-                var pred = btn.getAttribute('data-prediction');
-                if (cond) {
-                    askCopilotToExplainResult(cond, pred);
-                } else {
-                    openMediNovaChat("Explain my latest test result");
-                }
-            };
-        });
+    function formatTime(timestamp) {
+        const d = new Date(timestamp || Date.now());
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    // Initialize when DOM is ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-            injectStyles();
-            buildChatbotDOM();
-            bindStaticButtons();
-        });
-    } else {
-        injectStyles();
-        buildChatbotDOM();
-        bindStaticButtons();
+    function appendMessageToDOM(msg, shouldScroll = true) {
+        // Remove welcome screen if present
+        const welcome = dom.messagesWrap.querySelector('.mn-ai-welcome');
+        if (welcome) welcome.remove();
+
+        const msgWrapper = document.createElement('div');
+        msgWrapper.className = `mn-ai-message mn-ai-message--${msg.role}`;
+        msgWrapper.id = `mn-msg-${msg.id}`;
+
+        if (msg.role === 'user') {
+            msgWrapper.innerHTML = `
+                <div class="mn-ai-bubble-user">${escapeHtml(msg.content)}</div>
+                <div class="mn-ai-msg-footer">
+                    <span class="mn-ai-time">${formatTime(msg.timestamp)}</span>
+                </div>
+            `;
+        } else {
+            let actionsHtml = '';
+            if (msg.actions && Array.isArray(msg.actions) && msg.actions.length > 0) {
+                actionsHtml = '<div class="mn-ai-actions-row">' +
+                    msg.actions.map(act => `<a href="${escapeHtml(act.url)}" class="mn-ai-route-btn">${escapeHtml(act.label || act.title || 'Open')}</a>`).join('') +
+                    '</div>';
+            }
+
+            msgWrapper.innerHTML = `
+                <div class="mn-ai-bubble-assistant">
+                    <div class="mn-ai-bubble-content">${renderMarkdown(msg.content)}</div>
+                    ${actionsHtml}
+                </div>
+                <div class="mn-ai-msg-footer">
+                    <button type="button" class="mn-ai-action-btn" onclick="window.__mnCopyMessage(this, '${msg.id}')" title="Copy message text">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>Copy</span>
+                    </button>
+                    <button type="button" class="mn-ai-action-btn" onclick="window.__mnRetryLast()" title="Regenerate this response">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                        <span>Retry</span>
+                    </button>
+                    <span class="mn-ai-time">${formatTime(msg.timestamp)}</span>
+                </div>
+            `;
+        }
+
+        dom.messagesWrap.appendChild(msgWrapper);
+        if (shouldScroll) scrollToBottom();
     }
+
+    /* ==========================================================================
+       7. REAL-TIME AI STREAMING PIPELINE (SSE / CHUNKS)
+       ========================================================================== */
+
+    async function handleSendMessage() {
+        const text = dom.textarea.value.trim();
+        if (!text || isGenerating) return;
+
+        dom.textarea.value = '';
+        dom.textarea.style.height = 'auto';
+        dom.sendBtn.disabled = true;
+
+        await sendUserMessage(text);
+    }
+
+    async function sendUserMessage(text) {
+        const session = getActiveSession();
+
+        // 1. If first message, update session title
+        if (session.messages.length === 0) {
+            session.title = generateTitleFromMessage(text);
+            saveSessions();
+            renderSidebar();
+        }
+
+        // 2. Add user message
+        const userMsg = {
+            id: 'msg_u_' + Date.now(),
+            role: 'user',
+            content: text,
+            timestamp: Date.now()
+        };
+        session.messages.push(userMsg);
+        session.updatedAt = Date.now();
+        saveSessions();
+        appendMessageToDOM(userMsg, true);
+
+        // 3. Create placeholder assistant message
+        const asstId = 'msg_a_' + Date.now();
+        const asstMsg = {
+            id: asstId,
+            role: 'assistant',
+            content: '',
+            timestamp: Date.now(),
+            actions: []
+        };
+        session.messages.push(asstMsg);
+
+        // Render assistant bubble with typing indicator
+        const asstWrapper = document.createElement('div');
+        asstWrapper.className = 'mn-ai-message mn-ai-message--assistant';
+        asstWrapper.id = `mn-msg-${asstId}`;
+        asstWrapper.innerHTML = `
+            <div class="mn-ai-bubble-assistant">
+                <div class="mn-ai-typing" id="mn-typing-${asstId}">
+                    <span class="mn-ai-typing-dot"></span>
+                    <span class="mn-ai-typing-dot"></span>
+                    <span class="mn-ai-typing-dot"></span>
+                </div>
+                <div class="mn-ai-bubble-content" id="mn-content-${asstId}" style="display: none;"></div>
+            </div>
+            <div class="mn-ai-msg-footer" style="display: none;" id="mn-footer-${asstId}">
+                <button type="button" class="mn-ai-action-btn" onclick="window.__mnCopyMessage(this, '${asstId}')">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>Copy</span>
+                </button>
+                <button type="button" class="mn-ai-action-btn" onclick="window.__mnRetryLast()">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    <span>Retry</span>
+                </button>
+                <span class="mn-ai-time">${formatTime(Date.now())}</span>
+            </div>
+        `;
+        dom.messagesWrap.appendChild(asstWrapper);
+        scrollToBottom();
+
+        // 4. Setup streaming state
+        isGenerating = true;
+        dom.stopContainer.style.display = 'block';
+        activeAbortController = new AbortController();
+
+        let accumulatedText = '';
+        let hasReceivedFirstChunk = false;
+        let finalActions = [];
+
+        // Build history for API
+        const historyForAPI = session.messages.slice(0, -2).map(m => ({
+            role: m.role,
+            content: m.content
+        }));
+
+        try {
+            const response = await fetch('/api/chat/stream', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: text,
+                    conversation_id: session.id,
+                    history: historyForAPI,
+                    current_page: window.location.pathname,
+                    page_context: {
+                        pathname: window.location.pathname,
+                        title: document.title
+                    }
+                }),
+                signal: activeAbortController.signal
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error ${response.status}`);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+
+            const typingEl = document.getElementById(`mn-typing-${asstId}`);
+            const contentEl = document.getElementById(`mn-content-${asstId}`);
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop(); // keep remainder
+
+                for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed || !trimmed.startsWith('data:')) continue;
+
+                    const dataStr = trimmed.slice(5).trim();
+                    if (!dataStr) continue;
+
+                    try {
+                        const event = JSON.parse(dataStr);
+                        if (event.type === 'chunk') {
+                            if (!hasReceivedFirstChunk) {
+                                hasReceivedFirstChunk = true;
+                                if (typingEl) typingEl.style.display = 'none';
+                                if (contentEl) contentEl.style.display = 'block';
+                            }
+                            accumulatedText += event.text;
+                            if (contentEl) {
+                                contentEl.innerHTML = renderMarkdown(accumulatedText) + '<span class="mn-ai-cursor"></span>';
+                            }
+                            scrollToBottom();
+                        } else if (event.type === 'done') {
+                            if (event.actions) finalActions = event.actions;
+                            if (event.reply && !accumulatedText) {
+                                accumulatedText = event.reply;
+                            }
+                        } else if (event.type === 'error') {
+                            accumulatedText += `\n\n*Error: ${escapeHtml(event.error || 'Streaming error')}*`;
+                        }
+                    } catch (parseErr) {
+                        // ignore keepalive or parse hiccups
+                    }
+                }
+            }
+
+        } catch (err) {
+            if (err.name === 'AbortError') {
+                accumulatedText += ' *(Response generation stopped by user)*';
+            } else {
+                accumulatedText += `\n\n⚠️ **Connection Notice:** Unable to reach AI streaming endpoint. (${err.message}).`;
+            }
+        } finally {
+            isGenerating = false;
+            dom.stopContainer.style.display = 'none';
+            activeAbortController = null;
+            dom.sendBtn.disabled = !dom.textarea.value.trim();
+
+            // Finalize bubble in DOM and session
+            const typingEl = document.getElementById(`mn-typing-${asstId}`);
+            const contentEl = document.getElementById(`mn-content-${asstId}`);
+            const footerEl = document.getElementById(`mn-footer-${asstId}`);
+
+            if (typingEl) typingEl.style.display = 'none';
+            if (contentEl) {
+                contentEl.style.display = 'block';
+                contentEl.innerHTML = renderMarkdown(accumulatedText || 'Consultation complete.');
+            }
+            if (footerEl) footerEl.style.display = 'flex';
+
+            asstMsg.content = accumulatedText || 'Consultation complete.';
+            asstMsg.actions = finalActions;
+            saveSessions();
+            scrollToBottom();
+        }
+    }
+
+    /* ==========================================================================
+       8. INITIALIZATION
+       ========================================================================== */
+
+    function init() {
+        injectStyles();
+        createDOM();
+        loadSessions();
+        renderSidebar();
+        renderActiveMessages();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
 })();

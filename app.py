@@ -2,6 +2,12 @@ import os
 import sys
 import gc
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
+
 # Configure environment variables to restrict TensorFlow CPU thread overhead and reduce RAM usage
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -27,7 +33,7 @@ from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
 from email import encoders
 import requests
-from flask import Flask, render_template, request, jsonify, redirect, url_for, session, send_file, abort
+from flask import Flask, render_template, request, jsonify, redirect, url_for, session, send_file, abort, Response, stream_with_context
 from werkzeug.utils import secure_filename
 
 # Modern Keras 3 loader with backward compatibility fallback
@@ -2333,11 +2339,74 @@ def handle_explain_test_result(last_diagnosis):
 
 
 # ============================================================================
-
-# API ENDPOINTS: CHATBOT INTEGRATION
-
+# API ENDPOINTS: REAL-TIME AI CHATBOT STREAMING (GEMINI 3.8 FLASH)
 # ============================================================================
 
+@app.route('/api/chat/status', methods=['GET'])
+def api_chat_status():
+    """Returns AI model connection state and active model identifier."""
+    api_key = os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY')
+    model_name = os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash')
+    return jsonify({
+        'status': 'online',
+        'has_api_key': bool(api_key),
+        'model': model_name,
+        'engine': 'Google Gemini 3.8 Flash' if api_key else 'MediNova Clinical Copilot (Standby Mode)',
+        'streaming_supported': True
+    })
+
+
+@app.route('/api/chat/stream', methods=['POST'])
+def api_chat_stream():
+    """
+    Real-time streaming AI chat endpoint for MediNova Copilot.
+    Streams Server-Sent Events (SSE) directly from Google Gemini API.
+    """
+    try:
+        data = request.get_json(silent=True) or {}
+        user_message = data.get('message', '').strip()
+        history = data.get('history', [])
+        current_page = data.get('current_page', '')
+        page_context = data.get('page_context', {})
+        conversation_id = data.get('conversation_id', '')
+
+        # Server-side validation
+        if not user_message:
+            return jsonify({'error': 'Message content cannot be empty.'}), 400
+        if len(user_message) > 4000:
+            return jsonify({'error': 'Message length exceeds the 4000-character safety limit.'}), 400
+
+        # Retrieve active diagnostic context from session
+        last_diagnosis = session.get('last_diagnosis')
+
+        def generate_sse():
+            from utils.ai_chat_service import stream_gemini_ai
+            try:
+                for event in stream_gemini_ai(
+                    user_message=user_message,
+                    history=history,
+                    current_page=current_page,
+                    page_context=page_context,
+                    last_diagnosis=last_diagnosis,
+                    conversation_id=conversation_id
+                ):
+                    yield f"data: {json.dumps(event)}\n\n"
+            except Exception as e:
+                app.logger.error(f"Error in chat streaming generator: {e}", exc_info=True)
+                yield f"data: {json.dumps({'type': 'error', 'error': 'An internal error occurred during response streaming.'})}\n\n"
+
+        return Response(
+            stream_with_context(generate_sse()),
+            mimetype='text/event-stream',
+            headers={
+                'Cache-Control': 'no-cache, no-transform',
+                'X-Accel-Buffering': 'no',
+                'Connection': 'keep-alive'
+            }
+        )
+    except Exception as e:
+        app.logger.error(f"Error initializing chat stream: {e}", exc_info=True)
+        return jsonify({'error': 'Failed to initiate chat stream.'}), 500
 
 
 @app.route('/api/chat', methods=['POST'])
@@ -2672,9 +2741,31 @@ def api_chat():
 
 
 
-        # 6. Check LLM Mode (Gemini 3.8 Flash / OpenAI)
+        # 6. Check Real-Time Gemini AI Copilot
         last_diagnosis = session.get('last_diagnosis')
         chat_history = session.get('chat_history', [])
+
+        if os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY'):
+            from utils.ai_chat_service import generate_sync_ai_chat
+            try:
+                ai_resp = generate_sync_ai_chat(
+                    user_message=user_message,
+                    history=chat_history,
+                    current_page=current_page,
+                    page_context=page_context,
+                    last_diagnosis=last_diagnosis
+                )
+                if ai_resp and ai_resp.get('reply'):
+                    if not isinstance(chat_history, list):
+                        chat_history = []
+                    chat_history.append({'role': 'user', 'content': user_message})
+                    chat_history.append({'role': 'model', 'content': ai_resp['reply']})
+                    session['chat_history'] = chat_history[-10:]
+                    session.modified = True
+                    return respond(ai_resp)
+            except Exception as e:
+                app.logger.warning(f"Sync AI chat failed, falling back: {e}")
+
         llm_response = call_live_llm(user_message, current_page, page_context, last_diagnosis, chat_history)
         if llm_response:
             if not isinstance(chat_history, list):

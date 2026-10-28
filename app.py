@@ -151,8 +151,14 @@ def get_csrf_token():
     return session['_csrf_token']
 
 @app.context_processor
-def inject_csrf_token():
-    return dict(csrf_token=get_csrf_token)
+def inject_global_template_context():
+    from utils.google_auth_service import get_current_user, is_google_oauth_configured, get_google_client_id
+    return dict(
+        csrf_token=get_csrf_token,
+        current_user=get_current_user(),
+        is_oauth_configured=is_google_oauth_configured(),
+        google_client_id=get_google_client_id()
+    )
 
 @app.after_request
 def set_security_headers(response):
@@ -164,11 +170,12 @@ def set_security_headers(response):
     
     csp = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
-        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://accounts.google.com/gsi/client; "
+        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://accounts.google.com/gsi/style; "
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
-        "img-src 'self' data: blob:; "
-        "connect-src 'self'; "
+        "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.googleusercontent.com; "
+        "connect-src 'self' https://accounts.google.com/ https://oauth2.googleapis.com; "
+        "frame-src 'self' https://accounts.google.com/; "
         "frame-ancestors 'none';"
     )
     response.headers['Content-Security-Policy'] = csp
@@ -182,7 +189,7 @@ def validate_csrf():
     if request.method in ('POST', 'PUT', 'DELETE', 'PATCH'):
         if app.config.get('TESTING'):
             return None
-        exempt_prefixes = ('/api/scan-report', '/api/sample-report', '/api/appointments', '/api/patient-images', '/api/chat', '/api/report-qr')
+        exempt_prefixes = ('/api/scan-report', '/api/sample-report', '/api/appointments', '/api/patient-images', '/api/chat', '/api/report-qr', '/auth/google/verify-token')
         if any(request.path.startswith(p) for p in exempt_prefixes):
             return None
             
@@ -1127,6 +1134,155 @@ DISEASE_INSIGHTS = {
 }
 
 # ============================================================================
+# GOOGLE AUTHENTICATION & USER MANAGEMENT ROUTES
+# ============================================================================
+
+def enforce_diagnosis_gate(route_name: str):
+    """Enforces authentication gate on diagnosis screening if configured."""
+    from utils.google_auth_service import is_diagnosis_auth_required, is_user_authenticated
+    if is_diagnosis_auth_required() and not is_user_authenticated():
+        if app.config.get('TESTING') and not app.config.get('ENFORCE_TESTING_AUTH'):
+            return None
+        return redirect(url_for('auth_login', next=request.path, error='unauthorized'))
+    return None
+
+@app.route('/login', methods=['GET'])
+def auth_login():
+    """Renders the Google Sign-In gateway or redirects if already authenticated."""
+    from utils.google_auth_service import (
+        is_user_authenticated, sanitize_redirect_url,
+        is_google_oauth_configured, get_google_client_id
+    )
+    next_url = sanitize_redirect_url(request.args.get('next'), '/dashboard')
+    if is_user_authenticated():
+        return redirect(next_url)
+    return render_template(
+        'login.html',
+        google_client_id=get_google_client_id(),
+        is_configured=is_google_oauth_configured(),
+        next_url=next_url,
+        error=request.args.get('error')
+    )
+
+@app.route('/auth/google', methods=['GET'])
+def auth_google():
+    """Initiates Google OAuth 2.0 authorization code flow with OpenID Connect scopes."""
+    from utils.google_auth_service import (
+        is_google_oauth_configured, generate_oauth_state,
+        build_google_auth_url, sanitize_redirect_url
+    )
+    if not is_google_oauth_configured():
+        return redirect(url_for('auth_login', error='Google OAuth credentials are not configured in .env.'))
+    
+    state = generate_oauth_state()
+    session['_oauth_state'] = state
+    session['_oauth_next'] = sanitize_redirect_url(request.args.get('next'), '/dashboard')
+    session.modified = True
+    
+    auth_url = build_google_auth_url(state=state)
+    return redirect(auth_url)
+
+@app.route('/auth/google/callback', methods=['GET'])
+def auth_google_callback():
+    """Handles Google OAuth 2.0 authorization code redirect, validates ID token, logs user in."""
+    from utils.google_auth_service import (
+        exchange_code_for_tokens, verify_google_id_token,
+        sanitize_user_profile, login_user, sanitize_redirect_url
+    )
+    # Check for cancellation or error returned by Google
+    if request.args.get('error'):
+        app.logger.info(f"Google OAuth cancelled by user: {request.args.get('error')}")
+        return redirect(url_for('auth_login', error='cancelled'))
+    
+    # Verify state CSRF protection
+    received_state = request.args.get('state')
+    expected_state = session.pop('_oauth_state', None)
+    if not expected_state or not received_state or not secrets.compare_digest(received_state, expected_state):
+        app.logger.warning("Google OAuth state mismatch detected.")
+        return redirect(url_for('auth_login', error='state_mismatch'))
+    
+    code = request.args.get('code')
+    if not code:
+        return redirect(url_for('auth_login', error='missing_code'))
+    
+    token_data, err = exchange_code_for_tokens(code)
+    if err or not token_data or 'id_token' not in token_data:
+        app.logger.warning(f"Google token exchange failed: {err}")
+        return redirect(url_for('auth_login', error=err or 'Token exchange failed.'))
+    
+    id_info, err = verify_google_id_token(token_data['id_token'])
+    if err or not id_info:
+        app.logger.warning(f"Google ID token verification failed: {err}")
+        return redirect(url_for('auth_login', error=err or 'Invalid Google ID token.'))
+    
+    user_profile = sanitize_user_profile(id_info)
+    login_user(user_profile)
+    app.logger.info(f"User {user_profile.get('email')} signed in successfully via Google OAuth.")
+    
+    next_url = session.pop('_oauth_next', '/dashboard')
+    return redirect(sanitize_redirect_url(next_url, '/dashboard'))
+
+@app.route('/auth/google/verify-token', methods=['POST'])
+def auth_google_verify_token():
+    """Validates Google ID Token received from Google Identity Services (GIS) One Tap / Button."""
+    from utils.google_auth_service import (
+        verify_google_id_token, sanitize_user_profile,
+        login_user, sanitize_redirect_url
+    )
+    data = request.get_json(silent=True) or {}
+    credential = data.get('credential', '').strip()
+    if not credential:
+        return jsonify({'success': False, 'error': 'Google credential token is missing.'}), 400
+    
+    id_info, err = verify_google_id_token(credential)
+    if err or not id_info:
+        return jsonify({'success': False, 'error': err or 'Invalid Google ID token.'}), 401
+    
+    user_profile = sanitize_user_profile(id_info)
+    login_user(user_profile)
+    next_url = sanitize_redirect_url(data.get('next'), '/dashboard')
+    app.logger.info(f"User {user_profile.get('email')} authenticated via Google GIS One Tap.")
+    return jsonify({
+        'success': True,
+        'redirect_url': next_url,
+        'user': user_profile
+    })
+
+@app.route('/auth/logout', methods=['GET', 'POST'])
+@app.route('/logout', methods=['GET', 'POST'])
+def auth_logout():
+    """Safely logs out the authenticated user and terminates session."""
+    from utils.google_auth_service import logout_user
+    logout_user()
+    return redirect(url_for('home', logged_out=1))
+
+@app.route('/dashboard', methods=['GET'])
+def dashboard():
+    """Personal clinical intelligence dashboard for authenticated users."""
+    from utils.google_auth_service import login_required, get_current_user
+    @login_required
+    def _dashboard_view():
+        user = get_current_user()
+        last_diagnosis = session.get('last_diagnosis')
+        return render_template('dashboard.html', user=user, last_diagnosis=last_diagnosis)
+    return _dashboard_view()
+
+@app.route('/api/auth/status', methods=['GET'])
+def api_auth_status():
+    """Returns authentication state, user identity, and OAuth configuration status."""
+    from utils.google_auth_service import (
+        get_current_user, is_user_authenticated,
+        is_google_oauth_configured, get_google_client_id
+    )
+    user = get_current_user()
+    return jsonify({
+        'authenticated': is_user_authenticated(),
+        'user': user,
+        'is_configured': is_google_oauth_configured(),
+        'client_id_present': bool(get_google_client_id())
+    })
+
+# ============================================================================
 # WEB ROUTES
 # ============================================================================
 
@@ -1423,6 +1579,9 @@ def api_appointment_ics(reference_id):
 # --- Heart Disease ---
 @app.route('/heart', methods=['GET', 'POST'])
 def heart():
+    gate_resp = enforce_diagnosis_gate('heart')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         is_json_req = bool(request.is_json or 'application/json' in request.headers.get('Accept', '') or (request.content_type and 'application/json' in request.content_type))
         try:
@@ -1516,6 +1675,9 @@ def heart():
 # --- Diabetes ---
 @app.route('/diabetes', methods=['GET', 'POST'])
 def diabetes():
+    gate_resp = enforce_diagnosis_gate('diabetes')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         try:
             if diabetes_model is None:
@@ -1555,6 +1717,9 @@ def diabetes():
 # --- Kidney Disease ---
 @app.route('/kidney', methods=['GET', 'POST'])
 def kidney():
+    gate_resp = enforce_diagnosis_gate('kidney')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         try:
             if kidney_model is None:
@@ -1594,6 +1759,9 @@ def kidney():
 # --- Liver Disease ---
 @app.route('/liver', methods=['GET', 'POST'])
 def liver():
+    gate_resp = enforce_diagnosis_gate('liver')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         try:
             if liver_model is None:
@@ -1633,6 +1801,9 @@ def liver():
 # --- Breast Cancer ---
 @app.route('/breast_cancer', methods=['GET', 'POST'])
 def breast_cancer():
+    gate_resp = enforce_diagnosis_gate('breast_cancer')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         try:
             if breast_cancer_model is None:
@@ -1672,6 +1843,9 @@ def breast_cancer():
 # --- Thyroid Dysfunction ---
 @app.route('/thyroid', methods=['GET', 'POST'])
 def thyroid():
+    gate_resp = enforce_diagnosis_gate('thyroid')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         is_json_req = bool(request.is_json or 'application/json' in request.headers.get('Accept', '') or (request.content_type and 'application/json' in request.content_type))
         try:
@@ -1925,6 +2099,9 @@ def verify_report_page(report_id=None):
 # --- Malaria ---
 @app.route('/malaria', methods=['GET', 'POST'])
 def malaria():
+    gate_resp = enforce_diagnosis_gate('malaria')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         try:
             # Check for sample trigger or file upload
@@ -2034,6 +2211,9 @@ def malaria():
 # --- Pneumonia ---
 @app.route('/pneumonia', methods=['GET', 'POST'])
 def pneumonia():
+    gate_resp = enforce_diagnosis_gate('pneumonia')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         try:
             sample_type = request.form.get('sample_type')
@@ -2138,6 +2318,9 @@ def pneumonia():
 # --- ECG Arrhythmia Biosignal Screening ---
 @app.route('/arrhythmia', methods=['GET', 'POST'])
 def arrhythmia():
+    gate_resp = enforce_diagnosis_gate('arrhythmia')
+    if gate_resp:
+        return gate_resp
     if request.method == 'POST':
         is_json_req = bool(request.is_json or 'application/json' in request.headers.get('Accept', '') or (request.content_type and 'application/json' in request.content_type))
         try:

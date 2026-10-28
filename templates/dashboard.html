@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Dashboard - MediNova</title>
+    <meta name="description" content="Personal clinical intelligence dashboard for authenticated MediNova patients and clinicians.">
+
+    <!-- Permanent Dark Theme Enforcement -->
+    <script>
+        (function() {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            try { localStorage.removeItem('medinova_theme'); } catch (e) {}
+        })();
+    </script>
+
+    <!-- Typography & Styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.0">
+
+    <style>
+        .mn-dashboard-page {
+            min-height: 100vh;
+            background: #08090C;
+            color: #FFFFFF;
+            padding-bottom: 5rem;
+        }
+
+        .mn-dash-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        /* Profile Header Card */
+        .mn-profile-card {
+            background: #0D0E15;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+            margin-bottom: 3rem;
+        }
+
+        .mn-profile-meta {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .mn-avatar-img {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 2px solid #00D9E8;
+            box-shadow: 0 0 16px rgba(0, 217, 232, 0.3);
+            object-fit: cover;
+        }
+
+        .mn-avatar-fallback {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D9E8, #3b82f6);
+            color: #08090C;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 700;
+            box-shadow: 0 0 16px rgba(0, 217, 232, 0.3);
+        }
+
+        .mn-profile-info h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            margin: 0 0 0.25rem 0;
+            letter-spacing: -0.02em;
+        }
+
+        .mn-profile-email {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 0.92rem;
+            margin: 0 0 0.6rem 0;
+        }
+
+        .mn-badge-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .mn-verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+            font-size: 0.72rem;
+            font-weight: 600;
+            font-family: var(--font-mono, monospace);
+            padding: 0.2rem 0.65rem;
+            border-radius: 9999px;
+            letter-spacing: 0.05em;
+        }
+
+        .mn-signout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            padding: 0.65rem 1.4rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mn-signout-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* Section Headings */
+        .mn-dash-section-title {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.75rem;
+        }
+
+        .mn-dash-section-title h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .mn-dash-section-title span {
+            font-family: var(--font-mono, monospace);
+            font-size: 0.75rem;
+            color: #00D9E8;
+            letter-spacing: 0.08em;
+        }
+
+        /* Diagnostic Grid */
+        .mn-engines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .mn-engine-card {
+            background: #0D0E15;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 1.5rem;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mn-engine-card:hover {
+            border-color: rgba(0, 217, 232, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 217, 232, 0.08);
+        }
+
+        .mn-engine-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .mn-engine-icon {
+            font-size: 1.75rem;
+        }
+
+        .mn-engine-arrow {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 1.2rem;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .mn-engine-card:hover .mn-engine-arrow {
+            color: #00D9E8;
+            transform: translate(2px, -2px);
+        }
+
+        .mn-engine-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 0 0 0.4rem 0;
+            color: #FFFFFF;
+        }
+
+        .mn-engine-desc {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.58);
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        /* Recent Findings Card */
+        .mn-findings-card {
+            background: #0D0E15;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.75rem 2rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .mn-findings-empty {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="mn-dashboard-page">
+    {% set active_page = 'dashboard' %}
+    {% include 'components/ekon_navbar.html' %}
+
+    <main class="mn-dash-container">
+        <!-- User Profile Header Card -->
+        <div class="mn-profile-card">
+            <div class="mn-profile-meta">
+                {% if user.picture %}
+                <img src="{{ user.picture }}" alt="{{ user.name }}" class="mn-avatar-img" referrerpolicy="no-referrer">
+                {% else %}
+                <div class="mn-avatar-fallback">{{ user.given_name[0] if user.given_name else 'M' }}</div>
+                {% endif %}
+
+                <div class="mn-profile-info">
+                    <h1>{{ user.name }}</h1>
+                    <p class="mn-profile-email">{{ user.email }}</p>
+                    <div class="mn-badge-row">
+                        <span class="mn-verified-badge">
+                            <span style="font-size:10px;">●</span> GOOGLE VERIFIED IDENTITY
+                        </span>
+                        <span style="font-family:var(--font-mono, monospace); font-size:0.72rem; color:rgba(255,255,255,0.4);">
+                            Session Active
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mn-profile-actions">
+                <a href="{{ url_for('auth_logout') }}" class="mn-signout-btn" id="dashboardSignOutBtn">
+                    <span>Sign Out</span>
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Active Clinical Telemetry Section -->
+        <section>
+            <div class="mn-dash-section-title">
+                <h2>Active Session Findings</h2>
+                <span>01 // TELEMETRY CACHE</span>
+            </div>
+
+            <div class="mn-findings-card">
+                {% if last_diagnosis %}
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                    <div>
+                        <div style="font-size:0.75rem; font-family:var(--font-mono, monospace); color:#00D9E8; text-transform:uppercase;">
+                            Latest Test: {{ last_diagnosis.get('condition_name', 'Clinical Screening') }}
+                        </div>
+                        <h3 style="font-size:1.35rem; font-weight:700; margin:0.4rem 0;">
+                            {{ last_diagnosis.get('status', 'Completed') }}
+                        </h3>
+                        <p style="color:rgba(255,255,255,0.65); font-size:0.88rem; margin:0;">
+                            Timestamp: {{ last_diagnosis.get('timestamp', 'Current Session') }} | Report Reference: <code>{{ last_diagnosis.get('report_id', 'Active') }}</code>
+                        </p>
+                    </div>
+                    {% if last_diagnosis.get('report_id') %}
+                    <a href="{{ url_for('verify_report_page', report_id=last_diagnosis.get('report_id')) }}" class="forma-cta-btn" style="padding:0.6rem 1.25rem; font-size:0.85rem;">
+                        <span>View Cryptographic Report ↗</span>
+                    </a>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="mn-findings-empty">
+                    <p style="margin:0 0 0.5rem 0;">No diagnostic screening runs recorded in this session yet.</p>
+                    <p style="margin:0; font-size:0.85rem; color:rgba(255,255,255,0.4);">
+                        Select any of MediNova's 9 clinical engines below to begin an evidence-based risk assessment.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 9 Specialized Clinical Engines Launchpad -->
+        <section>
+            <div class="mn-dash-section-title">
+                <h2>Diagnostic Screening Engines</h2>
+                <span>02 // VALIDATED COHORTS</span>
+            </div>
+
+            <div class="mn-engines-grid">
+                <a href="/heart" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🫀</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Cardiovascular Health</h3>
+                        <p class="mn-engine-desc">13 clinical vitals, resting BP, serum cholesterol, exercise ST depression.</p>
+                    </div>
+                </a>
+
+                <a href="/diabetes" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🩸</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Diabetes Mellitus</h3>
+                        <p class="mn-engine-desc">Fasting plasma glucose, HbA1c, metabolic BMI, and insulin sensitivity.</p>
+                    </div>
+                </a>
+
+                <a href="/kidney" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🫘</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Chronic Kidney Disease</h3>
+                        <p class="mn-engine-desc">24 renal analytes, serum creatinine, urinary albumin, BUN, electrolytes.</p>
+                    </div>
+                </a>
+
+                <a href="/liver" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🧬</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Hepatic Liver Disorders</h3>
+                        <p class="mn-engine-desc">10 hepatic enzymes, total bilirubin, transaminases (ALT/AST), A/G ratio.</p>
+                    </div>
+                </a>
+
+                <a href="/arrhythmia" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">⚡</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">ECG Arrhythmia Telemetry</h3>
+                        <p class="mn-engine-desc">360Hz Lead MLII telemetry with Pan-Tompkins QRS beat classification.</p>
+                    </div>
+                </a>
+
+                <a href="/thyroid" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🦋</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Thyroid Dysfunction</h3>
+                        <p class="mn-engine-desc">Endocrine panel evaluating TSH, TT4, T4U, and Free Thyroxine Index.</p>
+                    </div>
+                </a>
+
+                <a href="/pneumonia" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🫁</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Pneumonia Radiography</h3>
+                        <p class="mn-engine-desc">Deep Convolutional Neural Network scanning for pulmonary infiltrates.</p>
+                    </div>
+                </a>
+
+                <a href="/malaria" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🔬</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Malaria Parasitology</h3>
+                        <p class="mn-engine-desc">Giemsa thin blood smear computer vision for Plasmodium falciparum.</p>
+                    </div>
+                </a>
+
+                <a href="/breast_cancer" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🎗️</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Breast Oncology FNA</h3>
+                        <p class="mn-engine-desc">Fine needle aspiration biopsy cellular nuclear morphometry classification.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Auxiliary Clinical Workflows -->
+        <section>
+            <div class="mn-dash-section-title">
+                <h2>Clinical Operations &amp; Appointments</h2>
+                <span>03 // CARE CONTINUITY</span>
+            </div>
+
+            <div class="mn-engines-grid">
+                <a href="/features#scanner" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">📄</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Smart Lab Report OCR</h3>
+                        <p class="mn-engine-desc">Extract biomarkers instantly from scanned PDFs and clinical photos.</p>
+                    </div>
+                </a>
+
+                <a href="/contact" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">🏥</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Find Specialist Hospitals</h3>
+                        <p class="mn-engine-desc">Geocoded directory of accredited healthcare facilities with GPS distance.</p>
+                    </div>
+                </a>
+
+                <a href="/appointments" class="mn-engine-card">
+                    <div>
+                        <div class="mn-engine-top">
+                            <span class="mn-engine-icon">📅</span>
+                            <span class="mn-engine-arrow">↗</span>
+                        </div>
+                        <h3 class="mn-engine-name">Appointments &amp; Tracking</h3>
+                        <p class="mn-engine-desc">Book consultations, view appointment slips, and download ICS calendar invites.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=3.0" defer></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}?v=4" defer></script>
+</body>
+</html>

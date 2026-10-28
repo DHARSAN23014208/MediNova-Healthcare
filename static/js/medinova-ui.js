@@ -154,6 +154,51 @@
     }
   }
 
+  // Interactive Hero Typography: Subtle Cursor-Following Depth
+  const heroHeadings = document.querySelectorAll('.forma-hero-display');
+  const finePointer = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)').matches : false;
+
+  if (heroHeadings.length && finePointer && !reduceMotion) {
+    heroHeadings.forEach((heading) => {
+      const chars = heading.querySelectorAll('.forma-hero-char');
+      if (!chars.length) return;
+
+      heading.addEventListener('mousemove', (e) => {
+        const mouseX = e.clientX;
+        const mouseY = e.clientY;
+
+        chars.forEach((char) => {
+          const rect = char.getBoundingClientRect();
+          const charCenterX = rect.left + rect.width / 2;
+          const charCenterY = rect.top + rect.height / 2;
+
+          const distX = mouseX - charCenterX;
+          const distY = mouseY - charCenterY;
+          const distance = Math.hypot(distX, distY);
+
+          // Subtle proximity magnetic influence within 75px radius
+          if (distance < 75) {
+            const pull = (1 - distance / 75);
+            const translateY = -1.8 * pull;
+            const tiltX = (distX / 75) * 1.2;
+            char.style.setProperty('--mn-char-ty', `${translateY}px`);
+            char.style.setProperty('--mn-char-tx', `${tiltX}px`);
+          } else {
+            char.style.removeProperty('--mn-char-ty');
+            char.style.removeProperty('--mn-char-tx');
+          }
+        });
+      }, { passive: true });
+
+      heading.addEventListener('mouseleave', () => {
+        chars.forEach((char) => {
+          char.style.removeProperty('--mn-char-ty');
+          char.style.removeProperty('--mn-char-tx');
+        });
+      });
+    });
+  }
+
   // Reading Scroll Progress Bar
   const progressBar = document.querySelector('[data-scroll-progress]');
   if (progressBar) {

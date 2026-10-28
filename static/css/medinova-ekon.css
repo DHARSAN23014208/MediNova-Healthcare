@@ -3615,3 +3615,140 @@ select:focus-visible {
   transform: scale(1.2) rotate(15deg);
   box-shadow: 0 0 14px rgba(0, 217, 232, 0.6);
 }
+
+
+/* ==========================================================================
+   INTERACTIVE HERO TYPOGRAPHY (INDIVIDUAL-CHARACTER HOVER EFFECT)
+   Smooth transition from white to pure black at individual-character level,
+   natural easing (280ms), readable stroke, subtle depth & reduced-motion.
+   ========================================================================== */
+.forma-char-wrap {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.forma-hero-char {
+  display: inline-block;
+  position: relative;
+  color: #FFFFFF;
+  transform: translate(var(--mn-char-tx, 0px), var(--mn-char-ty, 0px));
+  transition: color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              -webkit-text-stroke 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              text-stroke 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              text-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: color, transform;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.forma-hero-char--tm {
+  font-size: 0.45em;
+  vertical-align: super;
+  margin-left: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .forma-hero-char:hover {
+    color: #000000 !important;
+    -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.85);
+    text-stroke: 1.25px rgba(255, 255, 255, 0.85);
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px) scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forma-hero-char {
+    transition: none !important;
+    transform: none !important;
+  }
+  .forma-hero-char:hover {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   NAVIGATION USER AUTH BADGE & GOOGLE PILL
+   ========================================================================== */
+.forma-top-actions {
+  gap: 10px;
+}
+
+.forma-auth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  padding: 7px 16px;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forma-auth-pill:hover {
+  background: #FFFFFF;
+  color: #000000;
+  border-color: #FFFFFF;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.2);
+}
+
+.forma-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 217, 232, 0.08);
+  border: 1px solid rgba(0, 217, 232, 0.28);
+  border-radius: 9999px;
+  padding: 4px 14px 4px 5px;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forma-user-pill:hover {
+  background: rgba(0, 217, 232, 0.16);
+  border-color: #00D9E8;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 18px rgba(0, 217, 232, 0.25);
+}
+
+.forma-user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #00D9E8;
+  object-fit: cover;
+}
+
+.forma-user-avatar-initial {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #00D9E8;
+  color: #08090C;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.forma-user-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

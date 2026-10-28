@@ -7,21 +7,11 @@
     <title>Clinical Diagnostic Suite - MediNova AI</title>
     <meta name="description" content="AI Clinical Diagnostic Workstation: Evidence-based clinical screening modules spanning biochemical vitals, ECG biosignal telemetry, and deep vision neural networks.">
 
-    <!-- Immediate Theme Application (Zero Flash) -->
+    <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
-            try {
-                var stored = localStorage.getItem('medinova_theme');
-                if (stored === 'light' || stored === 'dark') {
-                    document.documentElement.setAttribute('data-theme', stored);
-                    return;
-                }
-            } catch (e) {}
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
+            document.documentElement.setAttribute('data-theme', 'dark');
+            try { localStorage.removeItem('medinova_theme'); } catch (e) {}
         })();
     </script>
 

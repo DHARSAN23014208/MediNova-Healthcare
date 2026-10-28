@@ -7,27 +7,12 @@
     <title>Find Specialist Hospitals — MediNova Clinical AI</title>
     <meta name="description" content="Discover verified healthcare facilities, accredited apex specialty centres, and disease-specific clinics tailored to your clinical screening.">
 
-    <!-- Immediate Theme Application (Zero Flash) -->
+    <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
-            try {
-                var stored = localStorage.getItem('medinova_theme');
-                if (stored === 'light' || stored === 'dark') {
-                    document.documentElement.setAttribute('data-theme', stored);
-                    return;
-                }
-            } catch (e) {}
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
+            document.documentElement.setAttribute('data-theme', 'dark');
+            try { localStorage.removeItem('medinova_theme'); } catch (e) {}
         })();
-
-        // Backwards compatibility for legacy #appointments anchor
-        if (window.location.hash === '#appointments') {
-            window.location.replace('/appointments' + window.location.search);
-        }
     </script>
 
     <!-- Typography -->
@@ -35,10 +20,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.0">
-
-    <!-- Leaflet Interactive Maps -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
     <style>
         .hospitals-hero-section {
@@ -264,36 +245,11 @@
             border-color: var(--text-heading);
         }
 
-        /* Map and Results Split Grid */
+        /* Discovered Results Feed Container */
         .map-results-split {
-            display: grid;
-            grid-template-columns: 1fr 1.25fr;
-            gap: 1.5rem;
-            margin-bottom: 3.5rem;
-        }
-
-        @media (max-width: 1024px) {
-            .map-results-split {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .interactive-map-frame {
-            height: 540px;
-            border-radius: 12px;
-            border: 1px solid var(--border-glass);
-            overflow: hidden;
-            position: sticky;
-            top: 100px;
-            z-index: 10;
-        }
-
-        @media (max-width: 1024px) {
-            .interactive-map-frame {
-                height: 380px;
-                position: relative;
-                top: 0;
-            }
+            display: block;
+            max-width: 980px;
+            margin: 0 auto 3.5rem auto;
         }
 
         /* Hospital Cards in Results Feed */
@@ -607,13 +563,6 @@
 
             <!-- Split Layout: Interactive Map (Left) + Discovered Hospital Cards (Right) -->
             <div class="map-results-split">
-                <!-- Map Column -->
-                <div>
-                    <div id="hospitalMap" class="interactive-map-frame" aria-label="Interactive Hospital Map"></div>
-                    <p style="font-size: 0.75rem; color: var(--text-subtle); margin-top: 8px; text-align: center;">
-                        Map data &copy; <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" style="color: var(--text-muted);">OpenStreetMap</a> contributors.
-                    </p>
-                </div>
 
                 <!-- Discovered Results Feed -->
                 <div>
@@ -715,57 +664,11 @@
         });
 
         function initMap() {
-            try {
-                LEAFLET_MAP = L.map('hospitalMap').setView([ACTIVE_COORDS.lat, ACTIVE_COORDS.lng], 11);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 18,
-                    attribution: '© OpenStreetMap'
-                }).addTo(LEAFLET_MAP);
-            } catch (e) {
-                console.warn('Map initialization deferred or failed:', e);
-            }
+            // Leaflet map disabled per design specification
         }
 
         function updateMapMarkers(hospitals) {
-            if (!LEAFLET_MAP) return;
-            MAP_MARKERS.forEach(m => LEAFLET_MAP.removeLayer(m));
-            MAP_MARKERS = [];
-
-            // Add patient origin marker
-            if (ACTIVE_COORDS && ACTIVE_COORDS.lat) {
-                const originMarker = L.circleMarker([ACTIVE_COORDS.lat, ACTIVE_COORDS.lng], {
-                    radius: 8,
-                    color: '#3b82f6',
-                    fillColor: '#60a5fa',
-                    fillOpacity: 0.9,
-                    weight: 2
-                }).addTo(LEAFLET_MAP);
-                originMarker.bindPopup(`<b>Your Search Location</b><br>${escapeHtml(ACTIVE_LOCATION_LABEL)}`);
-                MAP_MARKERS.push(originMarker);
-            }
-
-            const bounds = [];
-            if (ACTIVE_COORDS && ACTIVE_COORDS.lat) bounds.push([ACTIVE_COORDS.lat, ACTIVE_COORDS.lng]);
-
-            hospitals.forEach(h => {
-                if (h.latitude && h.longitude) {
-                    const marker = L.marker([h.latitude, h.longitude]).addTo(LEAFLET_MAP);
-                    marker.bindPopup(`
-                        <div style="font-family: system-ui; max-width: 200px;">
-                            <strong style="font-size: 0.9rem;">${escapeHtml(h.name)}</strong>
-                            <div style="font-size: 0.8rem; color: #555; margin: 4px 0;">${escapeHtml(h.address || h.city || '')}</div>
-                            <div style="font-size: 0.75rem; color: #10b981; font-weight: 600;">${h.distance_km ? '~' + h.distance_km.toFixed(1) + ' km' : ''}</div>
-                            <button onclick="selectHospitalAndProceed('${h.id}')" style="margin-top:6px; background:#0d0d0d; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:0.75rem; cursor:pointer; width:100%;">Book Consultation →</button>
-                        </div>
-                    `);
-                    MAP_MARKERS.push(marker);
-                    bounds.push([h.latitude, h.longitude]);
-                }
-            });
-
-            if (bounds.length > 0) {
-                LEAFLET_MAP.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
-            }
+            // Leaflet map disabled per design specification
         }
 
         function handleConditionChange(cond) {

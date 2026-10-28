@@ -2522,38 +2522,19 @@ input::placeholder {
    Theme Switcher (Dark & Light Mode Toggle Button)
    ========================================================================== */
 
-.theme-toggle-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.48rem 0.9rem;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border-glass);
-    border-radius: 9999px;
-    color: var(--text);
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    outline: none;
-    user-select: none;
-}
-
-[data-theme="light"] .theme-toggle-btn {
-    background: #ffffff;
-    border-color: rgba(15, 23, 42, 0.12);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    color: #0f172a;
-}
-
-.theme-toggle-btn:hover {
-    border-color: var(--primary);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(6, 182, 212, 0.25);
-}
-
-[data-theme="light"] .theme-toggle-btn:hover {
-    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18);
+.theme-toggle-btn,
+#themeToggleBtn,
+.mn-theme-toggle {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  left: -9999px !important;
 }
 
 .theme-icon-sun,

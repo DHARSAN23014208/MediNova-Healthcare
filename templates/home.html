@@ -7,21 +7,11 @@
     <title>MediNova - Smarter Insights. Better-Informed Healthcare Decisions.</title>
     <meta name="description" content="AI-assisted disease prediction, medical report OCR analysis, and specialist hospital discovery in one editorial clinical decision support platform.">
 
-    <!-- Immediate Theme Application (Zero Flash) -->
+    <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
-            try {
-                var stored = localStorage.getItem('medinova_theme');
-                if (stored === 'light' || stored === 'dark') {
-                    document.documentElement.setAttribute('data-theme', stored);
-                    return;
-                }
-            } catch (e) {}
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
+            document.documentElement.setAttribute('data-theme', 'dark');
+            try { localStorage.removeItem('medinova_theme'); } catch (e) {}
         })();
     </script>
 
@@ -53,20 +43,20 @@
         </div>
 
         <!-- Floating Labels Grid with '+' Cross Markers Surrounding Figure -->
-        <div class="forma-floating-grid" aria-hidden="true">
+        <div class="forma-floating-grid" role="region" aria-label="Key Clinical AI Capabilities">
             <div class="forma-grid-row forma-grid-row--1">
-                <span class="forma-grid-item">AI Disease Prediction</span>
-                <span class="forma-grid-plus">+</span>
-                <span class="forma-grid-item">Clinical Decision Support</span>
-                <span class="forma-grid-plus">+</span>
-                <span class="forma-grid-item">Medical Report OCR</span>
+                <span class="forma-grid-item forma-grid-item--1" tabindex="0">AI Disease Prediction</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+                <span class="forma-grid-item forma-grid-item--2" tabindex="0">Clinical Decision Support</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+                <span class="forma-grid-item forma-grid-item--3" tabindex="0">Medical Report OCR</span>
             </div>
             <div class="forma-grid-row forma-grid-row--2">
-                <span class="forma-grid-plus">+</span>
-                <span class="forma-grid-item">Multi-Organ Analysis</span>
-                <span class="forma-grid-plus">+</span>
-                <span class="forma-grid-item">Specialist Care Network</span>
-                <span class="forma-grid-plus">+</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+                <span class="forma-grid-item forma-grid-item--4" tabindex="0">Multi-Organ Analysis</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+                <span class="forma-grid-item forma-grid-item--5" tabindex="0">Specialist Care Network</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
             </div>
         </div>
 

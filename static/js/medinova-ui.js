@@ -199,6 +199,54 @@
     });
   }
 
+  // Mobile Touch Wave & Tap Feedback on Hero Typography
+  if (heroHeadings.length && !finePointer && !reduceMotion) {
+    heroHeadings.forEach((heading) => {
+      const chars = heading.querySelectorAll('.forma-hero-char');
+      if (!chars.length) return;
+
+      const handleTouch = (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        const touchX = e.touches[0].clientX;
+        const touchY = e.touches[0].clientY;
+
+        chars.forEach((char) => {
+          const rect = char.getBoundingClientRect();
+          const charCenterX = rect.left + rect.width / 2;
+          const charCenterY = rect.top + rect.height / 2;
+          const dist = Math.hypot(touchX - charCenterX, touchY - charCenterY);
+
+          if (dist < 60) {
+            const pull = (1 - dist / 60);
+            char.style.setProperty('--mn-char-ty', (-4 * pull) + 'px');
+            char.style.setProperty('--mn-char-tx', (((touchX - charCenterX) / 60) * 2) + 'px');
+            char.style.color = '#00D9E8';
+            char.style.textShadow = '0 0 14px rgba(0, 217, 232, 0.7)';
+          } else {
+            char.style.removeProperty('--mn-char-ty');
+            char.style.removeProperty('--mn-char-tx');
+            char.style.removeProperty('color');
+            char.style.removeProperty('text-shadow');
+          }
+        });
+      };
+
+      const resetTouch = () => {
+        chars.forEach((char) => {
+          char.style.removeProperty('--mn-char-ty');
+          char.style.removeProperty('--mn-char-tx');
+          char.style.removeProperty('color');
+          char.style.removeProperty('text-shadow');
+        });
+      };
+
+      heading.addEventListener('touchstart', handleTouch, { passive: true });
+      heading.addEventListener('touchmove', handleTouch, { passive: true });
+      heading.addEventListener('touchend', resetTouch, { passive: true });
+      heading.addEventListener('touchcancel', resetTouch, { passive: true });
+    });
+  }
+
   // Reading Scroll Progress Bar
   const progressBar = document.querySelector('[data-scroll-progress]');
   if (progressBar) {

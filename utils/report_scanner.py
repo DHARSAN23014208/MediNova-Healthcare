@@ -905,7 +905,11 @@ def call_vision_api_gemini(image_bytes: bytes, mime_type: str, module_name: str)
         return None
 
     model_name = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+    headers = {
+        "x-goog-api-key": api_key,
+        "Content-Type": "application/json"
+    }
 
     schema_info = MODULE_SCHEMAS.get(module_name)
     if not schema_info:
@@ -951,7 +955,7 @@ def call_vision_api_gemini(image_bytes: bytes, mime_type: str, module_name: str)
 
     try:
         import requests
-        resp = requests.post(url, json=payload, timeout=20)
+        resp = requests.post(url, headers=headers, json=payload, timeout=20)
         if resp.status_code == 200:
             res_data = resp.json()
             candidates = res_data.get("candidates", [])
@@ -1340,9 +1344,22 @@ def process_report_pipeline(
             for k, val in vision_res["values"].items():
                 if k in schema["fields"] and val is not None:
                     v_vals[k] = val
-                    conf = vision_res.get("confidence", {}).get(k, 0.95)
+                    raw_conf = vision_res.get("confidence", {}).get(k)
+                    parsed_conf = None
+                    if raw_conf is not None:
+                        try:
+                            cf = float(raw_conf)
+                            if 0.0 <= cf <= 1.0:
+                                parsed_conf = round(cf, 3)
+                        except (ValueError, TypeError):
+                            parsed_conf = None
                     snip = vision_res.get("original_text", {}).get(k, f"Extracted via {engine_used}")
-                    v_meta[k] = {"source": "extracted", "confidence": float(conf), "original_text": str(snip)}
+                    v_meta[k] = {
+                        "source": "extracted",
+                        "confidence": parsed_conf,
+                        "confidence_label": f"{int(parsed_conf * 100)}%" if parsed_conf is not None else "Not Specified",
+                        "original_text": str(snip)
+                    }
 
             if v_vals:
                 extracted_data = {"values": v_vals, "metadata": v_meta}

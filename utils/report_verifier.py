@@ -2,7 +2,8 @@
 MediNova Official Clinical Report Verification & Cryptographic Gateway
 ======================================================================
 Provides durable, HIPAA-aligned verification registry for all generated
-patient screening reports. Backed by the application's persistent SQLite core.
+patient screening reports. Backed by dedicated persistent SQLite database
+(report_verifications.db) with HMAC-SHA256 tamper-evident integrity seals.
 """
 
 import os
@@ -13,27 +14,65 @@ import datetime
 import json
 import logging
 from io import BytesIO
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, Tuple
 
 logger = logging.getLogger("medinova.report_verifier")
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DB_PATH = os.path.join(BASE_DIR, "medinova_appointments.db")
-def get_signing_secret() -> str:
-    """Retrieve report signing secret dynamically, failing closed in production if unset."""
-    secret = os.environ.get("REPORT_SIGNING_SECRET") or os.environ.get("SECRET_KEY")
+DB_PATH = os.environ.get("REPORT_VERIFICATION_DB_PATH") or os.path.join(BASE_DIR, "report_verifications.db")
+LEGACY_DB_PATH = os.path.join(BASE_DIR, "medinova_appointments.db")
+
+BLOCKED_SECRETS = (
+    "medinova-clinical-report-seal-secret-2026",
+    "medinova_clinical_report_seal_secret_2026",
+    "medinova-clinical-secret-key-2026",
+    "default-secret-key",
+    "secret",
+    "changeme",
+    "12345678"
+)
+
+
+def is_production_environment() -> bool:
+    """Detects whether application is running under production mode."""
+    app_env = os.environ.get("APP_ENV", "").lower()
+    flask_env = os.environ.get("FLASK_ENV", "").lower()
+    env = os.environ.get("ENV", "").lower()
     is_prod = (
-        os.environ.get("FLASK_ENV") == "production"
-        or os.environ.get("ENV") == "production"
+        app_env == "production"
+        or flask_env == "production"
+        or env == "production"
         or os.environ.get("RENDER") == "true"
         or os.environ.get("PRODUCTION", "").lower() in ["true", "1", "yes"]
     )
+    return is_prod
+
+
+def get_signing_secret() -> str:
+    """
+    Retrieve report signing secret dynamically.
+    Enforces independent secret, minimum length, and fails closed in production.
+    """
+    secret = os.environ.get("REPORT_SIGNING_SECRET")
+    is_prod = is_production_environment()
+
     if not secret:
         if is_prod:
-            raise RuntimeError("CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET or SECRET_KEY must be configured in production.")
+            raise RuntimeError(
+                "CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET must be configured independently in production. "
+                "Do not rely on fallback secrets or Flask session keys."
+            )
         secret = "medinova-clinical-report-seal-secret-2026"
-    elif is_prod and secret in ("medinova-clinical-secret-key-2026", "medinova_clinical_report_seal_secret_2026"):
-        raise RuntimeError("CRITICAL SECURITY ERROR: Default report signing secret cannot be used in production.")
+    elif is_prod:
+        if secret in BLOCKED_SECRETS:
+            raise RuntimeError("CRITICAL SECURITY ERROR: Known default REPORT_SIGNING_SECRET cannot be used in production.")
+        if len(secret) < 32:
+            raise RuntimeError("CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET must be at least 32 characters in production.")
+        # Never allow using the same secret as the Flask session key
+        session_secret = os.environ.get("SECRET_KEY")
+        if session_secret and hmac.compare_digest(secret, session_secret):
+            raise RuntimeError("CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET must be independent from Flask SECRET_KEY.")
+
     return secret
 
 
@@ -44,7 +83,10 @@ def get_db():
 
 
 def init_report_verifier_db():
-    """Initializes the report_verifications table in medinova_appointments.db."""
+    """
+    Initializes the report_verifications table in report_verifications.db.
+    Safely migrates historical records from legacy database if present.
+    """
     conn = get_db()
     try:
         cur = conn.cursor()
@@ -65,17 +107,160 @@ def init_report_verifier_db():
         """)
         cur.execute("CREATE INDEX IF NOT EXISTS idx_rep_id ON report_verifications (report_id)")
         conn.commit()
+
+        # Migrate legacy records if table exists in medinova_appointments.db and target table has fewer records
+        if os.path.exists(LEGACY_DB_PATH) and LEGACY_DB_PATH != DB_PATH:
+            try:
+                cur.execute("SELECT COUNT(*) FROM report_verifications")
+                target_count = cur.fetchone()[0]
+                if target_count == 0:
+                    leg_conn = sqlite3.connect(LEGACY_DB_PATH, timeout=10.0)
+                    leg_cur = leg_conn.cursor()
+                    leg_cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='report_verifications'")
+                    if leg_cur.fetchone():
+                        leg_cur.execute("""
+                            SELECT report_id, created_at, module_name, condition_title,
+                                   prediction_text, is_positive, confidence_score,
+                                   is_scanner_extracted, summary_json, verification_hash
+                            FROM report_verifications
+                        """)
+                        rows = leg_cur.fetchall()
+                        if rows:
+                            cur.executemany("""
+                                INSERT OR IGNORE INTO report_verifications (
+                                    report_id, created_at, module_name, condition_title,
+                                    prediction_text, is_positive, confidence_score,
+                                    is_scanner_extracted, summary_json, verification_hash
+                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """, rows)
+                            conn.commit()
+                            logger.info(f"[VERIFIER DB] Migrated {len(rows)} historical records to {DB_PATH}")
+                    leg_conn.close()
+            except Exception as mig_err:
+                logger.warning(f"[VERIFIER DB] Legacy migration notice: {mig_err}")
+
     except Exception as e:
         logger.error(f"[VERIFIER DB] Init failed: {e}")
     finally:
         conn.close()
 
 
-def generate_verification_hash(report_id: str, module_name: str, timestamp_str: str) -> str:
-    """Computes HMAC-SHA256 integrity seal."""
-    msg = f"{report_id}|{module_name}|{timestamp_str}".encode("utf-8")
+def compute_canonical_report_payload(
+    report_id: str,
+    module_name: str,
+    created_at: str,
+    condition_title: str,
+    prediction_text: str,
+    is_positive: bool,
+    confidence_score: Optional[float],
+    is_scanner_extracted: bool,
+    summary_json: Optional[str]
+) -> bytes:
+    """
+    Constructs a deterministic canonical byte string encompassing all immutable report fields.
+    Version: 2 (v2)
+    """
+    conf_val = None
+    if confidence_score is not None:
+        try:
+            conf_val = round(float(confidence_score), 4)
+        except (ValueError, TypeError):
+            conf_val = None
+
+    parsed_summary = {}
+    if summary_json:
+        if isinstance(summary_json, str):
+            try:
+                parsed_summary = json.loads(summary_json)
+            except Exception:
+                parsed_summary = {"raw": summary_json}
+        elif isinstance(summary_json, dict):
+            parsed_summary = summary_json
+
+    canonical_dict = {
+        "version": 2,
+        "report_id": str(report_id).strip().upper(),
+        "module_name": str(module_name).strip().lower(),
+        "created_at": str(created_at).strip(),
+        "condition_title": str(condition_title).strip(),
+        "prediction_text": str(prediction_text).strip(),
+        "is_positive": 1 if is_positive else 0,
+        "confidence_score": conf_val,
+        "is_scanner_extracted": 1 if is_scanner_extracted else 0,
+        "summary": parsed_summary
+    }
+    return json.dumps(canonical_dict, sort_keys=True, separators=(',', ':')).encode('utf-8')
+
+
+def generate_verification_hash(
+    report_id: str,
+    module_name: str,
+    created_at: str,
+    condition_title: str = "",
+    prediction_text: str = "",
+    is_positive: bool = False,
+    confidence_score: Optional[float] = None,
+    is_scanner_extracted: bool = False,
+    summary_data: Optional[Any] = None
+) -> str:
+    """
+    Computes HMAC-SHA256 integrity seal over all critical report fields.
+    Format: MNV2-{32 hex chars}
+    """
     secret = get_signing_secret()
-    return hmac.new(secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()[:24].upper()
+    summary_str = json.dumps(summary_data or {}) if isinstance(summary_data, dict) else (summary_data or "{}")
+    payload = compute_canonical_report_payload(
+        report_id=report_id,
+        module_name=module_name,
+        created_at=created_at,
+        condition_title=condition_title,
+        prediction_text=prediction_text,
+        is_positive=is_positive,
+        confidence_score=confidence_score,
+        is_scanner_extracted=is_scanner_extracted,
+        summary_json=summary_str
+    )
+    sig = hmac.new(secret.encode("utf-8"), payload, hashlib.sha256).hexdigest().upper()
+    return f"MNV2-{sig[:32]}"
+
+
+def verify_report_integrity(record: Dict[str, Any]) -> Tuple[bool, str]:
+    """
+    Verifies that the HMAC-SHA256 signature matches all fields in the record.
+    Returns (is_valid, reason).
+    """
+    stored_hash = record.get("verification_hash", "")
+    if not stored_hash:
+        return False, "Missing cryptographic signature."
+
+    secret = get_signing_secret()
+
+    # 1. Check current V2 signature (covers all immutable clinical fields)
+    expected_payload = compute_canonical_report_payload(
+        report_id=record.get("report_id", ""),
+        module_name=record.get("module_name", ""),
+        created_at=record.get("created_at", ""),
+        condition_title=record.get("condition_title", ""),
+        prediction_text=record.get("prediction_text", ""),
+        is_positive=bool(record.get("is_positive")),
+        confidence_score=record.get("confidence_score"),
+        is_scanner_extracted=bool(record.get("is_scanner_extracted")),
+        summary_json=record.get("summary_json")
+    )
+    expected_sig = hmac.new(secret.encode("utf-8"), expected_payload, hashlib.sha256).hexdigest().upper()
+    expected_hash_v2 = f"MNV2-{expected_sig[:32]}"
+
+    if hmac.compare_digest(stored_hash, expected_hash_v2):
+        return True, "Authentic cryptographic seal verified (HMAC-SHA256 V2)."
+
+    # 2. Check legacy V1 signature (from before v2 hardening)
+    # V1 signature format: 24 hex characters signing report_id|module_name|created_at
+    legacy_msg = f"{record.get('report_id')}|{record.get('module_name')}|{record.get('created_at')}".encode("utf-8")
+    legacy_hash = hmac.new(secret.encode("utf-8"), legacy_msg, hashlib.sha256).hexdigest()[:24].upper()
+    if hmac.compare_digest(stored_hash, legacy_hash):
+        return False, "Legacy unsealed report: cryptographic seal does not bind clinical results. Re-certification required."
+
+    return False, "Cryptographic signature mismatch: report content, prediction, confidence, or timestamp has been altered."
 
 
 def register_report(
@@ -84,18 +269,29 @@ def register_report(
     condition_title: str,
     prediction_text: str,
     is_positive: bool,
-    confidence_score: float,
+    confidence_score: Optional[float],
     is_scanner_extracted: bool = False,
     summary_data: Optional[Dict[str, Any]] = None
 ) -> str:
     """
-    Registers a report verification record.
+    Registers a report verification record with full cryptographic binding.
     Returns verification_hash.
     """
     init_report_verifier_db()
     conn = get_db()
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    v_hash = generate_verification_hash(report_id, module_name, now_str)
+
+    v_hash = generate_verification_hash(
+        report_id=report_id,
+        module_name=module_name,
+        created_at=now_str,
+        condition_title=condition_title,
+        prediction_text=prediction_text,
+        is_positive=is_positive,
+        confidence_score=confidence_score,
+        is_scanner_extracted=is_scanner_extracted,
+        summary_data=summary_data
+    )
 
     try:
         cur = conn.cursor()
@@ -127,7 +323,10 @@ def register_report(
 
 
 def get_verified_report(report_id: str) -> Optional[Dict[str, Any]]:
-    """Retrieves verified report record by report_id (case-insensitive and trimmed)."""
+    """
+    Retrieves verified report record by report_id (case-insensitive and trimmed),
+    and validates cryptographic seal with hmac.compare_digest.
+    """
     if not report_id:
         return None
     init_report_verifier_db()
@@ -139,7 +338,11 @@ def get_verified_report(report_id: str) -> Optional[Dict[str, Any]]:
         row = cur.fetchone()
         if not row:
             return None
-        return dict(row)
+        record = dict(row)
+        is_valid, reason = verify_report_integrity(record)
+        record["is_authentic"] = is_valid
+        record["verification_message"] = reason
+        return record
     except Exception as e:
         logger.error(f"[VERIFIER DB] Fetch error for {report_id}: {e}")
         return None
@@ -159,18 +362,14 @@ def generate_qr_code_image(report_id: str, base_url: str) -> bytes:
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=6,
+        box_size=10,
         border=2,
     )
     qr.add_data(verification_url)
     qr.make(fit=True)
 
-    img = qr.make_image(fill_color="#0891b2", back_color="#ffffff")
+    img = qr.make_image(fill_color="#0F172A", back_color="#FFFFFF")
     buf = BytesIO()
-    try:
-        img.save(buf)
-    except TypeError:
-        buf.seek(0)
-        buf.truncate(0)
-        img.save(buf, "PNG")
+    img.save(buf, format="PNG")
+    buf.seek(0)
     return buf.getvalue()

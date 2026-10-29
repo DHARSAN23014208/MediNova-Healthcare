@@ -8,12 +8,174 @@ and safety red-flag triage protocols.
 import os
 import json
 import logging
-from typing import Generator, List, Dict, Any, Optional
+from typing import Generator, List, Dict, Any, Optional, Tuple
 
 logger = logging.getLogger('medinova.ai_chat_service')
 
+# Base directory for resolving project root and .env safely
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+ENV_FILE = os.path.join(BASE_DIR, '.env')
+
+def load_environment_safely() -> None:
+    """Ensures .env is loaded safely from the MediNova root directory."""
+    try:
+        from dotenv import load_dotenv
+        if os.path.exists(ENV_FILE):
+            load_dotenv(ENV_FILE, override=False)
+        else:
+            load_dotenv(override=False)
+    except Exception as e:
+        logger.debug(f"dotenv load skipped: {e}")
+
+# Load environment on initial module import
+load_environment_safely()
+
 # Default model recommended by Google Gemini API SDK for agentic multimodal tasks
 DEFAULT_GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash')
+
+# Placeholder substrings that indicate a template or unconfigured key
+PLACEHOLDER_SUBSTRINGS = (
+    'your_gemini_api_key_here',
+    'your_api_key',
+    'your_key',
+    'change_me',
+    'placeholder',
+    'insert_key_here',
+    'enter_your',
+    'api_key_here',
+    'todo'
+)
+
+def is_valid_gemini_key_format(key: Optional[str]) -> bool:
+    """
+    Validates whether a candidate Gemini API key is real and non-placeholder.
+    Never logs or exposes the key value.
+    """
+    if not key or not isinstance(key, str):
+        return False
+    stripped = key.strip()
+    if not stripped:
+        return False
+    lowered = stripped.lower()
+    if any(p in lowered for p in PLACEHOLDER_SUBSTRINGS):
+        return False
+    if lowered.startswith('your_') or lowered.endswith('_here'):
+        return False
+    if stripped.startswith(('"', "'", '<', '{')) or stripped.endswith(('"', "'", '>', '}')):
+        return False
+    if len(stripped) < 15:
+        return False
+    return True
+
+def get_gemini_credentials() -> Tuple[Optional[str], str, bool]:
+    """
+    Retrieves and validates Gemini API credentials from backend environment/.env.
+    Never exposes or returns credentials if they are missing or placeholders.
+    Returns:
+        (api_key, model_name, is_configured)
+    """
+    load_environment_safely()
+    raw_key = os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY')
+    model_name = (os.environ.get('GEMINI_MODEL') or DEFAULT_GEMINI_MODEL).strip()
+    
+    if is_valid_gemini_key_format(raw_key):
+        return raw_key.strip(), model_name, True
+    return None, model_name, False
+
+def classify_gemini_error(exc: Exception, model_name: str) -> Tuple[str, str]:
+    """
+    Maps Google GenAI SDK / HTTP exceptions to safe, user-friendly diagnostic notices.
+    Never exposes internal tokens, keys, or raw system paths.
+    """
+    exc_type = type(exc).__name__
+    exc_str = str(exc).lower()
+    status_code = getattr(exc, 'code', None) or getattr(exc, 'status_code', None)
+
+    # 400 / 401 / 403 or invalid API key
+    if (
+        status_code in (400, 401, 403)
+        or 'api_key_invalid' in exc_str
+        or 'api key not valid' in exc_str
+        or 'unauthorized' in exc_str
+        or 'permission' in exc_str
+    ):
+        return (
+            "Authentication Error",
+            (
+                "### ⚠️ Gemini API Authentication Error\n\n"
+                "The configured Google Gemini API key is invalid or unauthorized.\n\n"
+                "**Resolution Steps:**\n"
+                "1. Verify that `GEMINI_API_KEY` in your `.env` file matches your active key from [Google AI Studio](https://aistudio.google.com/).\n"
+                "2. Ensure the Generative Language API is enabled for your project.\n"
+                "3. Restart the MediNova server after saving changes."
+            )
+        )
+
+    # 429 / Quota / Rate limit
+    if (
+        status_code == 429
+        or 'resource_exhausted' in exc_str
+        or 'quota exceeded' in exc_str
+        or 'rate limit' in exc_str
+    ):
+        return (
+            "Quota Exceeded",
+            (
+                "### ⏳ Gemini API Rate Limit / Quota Exceeded\n\n"
+                "The upstream Gemini API quota limit for this project or tier has been reached.\n\n"
+                "**Resolution Steps:**\n"
+                "- Please wait 30–60 seconds before sending your next inquiry.\n"
+                "- If this persists, verify your plan and rate limits at [Google AI Studio Console](https://aistudio.google.com/)."
+            )
+        )
+
+    # 404 / Model unavailable or deprecated
+    if (
+        status_code == 404
+        or 'not_found' in exc_str
+        or 'model not found' in exc_str
+        or 'unsupported model' in exc_str
+    ):
+        return (
+            "Model Unavailable",
+            (
+                f"### ⚠️ Gemini Model Unavailable (`{model_name}`)\n\n"
+                f"The requested model **`{model_name}`** is unavailable or not recognized by the Google GenAI endpoint.\n\n"
+                "**Recommended Action:**\n"
+                "- Update `GEMINI_MODEL=gemini-3.8-flash` (or `gemini-2.5-flash`) in your `.env` file.\n"
+                "- Restart the MediNova application."
+            )
+        )
+
+    # Timeout / Connection error
+    if 'timeout' in exc_str or 'timed out' in exc_str or 'connect' in exc_str or 'network' in exc_str:
+        return (
+            "Connection Timeout",
+            (
+                "### 📡 Connection Timeout\n\n"
+                "MediNova was unable to establish a timely connection to Google's Gemini API service.\n\n"
+                "**Recommended Action:**\n"
+                "- Check your network connectivity and firewall rules.\n"
+                "- Retry your message in a few moments."
+            )
+        )
+
+    # Generic fallback
+    return (
+        "AI Service Notice",
+        (
+            f"### ⚠️ Gemini Service Notice\n\n"
+            f"An unexpected issue occurred while communicating with the Gemini AI service ({exc_type}).\n\n"
+            "Please check server logs for details or retry your clinical query."
+        )
+    )
+
+CLINICAL_DEFAULT_ACTIONS = [
+    {'label': '🫀 Heart Screening', 'url': '/heart'},
+    {'label': '🩸 Diabetes Screening', 'url': '/diabetes'},
+    {'label': '🔬 Kidney Analysis', 'url': '/kidney'},
+    {'label': '🏥 Specialist Network', 'url': '/contact'}
+]
 
 # Emergency trigger words requiring immediate emergency advisory
 EMERGENCY_KEYWORDS = [
@@ -160,8 +322,7 @@ def stream_gemini_ai(
       {"type": "done", "reply": "...", "model": "..."}
       {"type": "error", "error": "...", "reply": "..."}
     """
-    api_key = os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY')
-    model_name = os.environ.get('GEMINI_MODEL', DEFAULT_GEMINI_MODEL)
+    api_key, model_name, is_configured = get_gemini_credentials()
     system_instruction = build_clinical_system_prompt(current_page, page_context, last_diagnosis)
     is_emergency = detect_emergency_query(user_message)
 
@@ -179,39 +340,36 @@ def stream_gemini_ai(
             "is_emergency": True
         }
 
-    # Verify presence of Gemini API key
-    if not api_key:
+    # Verify presence of valid Gemini API key - display clear configuration guide if missing
+    if not is_configured:
+        config_text = (
+            "### ⚙️ Gemini API Configuration Required\n\n"
+            "MediNova's real-time AI Chat Assistant connects directly to Google's Gemini models via the official Google Gen AI SDK.\n\n"
+            "**To activate live streaming AI consultations:**\n"
+            "1. Obtain an API key from [Google AI Studio](https://aistudio.google.com/).\n"
+            "2. Add your key to your project `.env` file in the repository root:\n"
+            "```bash\n"
+            "GEMINI_API_KEY=AIzaSyYourActualKeyHere\n"
+            "GEMINI_MODEL=gemini-3.8-flash\n"
+            "```\n"
+            "3. Restart the MediNova server.\n\n"
+            "*Note: Simulated fallback responses are disabled to ensure all clinical guidance is powered by authentic AI models.*"
+        )
         yield {
             "type": "chunk",
-            "text": (
-                "### ℹ️ Gemini API Configuration Required\n\n"
-                "Live real-time AI responses require a Google Gemini API key.\n\n"
-                "**To activate live AI responses:**\n"
-                "1. Obtain an API key from [Google AI Studio](https://aistudio.google.com/).\n"
-                "2. Add your key to your project `.env` file:\n"
-                "```bash\n"
-                "GEMINI_API_KEY=your_gemini_api_key_here\n"
-                "GEMINI_MODEL=gemini-3.8-flash\n"
-                "```\n"
-                "3. Restart the MediNova server.\n\n"
-                "---\n\n"
-                "**Local Standby Advice:**\n\n"
-            )
+            "text": config_text
         }
-        # Yield local triage guidance as fallback
-        from utils.clinical_copilot import medinova_clinical_copilot_engine
-        fallback_data = medinova_clinical_copilot_engine(user_message, current_page, page_context, last_diagnosis)
-        fallback_text = fallback_data.get('reply', 'How can I assist you with your health screening today?')
         yield {
-            "type": "chunk",
-            "text": fallback_text
+            "type": "error",
+            "error": "Gemini API credentials are not configured.",
+            "reply": config_text
         }
         yield {
             "type": "done",
-            "reply": fallback_text,
-            "model": "local-fallback",
+            "reply": config_text,
+            "model": "unconfigured",
             "is_emergency": is_emergency,
-            "actions": fallback_data.get('suggested_actions', [])
+            "actions": CLINICAL_DEFAULT_ACTIONS
         }
         return
 
@@ -246,7 +404,7 @@ def stream_gemini_ai(
 
         full_reply_parts = []
         for chunk in stream:
-            chunk_text = chunk.text or ""
+            chunk_text = getattr(chunk, 'text', '') or ""
             if chunk_text:
                 full_reply_parts.append(chunk_text)
                 yield {
@@ -259,46 +417,28 @@ def stream_gemini_ai(
             "type": "done",
             "reply": full_reply,
             "model": model_name,
-            "is_emergency": is_emergency
+            "is_emergency": is_emergency,
+            "actions": CLINICAL_DEFAULT_ACTIONS
         }
 
     except Exception as e:
-        logger.error(f"Gemini Streaming error: {e}", exc_info=True)
-        # Attempt REST streaming fallback if SDK threw an error
-        try:
-            import requests
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
-            rest_payload = {
-                "systemInstruction": {"parts": [{"text": system_instruction}]},
-                "contents": [{"role": "user", "parts": [{"text": user_message}]}],
-                "generationConfig": {"temperature": 0.35, "maxOutputTokens": 2048}
-            }
-            res = requests.post(url, json=rest_payload, timeout=25)
-            if res.status_code == 200:
-                data = res.json()
-                cand = data.get('candidates', [{}])[0]
-                text = cand.get('content', {}).get('parts', [{}])[0].get('text', '')
-                if text:
-                    yield {"type": "chunk", "text": text}
-                    yield {"type": "done", "reply": text, "model": model_name, "is_emergency": is_emergency}
-                    return
-        except Exception as rest_err:
-            logger.error(f"REST fallback also failed: {rest_err}")
-
-        # If all remote calls failed, stream error message + local copilot triage
-        from utils.clinical_copilot import medinova_clinical_copilot_engine
-        fallback_data = medinova_clinical_copilot_engine(user_message, current_page, page_context, last_diagnosis)
-        err_msg = (
-            f"\n\n*Note: Connected to local Clinical Copilot due to upstream service delay ({type(e).__name__}).*\n\n"
-        )
-        yield {"type": "chunk", "text": err_msg}
-        yield {"type": "chunk", "text": fallback_data.get('reply', '')}
+        logger.error(f"Gemini Streaming error: {type(e).__name__} - {str(e)[:200]}")
+        err_title, err_markdown = classify_gemini_error(e, model_name)
+        yield {
+            "type": "chunk",
+            "text": err_markdown
+        }
+        yield {
+            "type": "error",
+            "error": err_title,
+            "reply": err_markdown
+        }
         yield {
             "type": "done",
-            "reply": fallback_data.get('reply', ''),
-            "model": "local-copilot",
+            "reply": err_markdown,
+            "model": model_name,
             "is_emergency": is_emergency,
-            "actions": fallback_data.get('suggested_actions', [])
+            "actions": CLINICAL_DEFAULT_ACTIONS
         }
 
 
@@ -310,11 +450,12 @@ def generate_sync_ai_chat(
     last_diagnosis: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
     """
-    Synchronous fallback for non-streaming callers and backward compatibility.
+    Synchronous helper for non-streaming callers and backward compatibility.
     """
     full_text = ""
     is_emergency = detect_emergency_query(user_message)
-    actions = []
+    actions = list(CLINICAL_DEFAULT_ACTIONS)
+    stream_model = DEFAULT_GEMINI_MODEL
 
     for chunk in stream_gemini_ai(
         user_message=user_message,
@@ -328,13 +469,8 @@ def generate_sync_ai_chat(
         elif chunk.get('type') == 'done':
             if chunk.get('actions'):
                 actions = chunk['actions']
-
-    if not actions:
-        actions = [
-            {'label': '🫀 Heart Screening', 'url': '/heart'},
-            {'label': '🩸 Diabetes Screening', 'url': '/diabetes'},
-            {'label': '🔍 All 9 Suites', 'url': '/features'}
-        ]
+            if chunk.get('model'):
+                stream_model = chunk['model']
 
     return {
         "success": True,
@@ -343,7 +479,7 @@ def generate_sync_ai_chat(
         "is_emergency": is_emergency,
         "actions": actions,
         "suggested_actions": actions,
-        "confidence_badge": "MediNova Clinical Copilot • Gemini AI",
+        "confidence_badge": f"MediNova Clinical Copilot • {stream_model}",
         "quick_replies": [
             "Explain my test results",
             "Biomarker normal ranges",

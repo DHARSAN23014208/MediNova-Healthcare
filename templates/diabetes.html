@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
@@ -423,6 +424,7 @@
             </div>
             
             <form id="diabetesForm" action="/diabetes" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="clinical-3col-grid">
                     <!-- 1. Gender -->
                     <div class="form-group">

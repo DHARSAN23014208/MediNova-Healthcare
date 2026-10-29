@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
@@ -426,6 +427,7 @@
             </div>
             
             <form id="kidneyForm" action="/kidney" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="clinical-3col-grid">
                     <div class="form-group"><div class="form-label-row"><label for="k_age">Age</label><span class="normal-range-badge">Years</span></div><div class="input-wrapper"><input type="number" id="k_age" name="age" step="1" required placeholder="e.g. 50"></div></div>
                     <div class="form-group"><div class="form-label-row"><label for="k_bp">Blood Pressure (bp)</label><span class="normal-range-badge badge-highlight">Norm: 80 mm Hg</span></div><div class="input-wrapper"><input type="number" id="k_bp" name="bp" step="1" required placeholder="e.g. 80"><span class="input-unit">mm Hg</span></div></div>

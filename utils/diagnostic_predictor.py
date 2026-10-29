@@ -819,7 +819,7 @@ def predict_thyroid(
         'age': 54.0, 'sex': 0.0, 'on_thyroxine': 0.0, 'TSH': 1.4, 'T3': 2.0, 'TT4': 103.0, 'T4U': 0.98, 'FTI': 107.0
     }) if isinstance(thyroid_artifact, dict) else {}
 
-    # Extract & impute missing with median baseline
+    # Fail closed on missing fields for manual entry; allow median baseline only for scanner extractions
     def _parse_val(k, default_val):
         v = data.get(k)
         if v is None or str(v).strip() == "":
@@ -827,10 +827,14 @@ def predict_thyroid(
         if v is None or str(v).strip() == "":
             v = data.get(k.upper())
         if v is None or str(v).strip() == "":
+            if not is_scanner:
+                raise ValueError(f"Missing mandatory clinical field for thyroid screening: '{k}'. Please provide valid laboratory analyte values.")
             return float(feat_medians.get(k, default_val))
         try:
             return float(v)
         except (ValueError, TypeError):
+            if not is_scanner:
+                raise ValueError(f"Field '{k}' must be a valid numerical value (received '{v}').")
             return float(feat_medians.get(k, default_val))
 
     age = _parse_val('age', 50.0)

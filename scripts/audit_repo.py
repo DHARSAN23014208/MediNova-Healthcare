@@ -124,8 +124,14 @@ class MediNovaProductionAudit(unittest.TestCase):
             if route == '/healthz':
                 data = res.get_json()
                 self.assertEqual(data.get('status'), 'ok')
-                self.assertTrue(all(data.get('models_loaded', {}).values()))
-                print(f"  ✓ GET /healthz: Status OK, all 7 models loaded")
+                # Verify comprehensive readiness probe via /readyz
+                ready_res = client.get('/readyz')
+                self.assertEqual(ready_res.status_code, 200, f"GET /readyz failed with {ready_res.status_code}")
+                ready_data = ready_res.get_json()
+                self.assertEqual(ready_data.get('status'), 'ready')
+                self.assertEqual(ready_data.get('checks', {}).get('appointments_db'), 'ok')
+                self.assertIn('ok', ready_data.get('checks', {}).get('model_registry', ''))
+                print("  [OK] GET /healthz (liveness) & GET /readyz (readiness): Operational")
             else:
                 print(f"  ✓ GET {route}: HTTP 200 OK")
 

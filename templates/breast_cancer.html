@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
@@ -427,6 +428,7 @@
             </div>
             
             <form id="cancerForm" action="/breast_cancer" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="clinical-3col-grid">
                     <div class="form-group">
                         <div class="form-label-row"><label for="bc_radius">Mean Radius</label><span class="normal-range-badge badge-highlight">Norm: 10–15 µm</span></div>

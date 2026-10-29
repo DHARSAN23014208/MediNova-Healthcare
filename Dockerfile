@@ -19,6 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 
+# Create dedicated non-root application user
+RUN groupadd -r medinova && useradd -r -g medinova -d /app -s /sbin/nologin medinova
+
 WORKDIR /app
 
 # Install Python dependencies first for caching
@@ -28,9 +31,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application source code
 COPY . .
 
-# Ensure upload and sample directories exist with write permissions
-RUN mkdir -p static/uploads static/samples private_uploads && \
-    chmod -R 777 static/uploads static/samples private_uploads
+# Ensure upload directories exist with least-privilege permissions (700 for private uploads)
+RUN mkdir -p static/uploads private_uploads && \
+    chown -R medinova:medinova /app && \
+    chmod 755 /app && \
+    chmod 700 /app/private_uploads && \
+    chmod -R 755 /app/static
+
+USER medinova
 
 EXPOSE 10000
 

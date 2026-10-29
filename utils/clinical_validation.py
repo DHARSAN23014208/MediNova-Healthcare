@@ -111,10 +111,63 @@ def validate_clinical_inputs(data: Dict[str, Any], required_fields: List[str]) -
     return is_valid, clean_data, errors
 
 
+# Established Clinical Reference Population Statistics (Mean, Std Dev) for Out-of-Distribution (OOD) analysis
+# Derived from adult outpatient normative reference cohorts and model training distributions.
+CLINICAL_POPULATION_STATS: Dict[str, Dict[str, float]] = {
+    # Vitals & Demographics
+    "age": {"mean": 55.0, "std": 15.0},
+    "bp": {"mean": 125.0, "std": 18.0},
+    "max_hr": {"mean": 145.0, "std": 22.0},
+    "bmi": {"mean": 27.5, "std": 5.5},
+    
+    # Glycemic
+    "blood_glucose_level": {"mean": 110.0, "std": 35.0},
+    "HbA1c_level": {"mean": 5.8, "std": 1.2},
+    "bgr": {"mean": 115.0, "std": 38.0},
+    
+    # Cardiovascular
+    "chol": {"mean": 210.0, "std": 45.0},
+    "oldpeak": {"mean": 1.0, "std": 1.1},
+    
+    # Renal
+    "sc": {"mean": 1.1, "std": 0.6},
+    "bu": {"mean": 20.0, "std": 12.0},
+    "hemo": {"mean": 13.5, "std": 2.2},
+    "sod": {"mean": 140.0, "std": 4.5},
+    "pot": {"mean": 4.3, "std": 0.6},
+    "sg": {"mean": 1.018, "std": 0.006},
+    "pcv": {"mean": 42.0, "std": 5.5},
+    
+    # Hepatic
+    "Total_Bilirubin": {"mean": 1.2, "std": 1.0},
+    "Direct_Bilirubin": {"mean": 0.4, "std": 0.5},
+    "Alkaline_Phosphotase": {"mean": 130.0, "std": 60.0},
+    "Alamine_Aminotransferase": {"mean": 38.0, "std": 30.0},
+    "Aspartate_Aminotransferase": {"mean": 40.0, "std": 30.0},
+    "Total_Protiens": {"mean": 6.8, "std": 1.0},
+    "Albumin": {"mean": 4.0, "std": 0.6},
+    "Albumin_and_Globulin_Ratio": {"mean": 1.1, "std": 0.3},
+    
+    # Thyroid
+    "TSH": {"mean": 2.2, "std": 1.8},
+    "T3": {"mean": 1.8, "std": 0.6},
+    "TT4": {"mean": 103.0, "std": 24.0},
+    "T4U": {"mean": 0.98, "std": 0.16},
+    "FTI": {"mean": 107.0, "std": 26.0},
+    
+    # Breast FNA
+    "mean_radius": {"mean": 14.1, "std": 3.5},
+    "mean_texture": {"mean": 19.3, "std": 4.3},
+    "mean_perimeter": {"mean": 92.0, "std": 24.3},
+    "mean_area": {"mean": 655.0, "std": 352.0},
+    "mean_smoothness": {"mean": 0.096, "std": 0.014}
+}
+
+
 def check_out_of_distribution(vector: List[float], feature_names: List[str]) -> Tuple[bool, float, List[str]]:
     """
     Evaluates whether a patient's biomarker vector exhibits extreme out-of-distribution (OOD)
-    characteristics that make statistical inference unreliable.
+    characteristics relative to normative training cohorts.
     
     Returns:
         (is_ood, max_deviation_z, anomalous_features)
@@ -126,19 +179,30 @@ def check_out_of_distribution(vector: List[float], feature_names: List[str]) -> 
         if i >= len(vector):
             break
         val = vector[i]
-        bounds = PHYSIOLOGICAL_BOUNDS.get(name)
-        if bounds:
+        stats = CLINICAL_POPULATION_STATS.get(name)
+        bounds = PHYSIOLOGICAL_BOUNDS.get(name, {})
+        unit = bounds.get("unit", "")
+        disp_name = bounds.get("name", name)
+        
+        if stats:
+            mean = stats["mean"]
+            std = max(0.001, stats["std"])
+            z = abs(val - mean) / std
+        elif bounds:
             b_min = bounds["min"]
             b_max = bounds["max"]
             center = (b_min + b_max) / 2.0
-            spread = (b_max - b_min) / 4.0 # approximate pseudo-std dev
-            z = abs(val - center) / max(0.01, spread)
-            if z > max_z:
-                max_z = z
-            if z > 3.5:
-                anomalous.append(f"{bounds['name']} (Extreme value: {val} {bounds['unit']})")
-                
-    is_ood = max_z > 4.0 or len(anomalous) >= 3
+            spread = max(0.01, (b_max - b_min) / 6.0)
+            z = abs(val - center) / spread
+        else:
+            continue
+            
+        if z > max_z:
+            max_z = z
+        if z > 3.5:
+            anomalous.append(f"{disp_name} (Z={round(z, 1)}, Value: {val} {unit})")
+            
+    is_ood = max_z > 4.5 or len(anomalous) >= 2
     return is_ood, round(max_z, 2), anomalous
 
 

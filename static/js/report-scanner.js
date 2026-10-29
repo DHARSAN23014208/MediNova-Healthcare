@@ -727,9 +727,13 @@
         var formData = new FormData();
         formData.append('report_file', activeFile);
         formData.append('mode', mode);
+        var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        var csrfVal = csrfMeta ? csrfMeta.content : '';
+        if (csrfVal) formData.append('csrf_token', csrfVal);
 
         fetch('/api/scan-report/' + encodeURIComponent(activeModule), {
             method: 'POST',
+            headers: csrfVal ? { 'X-CSRF-Token': csrfVal } : {},
             body: formData
         })
             .then(function (res) {

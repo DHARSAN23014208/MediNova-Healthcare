@@ -515,12 +515,49 @@ def _build_row_values(sheet_name: str, payload: Dict[str, Any]) -> List[Any]:
     return row
 
 
+
+def _replay_outbox_on_startup():
+    """
+    Replays queued and retrying records from persistent SQLite outbox on worker startup.
+    Guarantees zero-record loss across worker restarts or temporary network outages.
+    """
+    try:
+        import sqlite3
+        conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=10.0)
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT record_id, module_sheet, module_row_json, master_row_json
+            FROM sheets_outbox
+            WHERE status IN ('QUEUED', 'RETRYING')
+              AND (module_appended = 0 OR master_appended = 0)
+            ORDER BY id ASC
+            LIMIT 500
+        """)
+        rows = cursor.fetchall()
+        conn.close()
+
+        replayed_count = 0
+        for rec_id, mod_sheet, mod_json, mast_json in rows:
+            try:
+                mod_row = json.loads(mod_json)
+                mast_row = json.loads(mast_json)
+                _log_queue.put_nowait((mod_sheet, mod_row, mast_row, rec_id))
+                replayed_count += 1
+            except Exception as e_rec:
+                logger.warning(f"Could not parse outbox record {rec_id}: {e_rec}")
+
+        if replayed_count > 0:
+            logger.info(f"[Google Sheets Outbox] Re-enqueued {replayed_count} uncommitted records from SQLite outbox on startup.")
+    except Exception as e:
+        logger.warning(f"[Google Sheets Outbox] Error replaying outbox on startup: {e}")
+
 def _worker_loop():
     """
     Daemon worker thread processing the silent background logging queue.
     Appends records to Google Sheets without blocking patient diagnostic predictions.
     """
     logger.info("[Google Sheets Worker] Background logger thread started.")
+    _replay_outbox_on_startup()
 
     while True:
         task = _log_queue.get()

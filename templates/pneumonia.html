@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
@@ -293,6 +294,7 @@
                 </div>
                 <div class="sample-btn-group">
                     <form action="/pneumonia" method="POST" style="display: inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="sample_type" value="detected">
                         <button type="submit" class="btn btn-sm btn-sample-pos">
                             ⚠️ Test Sample Pneumonia Detected X-Ray
@@ -304,6 +306,7 @@
             <h2 style="font-size: 1.4rem; margin-bottom: 1.5rem; text-align: center; color: var(--text);">Upload Chest Radiograph (X-Ray)</h2>
             
             <form id="pneumoniaUploadForm" action="/pneumonia" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="file-upload-area" id="dropArea">
                     <input type="file" name="file" id="pneumoniaFile" accept="image/*" required onchange="previewImage(this)">
                     <span class="upload-icon">🩻</span>

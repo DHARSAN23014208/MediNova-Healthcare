@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
@@ -428,6 +429,7 @@
             </div>
             
             <form id="liverForm" action="/liver" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="clinical-3col-grid">
                     <div class="form-group">
                         <div class="form-label-row"><label for="l_age">Age (years)</label><span class="normal-range-badge">Adult 18–120</span></div>

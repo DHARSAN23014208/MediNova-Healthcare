@@ -108,10 +108,10 @@ def init_db():
 def generate_reference_id() -> str:
     """
     Generate a cryptographically secure, unique, human-readable medical reference ID.
-    Format: APT-2026-XXXXXX (alphanumeric uppercase)
+    Format: APT-2026-XXXXXXXX (8 uppercase hex characters = 32 bits entropy)
     """
     year = datetime.datetime.now().year
-    random_part = secrets.token_hex(3).upper()  # 6 uppercase hex characters
+    random_part = secrets.token_hex(4).upper()
     return f"APT-{year}-{random_part}"
 
 
@@ -154,9 +154,10 @@ def create_appointment(data: Dict[str, Any]) -> Tuple[bool, Dict[str, Any], Opti
     except ValueError:
         return False, {}, "Preferred date must be in YYYY-MM-DD format."
 
-    # Ensure consent
-    if not data.get("consent_given", True):
-        return False, {}, "Patient consent is required to process appointment request."
+    # Ensure explicit, server-validated patient consent (must be affirmative true)
+    raw_consent = data.get("consent_given")
+    if raw_consent is None or raw_consent is False or str(raw_consent).strip().lower() in ("false", "0", "no", ""):
+        return False, {}, "Informed patient consent is required to process appointment request."
 
     # Validate condition
     cond_id = str(data.get("condition_id", "")).strip().lower()
@@ -286,7 +287,7 @@ def create_appointment(data: Dict[str, Any]) -> Tuple[bool, Dict[str, Any], Opti
         conn.close()
 
 
-def get_appointment_by_ref(reference_id: str, verification_contact: Optional[str] = None) -> Optional[Dict[str, Any]]:
+def get_appointment_by_ref(reference_id: str, verification_contact: Optional[str] = None, access_token: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """
     Retrieve appointment record by unique reference ID.
     If verification_contact is provided (phone or email), verifies patient ownership
@@ -310,14 +311,34 @@ def get_appointment_by_ref(reference_id: str, verification_contact: Optional[str
         except Exception:
             record["status_history"] = []
 
+        # 1. If access_token is supplied, verify matching token
+        if access_token:
+            stored_tok = record.get("access_token", "")
+            if not secrets.compare_digest(stored_tok, access_token):
+                logger.warning(f"[SECURITY ISOLATION] Access blocked for ref {reference_id}: token mismatch")
+                return None
+            return record
+
+        # 2. If verification_contact is supplied, verify exact email or exact phone digits
         if verification_contact:
             verify_clean = verification_contact.strip().lower()
-            rec_email = record.get("email", "").lower()
-            rec_phone = record.get("phone", "").replace(" ", "").replace("-", "")
-            verify_phone = verify_clean.replace(" ", "").replace("-", "")
+            rec_email = (record.get("email") or "").strip().lower()
 
-            # Match either email or phone
-            if verify_clean != rec_email and (len(verify_phone) < 5 or verify_phone not in rec_phone):
+            if verify_clean == rec_email:
+                return record
+
+            # Extract phone digits for exact comparison
+            v_digits = "".join(ch for ch in verify_clean if ch.isdigit())
+            r_digits = "".join(ch for ch in (record.get("phone") or "") if ch.isdigit())
+
+            phone_matches = False
+            if len(v_digits) >= 7 and len(r_digits) >= 7:
+                if v_digits == r_digits:
+                    phone_matches = True
+                elif len(v_digits) >= 10 and len(r_digits) >= 10 and v_digits[-10:] == r_digits[-10:]:
+                    phone_matches = True
+
+            if not phone_matches:
                 logger.warning(f"[SECURITY ISOLATION] Access blocked for ref {reference_id}: contact mismatch")
                 return None
 

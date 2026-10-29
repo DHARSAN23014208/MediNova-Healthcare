@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
@@ -293,12 +294,14 @@
                 </div>
                 <div class="sample-btn-group">
                     <form action="/malaria" method="POST" style="display: inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="sample_type" value="infected">
                         <button type="submit" class="btn btn-sm btn-sample-pos">
                             ⚠️ Test Parasitized (Infected) Cell
                         </button>
                     </form>
                     <form action="/malaria" method="POST" style="display: inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="sample_type" value="uninfected">
                         <button type="submit" class="btn btn-sm btn-sample-neg">
                             🛡️ Test Uninfected (Healthy) Cell
@@ -310,6 +313,7 @@
             <h2 style="font-size: 1.4rem; margin-bottom: 1.5rem; text-align: center; color: var(--text);">Upload Blood Smear Image</h2>
             
             <form id="malariaUploadForm" action="/malaria" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="file-upload-area" id="dropArea">
                     <input type="file" name="file" id="malariaFile" accept="image/*" required onchange="previewImage(this)">
                     <span class="upload-icon">📷</span>

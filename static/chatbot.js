@@ -193,8 +193,19 @@
         });
         text = text.replace(/(<li class="mn-ai-oli">[\s\S]*?<\/li>)/gim, '<ol class="mn-ai-ol">$1</ol>');
 
-        // Links [Label](url)
-        text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="mn-ai-link" target="_self">$1</a>');
+        // Links [Label](url) with strict scheme sanitization (Finding F-09)
+        text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (match, label, rawUrl) {
+            var trimmed = (rawUrl || '').trim();
+            // Allow only safe schemes: http://, https://, or root-relative paths /...
+            var isSafe = /^https?:\/\//i.test(trimmed) || /^\/(?!\/)/.test(trimmed);
+            if (!isSafe) {
+                // Disarm javascript:, data:, vbscript: and render as safe text
+                return '<span>' + label + ' (' + escapeHtml(trimmed) + ')</span>';
+            }
+            var isExternal = /^https?:\/\//i.test(trimmed);
+            var targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : ' target="_self"';
+            return '<a href="' + escapeHtml(trimmed) + '" class="mn-ai-link"' + targetAttr + '>' + label + '</a>';
+        });
 
         // Paragraph line breaks
         text = text.replace(/\n\n+/g, '</p><p class="mn-ai-p">');
@@ -1162,7 +1173,27 @@
             .then(res => res.json())
             .then(data => {
                 if (data && data.model) {
-                    dom.modelLabel.textContent = data.has_api_key ? data.model : 'Copilot Standby';
+                    if (data.has_api_key) {
+                        dom.modelLabel.textContent = data.model;
+                        if (dom.statusBadge) {
+                            dom.statusBadge.title = 'Active Clinical AI Model: ' + data.model;
+                            const pulse = dom.statusBadge.querySelector('.mn-ai-badge-pulse');
+                            if (pulse) {
+                                pulse.style.background = '#00D9E8';
+                                pulse.style.boxShadow = '0 0 6px #00D9E8';
+                            }
+                        }
+                    } else {
+                        dom.modelLabel.textContent = (data.model || 'Gemini 3.8 Flash') + ' (Setup Required)';
+                        if (dom.statusBadge) {
+                            dom.statusBadge.title = 'Gemini API key is required in .env';
+                            const pulse = dom.statusBadge.querySelector('.mn-ai-badge-pulse');
+                            if (pulse) {
+                                pulse.style.background = '#F59E0B';
+                                pulse.style.boxShadow = '0 0 6px #F59E0B';
+                            }
+                        }
+                    }
                 }
             })
             .catch(() => {});
@@ -1414,7 +1445,7 @@
         try {
             const response = await fetch('/api/chat/stream', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || '' },
                 body: JSON.stringify({
                     message: text,
                     conversation_id: session.id,
@@ -1429,7 +1460,14 @@
             });
 
             if (!response.ok) {
-                throw new Error(`HTTP error ${response.status}`);
+                let errDetail = `HTTP error ${response.status}`;
+                try {
+                    const errJson = await response.json();
+                    if (errJson && errJson.error) {
+                        errDetail = errJson.error;
+                    }
+                } catch (e) {}
+                throw new Error(errDetail);
             }
 
             const reader = response.body.getReader();
@@ -1473,7 +1511,19 @@
                                 accumulatedText = event.reply;
                             }
                         } else if (event.type === 'error') {
-                            accumulatedText += `\n\n*Error: ${escapeHtml(event.error || 'Streaming error')}*`;
+                            if (!hasReceivedFirstChunk) {
+                                hasReceivedFirstChunk = true;
+                                if (typingEl) typingEl.style.display = 'none';
+                                if (contentEl) contentEl.style.display = 'block';
+                            }
+                            if (event.reply && !accumulatedText) {
+                                accumulatedText = event.reply;
+                            } else if (!accumulatedText.includes(event.error)) {
+                                accumulatedText += `\n\n*Notice: ${escapeHtml(event.error || 'Streaming error')}*`;
+                            }
+                            if (contentEl) {
+                                contentEl.innerHTML = renderMarkdown(accumulatedText);
+                            }
                         }
                     } catch (parseErr) {
                         // ignore keepalive or parse hiccups

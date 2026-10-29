@@ -89,12 +89,13 @@ def get_monitoring_summary() -> Dict[str, Any]:
 def get_system_telemetry() -> Dict[str, Any]:
     """Retrieves operational telemetry summary and host resource utilization."""
     summary = get_monitoring_summary()
+    rss_mb = None
     try:
         import psutil
         mem = psutil.Process().memory_info()
         rss_mb = round(mem.rss / (1024 * 1024), 1)
     except Exception:
-        rss_mb = 125.0
+        rss_mb = None
     return {
         "system_status": "operational",
         "uptime_seconds": summary["uptime_seconds"],

@@ -1500,6 +1500,49 @@ VERIFIED_HOSPITAL_REGISTRY: List[Dict[str, Any]] = [
 ]
 
 
-def get_verified_registry() -> List[Dict[str, Any]]:
-    """Return all entries in the authoritative verified hospital registry."""
-    return VERIFIED_HOSPITAL_REGISTRY
+import datetime
+
+MAX_VERIFICATION_AGE_DAYS = 365
+
+def check_facility_verification_freshness(hospital: Dict[str, Any], max_age_days: int = MAX_VERIFICATION_AGE_DAYS) -> Dict[str, Any]:
+    """
+    Evaluates accreditation and legal verification freshness.
+    If evidence is older than max_age_days (or missing), marks record as 'Pending Re-verification'.
+    """
+    v_date_str = hospital.get("verification_date")
+    hospital_copy = dict(hospital)
+    hospital_copy["is_verification_current"] = False
+
+    if not v_date_str:
+        hospital_copy["verification_freshness_status"] = "Unverified - No Date Recorded"
+        hospital_copy["is_verification_current"] = False
+        return hospital_copy
+
+    try:
+        v_date = datetime.datetime.strptime(str(v_date_str).strip(), "%Y-%m-%d").date()
+        today = datetime.date.today()
+        age_days = (today - v_date).days
+        hospital_copy["verification_age_days"] = age_days
+
+        if age_days <= max_age_days:
+            hospital_copy["is_verification_current"] = True
+            hospital_copy["verification_freshness_status"] = f"Current (Verified {age_days} days ago)"
+        else:
+            hospital_copy["is_verification_current"] = False
+            hospital_copy["verification_freshness_status"] = f"Pending Re-verification ({age_days} days old > {max_age_days}d threshold)"
+    except Exception as e:
+        hospital_copy["is_verification_current"] = False
+        hospital_copy["verification_freshness_status"] = f"Invalid Verification Date ({e})"
+
+    return hospital_copy
+
+
+def get_verified_registry(enforce_freshness: bool = True) -> List[Dict[str, Any]]:
+    """
+    Return all entries in the authoritative verified hospital registry,
+    annotating each with current verification freshness metadata.
+    """
+    if not enforce_freshness:
+        return VERIFIED_HOSPITAL_REGISTRY
+    return [check_facility_verification_freshness(h) for h in VERIFIED_HOSPITAL_REGISTRY]
+

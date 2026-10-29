@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>
         (function() {
             document.documentElement.setAttribute('data-theme', 'dark');
@@ -280,6 +281,35 @@
                         <span>Diagnostic Suite</span>
                     </a>
                 </div>
+            {% elif tampered %}
+                <div class="verify-top-actions">
+                    <a href="/features" id="backToSuiteBtnTampered" class="btn-back-suite">
+                        <span>← Back to Diagnostic Suite</span>
+                    </a>
+                </div>
+
+                <div class="verify-badge-header">
+                    <div class="verify-seal-icon" style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);">⚠️</div>
+                    <div>
+                        <span style="display: block; color: #ef4444; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase;">
+                            Cryptographic Verification Failed: Signature Mismatch
+                        </span>
+                        <h1 class="verify-main-heading" style="font-size: 1.6rem; margin: 0; color: #f8fafc; font-weight: 500;">Report Tampering Detected</h1>
+                    </div>
+                </div>
+
+                <div class="verify-audit-box" style="border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.1); padding: 1.25rem; margin: 1.5rem 0; border-radius: 8px;">
+                    <p style="color: #fca5a5; font-size: 0.92rem; line-height: 1.5; margin: 0 0 0.5rem 0;">
+                        <strong>SECURITY ALERT:</strong> The cryptographic seal for Report ID <code style="color: #fff;">{{ report.report_id }}</code> failed verification against the stored clinical assessment fields.
+                    </p>
+                    <p style="color: #e2e8f0; font-size: 0.85rem; line-height: 1.45; margin: 0;">
+                        Reason: {{ report.verification_message or 'The diagnosis, confidence values, or timestamps do not match the original digital seal.' }}
+                    </p>
+                </div>
+
+                <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; margin-bottom: 1.5rem;">
+                    This document must NOT be treated as authentic clinical evidence. Please contact the clinic coordinator or run a fresh screening session.
+                </p>
             {% else %}
                 <div class="verify-top-actions">
                     <a href="/features" id="backToSuiteBtnUnverified" class="btn-back-suite">

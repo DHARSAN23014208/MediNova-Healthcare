@@ -15,17 +15,29 @@
       "architecture": "RandomForestClassifier",
       "input_dimension": 13,
       "features": [
-        "Age", "Sex", "Chest pain type", "BP", "Cholesterol", "FBS over 120",
-        "EKG results", "Max HR", "Exercise angina", "ST depression", "Slope of ST",
-        "Number of vessels fluro", "Thallium"
+        "Age",
+        "Sex",
+        "Chest pain type",
+        "BP",
+        "Cholesterol",
+        "FBS over 120",
+        "EKG results",
+        "Max HR",
+        "Exercise angina",
+        "ST depression",
+        "Slope of ST",
+        "Number of vessels fluro",
+        "Thallium"
       ],
       "output_labels": {
         "0": "Absence of Significant Risk",
         "1": "Presence of Cardiovascular Risk"
       },
-      "calibrated_probability": true,
+      "calibrated_probability": false,
       "specialty_routing": "Cardiology",
-      "intended_use": "Preliminary triage of coronary artery disease risk from outpatient clinical vitals and stress markers."
+      "intended_use": "Preliminary triage of coronary artery disease risk from outpatient clinical vitals and stress markers.",
+      "calibration_method": "Uncalibrated (Raw Decision Probability / Tree Frequency)",
+      "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "diabetes": {
       "model_id": "medinova-diabetes-v4",
@@ -39,18 +51,29 @@
       "architecture": "RandomForestClassifier",
       "input_dimension": 13,
       "features": [
-        "age", "hypertension", "heart_disease", "bmi", "HbA1c_level",
-        "blood_glucose_level", "gender_Male", "gender_Other",
-        "smoking_history_current", "smoking_history_ever", "smoking_history_former",
-        "smoking_history_never", "smoking_history_not current"
+        "age",
+        "hypertension",
+        "heart_disease",
+        "bmi",
+        "HbA1c_level",
+        "blood_glucose_level",
+        "gender_Male",
+        "gender_Other",
+        "smoking_history_current",
+        "smoking_history_ever",
+        "smoking_history_former",
+        "smoking_history_never",
+        "smoking_history_not current"
       ],
       "output_labels": {
         "0": "Negative - Normal Glycemic Indicators",
         "1": "Positive - Elevated Diabetes Risk"
       },
-      "calibrated_probability": true,
+      "calibrated_probability": false,
       "specialty_routing": "Endocrinology",
-      "intended_use": "Metabolic screening for adult Type 2 diabetes risk based on HbA1c, fasting glucose, and BMI."
+      "intended_use": "Metabolic screening for adult Type 2 diabetes risk based on HbA1c, fasting glucose, and BMI.",
+      "calibration_method": "Uncalibrated (Raw Decision Probability / Tree Frequency)",
+      "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "kidney_disease": {
       "model_id": "medinova-kidney-v4",
@@ -64,17 +87,40 @@
       "architecture": "RandomForestClassifier",
       "input_dimension": 24,
       "features": [
-        "age", "bp", "sg", "al", "su", "rbc", "pc", "pcc", "ba", "bgr",
-        "bu", "sc", "sod", "pot", "hemo", "pcv", "wc", "rc", "htn", "dm",
-        "cad", "appet", "pe", "ane"
+        "age",
+        "bp",
+        "sg",
+        "al",
+        "su",
+        "rbc",
+        "pc",
+        "pcc",
+        "ba",
+        "bgr",
+        "bu",
+        "sc",
+        "sod",
+        "pot",
+        "hemo",
+        "pcv",
+        "wc",
+        "rc",
+        "htn",
+        "dm",
+        "cad",
+        "appet",
+        "pe",
+        "ane"
       ],
       "output_labels": {
         "0": "Negative - Healthy Renal Function",
         "1": "Positive - Chronic Kidney Disease Indicators"
       },
-      "calibrated_probability": true,
+      "calibrated_probability": false,
       "specialty_routing": "Nephrology",
-      "intended_use": "Renal panel screening for impaired glomerular filtration and electrolyte imbalance."
+      "intended_use": "Renal panel screening for impaired glomerular filtration and electrolyte imbalance.",
+      "calibration_method": "Uncalibrated (Raw Decision Probability / Tree Frequency)",
+      "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "liver_disease": {
       "model_id": "medinova-liver-v4",
@@ -88,17 +134,26 @@
       "architecture": "RandomForestClassifier",
       "input_dimension": 10,
       "features": [
-        "Age", "Gender", "Total_Bilirubin", "Direct_Bilirubin", "Alkaline_Phosphotase",
-        "Alamine_Aminotransferase", "Aspartate_Aminotransferase", "Total_Protiens",
-        "Albumin", "Albumin_and_Globulin_Ratio"
+        "Age",
+        "Gender",
+        "Total_Bilirubin",
+        "Direct_Bilirubin",
+        "Alkaline_Phosphotase",
+        "Alamine_Aminotransferase",
+        "Aspartate_Aminotransferase",
+        "Total_Protiens",
+        "Albumin",
+        "Albumin_and_Globulin_Ratio"
       ],
       "output_labels": {
         "0": "Low Probability of Liver Disease",
         "1": "High Probability of Liver Disease"
       },
-      "calibrated_probability": true,
+      "calibrated_probability": false,
       "specialty_routing": "Gastroenterology / Hepatology",
-      "intended_use": "Hepatic enzyme profile evaluation for acute and chronic hepatocellular dysfunction."
+      "intended_use": "Hepatic enzyme profile evaluation for acute and chronic hepatocellular dysfunction.",
+      "calibration_method": "Uncalibrated (Raw Decision Probability / Tree Frequency)",
+      "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "breast_cancer": {
       "model_id": "medinova-onco-v4",
@@ -112,15 +167,21 @@
       "architecture": "RandomForestClassifier",
       "input_dimension": 5,
       "features": [
-        "mean_radius", "mean_texture", "mean_perimeter", "mean_area", "mean_smoothness"
+        "mean_radius",
+        "mean_texture",
+        "mean_perimeter",
+        "mean_area",
+        "mean_smoothness"
       ],
       "output_labels": {
         "0": "Malignant Neoplasm Indicators",
         "1": "Benign Cellular Characteristics"
       },
-      "calibrated_probability": true,
+      "calibrated_probability": false,
       "specialty_routing": "Oncology",
-      "intended_use": "Fine-needle aspirate (FNA) nuclear morphometry classification for solid breast lesions."
+      "intended_use": "Fine-needle aspirate (FNA) nuclear morphometry classification for solid breast lesions.",
+      "calibration_method": "Uncalibrated (Raw Decision Probability / Tree Frequency)",
+      "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "malaria": {
       "model_id": "medinova-malaria-v4",
@@ -132,15 +193,21 @@
       "artifact_path": "models/malaria_cnn_model_fast.h5",
       "artifact_sha256": "7dad18f14393a537e307201d592e26666fd21a060b55048b91cc2a1004941664",
       "architecture": "ConvolutionalNeuralNetwork",
-      "input_shape": [50, 50, 3],
+      "input_shape": [
+        50,
+        50,
+        3
+      ],
       "output_labels": {
         "0": "Parasitized Erythrocytes (Plasmodium Detected)",
         "1": "Uninfected Erythrocytes (Healthy)"
       },
-      "calibrated_probability": true,
+      "calibrated_probability": false,
       "specialty_routing": "Infectious Diseases",
       "lazy_loading": true,
-      "intended_use": "Automated microscopy screening of Giemsa-stained thin blood smear digital micrographs."
+      "intended_use": "Automated microscopy screening of Giemsa-stained thin blood smear digital micrographs.",
+      "calibration_method": "Uncalibrated (Raw Decision Probability / Tree Frequency)",
+      "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "pneumonia": {
       "model_id": "medinova-pneumonia-v4",
@@ -152,15 +219,21 @@
       "artifact_path": "models/pneumonia_model_new.h5",
       "artifact_sha256": "47dad9eb370dd3b9216441a0ffd539f554aa89b5c65d2995a7b75d1db7c33b6d",
       "architecture": "ConvolutionalNeuralNetwork",
-      "input_shape": [150, 150, 3],
+      "input_shape": [
+        150,
+        150,
+        3
+      ],
       "output_labels": {
         "0": "Clear Lung Fields (Normal)",
         "1": "Pulmonary Infiltrates Detected (Pneumonia)"
       },
-      "calibrated_probability": true,
+      "calibrated_probability": false,
       "specialty_routing": "Pulmonology / Respiratory Medicine",
       "lazy_loading": true,
-      "intended_use": "Preliminary computer-aided detection of pulmonary consolidations from digital anterior-posterior chest X-rays."
+      "intended_use": "Preliminary computer-aided detection of pulmonary consolidations from digital anterior-posterior chest X-rays.",
+      "calibration_method": "Uncalibrated (Raw Decision Probability / Tree Frequency)",
+      "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "thyroid": {
       "model_id": "medinova-thyroid-v1",
@@ -174,7 +247,14 @@
       "architecture": "CalibratedClassifierCV(RandomForestClassifier)",
       "input_dimension": 8,
       "features": [
-        "age", "sex", "on_thyroxine", "TSH", "T3", "TT4", "T4U", "FTI"
+        "age",
+        "sex",
+        "on_thyroxine",
+        "TSH",
+        "T3",
+        "TT4",
+        "T4U",
+        "FTI"
       ],
       "output_labels": {
         "0": "Euthyroid (Normal Thyroid Function)",
@@ -185,17 +265,19 @@
         "train_cohort_size": 2800,
         "independent_test_size": 972,
         "test_accuracy": 0.9979,
-        "test_sensitivity": 1.0000,
+        "test_sensitivity": 1.0,
         "test_specificity": 0.9978,
         "test_precision": 0.9726,
-        "test_npv": 1.0000,
+        "test_npv": 1.0,
         "test_f1_score": 0.9861,
         "test_roc_auc": 0.9997,
         "brier_score": 0.0024
       },
       "calibrated_probability": true,
       "specialty_routing": "Endocrinology",
-      "intended_use": "Preliminary biochemical screening for primary and subclinical hypothyroidism using standard serum thyroid panel measurements."
+      "intended_use": "Preliminary biochemical screening for primary and subclinical hypothyroidism using standard serum thyroid panel measurements.",
+      "calibration_method": "CalibratedClassifierCV(RandomForestClassifier, method=isotonic/sigmoid)",
+      "calibration_notes": "Trained with CalibratedClassifierCV on independent test cohort with Brier score 0.0024."
     },
     "arrhythmia": {
       "model_id": "medinova-ecg-arrhythmia-v1",
@@ -210,7 +292,7 @@
       "sample_rate_hz": 360,
       "lead_configuration": "Lead II / MLII",
       "filter_spec": "Butterworth Bandpass 0.5 - 40 Hz (Order 3)",
-      "operating_threshold": 0.20,
+      "operating_threshold": 0.2,
       "evaluation_metrics": {
         "dataset_source": "PhysioNet MIT-BIH Arrhythmia Database (AAMI EC57 De Chazal Partition)",
         "train_cohort": "Patient 119 (DS1)",
@@ -218,8 +300,8 @@
         "test_sample_beats": 288,
         "test_accuracy": 0.9965,
         "test_sensitivity": 0.9778,
-        "test_specificity": 1.0000,
-        "test_precision": 1.0000,
+        "test_specificity": 1.0,
+        "test_precision": 1.0,
         "test_npv": 0.9959,
         "test_f1_score": 0.9888,
         "test_roc_auc": 0.9887,
@@ -229,9 +311,11 @@
         "0": "Normal Sinus Rhythm (NSR)",
         "1": "Cardiac Arrhythmia Detected (Premature Ventricular / Supraventricular Ectopy)"
       },
-      "calibrated_probability": true,
+      "calibrated_probability": false,
       "specialty_routing": "Cardiology",
-      "intended_use": "Preliminary computerized biosignal rhythm screening for ventricular/supraventricular ectopic arrhythmias from single-lead ECG recordings."
+      "intended_use": "Preliminary computerized biosignal rhythm screening for ventricular/supraventricular ectopic arrhythmias from single-lead ECG recordings.",
+      "calibration_method": "Uncalibrated (Raw Decision Probability / Tree Frequency)",
+      "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "diabetic_retinopathy": {
       "model_id": "medinova-retinopathy-v1-roadmap",

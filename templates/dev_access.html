@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
     <script>
         (function() {
@@ -612,6 +613,7 @@
                 </div>
 
                 <form method="POST" action="/developer/patient-records" class="auth-form" id="devAuthForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="auth_method" id="authMethodInput" value="key">
 
                     <div class="form-group-dev">
@@ -942,7 +944,7 @@
             try {
                 const response = await fetch('/developer/request-otp', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || '' },
                     body: JSON.stringify({ email: email })
                 });
 
@@ -978,7 +980,7 @@
             try {
                 const resp = await fetch('/api/admin/appointments/update-status', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || '' },
                     body: JSON.stringify({
                         reference_id: refId,
                         status: newStatus,

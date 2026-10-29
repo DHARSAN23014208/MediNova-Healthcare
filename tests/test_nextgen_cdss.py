@@ -66,19 +66,30 @@ class TestModelRegistryIntegrity(unittest.TestCase):
         self.assertTrue(is_valid, f"Arrhythmia checksum verification failed: {msg}")
 
     def test_tampered_model_rejection(self):
-        # Verification should fail for nonexistent or intentionally corrupted model key
-        meta = get_model_metadata("heart_disease")
-        self.assertIsNotNone(meta)
-        fake_meta = meta.copy()
-        fake_meta["sha256"] = "0000000000000000000000000000000000000000000000000000000000000000"
-        
-        # Test hash checker with mismatched hash
-        rel_path = fake_meta.get("artifact_path") or fake_meta.get("artifact_file", "")
-        actual_path = os.path.join(medinova_app.BASE_DIR, rel_path)
-        import hashlib
-        with open(actual_path, "rb") as f:
-            real_hash = hashlib.sha256(f.read()).hexdigest()
-        self.assertNotEqual(real_hash, fake_meta["sha256"])
+        # Verification should fail when artifact hash mismatches registry or is corrupted
+        from unittest.mock import patch
+        from utils.model_registry import verify_model_integrity, load_model_artifact
+
+        # Test with tampered hash in manifest
+        with patch("utils.model_registry.load_registry_manifest") as mock_manifest:
+            mock_manifest.return_value = {
+                "models": {
+                    "heart_disease": {
+                        "artifact_path": "models/heart_disease_model.pkl",
+                        "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                        "status": "available",
+                        "modality": "tabular"
+                    }
+                }
+            }
+            is_valid, msg = verify_model_integrity("heart_disease")
+            self.assertFalse(is_valid)
+            self.assertIn("mismatch", msg.lower())
+
+            # Attempting to load tampered artifact must fail closed
+            instance, err = load_model_artifact("heart_disease")
+            self.assertIsNone(instance)
+            self.assertIn("mismatch", err.lower())
 
 
 class TestClinicalValidationAndOOD(unittest.TestCase):

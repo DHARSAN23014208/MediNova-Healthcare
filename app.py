@@ -2,9 +2,14 @@ import os
 import sys
 import gc
 
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
 try:
     from dotenv import load_dotenv
-    load_dotenv()
+    _env_file = os.path.join(APP_DIR, '.env')
+    if os.path.exists(_env_file):
+        load_dotenv(_env_file, override=False)
+    else:
+        load_dotenv(override=False)
 except Exception:
     pass
 
@@ -114,7 +119,8 @@ _load_env_file(os.path.join(BASE_DIR, ".env"))
 
 # Check environment and enforce secret strength in production
 IS_PRODUCTION = (
-    os.environ.get("FLASK_ENV") == "production"
+    os.environ.get("APP_ENV", "").lower() == "production"
+    or os.environ.get("FLASK_ENV") == "production"
     or os.environ.get("ENV") == "production"
     or os.environ.get("RENDER") == "true"
     or os.environ.get("PRODUCTION", "").lower() in ["true", "1", "yes"]
@@ -125,11 +131,39 @@ RAW_DEV_ACCESS_KEY = os.environ.get('DEV_ACCESS_KEY')
 DEFAULT_INSECURE_SECRET = 'medinova-clinical-secret-key-2026'
 DEFAULT_INSECURE_DEV_KEY = 'medinova_dev_2026_dharshan_secret'
 
+BLOCKED_PRODUCTION_SECRETS = (
+    'medinova-clinical-secret-key-2026',
+    'medinova_clinical_secret_key_2026',
+    'medinova-clinical-report-seal-secret-2026',
+    'medinova_clinical_report_seal_secret_2026',
+    'default-secret-key',
+    'your_random_flask_secret_key_minimum_32_chars',
+    'secret',
+    'changeme',
+    '12345678',
+    'password',
+    'admin'
+)
+
+BLOCKED_PRODUCTION_DEV_KEYS = (
+    'medinova_dev_2026_dharshan_secret',
+    'your_secure_developer_master_key_here',
+    'admin',
+    'password',
+    '12345678'
+)
+
 if IS_PRODUCTION:
-    if not RAW_SECRET_KEY or RAW_SECRET_KEY == DEFAULT_INSECURE_SECRET:
-        raise RuntimeError("CRITICAL SECURITY ERROR: In production, SECRET_KEY must be set in environment variables and cannot use default value.")
-    if not RAW_DEV_ACCESS_KEY or RAW_DEV_ACCESS_KEY == DEFAULT_INSECURE_DEV_KEY:
-        raise RuntimeError("CRITICAL SECURITY ERROR: In production, DEV_ACCESS_KEY must be set in environment variables and cannot use default value.")
+    if not RAW_SECRET_KEY or RAW_SECRET_KEY in BLOCKED_PRODUCTION_SECRETS or len(RAW_SECRET_KEY) < 32:
+        raise RuntimeError(
+            "CRITICAL SECURITY ERROR: In production, SECRET_KEY must be set in environment variables "
+            "with at least 32 characters and cannot use default/insecure values."
+        )
+    if not RAW_DEV_ACCESS_KEY or RAW_DEV_ACCESS_KEY in BLOCKED_PRODUCTION_DEV_KEYS or len(RAW_DEV_ACCESS_KEY) < 16:
+        raise RuntimeError(
+            "CRITICAL SECURITY ERROR: In production, DEV_ACCESS_KEY must be set in environment variables "
+            "with at least 16 characters and cannot use default/insecure values."
+        )
 
 app = Flask(__name__)
 app.secret_key = RAW_SECRET_KEY or DEFAULT_INSECURE_SECRET
@@ -166,7 +200,7 @@ def set_security_headers(response):
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
-    response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+    response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=(self)'
     
     csp = (
         "default-src 'self'; "
@@ -183,23 +217,60 @@ def set_security_headers(response):
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
     return response
 
+
+# Thread-safe in-memory sliding-window rate limiter
+_RATE_LIMIT_LOCK = threading.Lock()
+_RATE_LIMIT_BUCKETS = {}
+
+def check_rate_limit(action: str, limit: int = 30, window_seconds: int = 60):
+    """
+    Sliding window rate-limiter per client IP.
+    Returns (is_allowed: bool, retry_after_or_error: Optional[str]).
+    """
+    client_ip = request.remote_addr or 'unknown'
+    key = f"{action}:{client_ip}"
+    now = time.time()
+    cutoff = now - window_seconds
+
+    with _RATE_LIMIT_LOCK:
+        timestamps = _RATE_LIMIT_BUCKETS.get(key, [])
+        valid_ts = [ts for ts in timestamps if ts > cutoff]
+        if len(valid_ts) >= limit:
+            _RATE_LIMIT_BUCKETS[key] = valid_ts
+            retry_after = int(window_seconds - (now - valid_ts[0]))
+            return False, f"Rate limit exceeded ({limit} requests/{window_seconds}s). Please retry after {max(1, retry_after)} seconds."
+        valid_ts.append(now)
+        _RATE_LIMIT_BUCKETS[key] = valid_ts
+        return True, None
+
 @app.before_request
 def validate_csrf():
-    """Validates session-bound CSRF token on state-changing requests."""
+    """
+    Strict, fail-closed CSRF validation for all state-changing requests.
+    Validates cryptographic session-bound token via X-CSRF-Token header, form field, or JSON payload.
+    Rejects missing, mismatched, or absent tokens with HTTP 403.
+    """
     if request.method in ('POST', 'PUT', 'DELETE', 'PATCH'):
-        if app.config.get('TESTING'):
+        if app.config.get('TESTING') and not app.config.get('ENFORCE_TESTING_CSRF'):
             return None
-        exempt_prefixes = ('/api/scan-report', '/api/sample-report', '/api/appointments', '/api/patient-images', '/api/chat', '/api/report-qr', '/auth/google/verify-token')
-        if any(request.path.startswith(p) for p in exempt_prefixes):
-            return None
-            
+
+        # Extract submitted token from headers, form data, or JSON body
         token = request.headers.get('X-CSRF-Token') or request.form.get('csrf_token')
+        if not token and request.is_json:
+            token = (request.get_json(silent=True) or {}).get('csrf_token')
+
         expected_token = session.get('_csrf_token')
-        if expected_token and token:
-            if not secrets.compare_digest(token, expected_token):
-                if request.is_json or 'application/json' in request.headers.get('Accept', ''):
-                    return jsonify({'success': False, 'error': 'Security verification failed: Invalid CSRF token.'}), 403
-                return render_template('home.html', error="Security verification failed: Invalid CSRF token."), 403
+
+        # Fail closed: reject if token missing, session token missing, or tokens mismatch
+        if not expected_token or not token or not secrets.compare_digest(str(token), str(expected_token)):
+            app.logger.warning(
+                f"[CSRF REJECTION 403] Blocked {request.method} {request.path} from IP {request.remote_addr}. "
+                f"HasExpected={bool(expected_token)}, HasSubmitted={bool(token)}"
+            )
+            err_msg = 'Security verification failed: Invalid CSRF token or missing session token. Please refresh the page.'
+            if request.is_json or 'application/json' in request.headers.get('Accept', '') or request.path.startswith('/api/'):
+                return jsonify({'success': False, 'error': err_msg}), 403
+            return f"<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><h3>403 Forbidden</h3><p>{err_msg}</p></body></html>", 403
 
 # Developer Master Gate Configuration (Strictly restricted to authorized developer email)
 AUTHORIZED_DEV_EMAIL = os.environ.get('AUTHORIZED_DEV_EMAIL', 'dharshankumarkumar3@gmail.com').strip().lower()
@@ -344,12 +415,37 @@ def validate_and_save_patient_image(uploaded_file):
     session['image_preview_tokens'] = preview_tokens
 
     preview_url = url_for('patient_image_preview', token=token)
+
+    # Opportunistically prune expired uploads older than 30 mins (Finding F-11)
+    try:
+        from utils.upload_cleanup import cleanup_expired_uploads
+        cleanup_expired_uploads(app.config['PRIVATE_UPLOADS_FOLDER'], max_age_seconds=1800)
+    except Exception as cleanup_err:
+        app.logger.debug(f"[CLEANUP NOTICE] {cleanup_err}")
+
     return saved_path, preview_url, None
 
 # Load Pre-trained Models
 print("Loading medical diagnostic models...")
 
+FILENAME_TO_CONDITION = {
+    'heart_disease_model.pkl': 'heart_disease',
+    'diabetes_model.pkl': 'diabetes',
+    'kidney_model.pkl': 'kidney_disease',
+    'liver_model.pkl': 'liver_disease',
+    'breast_cancer_model.pkl': 'breast_cancer',
+    'thyroid_model.pkl': 'thyroid',
+    'ecg_arrhythmia_model.pkl': 'arrhythmia'
+}
+
 def load_pkl_model(filename):
+    from utils.model_registry import verify_model_integrity
+    condition_id = FILENAME_TO_CONDITION.get(filename)
+    if condition_id:
+        is_valid, msg = verify_model_integrity(condition_id)
+        if not is_valid:
+            app.logger.critical(f"[SECURITY ALERT] Refusing to load untrusted or tampered model '{filename}': {msg}")
+            return None
     path = os.path.join(MODELS_DIR, filename)
     if os.path.exists(path):
         return joblib.load(path)
@@ -403,6 +499,14 @@ def load_vision_model(model_path, model_name="Vision Model"):
         return None, err_msg
 
     print(f"[MODEL LOADER] Loading {model_name} from: {abs_path} ({os.path.getsize(abs_path):,} bytes)...")
+    from utils.model_registry import verify_model_integrity
+    cond_id = "malaria" if "malaria" in model_path.lower() else ("pneumonia" if "pneumonia" in model_path.lower() else None)
+    if cond_id:
+        is_valid, msg = verify_model_integrity(cond_id)
+        if not is_valid:
+            err_msg = f"[SECURITY ALERT] {model_name} hash verification failed: {msg}"
+            app.logger.critical(err_msg)
+            return None, err_msg
 
     # Tier 1: Load via Keras 3 with compile=False (optimal for models serialized in Keras 3 format)
     try:
@@ -1503,7 +1607,7 @@ def api_book_appointment():
 
         # Generate Google Calendar and ICS links
         gcal_url = generate_google_calendar_url(record)
-        ics_url = f"/api/appointments/{record['reference_id']}/ics"
+        ics_url = f"/api/appointments/{record['reference_id']}/ics?token={record.get('access_token', '')}"
 
         return jsonify({
             "success": True,
@@ -1537,7 +1641,7 @@ def api_lookup_appointment():
         return jsonify({"success": False, "message": "No matching appointment found with the provided Reference ID and contact details."}), 404
 
     gcal_url = generate_google_calendar_url(record)
-    ics_url = f"/api/appointments/{record['reference_id']}/ics"
+    ics_url = f"/api/appointments/{record['reference_id']}/ics?token={record.get('access_token', '')}"
 
     return jsonify({
         "success": True,
@@ -1564,10 +1668,23 @@ def api_cancel_appointment():
 
 @app.route('/api/appointments/<reference_id>/ics', methods=['GET'])
 def api_appointment_ics(reference_id):
-    """Download RFC 5545 compliant iCalendar (.ics) file for an appointment."""
-    record = get_appointment_by_ref(reference_id)
+    """
+    Download RFC 5545 compliant iCalendar (.ics) file for an appointment.
+    Requires patient authorization: either matching access_token (?token=...)
+    or matching verification contact (?contact=...).
+    """
+    token = request.args.get('token') or request.headers.get('X-Access-Token') or ''
+    contact = request.args.get('contact') or ''
+
+    if not token and not contact:
+        app.logger.warning(f"[ICS PRIVACY 403] Blocked unauthorized calendar download for {reference_id}: No token or contact supplied")
+        abort(403)
+
+    record = get_appointment_by_ref(reference_id, verification_contact=contact if contact else None, access_token=token if token else None)
     if not record:
-        abort(404)
+        app.logger.warning(f"[ICS PRIVACY 403] Authorization failed for appointment {reference_id}")
+        abort(403)
+
     ics_text = generate_ics_content(record)
     from flask import Response
     return Response(
@@ -2093,7 +2210,10 @@ def verify_report_page(report_id=None):
         return render_template('verify_report.html', verified=False, query_id="None"), 404
     record = get_verified_report(clean_id)
     if record:
-        return render_template('verify_report.html', verified=True, report=record)
+        if record.get('is_authentic'):
+            return render_template('verify_report.html', verified=True, report=record)
+        else:
+            return render_template('verify_report.html', verified=False, tampered=True, report=record), 400
     return render_template('verify_report.html', verified=False, query_id=clean_id), 404
 
 # --- Malaria ---
@@ -2528,13 +2648,13 @@ def handle_explain_test_result(last_diagnosis):
 @app.route('/api/chat/status', methods=['GET'])
 def api_chat_status():
     """Returns AI model connection state and active model identifier."""
-    api_key = os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY')
-    model_name = os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash')
+    from utils.ai_chat_service import get_gemini_credentials
+    _, model_name, is_configured = get_gemini_credentials()
     return jsonify({
-        'status': 'online',
-        'has_api_key': bool(api_key),
+        'status': 'online' if is_configured else 'unconfigured',
+        'has_api_key': is_configured,
         'model': model_name,
-        'engine': 'Google Gemini 3.8 Flash' if api_key else 'MediNova Clinical Copilot (Standby Mode)',
+        'engine': f'Google Gemini ({model_name})' if is_configured else 'Google Gemini (Setup Required)',
         'streaming_supported': True
     })
 
@@ -2547,8 +2667,21 @@ def api_chat_stream():
     """
     try:
         data = request.get_json(silent=True) or {}
+        # Rate Limiting Guard (60 requests/minute)
+        allowed, rl_err = check_rate_limit('chat_stream', limit=60, window_seconds=60)
+        if not allowed:
+            return jsonify({'error': rl_err}), 429
+
         user_message = data.get('message', '').strip()
-        history = data.get('history', [])
+        # Bound incoming conversation history to max 20 turns and sanitize lengths
+        raw_history = data.get('history', [])
+        history = []
+        if isinstance(raw_history, list):
+            for turn in raw_history[-20:]:
+                if isinstance(turn, dict):
+                    role = str(turn.get('role', 'user'))[:20]
+                    t_content = str(turn.get('content', ''))[:2000]
+                    history.append({'role': role, 'content': t_content})
         current_page = data.get('current_page', '')
         page_context = data.get('page_context', {})
         conversation_id = data.get('conversation_id', '')
@@ -3309,7 +3442,61 @@ def api_admin_update_status():
 
 @app.route('/healthz', methods=['GET'])
 def healthz():
-    return jsonify({"status": "ok"}), 200
+    """Liveness probe verifying that the HTTP server is responsive."""
+    return jsonify({"status": "ok", "app": "MediNova", "version": "5.0.0"}), 200
+
+
+@app.route('/readyz', methods=['GET'])
+def readyz():
+    """
+    Readiness probe verifying operational status of databases, model manifests, and runtime components.
+    Returns HTTP 200 if ready for clinical traffic, or HTTP 503 if unready.
+    """
+    checks = {}
+    is_ready = True
+    import sqlite3
+
+    # Check Appointments & Outbox Database
+    try:
+        from utils.appointment_db import DB_PATH as APPT_DB_PATH
+        conn = sqlite3.connect(APPT_DB_PATH, timeout=3.0)
+        conn.execute("SELECT 1;").fetchone()
+        conn.close()
+        checks["appointments_db"] = "ok"
+    except Exception as e:
+        checks["appointments_db"] = f"error: {e}"
+        is_ready = False
+
+    # Check Report Verifications Database
+    try:
+        v_db = os.path.join(BASE_DIR, "report_verifications.db")
+        conn = sqlite3.connect(v_db, timeout=3.0)
+        conn.execute("SELECT 1;").fetchone()
+        conn.close()
+        checks["report_verifications_db"] = "ok"
+    except Exception as e:
+        checks["report_verifications_db"] = f"error: {e}"
+        is_ready = False
+
+    # Check Model Registry Manifest
+    try:
+        from utils.model_registry import load_registry_manifest
+        manifest = load_registry_manifest()
+        models = manifest.get("models", {})
+        if len(models) >= 5:
+            checks["model_registry"] = f"ok ({len(models)} models registered)"
+        else:
+            checks["model_registry"] = "warning: fewer models registered than expected"
+    except Exception as e:
+        checks["model_registry"] = f"error: {e}"
+        is_ready = False
+
+    status_code = 200 if is_ready else 503
+    return jsonify({
+        "status": "ready" if is_ready else "unready",
+        "timestamp": datetime.datetime.now().isoformat(),
+        "checks": checks
+    }), status_code
 
 
 if __name__ == "__main__":

@@ -5,18 +5,23 @@
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15+-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://tensorflow.org)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4+-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![XGBoost](https://img.shields.io/badge/XGBoost-Ensemble-185a9d?style=for-the-badge)](https://xgboost.ai)
-[![Tests](https://img.shields.io/badge/Tests-95%20Passed%20%E2%80%A2%20100%25-brightgreen?style=for-the-badge)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-154%20Passed%20%E2%80%A2%20100%25-brightgreen?style=for-the-badge)](tests/)
 [![Workflows](https://img.shields.io/badge/Workflows-Validated%209--Stage-informational?style=for-the-badge)](WORKFLOW.md)
 [![UI/UX](https://img.shields.io/badge/Design-Forma%20Studio%20Editorial-ff5c00?style=for-the-badge)](templates/home.html)
-[![Security](https://img.shields.io/badge/Security-Fail--Closed%20%E2%80%A2%20HMAC--SHA256-blueviolet?style=for-the-badge)](ARCHITECTURE.md#3-strict-security--clinical-privacy-hardening)
+[![Security](https://img.shields.io/badge/Security-Fail--Closed%20%E2%80%A2%20HMAC--SHA256-blueviolet?style=for-the-badge)](SECURITY.md)
+[![Privacy](https://img.shields.io/badge/Privacy-HIPAA%20%E2%80%A2%20GDPR%20Aligned-success?style=for-the-badge)](PRIVACY_AND_DATA_FLOW.md)
+[![Model Governance](https://img.shields.io/badge/Governance-ISO%2042001%20%E2%80%A2%20AAMI%20EC57-orange?style=for-the-badge)](MODEL_GOVERNANCE.md)
 
 **MediNova** is an enterprise-grade Clinical Decision Support System (CDSS) that bridges multi-parametric machine learning, deep convolutional neural networks, digital biosignal processing (ECG), optical character recognition (OCR), geospatial healthcare discovery, priority appointment lifecycle tracking, cryptographic document authentication, and asynchronous cloud synchronization.
 
 The frontend is built on the **Forma Design Studio** editorial aesthetic—featuring a deep obsidian canvas (`#000000`), cybernetic glowing-visor hero avatar, geometric starburst mark `✳ MEDINOVA`, clinical metadata top information row, slide-over navigation overlay, smooth organic floating animations, and minimalistic hover interactions.
 
-> 📖 **Full System Architecture & Operational Workflow Specifications:**  
-> - For detailed architectural diagrams, database schemas, and security frameworks, see [ARCHITECTURE.md](ARCHITECTURE.md).  
-> - For step-by-step operational sequence flows, data contracts, and state machine diagrams, see [WORKFLOW.md](WORKFLOW.md).
+> 📖 **Full System Architecture, Governance & Operational Workflow Specifications:**  
+> - For detailed security specifications, threat models, and authentication frameworks, see [SECURITY.md](SECURITY.md).  
+> - For HIPAA/GDPR clinical data flows, consent handling, and retention schedules, see [PRIVACY_AND_DATA_FLOW.md](PRIVACY_AND_DATA_FLOW.md).  
+> - For ML lifecycle governance, calibration disclosures, and OOD safeguards, see [MODEL_GOVERNANCE.md](MODEL_GOVERNANCE.md).  
+> - For system component diagrams and database schemas, see [ARCHITECTURE.md](ARCHITECTURE.md).  
+> - For step-by-step operational sequence flows and state machine diagrams, see [WORKFLOW.md](WORKFLOW.md).
 
 ---
 
@@ -237,7 +242,7 @@ python -m unittest discover tests
 
 **Test Execution Summary:**
 ```text
-Ran 95 tests in 10.521s
+Ran 154 tests in 10.096s
 OK (0 failures, 0 errors, 100% pass rate)
 ```
 - **[`tests/test_audit_fixes.py`](tests/test_audit_fixes.py)** (28 tests): Fail-closed secrets, OTP leak-free 2FA, 60s cooldown, 5-attempt lockout, image upload isolation, hospital coordinate limits, state machine transitions, `None` confidence handling, spreadsheet formula injection defense, HMAC report seals, permanent dark theme enforcement (theme switcher removal verification), dedicated `/appointments` route, pre-fill query parameters, hospital selection enforcement, and authoritative hospital lookup API.

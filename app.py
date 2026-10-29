@@ -166,6 +166,8 @@ if IS_PRODUCTION:
         )
 
 app = Flask(__name__)
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 app.secret_key = RAW_SECRET_KEY or DEFAULT_INSECURE_SECRET
 init_report_verifier_db()
 
@@ -3469,8 +3471,8 @@ def readyz():
 
     # Check Report Verifications Database
     try:
-        v_db = os.path.join(BASE_DIR, "report_verifications.db")
-        conn = sqlite3.connect(v_db, timeout=3.0)
+        from utils.report_verifier import DB_PATH as V_DB_PATH
+        conn = sqlite3.connect(V_DB_PATH, timeout=3.0)
         conn.execute("SELECT 1;").fetchone()
         conn.close()
         checks["report_verifications_db"] = "ok"

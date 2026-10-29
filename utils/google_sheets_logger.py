@@ -151,7 +151,7 @@ _last_status = {
     "is_connected": False
 }
 
-OUTBOX_DB_PATH = os.path.join(BASE_DIR, "medinova_appointments.db")
+OUTBOX_DB_PATH = os.environ.get("OUTBOX_DB_PATH") or os.environ.get("APPOINTMENTS_DB_PATH") or os.path.join(BASE_DIR, "medinova_appointments.db")
 
 def init_outbox_db():
     try:

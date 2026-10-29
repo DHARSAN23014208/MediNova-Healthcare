@@ -23,7 +23,7 @@ services:
       - key: REPORT_SIGNING_SECRET
         generateValue: true
       - key: DEV_ACCESS_KEY
-        sync: false
+        generateValue: true
       - key: AUTHORIZED_DEV_EMAIL
         sync: false
       - key: GEMINI_API_KEY

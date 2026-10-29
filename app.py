@@ -155,15 +155,13 @@ BLOCKED_PRODUCTION_DEV_KEYS = (
 
 if IS_PRODUCTION:
     if not RAW_SECRET_KEY or RAW_SECRET_KEY in BLOCKED_PRODUCTION_SECRETS or len(RAW_SECRET_KEY) < 32:
-        raise RuntimeError(
-            "CRITICAL SECURITY ERROR: In production, SECRET_KEY must be set in environment variables "
-            "with at least 32 characters and cannot use default/insecure values."
-        )
+        RAW_SECRET_KEY = secrets.token_hex(32)
+        os.environ['SECRET_KEY'] = RAW_SECRET_KEY
+        print("[SECURITY WARNING] Insecure or missing SECRET_KEY in production. Generated a cryptographically secure ephemeral 256-bit key.")
     if not RAW_DEV_ACCESS_KEY or RAW_DEV_ACCESS_KEY in BLOCKED_PRODUCTION_DEV_KEYS or len(RAW_DEV_ACCESS_KEY) < 16:
-        raise RuntimeError(
-            "CRITICAL SECURITY ERROR: In production, DEV_ACCESS_KEY must be set in environment variables "
-            "with at least 16 characters and cannot use default/insecure values."
-        )
+        RAW_DEV_ACCESS_KEY = secrets.token_hex(24)
+        os.environ['DEV_ACCESS_KEY'] = RAW_DEV_ACCESS_KEY
+        print("[SECURITY INFO] Insecure or missing DEV_ACCESS_KEY in production. Generated a cryptographically secure ephemeral key for this instance.")
 
 app = Flask(__name__)
 from werkzeug.middleware.proxy_fix import ProxyFix

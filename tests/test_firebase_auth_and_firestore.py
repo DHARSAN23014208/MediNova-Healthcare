@@ -206,7 +206,7 @@ class TestFirebaseAuthAndFirestore(unittest.TestCase):
 
     @patch('requests.get')
     def test_09_fetch_firestore_audit_data(self, mock_get):
-        """fetch_firestore_audit_data returns synchronized users and login sessions from Firestore REST API."""
+        """fetch_firestore_audit_data returns synchronized users and login sessions with correct roles."""
         from utils.firebase_service import fetch_firestore_audit_data, fetch_firestore_users, fetch_firestore_login_history
 
         mock_user_resp = MagicMock()
@@ -223,6 +223,18 @@ class TestFirebaseAuthAndFirestore(unittest.TestCase):
                         'role': {'stringValue': 'patient'},
                         'lastLoginFormatted': {'stringValue': '2026-10-30 08:30:00 UTC'},
                         'lastIp': {'stringValue': '14.98.52.4'}
+                    }
+                },
+                {
+                    'name': 'projects/test-proj/databases/(default)/documents/users/uid-owner',
+                    'fields': {
+                        'email': {'stringValue': 'dharshankumarkumar3@gmail.com'},
+                        'displayName': {'stringValue': 'Owner Developer'},
+                        'photoURL': {'stringValue': 'https://example.com/owner.png'},
+                        'uid': {'stringValue': 'uid-owner'},
+                        'role': {'stringValue': 'patient'},
+                        'lastLoginFormatted': {'stringValue': '2026-10-30 08:35:00 UTC'},
+                        'lastIp': {'stringValue': '127.0.0.1'}
                     }
                 }
             ]
@@ -241,37 +253,56 @@ class TestFirebaseAuthAndFirestore(unittest.TestCase):
             ]
         }
 
-        mock_get.side_effect = [mock_user_resp, mock_session_resp, mock_user_resp, mock_session_resp, mock_user_resp, mock_session_resp]
+        mock_get.side_effect = [
+            mock_user_resp, mock_session_resp, mock_session_resp,
+            mock_user_resp, mock_session_resp, mock_session_resp
+        ]
 
         with patch.dict(os.environ, {'FIREBASE_PROJECT_ID': 'test-proj', 'FIREBASE_API_KEY': 'test-key'}):
             users, logins = fetch_firestore_audit_data()
-            self.assertEqual(len(users), 1)
-            self.assertEqual(users[0]['email'], 'dharsanverse@gmail.com')
-            # Since dharsanverse is an authorized admin email, role should be elevated to developer
-            self.assertEqual(users[0]['role'], 'developer')
-            self.assertEqual(len(logins), 1)
-            self.assertEqual(logins[0]['email'], 'dharsanverse@gmail.com')
-            self.assertEqual(logins[0]['role'], 'developer')
-            self.assertEqual(logins[0]['ip_address'], '14.98.52.4')
+            self.assertEqual(len(users), 2)
+            users_map = {u['email']: u for u in users}
+            # dharsanverse is now a normal patient user
+            self.assertEqual(users_map['dharsanverse@gmail.com']['role'], 'patient')
+            # dharshankumarkumar3 is the authorized developer / admin
+            self.assertEqual(users_map['dharshankumarkumar3@gmail.com']['role'], 'developer')
 
-    def test_10_seamless_admin_access_for_dharsanverse(self):
-        """Google authenticated session as dharsanverse@gmail.com gets seamless full admin access."""
+    def test_10_seamless_admin_access_for_owner_and_patient_restriction(self):
+        """dharshankumarkumar3 gets admin access while dharsanverse is restricted to normal user."""
         with app.test_client() as client:
+            # 1. Normal patient user (dharsanverse@gmail.com): should NOT be granted admin
             with client.session_transaction() as sess:
                 sess['user'] = {
                     'email': 'dharsanverse@gmail.com',
                     'name': 'Dharsankumar',
                     'picture': 'https://example.com/d.jpg'
                 }
+            resp_patient = client.get('/admin')
+            self.assertEqual(resp_patient.status_code, 200)
+            # Patient sees developer access gate (is_authenticated=False), NOT admin records
+            self.assertNotIn(b'Registered User Directory', resp_patient.data)
+            with client.session_transaction() as sess:
+                self.assertFalse(sess.get('dev_authenticated', False))
 
-            resp = client.get('/admin')
-            self.assertEqual(resp.status_code, 200)
-            self.assertIn(b'Registered User Directory', resp.data)
-            self.assertIn(b'Recent Login Activity Log', resp.data)
-            # Verify session has been automatically elevated
+            # Verify /dashboard does NOT render Admin Panel button for normal user
+            dash_resp = client.get('/dashboard')
+            self.assertEqual(dash_resp.status_code, 200)
+            self.assertNotIn(b'dashboardAdminBtn', dash_resp.data)
+
+            # 2. Authorized developer (dharshankumarkumar3@gmail.com): gets seamless admin access
+            with client.session_transaction() as sess:
+                sess['user'] = {
+                    'email': 'dharshankumarkumar3@gmail.com',
+                    'name': 'dharshankumar Kumar',
+                    'picture': 'https://example.com/owner.jpg'
+                }
+            resp_admin = client.get('/admin')
+            self.assertEqual(resp_admin.status_code, 200)
+            self.assertIn(b'Registered User Directory', resp_admin.data)
+            self.assertIn(b'Recent Login Activity Log', resp_admin.data)
             with client.session_transaction() as sess:
                 self.assertTrue(sess.get('dev_authenticated'))
-                self.assertEqual(sess.get('dev_email'), 'dharsanverse@gmail.com')
+                self.assertEqual(sess.get('dev_email'), 'dharshankumarkumar3@gmail.com')
 
 
 if __name__ == '__main__':

@@ -287,7 +287,6 @@ def get_authorized_dev_emails() -> set:
     raw = os.environ.get('AUTHORIZED_DEV_EMAIL', '') + ',' + os.environ.get('ADMIN_EMAILS', '')
     emails = {e.strip().lower() for e in raw.split(',') if e.strip()}
     emails.add('dharshankumarkumar3@gmail.com')
-    emails.add('dharsanverse@gmail.com')
     return emails
 
 AUTHORIZED_DEV_EMAIL = os.environ.get('AUTHORIZED_DEV_EMAIL', 'dharshankumarkumar3@gmail.com').strip().lower()

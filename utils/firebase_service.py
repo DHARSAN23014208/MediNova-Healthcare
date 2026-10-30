@@ -391,7 +391,7 @@ def fetch_firestore_audit_data():
     if not project_id:
         return [], []
 
-    auth_emails = {"dharshankumarkumar3@gmail.com", "dharsanverse@gmail.com"}
+    auth_emails = {"dharshankumarkumar3@gmail.com"}
     raw_admins = os.environ.get("ADMIN_EMAILS", "") + "," + os.environ.get("AUTHORIZED_DEV_EMAIL", "")
     for e in raw_admins.split(","):
         if e.strip():

@@ -3014,6 +3014,8 @@ body.forma-body {
     min-height: 600px !important;
     max-height: 100vh !important;
     position: relative !important;
+    background: #000000 !important;
+    box-sizing: border-box !important;
   }
   .forma-header {
     width: 100% !important;
@@ -3025,7 +3027,7 @@ body.forma-body {
     z-index: 20 !important;
   }
   .forma-top-nav {
-    padding: 0.75rem 1.25rem !important;
+    padding: 0.65rem 1rem !important;
     width: 100% !important;
     max-width: 100vw !important;
     box-sizing: border-box !important;
@@ -3043,76 +3045,102 @@ body.forma-body {
     font-size: 0.95rem;
   }
 
-  /* Center Cybernetic Avatar — Framed Visor & Ambient Breathing Motion */
+  /* Center Cybernetic Avatar — Refined Mobile Proportion & Seamless Obsidian Vignette */
+  .forma-avatar-stage {
+    position: absolute !important;
+    top: 48px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    height: 42vh !important;
+    min-height: 260px !important;
+    max-height: 360px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    -webkit-mask-image: linear-gradient(to bottom, #000000 62%, rgba(0, 0, 0, 0.4) 85%, transparent 100%) !important;
+    mask-image: linear-gradient(to bottom, #000000 62%, rgba(0, 0, 0, 0.4) 85%, transparent 100%) !important;
+    z-index: 1 !important;
+  }
   .forma-avatar-media {
-    object-position: center 20% !important;
-    transform: scale(1.04) translateZ(0);
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center top !important;
+    transform: scale(1.10) translateZ(0) !important;
     animation: formaAvatarMobileFloat 9s ease-in-out infinite alternate !important;
     will-change: transform, filter;
+    filter: contrast(1.05) brightness(0.98);
+    pointer-events: none !important;
   }
   .forma-avatar-vignette {
-    height: 60vh !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 110px !important;
     background: linear-gradient(
       to top,
-      #000000 44%,
-      rgba(0, 0, 0, 0.88) 68%,
-      rgba(0, 0, 0, 0.45) 86%,
+      #000000 35%,
+      rgba(0, 0, 0, 0.75) 75%,
       transparent 100%
     ) !important;
+    pointer-events: none !important;
+    z-index: 2 !important;
   }
 
-  /* Mobile Feature Capabilities Strip — Glassmorphic Micro-Chips with Touch Momentum */
+  /* Mobile Feature Capabilities — Centered & Floating Over Lower Avatar */
   .forma-floating-grid {
     display: flex !important;
     position: absolute !important;
-    top: clamp(62px, 8.5vh, 76px) !important;
-    left: 0 !important;
-    right: 0 !important;
+    top: calc(48px + 33vh) !important;
+    left: 50% !important;
+    right: auto !important;
     width: 100% !important;
-    max-width: 100vw !important;
-    transform: none !important;
-    flex-direction: row !important;
-    gap: 0.45rem !important;
-    padding: 0 1.15rem 0.6rem 1.15rem !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-    z-index: 10 !important;
-    pointer-events: auto !important;
-    mask-image: linear-gradient(to right, black 85%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
-    animation: mobileChipsSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards !important;
-  }
-  .forma-floating-grid::-webkit-scrollbar {
-    display: none !important;
+    max-width: 350px !important;
+    transform: translate(-50%, -50%) !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+    z-index: 3 !important;
+    pointer-events: none !important;
   }
   .forma-grid-row {
     display: flex !important;
     flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
     align-items: center !important;
-    gap: 0.45rem !important;
-    width: auto !important;
+    gap: 4px 5px !important;
+    width: 100% !important;
     flex-shrink: 0 !important;
   }
   .forma-grid-plus {
-    display: inline-block !important;
-    font-size: 0.72rem !important;
-    color: rgba(0, 217, 232, 0.55) !important;
-    margin: 0 1px !important;
+    display: none !important;
   }
   .forma-grid-item {
-    font-size: 0.67rem !important;
-    padding: 5px 12px !important;
-    letter-spacing: 0.06em !important;
+    font-size: 0.54rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    padding: 3px 8px !important;
     white-space: nowrap !important;
-    background: rgba(10, 12, 16, 0.75) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+    background: rgba(12, 14, 20, 0.80) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
     border-radius: 9999px !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
     flex-shrink: 0 !important;
+    pointer-events: auto !important;
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
                 border-color 0.25s ease,
                 background-color 0.25s ease,
@@ -3132,11 +3160,15 @@ body.forma-body {
     align-items: flex-start !important;
     justify-content: flex-end !important;
     gap: 0 !important;
-    padding: 0 1.25rem calc(1.75rem + env(safe-area-inset-bottom, 0px)) 1.25rem !important;
+    padding: 0 1.25rem calc(1.35rem + env(safe-area-inset-bottom, 0px)) 1.25rem !important;
     box-sizing: border-box !important;
     width: 100% !important;
     max-width: 100vw !important;
     pointer-events: none !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 5 !important;
   }
   .forma-hero-corner--left,
   .forma-hero-corner--right {
@@ -3156,11 +3188,12 @@ body.forma-body {
     text-align: left !important;
   }
   .forma-hero-display {
-    font-size: clamp(2.05rem, 8.8vw, 2.9rem) !important;
+    font-family: var(--font-sans) !important;
+    font-size: clamp(2.1rem, 9.2vw, 2.85rem) !important;
     line-height: 0.86 !important;
     letter-spacing: -0.04em !important;
     white-space: nowrap !important;
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95) !important;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95) !important;
   }
   .forma-hero-char--tm {
     font-size: 0.42em !important;
@@ -3170,25 +3203,26 @@ body.forma-body {
   .forma-hero-desc {
     order: 3 !important;
     pointer-events: auto !important;
-    max-width: 320px !important;
-    font-size: clamp(0.80rem, 3.2vw, 0.88rem) !important;
-    line-height: 1.42 !important;
+    max-width: 310px !important;
+    font-size: clamp(0.76rem, 3.1vw, 0.84rem) !important;
+    line-height: 1.4 !important;
     color: rgba(255, 255, 255, 0.82) !important;
-    margin: 0.65rem 0 0.85rem 0 !important;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important;
-    animation: mobileDescFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.35s backwards !important;
+    margin: 0.4rem 0 0.65rem 0 !important;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95) !important;
+    opacity: 1 !important;
   }
   .forma-hero-cta-wrapper {
     order: 4 !important;
     pointer-events: auto !important;
-    margin: 0.15rem 0 0 0 !important;
+    margin: 0.1rem 0 0 0 !important;
     display: flex !important;
     align-items: center !important;
-    animation: mobileCtaPop 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards !important;
+    opacity: 1 !important;
   }
   .forma-hero-cta-btn {
-    padding: 9px 20px 9px 10px !important;
-    font-size: 0.86rem !important;
+    padding: 8px 18px 8px 10px !important;
+    font-size: 0.84rem !important;
+    border-radius: 9999px !important;
     box-shadow: 0 4px 18px rgba(255, 255, 255, 0.22), 0 0 14px rgba(0, 217, 232, 0.20) !important;
     animation: mobileCtaPulse 3.5s ease-in-out infinite alternate !important;
   }
@@ -3225,20 +3259,32 @@ body.forma-body {
     font-size: 0.88rem;
     letter-spacing: 0.06em;
   }
+  .forma-avatar-stage {
+    height: 39vh !important;
+    max-height: 310px !important;
+  }
+  .forma-floating-grid {
+    top: calc(48px + 30vh) !important;
+    max-width: 315px !important;
+  }
+  .forma-grid-item {
+    font-size: 0.50rem !important;
+    padding: 2.5px 7px !important;
+  }
   .forma-hero-bottom {
-    padding: 0 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px)) 1rem !important;
+    padding: 0 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)) 1rem !important;
   }
   .forma-hero-display {
-    font-size: clamp(1.85rem, 8.2vw, 2.5rem) !important;
+    font-size: clamp(1.85rem, 8.4vw, 2.45rem) !important;
   }
   .forma-hero-desc {
-    font-size: 0.78rem !important;
-    max-width: 285px !important;
-    margin: 0.5rem 0 0.8rem 0 !important;
+    font-size: 0.74rem !important;
+    max-width: 280px !important;
+    margin: 0.35rem 0 0.55rem 0 !important;
   }
   .forma-hero-cta-btn {
-    padding: 8px 18px 8px 10px !important;
-    font-size: 0.82rem !important;
+    padding: 7px 16px 7px 9px !important;
+    font-size: 0.80rem !important;
   }
   .forma-cta-circle-arrow {
     width: 24px !important;

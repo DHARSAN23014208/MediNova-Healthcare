@@ -9,6 +9,7 @@ Verifies:
 5. Rendering of Firebase setup guide in templates/dev_access.html.
 6. Google One Tap GIS verify-token synchronization to Cloud Firestore.
 7. Firestore REST API fallback document and session formatting.
+8. Firebase Authentication Users registration via Identity Toolkit signInWithIdp.
 """
 
 import os
@@ -21,7 +22,8 @@ from utils.firebase_service import (
     is_firebase_configured,
     get_firebase_status,
     store_user_in_firestore,
-    _store_user_via_firestore_rest
+    _store_user_via_firestore_rest,
+    sync_user_to_firebase_auth
 )
 from utils.auth_audit import list_user_accounts, list_login_history
 
@@ -180,6 +182,25 @@ class TestFirebaseAuthAndFirestore(unittest.TestCase):
         self.assertIn('medinova-2ddc1', patch_url)
         self.assertIn('rest-uid-12345', patch_url)
         self.assertIn('key=AIzaSyFakeKey', patch_url)
+
+    @patch('requests.post')
+    def test_08_sync_user_to_firebase_auth(self, mock_post):
+        """sync_user_to_firebase_auth calls signInWithIdp and returns user claims."""
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            'localId': 'fb-uid-12345',
+            'email': 'dharsanverse@gmail.com'
+        }
+        mock_post.return_value = mock_resp
+
+        with patch.dict(os.environ, {'FIREBASE_API_KEY': 'AIzaFakeKey'}):
+            res = sync_user_to_firebase_auth('fake.google.id.token')
+            self.assertIsNotNone(res)
+            self.assertEqual(res.get('email'), 'dharsanverse@gmail.com')
+            mock_post.assert_called_once()
+            call_url = mock_post.call_args[0][0]
+            self.assertIn('signInWithIdp', call_url)
 
 
 if __name__ == '__main__':

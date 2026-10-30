@@ -1332,7 +1332,14 @@ def auth_google_callback():
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     user_agent = request.headers.get('User-Agent', '')
 
-    # Synchronize user account and login session to Cloud Firestore
+    # 1. Register/Sync in Firebase Authentication Users table
+    try:
+        from utils.firebase_service import sync_user_to_firebase_auth
+        sync_user_to_firebase_auth(token_data.get('id_token', ''))
+    except Exception as e:
+        app.logger.warning(f"Firebase Auth sync notice: {e}")
+
+    # 2. Synchronize user account and login session to Cloud Firestore
     try:
         from utils.firebase_service import store_user_in_firestore
         store_user_in_firestore(user_profile, client_ip, user_agent, login_method="Google OAuth 2.0 (OpenID Connect)")
@@ -1385,7 +1392,14 @@ def auth_google_verify_token():
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     user_agent = request.headers.get('User-Agent', '')
 
-    # Synchronize user account and login session to Cloud Firestore
+    # 1. Register/Sync in Firebase Authentication Users table
+    try:
+        from utils.firebase_service import sync_user_to_firebase_auth
+        sync_user_to_firebase_auth(credential)
+    except Exception as e:
+        app.logger.warning(f"Firebase Auth sync notice: {e}")
+
+    # 2. Synchronize user account and login session to Cloud Firestore
     try:
         from utils.firebase_service import store_user_in_firestore
         store_user_in_firestore(user_profile, client_ip, user_agent, login_method="Google Identity Services (One Tap)")

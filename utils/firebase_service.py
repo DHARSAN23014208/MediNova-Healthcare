@@ -184,6 +184,39 @@ def verify_firebase_id_token(id_token_jwt: str) -> Tuple[Optional[Dict[str, Any]
     return None, "Unable to cryptographically verify Firebase ID token."
 
 
+def sync_user_to_firebase_auth(id_token: str, request_uri: str = "https://medinova-healthcare.onrender.com") -> Optional[Dict[str, Any]]:
+    """
+    Registers or synchronizes a Google user into Firebase Authentication Users table
+    using Google Identity Toolkit API (signInWithIdp).
+    This ensures that the user appears in Firebase Console -> Authentication -> Users table.
+    """
+    cfg = get_firebase_config()
+    api_key = cfg.get("apiKey")
+    if not api_key or not id_token:
+        return None
+
+    try:
+        import requests
+        url = f"https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key={api_key}"
+        payload = {
+            "postBody": f"id_token={id_token}&providerId=google.com",
+            "requestUri": request_uri,
+            "returnSecureToken": True
+        }
+        resp = requests.post(url, json=payload, timeout=7)
+        if resp.status_code == 200:
+            fb_user = resp.json()
+            email = fb_user.get("email") or fb_user.get("federatedId")
+            local_id = fb_user.get("localId")
+            logger.info(f"[FIREBASE AUTH SYNC] User '{email}' (UID: {local_id}) successfully registered in Firebase Authentication Users.")
+            return fb_user
+        else:
+            logger.warning(f"[FIREBASE AUTH SYNC] signInWithIdp returned {resp.status_code}: {resp.text[:120]}")
+    except Exception as e:
+        logger.warning(f"[FIREBASE AUTH SYNC ERROR] {e}")
+    return None
+
+
 def _store_user_via_firestore_rest(
     project_id: str,
     api_key: str,

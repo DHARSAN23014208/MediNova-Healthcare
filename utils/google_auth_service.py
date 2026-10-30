@@ -33,12 +33,18 @@ def get_google_redirect_uri() -> str:
     """
     Retrieve or compute the OAuth redirect URI.
     Defaults to {request_root}/auth/google/callback if not explicitly set.
+    Ensures HTTPS scheme and removes any trailing slashes to prevent redirect_uri_mismatch.
     """
-    custom_uri = os.environ.get('GOOGLE_OAUTH_REDIRECT_URI', '').strip()
+    custom_uri = os.environ.get('GOOGLE_OAUTH_REDIRECT_URI', '').strip().rstrip('/')
     if custom_uri:
+        if ('onrender.com' in custom_uri or 'https' in os.environ.get('PUBLIC_BASE_URL', '')) and custom_uri.startswith('http://'):
+            custom_uri = 'https://' + custom_uri[7:]
         return custom_uri
     try:
-        return url_for('auth_google_callback', _external=True)
+        uri = url_for('auth_google_callback', _external=True).rstrip('/')
+        if (request.headers.get('X-Forwarded-Proto') == 'https' or 'onrender.com' in uri) and uri.startswith('http://'):
+            uri = 'https://' + uri[7:]
+        return uri
     except Exception:
         return "http://localhost:5000/auth/google/callback"
 

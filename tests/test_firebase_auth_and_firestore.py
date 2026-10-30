@@ -45,7 +45,8 @@ class TestFirebaseAuthAndFirestore(unittest.TestCase):
         """Verifies environment variables populate get_firebase_config correctly."""
         with patch.dict(os.environ, {
             'FIREBASE_API_KEY': 'AIzaSyFakeApiKeyForTesting12345',
-            'FIREBASE_PROJECT_ID': 'medinova-health-test'
+            'FIREBASE_PROJECT_ID': 'medinova-health-test',
+            'FIREBASE_AUTH_DOMAIN': ''
         }):
             cfg = get_firebase_config()
             self.assertEqual(cfg['apiKey'], 'AIzaSyFakeApiKeyForTesting12345')

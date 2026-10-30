@@ -358,6 +358,19 @@
             // 2. Intercept button click when Firebase is available
             if (directBtn) {
                 directBtn.addEventListener('click', async function(e) {
+                    // Lazy init attempt if window.firebase became available
+                    if (!fbAuth && firebaseConfig.apiKey && firebaseConfig.projectId && window.firebase) {
+                        try {
+                            if (!firebase.apps.length) {
+                                firebase.initializeApp(firebaseConfig);
+                            }
+                            fbAuth = firebase.auth();
+                            fbDb = firebase.firestore();
+                        } catch (lazyErr) {
+                            console.warn("MediNova: Firebase lazy initialization note:", lazyErr);
+                        }
+                    }
+
                     if (fbAuth) {
                         e.preventDefault();
                         if (loadingState) loadingState.style.display = 'flex';
@@ -435,8 +448,13 @@
                         }
                     } else {
                         // Direct OAuth fallback
+                        {% if not is_configured %}
+                        e.preventDefault();
+                        alert("Google Authentication is preparing. If you recently saved environment variables in Render, please wait 1-2 minutes for the deployment to finish and refresh the page.");
+                        {% else %}
                         if (loadingState) loadingState.style.display = 'flex';
                         if (btnWrap) btnWrap.style.opacity = '0.5';
+                        {% endif %}
                     }
                 });
             }

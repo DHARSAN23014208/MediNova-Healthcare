@@ -3972,3 +3972,179 @@ select:focus-visible {
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+
+/* ==========================================================================
+   Forma Studio: Floating Animation & Hover Physics for 9 Disease Modules
+   ========================================================================== */
+
+@keyframes formaDiseaseFloatA {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.35deg);
+  }
+}
+
+@keyframes formaDiseaseFloatB {
+  0%, 100% {
+    transform: translateY(-4px) rotate(-0.3deg);
+  }
+  50% {
+    transform: translateY(5px) rotate(0.25deg);
+  }
+}
+
+@keyframes formaDiseaseFloatC {
+  0%, 100% {
+    transform: translateY(-2px) rotate(0.2deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(-0.35deg);
+  }
+}
+
+/* 3-Column Balanced Grid on Large Screens for 9 Disease Cards */
+@media (min-width: 1100px) {
+  .forma-projects-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 1.75rem !important;
+  }
+}
+
+/* Floating Stagger for the 9 Disease Cards */
+.forma-project-card:nth-child(3n+1) {
+  animation: formaDiseaseFloatA 6.8s ease-in-out infinite;
+}
+.forma-project-card:nth-child(3n+2) {
+  animation: formaDiseaseFloatB 7.5s ease-in-out infinite -2.4s;
+}
+.forma-project-card:nth-child(3n+3) {
+  animation: formaDiseaseFloatC 6.5s ease-in-out infinite -4.6s;
+}
+
+/* High-Craft Forma Studio Hover Physics & Illumination */
+.forma-project-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.32s ease,
+              background 0.32s ease,
+              box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, box-shadow;
+}
+
+.forma-project-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  opacity: 0.5;
+  transition: opacity 0.35s ease, background 0.35s ease;
+  pointer-events: none;
+}
+
+.forma-project-card:hover {
+  animation-play-state: paused !important;
+  transform: translateY(-12px) scale(1.025) !important;
+  border-color: rgba(0, 217, 232, 0.5) !important;
+  background: linear-gradient(175deg, #141624 0%, #0c0d12 100%) !important;
+  box-shadow: 0 26px 54px -12px rgba(0, 0, 0, 0.88),
+              0 0 32px rgba(0, 217, 232, 0.22),
+              inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  z-index: 2;
+}
+
+.forma-project-card:hover::before {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, rgba(0, 217, 232, 0.75), transparent);
+}
+
+.forma-project-card .forma-project-index {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+}
+
+.forma-project-card:hover .forma-project-index {
+  color: #00D9E8 !important;
+  text-shadow: 0 0 14px rgba(0, 217, 232, 0.55);
+  transform: scale(1.08);
+}
+
+.forma-project-card .forma-project-badge {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s ease,
+              background 0.3s ease,
+              box-shadow 0.35s ease;
+}
+
+.forma-project-card:hover .forma-project-badge {
+  transform: translateY(-2px);
+  border-color: rgba(0, 217, 232, 0.65) !important;
+  background: rgba(0, 217, 232, 0.18) !important;
+  box-shadow: 0 0 18px rgba(0, 217, 232, 0.4);
+}
+
+.forma-project-card .forma-project-title {
+  transition: transform 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.forma-project-card:hover .forma-project-title {
+  color: #FFFFFF !important;
+  text-shadow: 0 0 16px rgba(0, 217, 232, 0.42);
+  transform: translateX(2px);
+}
+
+.forma-project-card:hover .forma-project-desc {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.forma-project-card:hover .forma-project-action {
+  color: #00D9E8 !important;
+  text-shadow: 0 0 12px rgba(0, 217, 232, 0.45);
+}
+
+.forma-project-card .forma-project-arrow {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.3s ease,
+              text-shadow 0.3s ease;
+}
+
+.forma-project-card:hover .forma-project-arrow {
+  transform: translateX(8px) translateY(-2px) rotate(-45deg) !important;
+  color: #00D9E8 !important;
+  text-shadow: 0 0 16px rgba(0, 217, 232, 0.75);
+}
+
+/* Also apply floating motion to features.html diagnostic catalog cards */
+.ekon-module-card:nth-child(3n+1) {
+  animation: formaDiseaseFloatA 7s ease-in-out infinite;
+}
+.ekon-module-card:nth-child(3n+2) {
+  animation: formaDiseaseFloatB 7.6s ease-in-out infinite -2.3s;
+}
+.ekon-module-card:nth-child(3n+3) {
+  animation: formaDiseaseFloatC 6.8s ease-in-out infinite -4.5s;
+}
+
+.ekon-module-card:hover {
+  animation-play-state: paused !important;
+  transform: translateY(-10px) scale(1.025) !important;
+  border-color: rgba(0, 217, 232, 0.48) !important;
+  background: linear-gradient(175deg, #141624 0%, #0c0d12 100%) !important;
+  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.82), 0 0 30px rgba(0, 217, 232, 0.22) !important;
+}
+
+.ekon-module-card .ekon-card-arrow {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+}
+
+.ekon-module-card:hover .ekon-card-arrow {
+  transform: translateX(6px) translateY(-2px) rotate(-45deg) !important;
+  color: #00D9E8 !important;
+}

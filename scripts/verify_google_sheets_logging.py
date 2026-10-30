@@ -195,8 +195,8 @@ def run_tests():
     # 4E: Developer Logout
     resp = client.get('/developer/logout', follow_redirects=True)
     assert resp.status_code == 200
-    assert b"Developer Authentication Gate" in resp.data
-    print("  [OK] Developer logout cleared session successfully")
+    assert b"MediNova" in resp.data
+    print("  [OK] Developer logout cleared session and returned to home page successfully")
 
     # -------------------------------------------------------------
     # 5. Test OTP (Two-Factor) Flow

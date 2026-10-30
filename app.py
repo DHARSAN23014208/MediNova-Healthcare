@@ -3681,11 +3681,17 @@ def developer_request_otp():
 
 @app.route('/developer/logout', methods=['GET'])
 def developer_logout():
-    """Clear developer session and lock access."""
+    """Clear developer session, user session, and return to home page."""
     session.pop('dev_authenticated', None)
     session.pop('dev_email', None)
     session.pop('dev_login_time', None)
-    return redirect(url_for('developer_patient_records'))
+    try:
+        from utils.google_auth_service import logout_user
+        logout_user()
+    except Exception:
+        pass
+    session.clear()
+    return redirect(url_for('home', logged_out=1))
 
 
 @app.route('/api/admin/appointments', methods=['GET'])

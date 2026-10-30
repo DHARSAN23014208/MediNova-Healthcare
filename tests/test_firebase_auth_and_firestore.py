@@ -305,5 +305,22 @@ class TestFirebaseAuthAndFirestore(unittest.TestCase):
                 self.assertEqual(sess.get('dev_email'), 'dharshankumarkumar3@gmail.com')
 
 
+
+    def test_11_developer_logout_redirects_to_homepage(self):
+        """Developer logout clears sessions and redirects to home page."""
+        with app.test_client() as client:
+            with client.session_transaction() as sess:
+                sess['dev_authenticated'] = True
+                sess['dev_email'] = 'dharshankumarkumar3@gmail.com'
+                sess['user'] = {'email': 'dharshankumarkumar3@gmail.com'}
+
+            resp = client.get('/developer/logout')
+            self.assertEqual(resp.status_code, 302)
+            self.assertTrue(resp.headers.get('Location', '').endswith('/?logged_out=1') or resp.headers.get('Location', '') == '/')
+            with client.session_transaction() as sess:
+                self.assertFalse(sess.get('dev_authenticated', False))
+                self.assertIsNone(sess.get('user'))
+
+
 if __name__ == '__main__':
     unittest.main()

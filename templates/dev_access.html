@@ -841,6 +841,13 @@
                     <span>📊</span>
                     <span>Cloud Sheets Diagnostics</span>
                 </button>
+                <button type="button" class="admin-tab-btn" id="btn-tab-errors" onclick="switchAdminTab('errors')">
+                    <span>⚠️</span>
+                    <span>System Errors &amp; User Issues ({{ error_summary.active_errors if error_summary else 0 }})</span>
+                    {% if error_summary and error_summary.critical_count > 0 %}
+                    <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444; box-shadow:0 0 10px #ef4444; margin-left:6px; animation: formaGlowPulse 1.8s infinite;"></span>
+                    {% endif %}
+                </button>
             </nav>
 
             <!-- ================= TAB 1: USER ACCOUNTS & LOGINS ================= -->
@@ -1606,7 +1613,81 @@ FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
             }
         }
 
-        async function adminUpdateStatus(refId) {
+                async function resolveError(errId) {
+            const btn = document.getElementById('resolveBtn-' + errId);
+            const badge = document.getElementById('badge-' + errId);
+            if (btn) btn.textContent = 'Resolving...';
+
+            try {
+                const resp = await fetch('/api/admin/errors/resolve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                    },
+                    body: JSON.stringify({ error_id: errId })
+                });
+                const d = await resp.json();
+                if (resp.ok && d.success) {
+                    if (badge) {
+                        badge.className = 'badge-tag badge-success';
+                        badge.textContent = 'RESOLVED';
+                        badge.style.background = '';
+                        badge.style.color = '';
+                    }
+                    if (btn) {
+                        btn.parentElement.innerHTML = '<span style="font-size:0.75rem; color:#64748b;">Resolved</span>';
+                    }
+                } else {
+                    alert('Could not resolve error: ' + (d.message || 'unknown error'));
+                }
+            } catch(e) {
+                alert('Network error while resolving error.');
+            }
+        }
+
+        async function resolveAllErrors() {
+            if (!confirm('Mark all active incidents as RESOLVED?')) return;
+            try {
+                const resp = await fetch('/api/admin/errors/resolve-all', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                    }
+                });
+                const d = await resp.json();
+                if (resp.ok && d.success) {
+                    location.reload();
+                }
+            } catch(e) {
+                alert('Failed to resolve all errors.');
+            }
+        }
+
+        async function simulateTestError() {
+            try {
+                const resp = await fetch('/api/admin/errors/simulate-test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                    },
+                    body: JSON.stringify({
+                        severity: 'WARNING',
+                        message: 'Simulated Diagnostic Alert: High load latency boundary reached'
+                    })
+                });
+                const d = await resp.json();
+                if (resp.ok && d.success) {
+                    location.reload();
+                }
+            } catch(e) {
+                alert('Failed to simulate test error.');
+            }
+        }
+
+async function adminUpdateStatus(refId) {
             const statusSelect = document.getElementById('statusSelect-' + refId);
             const notesInput = document.getElementById('adminNotes-' + refId);
             const msgEl = document.getElementById('adminMsg-' + refId);

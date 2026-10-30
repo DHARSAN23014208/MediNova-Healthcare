@@ -175,8 +175,61 @@
                 </a>
             </li>
             {% endif %}
+            <li class="forma-nav-item">
+                <a href="javascript:void(0)" onclick="reportUserFeedbackIssue()" class="nav-link" style="color: #cbd5e1;">
+                    <span class="forma-nav-num">⚠️</span>
+                    <span class="forma-nav-text">Report Website Issue</span>
+                    <span class="forma-nav-arrow" aria-hidden="true">→</span>
+                </a>
+            </li>
         </ul>
     </nav>
+
+    <!-- Global Client Error Telemetry & User Issue Ingestion -->
+    <script>
+    (function() {
+        window.addEventListener('error', function(e) {
+            try {
+                if (!e || !e.message || (e.filename && e.filename.indexOf('extension') !== -1)) return;
+                fetch('/api/telemetry/report-error', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        severity: 'WARNING',
+                        category: 'CLIENT_JS',
+                        message: e.message || 'Client JavaScript Unhandled Error',
+                        route: window.location.pathname,
+                        details: (e.filename || 'inline') + ':' + (e.lineno || 0)
+                    })
+                }).catch(function(){});
+            } catch(err) {}
+        });
+
+        window.reportUserFeedbackIssue = function() {
+            var issueText = prompt("Describe any error or issue you encountered on MediNova (optional details):");
+            if (!issueText || !issueText.trim()) return;
+            fetch('/api/telemetry/report-error', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    severity: 'USER_REPORTED',
+                    category: 'USER_FEEDBACK',
+                    message: issueText.trim(),
+                    route: window.location.pathname,
+                    details: 'Submitted via navigation report issue prompt'
+                })
+            }).then(function(r) { return r.json(); }).then(function(d) {
+                if (d && d.success) {
+                    alert("Thank you! Your issue report (" + d.error_id + ") has been sent to our clinical systems administrator.");
+                } else {
+                    alert("Issue report submitted.");
+                }
+            }).catch(function() {
+                alert("Thank you for your feedback.");
+            });
+        };
+    })();
+    </script>
 
     <!-- Overlay Bottom Footer Strip: Emergency Hotline, Direct CTA -->
     <div class="forma-overlay-bottom">

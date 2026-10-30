@@ -263,6 +263,10 @@ def validate_csrf():
         if app.config.get('TESTING') and not app.config.get('ENFORCE_TESTING_CSRF'):
             return None
 
+        # Telemetry ingestion endpoint exempt to allow reliable crash & user issue reporting
+        if request.path == '/api/telemetry/report-error':
+            return None
+
         # Extract submitted token from headers, form data, or JSON body
         token = request.headers.get('X-CSRF-Token') or request.form.get('csrf_token')
         if not token and request.is_json:
@@ -3506,6 +3510,10 @@ def developer_patient_records():
             from utils.firebase_service import get_firebase_status
             firebase_status = get_firebase_status()
 
+            from utils.error_audit import list_system_errors, get_error_summary_stats
+            system_errors = list_system_errors(limit=100)
+            error_summary = get_error_summary_stats()
+
             return render_template(
                 'dev_access.html',
                 is_authenticated=True,
@@ -3516,7 +3524,9 @@ def developer_patient_records():
                 login_history=login_history,
                 auth_stats=auth_stats,
                 env_status=env_status,
-                firebase_status=firebase_status
+                firebase_status=firebase_status,
+                system_errors=system_errors,
+                error_summary=error_summary
             )
         return render_template('dev_access.html', is_authenticated=False, prefill_email=AUTHORIZED_DEV_EMAIL)
 
@@ -3790,3 +3800,91 @@ if __name__ == "__main__":
 
 
 
+
+
+# ============================================================================
+# System Errors, Incident Detection & User Issue Telemetry Endpoints
+# ============================================================================
+
+@app.route('/api/telemetry/report-error', methods=['POST'])
+def api_report_error():
+    """Client-side telemetry and user issue report ingestion endpoint."""
+    try:
+        data = request.get_json(silent=True) or {}
+        severity = data.get('severity', 'ERROR')
+        category = data.get('category', 'USER_REPORT')
+        route = data.get('route') or request.headers.get('Referer', '/')
+        message = data.get('message', 'User reported an issue')
+        details = data.get('details', '')
+        client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+        user_agent = request.headers.get('User-Agent', '')
+
+        user_email = data.get('user_email')
+        if not user_email:
+            u = session.get('user')
+            if u and isinstance(u, dict):
+                user_email = u.get('email')
+
+        from utils.error_audit import record_system_error
+        err_id = record_system_error(
+            severity=severity,
+            category=category,
+            route=route,
+            error_message=message,
+            technical_details=details,
+            user_email=user_email,
+            ip_address=client_ip,
+            user_agent=user_agent
+        )
+        return jsonify({"success": True, "error_id": err_id, "message": "Issue recorded in telemetry."}), 200
+    except Exception as e:
+        app.logger.warning(f"Error reporting endpoint notice: {e}")
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
+@app.route('/api/admin/errors/resolve', methods=['POST'])
+def api_admin_resolve_error():
+    """Allows authenticated developer to mark an error incident as resolved."""
+    if not is_developer_authenticated():
+        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
+    data = request.get_json(silent=True) or {}
+    error_id = data.get('error_id')
+    admin_notes = data.get('notes', '')
+    if not error_id:
+        return jsonify({"success": False, "message": "error_id required."}), 400
+
+    from utils.error_audit import resolve_system_error
+    success = resolve_system_error(error_id, admin_notes)
+    return jsonify({"success": success, "error_id": error_id})
+
+
+@app.route('/api/admin/errors/resolve-all', methods=['POST'])
+def api_admin_resolve_all_errors():
+    """Allows authenticated developer to bulk resolve all active errors."""
+    if not is_developer_authenticated():
+        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
+    from utils.error_audit import resolve_all_active_errors
+    count = resolve_all_active_errors()
+    return jsonify({"success": True, "resolved_count": count})
+
+
+@app.route('/api/admin/errors/simulate-test', methods=['POST'])
+def api_admin_simulate_test_error():
+    """Generates a test error incident to verify real-time monitoring and alert notification."""
+    if not is_developer_authenticated():
+        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
+    data = request.get_json(silent=True) or {}
+    sev = data.get('severity', 'WARNING')
+    msg = data.get('message', 'Simulated Diagnostic Telemetry Alert: Model latency boundary test')
+    from utils.error_audit import record_system_error
+    client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+    err_id = record_system_error(
+        severity=sev,
+        category='SIMULATED_TEST',
+        route='/admin/test-telemetry',
+        error_message=msg,
+        technical_details='Test incident created by administrator to verify error column and notification indicators.',
+        user_email=session.get('dev_email', 'dharshankumarkumar3@gmail.com'),
+        ip_address=client_ip
+    )
+    return jsonify({"success": True, "error_id": err_id, "message": "Simulated test error logged."})

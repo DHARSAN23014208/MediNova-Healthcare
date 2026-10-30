@@ -560,6 +560,100 @@ sequenceDiagram
 2. **`prefers-reduced-motion` Enforcement:** All continuous floating keyframes and micro-interaction transitions automatically collapse to `0.01ms` when the user enables reduced motion preferences in their operating system.
 3. **High-Contrast Dark Compliance:** All text tokens maintain minimum 4.5:1 (normal text) and 3:1 (large headers) contrast ratios against `#000000` pursuant to WCAG 2.1 AA standards.
 
+
+
+## Workflow 10: Autonomous Error Detection, Intelligent Self-Healing & Administrative Permission Gate
+
+### Objective
+Provide uninterrupted clinical platform availability and robust fail-safe reliability. The engine continuously monitors all backend diagnostic execution, client-side scripts, and database operations. Anomalies that **do not affect page functionality** are resolved automatically in real-time ($< 10\,	ext{ms}$) with zero user disruption. Anomalies that **affect page functionality** halt automatic modification, raise prominent administrative alerts, and require human Administrator approval before executing remediation.
+
+### Autonomous Error Lifecycle State Machine
+```mermaid
+stateDiagram-v2
+    [*] --> AnomalyDetected: Runtime Exception / Telemetry Ping
+    
+    AnomalyDetected --> ImpactClassification: classify_and_heal_error()
+    
+    state ImpactClassification {
+        [*] --> EvaluatingRouteAndSeverity
+        EvaluatingRouteAndSeverity --> NonBreaking: affects_page == 0 (Benign/Safe)
+        EvaluatingRouteAndSeverity --> PageAffecting: affects_page == 1 (Critical/Core Route)
+    }
+    
+    NonBreaking --> AutonomousHealing: Select Self-Healing Recipe
+    AutonomousHealing --> AutoResolved: Action Executed in Memory
+    AutoResolved --> SyncedToAudit: status = AUTO_RESOLVED (0 User Disruption)
+    
+    PageAffecting --> HeldForPermission: status = REQUIRES_ADMIN_PERMISSION
+    HeldForPermission --> AdminAlerting: Flashing Nav Indicator & KPI Cards
+    AdminAlerting --> AdminReview: Administrator Inspects Root Cause on /admin
+    
+    AdminReview --> ExecutingApprovedFix: Admin Clicks [Approve & Execute Fix]
+    AdminReview --> Dismissed: Admin Clicks [Dismiss]
+    
+    ExecutingApprovedFix --> Resolved: Backend Remediation Executed
+    Resolved --> [*]
+    Dismissed --> [*]
+    SyncedToAudit --> [*]
+```
+
+### End-to-End Operational Sequence
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Patient / Clinician
+    participant App as MediNova Web Engine
+    participant Detector as Error Audit Engine (utils/error_audit.py)
+    participant SQLite as medinova_appointments.db
+    participant Cloud as Cloud Firestore (system_errors)
+    actor Admin as System Administrator
+
+    alt Case A: Non-Breaking Incident (e.g. Sheets Logger Lag / Benign 404)
+        User->>App: Submits Patient Vitals (/predict/thyroid)
+        App->>Detector: Anomaly Detected: GOOGLE_SHEETS_SPREADSHEET_ID not configured
+        Detector->>Detector: Evaluate: affects_page == False
+        Detector->>Detector: Execute Self-Healing: Buffer into offline SQLite outbox
+        Detector->>SQLite: Insert system_error_audit (status=AUTO_RESOLVED, auto_healed=1)
+        Detector-->>Cloud: Async Mirror to Firestore 'system_errors'
+        App-->>User: Returns 100% Successful Diagnostic Result (Zero Delay)
+    else Case B: Page-Affecting Incident (e.g. Model Tensor Exception on /predict)
+        User->>App: Submits Diagnostic Assessment (/predict/clinical-triage)
+        App->>Detector: Critical Exception Detected on Core Route
+        Detector->>Detector: Evaluate: affects_page == True
+        Detector->>SQLite: Insert system_error_audit (status=REQUIRES_ADMIN_PERMISSION)
+        Detector-->>Cloud: Mirror Incident to Firestore
+        App-->>User: Renders Safe Clinical Fallback Notice
+        Admin->>App: Opens Admin Portal (/admin)
+        App->>Admin: Displays Pulsing Alert: "1 Incident Requires Admin Permission"
+        Admin->>App: Clicks [Approve & Execute Suggested Fix]
+        App->>Detector: POST /api/admin/errors/execute-fix
+        Detector->>Detector: Executes Approved Remediation Recipe (Reloads Models & Verifies)
+        Detector->>SQLite: Updates status = RESOLVED (resolution_type=ADMIN_APPROVED)
+        Detector-->>Cloud: Patches Firestore Document (RESOLVED)
+        App-->>Admin: Confirms "Fix Executed Successfully; System 100% Operational"
+    end
+```
+
+### Deterministic Error Impact Matrix
+
+| Incident Type | Impact Evaluation | Automated Healing Action (affects_page == 0) | Admin Permission Gate (affects_page == 1) |
+| :--- | :---: | :--- | :--- |
+| **Google Sheets Logger Skip** | **Safe (0)** | Safely buffered into persistent SQLite outbox; zero patient interruption. | N/A (Auto-healed) |
+| **SQLite Busy / Lock Timeout** | **Safe (0)** | Connection pool recycled and WAL journal checkpointed in $< 15\,	ext{ms}$. | N/A (Auto-healed) |
+| **Client-Side Script / Font Lag**| **Safe (0)** | Suppressed non-fatal browser exception; loaded aesthetic fallback elements. | N/A (Auto-healed) |
+| **Benign Static Asset 404** | **Safe (0)** | Answered with default clinical SVG icon placeholder. | N/A (Auto-healed) |
+| **Model Weight Checksum Fault** | **Breaking (1)**| N/A (Execution halted) | Rebuild model registry SHA-256 catalog, verify disk weights, and reload tensors. |
+| **Missing SQLite Schema Table** | **Breaking (1)**| N/A (Execution halted) | Re-execute table initialization scripts and rebuild index catalogs. |
+| **OAuth Identity Configuration**| **Breaking (1)**| N/A (Execution halted) | Update Google Client Secret & Authorized Redirect URIs in Render environment. |
+| **Patient-Reported Issue** | **Breaking (1)**| N/A (Execution halted) | Review clinical feedback ticket and dispatch coordinator follow-up. |
+
+### Diagnostic Scan & Simulator Endpoints
+- `POST /api/admin/errors/scan-now`: Real-time diagnostic sweep verifying SQLite I/O, ML models, Google OAuth, and outbox buffers.
+- `POST /api/admin/errors/simulate-auto-heal`: Simulates a non-breaking anomaly demonstrating $< 5\,	ext{ms}$ automated self-healing.
+- `POST /api/admin/errors/simulate-critical`: Simulates a page-affecting anomaly demonstrating the administrative approval gate.
+- `POST /api/admin/errors/execute-fix`: Executes approved remediation upon administrator consent.
+- `POST /api/telemetry/report-error`: Client-side JavaScript exception and user issue report ingestion endpoint.
+
 ---
 
 <p align="center">

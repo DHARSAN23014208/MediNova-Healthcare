@@ -502,6 +502,36 @@ Separates hospital discovery from patient booking:
 
 ---
 
+### 2.12 Autonomous Error Detector & Intelligent Self-Healing Telemetry Subsystem
+
+MediNova implements an active runtime error detection and autonomous healing engine (`utils/error_audit.py`). The subsystem continuously monitors application operations and classifies anomalies based on their direct user-facing impact:
+
+```mermaid
+flowchart LR
+    A["Runtime Incident Detected"] --> B["classify_and_heal_error()"]
+    B -->|affects_page == 0| C["Non-Breaking (Safe)"]
+    B -->|affects_page == 1| D["Page-Affecting (Critical)"]
+    
+    C --> E["Execute Auto-Healing Recipe<br>(e.g. SQLite buffer, pool recycle)"]
+    E --> F["status = AUTO_RESOLVED<br>0 User Disruption"]
+    
+    D --> G["Hold for Admin Approval<br>status = REQUIRES_ADMIN_PERMISSION"]
+    G --> H["Admin Portal Pulsing Alert<br>+ Proposed Fix Recipe"]
+    H --> I["Admin Clicks [Approve & Execute Fix]"]
+    I --> J["Backend Remediation Executed"]
+```
+
+#### Key Architecture Principles:
+1. **Deterministic Impact Evaluation:** Evaluates whether an error affects patient diagnosis or page usability:
+   - *Non-Breaking (`affects_page == 0`):* Background logger retries, transient socket timeouts, benign client-side tracking script warnings, static asset 404s. Resolved automatically in memory with zero user disruption.
+   - *Page-Affecting (`affects_page == 1`):* Diagnostic model integrity faults, core route 500 exceptions, database corruption, Google OAuth identity blocks. Halts automatic modification and requires explicit Administrator permission.
+2. **Actionable Remediation Recipes:** When an issue requires permission, the engine generates an actionable remediation plan (e.g. *"Rebuild medical model registry SHA256 checksums, verify storage integrity, and reload model tensors"*). The administrator can review the plan and trigger it with a single click via `POST /api/admin/errors/execute-fix`.
+3. **Dual-Persistence Telemetry:** Events are persisted in local SQLite (`system_error_audit`) and mirrored asynchronously to Cloud Firestore (`system_errors` collection) to survive ephemeral server restarts and cloud redeployments.
+4. **Live Subsystem Diagnostic Scanner:** Provides on-demand sweeps across SQLite read/write latency, all 9 ML model checksums, Google OAuth credentials, and outbox buffers.
+
+
+---
+
 ## 3. Strict Security & Clinical Privacy Hardening
 
 | Security Vector | Implementation Mechanism | Assurance & Validation |
@@ -602,6 +632,67 @@ CREATE TABLE report_verifications (
 
 ---
 
+### 4.4 `medinova_appointments.db` — `system_error_audit` Table
+
+```sql
+CREATE TABLE system_error_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    error_id TEXT UNIQUE NOT NULL,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    formatted_time TEXT NOT NULL,
+    severity TEXT NOT NULL DEFAULT 'ERROR',
+    category TEXT NOT NULL DEFAULT 'SYSTEM',
+    route TEXT DEFAULT '/',
+    error_message TEXT NOT NULL,
+    technical_details TEXT,
+    user_email TEXT DEFAULT 'Anonymous',
+    ip_address TEXT DEFAULT 'Unknown',
+    user_agent TEXT,
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    resolved_at TIMESTAMP,
+    admin_notes TEXT,
+    affects_page INTEGER DEFAULT 0,
+    auto_healed INTEGER DEFAULT 0,
+    resolution_type TEXT DEFAULT 'PENDING',
+    suggested_action TEXT,
+    healing_action_taken TEXT,
+    requires_permission INTEGER DEFAULT 0
+);
+
+CREATE INDEX idx_err_status ON system_error_audit(status);
+CREATE INDEX idx_err_severity ON system_error_audit(severity);
+CREATE INDEX idx_err_permission ON system_error_audit(requires_permission);
+CREATE INDEX idx_err_timestamp ON system_error_audit(timestamp);
+```
+
+### 4.5 Cloud Firestore — `system_errors` Collection Schema
+
+```json
+{
+  "fields": {
+    "error_id": {"stringValue": "ERR-20261030-XXXXXX"},
+    "formatted_time": {"stringValue": "Oct 30, 2026 - 10:51:44 AM UTC"},
+    "severity": {"stringValue": "CRITICAL"},
+    "category": {"stringValue": "MODEL_FAULT"},
+    "route": {"stringValue": "/predict/clinical-triage"},
+    "error_message": {"stringValue": "Model checksum fault on /predict"},
+    "technical_details": {"stringValue": "Stack trace details..."},
+    "user_email": {"stringValue": "dharshankumarkumar3@gmail.com"},
+    "ip_address": {"stringValue": "192.168.1.10"},
+    "status": {"stringValue": "REQUIRES_ADMIN_PERMISSION"},
+    "affects_page": {"integerValue": "1"},
+    "auto_healed": {"integerValue": "0"},
+    "resolution_type": {"stringValue": "PENDING_ADMIN_PERMISSION"},
+    "suggested_action": {"stringValue": "Rebuild model registry SHA-256 catalog and reload tensors."},
+    "healing_action_taken": {"stringValue": ""},
+    "requires_permission": {"integerValue": "1"}
+  }
+}
+```
+
+
+---
+
 ## 5. Automated Testing & Quality Assurance Verification Matrix
 
 The test suite validates every layer of the MediNova architecture without relying on live external networks or private Google Sheets:
@@ -620,6 +711,9 @@ python -m unittest discover tests
 | [`tests/test_scanner_pipeline.py`](tests/test_scanner_pipeline.py) | Report Scanner & OCR Ingestion | **26** | Synthetic PDF extraction, OCR token extraction, unit conversions, biomarker dictionary normalization, instant prediction pipeline, corrupted stream recovery. |
 | [`tests/test_nextgen_cdss.py`](tests/test_nextgen_cdss.py) | Next-Gen CDSS, Model Registry, Signals & Security | **24** | Master registry manifest validation, SHA-256 integrity checks, physiological plausibility envelopes (OOD bounds), Pan-Tompkins QRS detection, Butterworth filtering, thyroid model inference, ECG arrhythmia inference, roadmap condition gating (403), CSRF protection enforcement, HTTP security headers, system telemetry API. |
 
+| [`tests/test_error_telemetry.py`](tests/test_error_telemetry.py) | Autonomous Error Detector & Self-Healing | **9** | Runtime error classification (`affects_page` == 0 vs 1), automated healing recipes, admin permission gate holding, approved fix execution via `/api/admin/errors/execute-fix`, live system diagnostic sweep, and error simulator verification. |
+| [`tests/test_firebase_sync.py`](tests/test_firebase_sync.py) | Cloud Firestore Synchronization | **8** | REST document patching, error mirror resilience, appointment and user sync fallbacks across network disconnects. |
+| [`tests/test_google_oauth.py`](tests/test_google_oauth.py) | Google OAuth 2.0 & Identity Audit | **12** | CSRF state parameter validation, authorization URL generator, token exchange parsing, session security, and user role isolation. |
 ---
 
 ## 6. Operational Telemetry & Monitoring

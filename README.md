@@ -5,7 +5,7 @@
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15+-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://tensorflow.org)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4+-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![XGBoost](https://img.shields.io/badge/XGBoost-Ensemble-185a9d?style=for-the-badge)](https://xgboost.ai)
-[![Tests](https://img.shields.io/badge/Tests-154%20Passed%20%E2%80%A2%20100%25-brightgreen?style=for-the-badge)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-175%20Passed%20%E2%80%A2%20100%25-brightgreen?style=for-the-badge)](tests/)
 [![Workflows](https://img.shields.io/badge/Workflows-Validated%209--Stage-informational?style=for-the-badge)](WORKFLOW.md)
 [![UI/UX](https://img.shields.io/badge/Design-Forma%20Studio%20Editorial-ff5c00?style=for-the-badge)](templates/home.html)
 [![Security](https://img.shields.io/badge/Security-Fail--Closed%20%E2%80%A2%20HMAC--SHA256-blueviolet?style=for-the-badge)](SECURITY.md)
@@ -87,14 +87,35 @@ The frontend is built on the **Forma Design Studio** editorial aesthetic—featu
 - **Idempotency Guarantee:** Tracks condition-sheet and Master-Log appends independently; network retries never produce duplicate rows.
 - **Formula Injection Defense:** Automatically neutralizes spreadsheet formulas by prepending single quotes (`'`) to strings starting with `=`, `+`, `-`, `@`, `\t`, `\r`.
 
-### 8. 🛡️ Application Security & Privacy Architecture
+### 8. 🛡️ Application Security & Multi-Role Governance Architecture
 - **Fail-Closed Secrets:** In production (`FLASK_ENV=production`), missing or default values for `SECRET_KEY`, `DEV_ACCESS_KEY`, and `REPORT_SIGNING_SECRET` immediately halt startup.
 - **Hardened Developer 2FA:** 6-digit OTP dispatched via SMTP; never printed to console logs or HTTP responses; 60-second rate-limiting; 5-attempt lockout; constant-time comparison via `secrets.compare_digest()`.
+- **Multi-Role Identity Governance:** Enforces strict role boundaries between verified administrators (`dharshankumarkumar3@gmail.com`) and standard authenticated user accounts (`dharsanverse@gmail.com`), with complete audit logs of all active Google identities.
+- **Five-Panel Developer & Administrative Portal (`/admin`):**
+  1. *User Accounts & Logins:* Complete administrative directory of registered users, Google identities, session timestamps, and login activity.
+  2. *Google OAuth & Setup Guide:* Interactive setup guide detailing authorized JavaScript origins, exact redirect URIs (`/auth/google/callback`), and environment variable provisioning.
+  3. *Specialist Appointments:* Outpatient priority triage queue with status update controls and care coordinator notes.
+  4. *Cloud Sheets Diagnostics:* Real-time worker monitoring and resilient local SQLite outbox queue status.
+  5. *Autonomous Error Detector & Self-Healing Center:* Live incident monitor with permission approval gates, auto-resolved audit table, and live subsystem diagnostic scanner.
+- **Session Termination & Clean Navigation:** Secure session logout clears all tokens and cleanly redirects users to the home landing page (`/`).
 - **Patient Image Privacy:** Uploaded scans are saved to `private_uploads/` outside the public web root. Images are accessed through ephemeral, session-bound preview tokens with 30-minute expiry.
 - **Content Verification:** Uploads are validated via Pillow (`Image.open().verify()`), blocking polyglots and corrupt files.
 
 ### 9. 🌐 Multilingual Patient Summaries
 - Real-time client-side language switcher supporting **English**, **தமிழ் (Tamil)**, **हिंदी (Hindi)**, and **Español (Spanish)** across diagnostic result cards.
+
+### 10. ⚠️ Autonomous Error Detector & Incident Self-Healing Center (`/admin`)
+- **Continuous Telemetry Watcher:** Real-time application telemetry engine (`utils/error_audit.py`) monitoring runtime exceptions, diagnostic pipeline anomalies, database contention, client-side crashes, and user-submitted feedback tickets.
+- **Intelligent Impact Classification:** Evaluates each detected anomaly using a deterministic impact matrix (`affects_page`):
+  - **Does NOT Affect Page (Non-Breaking / Benign):**
+    - *Auto-Healed in Real-Time:* Automatically executes self-healing recipes (offline SQLite outbox buffering, connection pool recycling, default clinical SVG fallbacks, exponential backoff retries).
+    - *0 User Disruption:* Marked as `AUTO_RESOLVED`; cataloged in the administrative audit log without breaking patient workflows.
+  - **DOES Affect Page (Critical / Core Diagnostic):**
+    - *Admin Permission Gate:* Halts automatic resolution; flags incident as `REQUIRES_ADMIN_PERMISSION`.
+    - *Actionable Remediations:* Presents concrete root-cause analysis and suggested fixes (e.g., *"Rebuild medical model registry SHA256 checksums and reload model tensors"*).
+    - *One-Click Approval:* Administrator can inspect the incident and click **`[✅ Approve & Execute Suggested Fix]`** to trigger backend remediation (`/api/admin/errors/execute-fix`) and mark the incident resolved.
+- **Dual-Persistence Telemetry:** Persists events in local SQLite (`system_error_audit`) and synchronizes asynchronously to Cloud Firestore (`system_errors` collection) for zero telemetry loss across cloud restarts.
+- **Live Subsystem Diagnostic Scanner:** One-click on-demand diagnostic sweep (`run_live_system_diagnostic_scan`) inspecting database read/write latency, all 9 ML model checksums, Google OAuth credentials, and outbox buffers.
 
 ---
 

@@ -189,30 +189,6 @@
             color: #86efac;
         }
 
-        /* Developer Setup Banner if not configured */
-        .mn-setup-notice {
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px dashed rgba(255, 255, 255, 0.14);
-            border-radius: 12px;
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.65);
-        }
-
-        .mn-setup-notice code {
-            display: block;
-            background: #050608;
-            padding: 0.6rem 0.8rem;
-            border-radius: 6px;
-            color: #00D9E8;
-            font-family: var(--font-mono, monospace);
-            font-size: 0.76rem;
-            margin: 0.5rem 0;
-            overflow-x: auto;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
         /* Loading spinner */
         .mn-auth-loading {
             display: none;
@@ -298,6 +274,11 @@
                 <span>🔒</span>
                 <div>Please sign in to access the requested clinical diagnosis route or patient dashboard.</div>
             </div>
+            {% elif error and ('credentials are not configured' in error or error == 'google_auth_pending') %}
+            <div class="mn-auth-alert mn-auth-alert--info" role="alert">
+                <span>🛡️</span>
+                <div>Google Authentication is currently undergoing scheduled synchronization. Please check back shortly or consult your clinical care coordinator.</div>
+            </div>
             {% elif error %}
             <div class="mn-auth-alert mn-auth-alert--error" role="alert">
                 <span>⚠️</span>
@@ -331,20 +312,6 @@
                     <span>Continue with Google</span>
                 </a>
             </div>
-
-            {% if not is_configured %}
-            <!-- Informative Setup Card When Secrets Are Not Yet Placed in .env -->
-            <div class="mn-setup-notice">
-                <strong style="color:#FFFFFF; display:block; margin-bottom:4px;">⚙️ Developer Configuration Guide</strong>
-                Google OAuth credentials have not been detected in your active environment.
-                <code>GOOGLE_CLIENT_ID=your_client_id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=GOCSPX-your_client_secret
-GOOGLE_OAUTH_REDIRECT_URI=http://localhost:5000/auth/google/callback</code>
-                <span style="font-size:0.75rem; color:rgba(255,255,255,0.45);">
-                    Create an OAuth 2.0 Client in Google Cloud Console and add the keys to your <code>.env</code> file.
-                </span>
-            </div>
-            {% endif %}
 
             <div class="mn-auth-footer-links">
                 <a href="/">← Return to Homepage</a>

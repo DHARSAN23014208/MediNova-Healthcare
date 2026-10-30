@@ -1276,7 +1276,7 @@ def auth_google():
         build_google_auth_url, sanitize_redirect_url
     )
     if not is_google_oauth_configured():
-        return redirect(url_for('auth_login', error='Google OAuth credentials are not configured in .env.'))
+        return redirect(url_for('auth_login', error='google_auth_pending'))
     
     state = generate_oauth_state()
     session['_oauth_state'] = state
@@ -1323,6 +1323,26 @@ def auth_google_callback():
     login_user(user_profile)
     app.logger.info(f"User {user_profile.get('email')} signed in successfully via Google OAuth.")
     
+    try:
+        from utils.auth_audit import record_user_login
+        client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+        record_user_login(
+            email=user_profile.get('email', ''),
+            name=user_profile.get('name', ''),
+            role='patient',
+            provider='google',
+            login_method='Google OAuth 2.0 (OpenID Connect)',
+            google_id=user_profile.get('google_id', ''),
+            picture=user_profile.get('picture', ''),
+            given_name=user_profile.get('given_name', ''),
+            family_name=user_profile.get('family_name', ''),
+            ip_address=client_ip,
+            user_agent=request.headers.get('User-Agent', ''),
+            status='SUCCESS'
+        )
+    except Exception as e:
+        app.logger.warning(f"Failed to record OAuth login audit: {e}")
+    
     next_url = session.pop('_oauth_next', '/dashboard')
     return redirect(sanitize_redirect_url(next_url, '/dashboard'))
 
@@ -1346,6 +1366,26 @@ def auth_google_verify_token():
     login_user(user_profile)
     next_url = sanitize_redirect_url(data.get('next'), '/dashboard')
     app.logger.info(f"User {user_profile.get('email')} authenticated via Google GIS One Tap.")
+    
+    try:
+        from utils.auth_audit import record_user_login
+        client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+        record_user_login(
+            email=user_profile.get('email', ''),
+            name=user_profile.get('name', ''),
+            role='patient',
+            provider='google_one_tap',
+            login_method='Google Identity Services (One Tap)',
+            google_id=user_profile.get('google_id', ''),
+            picture=user_profile.get('picture', ''),
+            given_name=user_profile.get('given_name', ''),
+            family_name=user_profile.get('family_name', ''),
+            ip_address=client_ip,
+            user_agent=request.headers.get('User-Agent', ''),
+            status='SUCCESS'
+        )
+    except Exception as e:
+        app.logger.warning(f"Failed to record GIS login audit: {e}")
     return jsonify({
         'success': True,
         'redirect_url': next_url,
@@ -3235,6 +3275,9 @@ def is_developer_authenticated() -> bool:
     )
 
 
+@app.route('/admin', methods=['GET', 'POST'])
+@app.route('/admin/dashboard', methods=['GET', 'POST'])
+@app.route('/dev-access', methods=['GET', 'POST'])
 @app.route('/developer/patient-records', methods=['GET', 'POST'])
 def developer_patient_records():
     """
@@ -3249,12 +3292,54 @@ def developer_patient_records():
         if is_developer_authenticated():
             stats = get_sheets_status()
             appointments = list_appointments_admin()
+
+            from utils.auth_audit import list_user_accounts, list_login_history, get_auth_summary_stats
+            user_accounts = list_user_accounts(limit=100)
+            login_history = list_login_history(limit=50)
+            auth_stats = get_auth_summary_stats()
+
+            from utils.google_auth_service import (
+                get_google_client_id, get_google_client_secret,
+                get_google_redirect_uri, is_google_oauth_configured
+            )
+            raw_cid = get_google_client_id()
+            raw_secret = get_google_client_secret()
+
+            if raw_cid and len(raw_cid) > 20:
+                masked_cid = f"{raw_cid[:8]}...{raw_cid[-14:]}"
+            elif raw_cid:
+                masked_cid = raw_cid
+            else:
+                masked_cid = "Not Configured in Environment"
+
+            masked_secret = f"{raw_secret[:6]}********" if raw_secret else "Not Configured in Environment"
+            redirect_uri = get_google_redirect_uri()
+
+            env_status = {
+                'google_client_id_set': bool(raw_cid and not raw_cid.startswith('your_')),
+                'google_client_id_preview': masked_cid,
+                'google_client_secret_set': bool(raw_secret and not raw_secret.startswith('your_')),
+                'google_client_secret_preview': masked_secret,
+                'google_redirect_uri': redirect_uri,
+                'is_oauth_ready': is_google_oauth_configured(),
+                'authorized_dev_email': AUTHORIZED_DEV_EMAIL,
+                'dev_key_set': bool(DEV_ACCESS_KEY),
+                'gemini_api_key_set': bool(os.environ.get('GEMINI_API_KEY')),
+                'gemini_model': os.environ.get('GEMINI_MODEL', 'gemini-flash-latest'),
+                'sheets_spreadsheet_id_set': bool(os.environ.get('GOOGLE_SHEETS_SPREADSHEET_ID')),
+                'is_production': bool(os.environ.get('RENDER') or os.environ.get('ENV') == 'production')
+            }
+
             return render_template(
                 'dev_access.html',
                 is_authenticated=True,
                 developer_email=session.get('dev_email'),
                 stats=stats,
-                appointments=appointments
+                appointments=appointments,
+                user_accounts=user_accounts,
+                login_history=login_history,
+                auth_stats=auth_stats,
+                env_status=env_status
             )
         return render_template('dev_access.html', is_authenticated=False, prefill_email=AUTHORIZED_DEV_EMAIL)
 
@@ -3337,6 +3422,22 @@ def developer_patient_records():
     session['dev_email'] = AUTHORIZED_DEV_EMAIL
     session['dev_login_time'] = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     app.logger.info(f"[SECURITY AUDIT] Developer '{AUTHORIZED_DEV_EMAIL}' successfully authenticated from IP {client_ip}.")
+
+    try:
+        from utils.auth_audit import record_user_login
+        record_user_login(
+            email=AUTHORIZED_DEV_EMAIL,
+            name='Principal Engineer & System Administrator',
+            role='developer',
+            provider='developer_gate',
+            login_method=f"Developer Master Gate ({auth_method.upper()})",
+            ip_address=client_ip,
+            user_agent=request.headers.get('User-Agent', ''),
+            status='SUCCESS',
+            details='Authenticated via Master Key' if auth_method == 'key' else 'Authenticated via 6-Digit Email OTP'
+        )
+    except Exception as e:
+        app.logger.warning(f"Failed to record developer login audit: {e}")
 
     return redirect(url_for('developer_patient_records'))
 

@@ -12,7 +12,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediNova - Internal Developer Portal & Google Sheets Audit</title>
+    <title>MediNova - Internal Developer &amp; Administrator Portal</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
@@ -107,7 +107,7 @@
         }
 
         .dev-container {
-            max-width: 1050px;
+            max-width: 1100px;
             margin: 2.5rem auto;
             padding: 0 1.5rem;
             width: 100%;
@@ -125,6 +125,7 @@
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
             position: relative;
             overflow: hidden;
+            margin-bottom: 2rem;
         }
 
         .dev-card::before {
@@ -340,7 +341,65 @@
             color: #7dd3fc;
         }
 
-        /* Dashboard View */
+        /* Admin Navigation Tabs */
+        .admin-nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 0.45rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .admin-nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .admin-tab-btn {
+            padding: 0.7rem 1.25rem;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .admin-tab-btn:hover {
+            color: #f1f5f9;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .admin-tab-btn.active {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+        }
+
+        .admin-section {
+            display: none;
+            animation: fadeInTab 0.25s ease-out;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInTab {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Headers */
         .dash-header {
             display: flex;
             align-items: center;
@@ -351,8 +410,8 @@
         }
 
         .dash-title-group h2 {
-            font-size: 1.75rem;
-            font-weight: 500;
+            font-size: 1.65rem;
+            font-weight: 600;
             margin: 0 0 0.35rem 0;
             color: var(--text);
         }
@@ -382,7 +441,7 @@
         /* Stats Cards */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
             gap: 1.25rem;
             margin-bottom: 2.25rem;
         }
@@ -398,7 +457,7 @@
         }
 
         .stat-label {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: #94a3b8;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -406,7 +465,7 @@
         }
 
         .stat-value {
-            font-size: 1.75rem;
+            font-size: 1.7rem;
             font-weight: 600;
             color: var(--text);
             font-family: 'JetBrains Mono', monospace;
@@ -434,7 +493,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 2.25rem;
+            margin-bottom: 2rem;
             gap: 1.25rem;
             flex-wrap: wrap;
         }
@@ -464,11 +523,12 @@
             flex-wrap: wrap;
         }
 
-        /* Modules Table */
+        /* Tables */
         .table-wrapper {
             overflow-x: auto;
             border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 2rem;
         }
 
         .dev-table {
@@ -504,6 +564,7 @@
             border-radius: 6px;
             font-size: 0.75rem;
             font-weight: 600;
+            display: inline-block;
         }
 
         .badge-master {
@@ -516,6 +577,102 @@
             background: rgba(148, 163, 184, 0.12);
             color: var(--text-muted);
             border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* User Avatar Components */
+        .user-avatar-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            object-fit: cover;
+        }
+
+        .user-avatar-fallback {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            color: #0b1120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        /* Code snippets and copy block */
+        .code-snippet-box {
+            background: #050811;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            margin: 1.25rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84rem;
+            color: #38bdf8;
+            overflow-x: auto;
+            line-height: 1.7;
+        }
+
+        .btn-copy-code {
+            position: absolute;
+            top: 0.85rem;
+            right: 0.85rem;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #f1f5f9;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-copy-code:hover {
+            background: #0ea5e9;
+            color: #ffffff;
+        }
+
+        .setup-steps-list {
+            margin: 1rem 0 0 0;
+            padding-left: 1.4rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.75;
+        }
+
+        .setup-steps-list strong {
+            color: #f1f5f9;
+        }
+
+        .setup-steps-list code {
+            background: rgba(15, 23, 42, 0.85);
+            padding: 0.2rem 0.45rem;
+            border-radius: 4px;
+            color: #38bdf8;
+            font-size: 0.82rem;
+            font-family: 'JetBrains Mono', monospace;
         }
 
         /* Footer */
@@ -548,8 +705,8 @@
                 </svg>
             </div>
             <div class="dev-brand-text">
-                <span class="dev-brand-title">MediNova Developer Core</span>
-                <span class="dev-badge-restricted">Strict Developer Access &bull; Google Sheets Cloud Logging</span>
+                <span class="dev-brand-title">MediNova Admin &amp; Developer Core</span>
+                <span class="dev-badge-restricted">Strict Administrative Gate &bull; Security &amp; Clinical Audit</span>
             </div>
         </a>
 
@@ -613,7 +770,7 @@
                 </div>
 
                 <form method="POST" action="/developer/patient-records" class="auth-form" id="devAuthForm">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="auth_method" id="authMethodInput" value="key">
 
                     <div class="form-group-dev">
@@ -658,247 +815,630 @@
 
                 <div style="margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center;">
                     <p style="font-size: 0.8rem; color: #64748b; margin: 0;">
-                        🔒 All patient health inputs & predictions are logged silently to private Google Sheets (Spreadsheet: <code>MediNova_Patient_Records</code>) via background worker. Zero patient visibility.
+                        🔒 All patient health inputs & predictions are logged silently to private Google Sheets via background worker. Zero patient visibility.
                     </p>
                 </div>
             </div>
 
         {% else %}
-            <!-- ================= DEVELOPER DASHBOARD VIEW ================= -->
-            <div class="dev-card">
-                <div class="dash-header">
-                    <div class="dash-title-group">
-                        <h2>Google Sheets Diagnostic Records</h2>
-                        <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">
-                            Target Cloud Spreadsheet: <strong>{{ stats.spreadsheet_name }}</strong> (ID: <code>{{ stats.masked_id }}</code>)
-                        </p>
-                    </div>
+            <!-- ================= AUTHENTICATED ADMINISTRATOR PORTAL ================= -->
 
-                    <div>
-                        {% if stats.direct_url %}
-                            <a href="{{ stats.direct_url }}" target="_blank" rel="noopener noreferrer" class="btn-dev-primary">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
-                                </svg>
-                                <span>Open Google Spreadsheet &rarr;</span>
-                            </a>
-                        {% else %}
-                            <span class="btn-dev-secondary" style="opacity: 0.7; cursor: default;">
-                                ⚠️ SPREADSHEET_ID Pending
+            <!-- Navigation Tabs for Admin Sections -->
+            <nav class="admin-nav-tabs" aria-label="Admin Navigation Tabs">
+                <button type="button" class="admin-tab-btn active" id="btn-tab-users" onclick="switchAdminTab('users')">
+                    <span>👥</span>
+                    <span>User Accounts &amp; Logins</span>
+                </button>
+                <button type="button" class="admin-tab-btn" id="btn-tab-oauth" onclick="switchAdminTab('oauth')">
+                    <span>⚙️</span>
+                    <span>Google OAuth &amp; Setup Guide</span>
+                </button>
+                <button type="button" class="admin-tab-btn" id="btn-tab-appointments" onclick="switchAdminTab('appointments')">
+                    <span>🏥</span>
+                    <span>Specialist Appointments ({{ appointments|length if appointments else 0 }})</span>
+                </button>
+                <button type="button" class="admin-tab-btn" id="btn-tab-sheets" onclick="switchAdminTab('sheets')">
+                    <span>📊</span>
+                    <span>Cloud Sheets Diagnostics</span>
+                </button>
+            </nav>
+
+            <!-- ================= TAB 1: USER ACCOUNTS & LOGINS ================= -->
+            <section id="section-users" class="admin-section active">
+                <div class="dev-card">
+                    <div class="dash-header">
+                        <div class="dash-title-group">
+                            <h2>User Accounts &amp; Authentication Audit</h2>
+                            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">
+                                Complete administrative registry of registered users, Google identities, and login session activity.
+                            </p>
+                        </div>
+                        <div>
+                            <span class="badge-tag badge-master" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+                                Active Session: {{ developer_email }}
                             </span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- Stats Grid -->
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <span class="stat-label">Cloud Sync State</span>
-                        <span class="stat-value {{ 'stat-success' if stats.has_credentials else 'stat-warning' }}" style="font-size: 1.2rem;">
-                            {% if stats.has_credentials %}
-                                Authenticated
-                            {% else %}
-                                Missing Creds
-                            {% endif %}
-                        </span>
-                        <span class="stat-subtext">Google Service Account</span>
+                        </div>
                     </div>
 
-                    <div class="stat-card">
-                        <span class="stat-label">Worksheet Tabs</span>
-                        <span class="stat-value">{{ stats.sheet_tabs|length }}</span>
-                        <span class="stat-subtext">Master + 7 Dedicated Tabs</span>
+                    <!-- User Stats KPI Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Registered Accounts</span>
+                            <span class="stat-value stat-success">{{ auth_stats.total_users }}</span>
+                            <span class="stat-subtext">Verified Profiles</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Total Logins Recorded</span>
+                            <span class="stat-value">{{ auth_stats.total_logins }}</span>
+                            <span class="stat-subtext">Across All Gateways</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Logins Today</span>
+                            <span class="stat-value" style="color: #38bdf8;">{{ auth_stats.today_logins }}</span>
+                            <span class="stat-subtext">Today's Traffic</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Latest Login</span>
+                            <span class="stat-value" style="font-size: 1rem; color: #cbd5e1;">{{ auth_stats.latest_login }}</span>
+                            <span class="stat-subtext">Most Recent Timestamp</span>
+                        </div>
                     </div>
 
-                    <div class="stat-card">
-                        <span class="stat-label">Logged This Session</span>
-                        <span class="stat-value">{{ stats.total_logged }}</span>
-                        <span class="stat-subtext">Background daemon worker</span>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">Queue Backlog</span>
-                        <span class="stat-value" style="font-size: 1.2rem;">{{ stats.queue_pending }} pending</span>
-                        <span class="stat-subtext">Non-blocking async sync</span>
-                    </div>
-                </div>
-
-                <!-- Fast Actions Panel -->
-                <div class="actions-panel">
-                    <div class="actions-info">
-                        <h4>Strict Confidentiality & Cloud-Only Security Policy</h4>
-                        <p>No patient clinical inputs or model outputs are written to local disk. Google Drive permissions are strictly locked to <code>dharshankumarkumar3@gmail.com</code>.</p>
-                    </div>
-                    <div class="actions-buttons">
-                        <a href="/developer/logout" class="btn-dev-danger">
-                            Lock & Exit Session
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Modules Table -->
-                <h3 style="font-size: 1.2rem; font-weight: 500; color: var(--text); margin-bottom: 1rem;">
-                    Configured Google Sheets Tabs & Column Schema
-                </h3>
-
-                <div class="table-wrapper">
-                    <table class="dev-table">
-                        <thead>
-                            <tr>
-                                <th>Worksheet Tab</th>
-                                <th>Category</th>
-                                <th>Input Fields / Biomarkers</th>
-                                <th>Conditional Highlighting</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for tab in stats.sheet_tabs %}
-                            <tr>
-                                <td>
-                                    <strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">
-                                        {{ tab }}
-                                    </strong>
-                                </td>
-                                <td>
-                                    {% if tab == 'Master_Log' %}
-                                        <span class="badge-tag badge-master">Global Audit Master</span>
-                                    {% else %}
-                                        <span class="badge-tag badge-module">Diagnostic Module</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <span style="font-size: 0.8rem; color: #94a3b8;">
-                                        {% if tab == 'Diabetes' %}
-                                            Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, Age, HbA1c, etc.
-                                        {% elif tab == 'Heart_Disease' %}
-                                            age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal
-                                        {% elif tab == 'Kidney_Disease' %}
-                                            age, bp, sg, al, su, rbc, pc, pcc, ba, bgr, bu, sc, sod, pot, hemo, pcv, wc, rc, etc.
-                                        {% elif tab == 'Liver_Disease' %}
-                                            Age, Gender, Total_Bilirubin, Direct_Bilirubin, ALP, ALT, AST, Total_Protiens, Albumin, A/G
-                                        {% elif tab == 'Breast_Cancer' %}
-                                            mean_radius, mean_texture, mean_perimeter, mean_area, mean_smoothness
-                                        {% elif tab in ['Malaria', 'Pneumonia'] %}
-                                            Image_Filename, Original_Resolution, Input_Shape, Model_Used
+                    <!-- Table 1: Registered User Accounts -->
+                    <h3 style="font-size: 1.15rem; font-weight: 600; color: #f8fafc; margin: 1.75rem 0 0.85rem 0;">
+                        Registered User Directory
+                    </h3>
+                    {% if user_accounts and user_accounts|length > 0 %}
+                    <div class="table-wrapper">
+                        <table class="dev-table">
+                            <thead>
+                                <tr>
+                                    <th>User Profile</th>
+                                    <th>Email Address</th>
+                                    <th>System Role</th>
+                                    <th>Auth Provider</th>
+                                    <th>Total Logins</th>
+                                    <th>Last Activity</th>
+                                    <th>Last Client IP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in user_accounts %}
+                                <tr>
+                                    <td>
+                                        <div class="user-avatar-cell">
+                                            {% if u.picture %}
+                                                <img src="{{ u.picture }}" alt="{{ u.name }}" class="user-avatar-img" onerror="this.style.display='none'">
+                                            {% else %}
+                                                <div class="user-avatar-fallback">{{ (u.name or 'U')[:1] | upper }}</div>
+                                            {% endif %}
+                                            <div>
+                                                <strong style="color: #f1f5f9;">{{ u.name }}</strong>
+                                                {% if u.google_id %}
+                                                    <div style="font-size: 0.72rem; color: #64748b; font-family: 'JetBrains Mono', monospace;">ID: {{ u.google_id[:12] }}...</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span style="font-family: 'JetBrains Mono', monospace; color: #38bdf8; font-size: 0.85rem;">{{ u.email }}</span>
+                                    </td>
+                                    <td>
+                                        {% if u.role == 'developer' or u.role == 'admin' %}
+                                            <span class="badge-tag badge-master">Developer / Admin</span>
                                         {% else %}
-                                            Record_ID, Timestamp, Disease_Module, Patient_Summary, Image_or_Key_Feature
+                                            <span class="badge-tag badge-module">Patient</span>
                                         {% endif %}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span style="color: #ef4444; font-weight: 600; font-size: 0.75rem;">Positive: Soft Red</span>
-                                    <span style="color: #64748b;"> | </span>
-                                    <span style="color: #10b981; font-weight: 600; font-size: 0.75rem;">Negative: Soft Green</span>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 0.82rem; color: #cbd5e1;">
+                                            {% if u.provider == 'google' %}
+                                                Google OAuth 2.0
+                                            {% elif u.provider == 'google_one_tap' %}
+                                                Google GIS One Tap
+                                            {% elif u.provider == 'developer_gate' %}
+                                                Developer Master Gate
+                                            {% else %}
+                                                {{ u.provider }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong style="color: #34d399; font-family: 'JetBrains Mono', monospace;">{{ u.login_count }}</strong>
+                                    </td>
+                                    <td>
+                                        <div style="font-size: 0.82rem; color: #f8fafc;">{{ u.last_login }}</div>
+                                        <div style="font-size: 0.72rem; color: #64748b;">Joined: {{ u.first_seen }}</div>
+                                    </td>
+                                    <td>
+                                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #94a3b8;">{{ u.last_ip or '127.0.0.1' }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 2rem; color: #94a3b8; background: rgba(15, 23, 42, 0.4); border-radius: 10px; margin-bottom: 2rem;">
+                        <p style="margin: 0;">No external user accounts registered yet. Patient logins via Google Sign-In will be cataloged here automatically.</p>
+                    </div>
+                    {% endif %}
 
-            <!-- Specialist Appointments Administration Card -->
-            <div class="dev-card" style="margin-top: 2rem;">
-                <div class="dash-header">
-                    <div class="dash-title-group">
-                        <h2>🏥 Priority Specialist Appointments & Hospital Scheduling Management</h2>
-                        <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">
-                            Authorized clinic care coordinator dashboard for reviewing and confirming patient hospital consultation requests.
+                    <!-- Table 2: Recent Login History -->
+                    <h3 style="font-size: 1.15rem; font-weight: 600; color: #f8fafc; margin: 2rem 0 0.85rem 0;">
+                        Recent Login Activity Log (Last 50 Sessions)
+                    </h3>
+                    {% if login_history and login_history|length > 0 %}
+                    <div class="table-wrapper">
+                        <table class="dev-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User Account</th>
+                                    <th>Role</th>
+                                    <th>Authentication Method</th>
+                                    <th>Client IP</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in login_history %}
+                                <tr>
+                                    <td>
+                                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #cbd5e1;">{{ log.login_time }}</span>
+                                    </td>
+                                    <td>
+                                        <strong style="color: #f1f5f9;">{{ log.name or log.email }}</strong>
+                                        <div style="font-size: 0.75rem; color: #38bdf8; font-family: 'JetBrains Mono', monospace;">{{ log.email }}</div>
+                                    </td>
+                                    <td>
+                                        {% if log.role == 'developer' %}
+                                            <span class="badge-tag badge-master">Developer</span>
+                                        {% else %}
+                                            <span class="badge-tag badge-module">Patient</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 0.82rem; color: #94a3b8;">{{ log.login_method }}</span>
+                                    </td>
+                                    <td>
+                                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #cbd5e1;">{{ log.ip_address or 'Unknown' }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-tag badge-success">{{ log.status }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 2rem; color: #94a3b8; background: rgba(15, 23, 42, 0.4); border-radius: 10px;">
+                        <p style="margin: 0;">No login activity logs recorded yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: GOOGLE OAUTH & SETUP GUIDE ================= -->
+            <section id="section-oauth" class="admin-section">
+                <div class="dev-card">
+                    <div class="dash-header">
+                        <div class="dash-title-group">
+                            <h2>Google OAuth 2.0 &amp; Production Configuration Guide</h2>
+                            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">
+                                Internal developer guidelines for configuring Google Cloud Identity Services and Render environment variables.
+                            </p>
+                        </div>
+                        <div>
+                            {% if env_status.is_oauth_ready %}
+                                <span class="badge-tag badge-success" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+                                    🟢 OAuth 2.0 Configured &amp; Active
+                                </span>
+                            {% else %}
+                                <span class="badge-tag badge-warning" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+                                    🟡 OAuth Configuration Pending
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if not env_status.is_oauth_ready %}
+                        <div class="dev-alert dev-alert-danger">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                            </svg>
+                            <span><strong>Google OAuth credentials have not been detected in your active environment.</strong> Set the variables below in your Render Dashboard or local <code>.env</code> file. Public users on <code>/login</code> will not see raw technical setup errors.</span>
+                        </div>
+                    {% else %}
+                        <div class="dev-alert dev-alert-success">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            <span><strong>Google OAuth 2.0 is fully operational.</strong> Patients and clinical staff can sign in seamlessly via Google Identity Services.</span>
+                        </div>
+                    {% endif %}
+
+                    <!-- Developer Setup Snippet Block -->
+                    <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+                            <strong style="color: #ffffff; font-size: 1rem;">⚙️ Developer Configuration Guide (Environment Keys)</strong>
+                            <button type="button" class="btn-dev-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="copyEnvSnippet()">
+                                📋 Copy .env Snippet
+                            </button>
+                        </div>
+                        <p style="color: #94a3b8; font-size: 0.85rem; margin: 0 0 0.75rem 0;">
+                            Add the following key-value pairs into your Render Dashboard (under <strong>Environment Variables</strong>) or your root <code>.env</code> file:
                         </p>
+                        <div class="code-snippet-box" id="envSnippetCode">GOOGLE_CLIENT_ID={{ env_status.google_client_id_preview if env_status.google_client_id_set else 'your_client_id.apps.googleusercontent.com' }}
+GOOGLE_CLIENT_SECRET={{ env_status.google_client_secret_preview if env_status.google_client_secret_set else 'GOCSPX-your_client_secret' }}
+GOOGLE_OAUTH_REDIRECT_URI={{ env_status.google_redirect_uri }}</div>
                     </div>
-                    <div>
-                        <span class="status-pill confirmed">
-                            Total Records: {{ appointments|length if appointments else 0 }}
-                        </span>
-                    </div>
-                </div>
 
-                {% if appointments and appointments|length > 0 %}
-                <div class="table-wrapper">
-                    <table class="dev-table">
-                        <thead>
-                            <tr>
-                                <th>Reference ID</th>
-                                <th>Patient Details</th>
-                                <th>Condition & Facility</th>
-                                <th>Requested Schedule</th>
-                                <th>Current Status</th>
-                                <th>Admin Status Transition</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for apt in appointments %}
-                            <tr id="adminRow-{{ apt.reference_id }}">
-                                <td>
-                                    <strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;">
-                                        {{ apt.reference_id }}
-                                    </strong>
-                                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.2rem;">
-                                        {{ apt.created_at }}
-                                    </div>
-                                    {% if apt.is_urgent %}
-                                        <span style="display: inline-block; background: #ef4444; color: #fff; font-size: 0.7rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-top: 4px;">🚨 URGENT</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <strong style="color: #f1f5f9;">{{ apt.patient_name }}</strong>
-                                    <div style="font-size: 0.8rem; color: #94a3b8;">{{ apt.email }}</div>
-                                    <div style="font-size: 0.8rem; color: #94a3b8;">{{ apt.phone }}</div>
-                                </td>
-                                <td>
-                                    <span style="color: #34d399; font-weight: 600;">{{ apt.condition_name }}</span>
-                                    <div style="font-size: 0.82rem; color: #e2e8f0; margin-top: 0.2rem;">{{ apt.hospital_name }}</div>
-                                    <div style="font-size: 0.78rem; color: #64748b;">{{ apt.hospital_address }}</div>
-                                </td>
-                                <td>
-                                    <div style="font-weight: 600; color: #f8fafc;">{{ apt.preferred_date }}</div>
-                                    <div style="font-size: 0.8rem; color: #94a3b8;">{{ apt.preferred_time_slot }}</div>
-                                    <div style="font-size: 0.75rem; color: #38bdf8; text-transform: uppercase;">
-                                        {{ 'In-Person' if apt.consultation_mode == 'in_person' else 'Telemedicine' }}
-                                    </div>
-                                </td>
-                                <td>
-                                    <span id="adminBadge-{{ apt.reference_id }}" class="status-pill {% if apt.status == 'Confirmed by Hospital' %}confirmed{% elif apt.status in ['Cancelled', 'Rejected'] %}cancelled{% else %}awaiting{% endif %}">
-                                        {{ apt.status }}
-                                    </span>
-                                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.3rem;">
-                                        Notify: {{ apt.notification_status or 'Pending' }}
-                                    </div>
-                                </td>
-                                <td>
-                                    <div style="display: flex; flex-direction: column; gap: 0.4rem; min-width: 220px;">
-                                        <select id="statusSelect-{{ apt.reference_id }}" class="filter-select" style="font-size: 0.8rem; padding: 0.35rem 0.5rem;">
-                                            <option value="Confirmed by Hospital" {% if apt.status == 'Confirmed by Hospital' %}selected{% endif %}>Confirmed by Hospital</option>
-                                            <option value="Awaiting Hospital Confirmation" {% if apt.status == 'Awaiting Hospital Confirmation' %}selected{% endif %}>Awaiting Hospital Confirmation</option>
-                                            <option value="Rescheduling Required" {% if apt.status == 'Rescheduling Required' %}selected{% endif %}>Rescheduling Required</option>
-                                            <option value="Completed" {% if apt.status == 'Completed' %}selected{% endif %}>Completed</option>
-                                            <option value="Cancelled" {% if apt.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
-                                            <option value="Rejected" {% if apt.status == 'Rejected' %}selected{% endif %}>Rejected</option>
-                                        </select>
-                                        <input type="text" id="adminNotes-{{ apt.reference_id }}" placeholder="Admin notes (optional)" style="font-size: 0.78rem; padding: 0.35rem 0.6rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: #f8fafc;">
-                                        <button type="button" class="btn-dev-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="adminUpdateStatus('{{ apt.reference_id }}')">
-                                            Update Status &rarr;
-                                        </button>
-                                        <span id="adminMsg-{{ apt.reference_id }}" style="font-size: 0.74rem;"></span>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                    <!-- Step-by-Step Google Cloud Console Setup -->
+                    <h3 style="font-size: 1.15rem; font-weight: 600; color: #f8fafc; margin-bottom: 0.75rem;">
+                        Step-by-Step Google Cloud Console Setup Instructions
+                    </h3>
+                    <ol class="setup-steps-list">
+                        <li>
+                            Visit the <strong>Google Cloud Console</strong> at <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" style="color: #38bdf8;">console.cloud.google.com/apis/credentials</a>.
+                        </li>
+                        <li>
+                            Click <strong>+ CREATE CREDENTIALS</strong> and select <strong>OAuth client ID</strong>.
+                        </li>
+                        <li>
+                            Set <strong>Application type</strong> to <strong>Web application</strong> (e.g. Name: <code>MediNova Healthcare</code>).
+                        </li>
+                        <li>
+                            Under <strong>Authorized JavaScript origins</strong>, add:
+                            <div><code>https://medinova-healthcare.onrender.com</code></div>
+                            <div><code>http://localhost:5000</code> (for local testing)</div>
+                        </li>
+                        <li>
+                            Under <strong>Authorized redirect URIs</strong>, add:
+                            <div><code>https://medinova-healthcare.onrender.com/auth/google/callback</code></div>
+                            <div><code>http://localhost:5000/auth/google/callback</code></div>
+                        </li>
+                        <li>
+                            Click <strong>Create</strong>, then copy your <strong>Client ID</strong> and <strong>Client Secret</strong>.
+                        </li>
+                        <li>
+                            Open your <strong>Render Dashboard</strong> &rarr; Select your Web Service (<code>medinova-healthcare</code>) &rarr; Go to <strong>Environment</strong> tab &rarr; Click <strong>Add Environment Variable</strong>:
+                            <div>Key: <code>GOOGLE_CLIENT_ID</code> &rarr; Paste your Client ID</div>
+                            <div>Key: <code>GOOGLE_CLIENT_SECRET</code> &rarr; Paste your Client Secret</div>
+                        </li>
+                        <li>
+                            Click <strong>Save Changes</strong>. Render will automatically redeploy and activate Google Sign-In.
+                        </li>
+                    </ol>
+
+                    <!-- System Environment Variables Matrix -->
+                    <h3 style="font-size: 1.15rem; font-weight: 600; color: #f8fafc; margin: 2.25rem 0 0.85rem 0;">
+                        System Environment Health Matrix
+                    </h3>
+                    <div class="table-wrapper">
+                        <table class="dev-table">
+                            <thead>
+                                <tr>
+                                    <th>Variable Name</th>
+                                    <th>Configuration Status</th>
+                                    <th>Active Value Preview</th>
+                                    <th>Role &amp; Security Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">GOOGLE_CLIENT_ID</strong></td>
+                                    <td>
+                                        {% if env_status.google_client_id_set %}
+                                            <span class="badge-tag badge-success">Configured</span>
+                                        {% else %}
+                                            <span class="badge-tag badge-warning">Missing / Placeholder</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><code style="font-size: 0.78rem;">{{ env_status.google_client_id_preview }}</code></td>
+                                    <td><span style="font-size: 0.8rem; color: #94a3b8;">Google Identity OpenID Connect Client Identifier</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">GOOGLE_CLIENT_SECRET</strong></td>
+                                    <td>
+                                        {% if env_status.google_client_secret_set %}
+                                            <span class="badge-tag badge-success">Configured</span>
+                                        {% else %}
+                                            <span class="badge-tag badge-warning">Missing / Placeholder</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><code style="font-size: 0.78rem;">{{ env_status.google_client_secret_preview }}</code></td>
+                                    <td><span style="font-size: 0.8rem; color: #94a3b8;">OAuth 2.0 authorization code exchange secret</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">GOOGLE_OAUTH_REDIRECT_URI</strong></td>
+                                    <td><span class="badge-tag badge-success">Active Endpoint</span></td>
+                                    <td><code style="font-size: 0.78rem;">{{ env_status.google_redirect_uri }}</code></td>
+                                    <td><span style="font-size: 0.8rem; color: #94a3b8;">Callback target registered with Google Cloud Console</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">AUTHORIZED_DEV_EMAIL</strong></td>
+                                    <td><span class="badge-tag badge-master">Locked &bull; Authoritative</span></td>
+                                    <td><code style="font-size: 0.78rem;">{{ env_status.authorized_dev_email }}</code></td>
+                                    <td><span style="font-size: 0.8rem; color: #94a3b8;">Only email permitted to access /admin and /dev-access</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">DEV_ACCESS_KEY</strong></td>
+                                    <td><span class="badge-tag badge-success">Active (Cryptographic)</span></td>
+                                    <td><code style="font-size: 0.78rem;">[24-Byte Secure Ephemeral/Persistent Key]</code></td>
+                                    <td><span style="font-size: 0.8rem; color: #94a3b8;">Master gate credential for principal engineer session</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">GEMINI_API_KEY</strong></td>
+                                    <td>
+                                        {% if env_status.gemini_api_key_set %}
+                                            <span class="badge-tag badge-success">Active ({{ env_status.gemini_model }})</span>
+                                        {% else %}
+                                            <span class="badge-tag badge-warning">Missing / Offline</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><code style="font-size: 0.78rem;">[Configured in Environment]</code></td>
+                                    <td><span style="font-size: 0.8rem; color: #94a3b8;">Powers MediNova AI clinical copilot &amp; report analysis</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">GOOGLE_SHEETS_SPREADSHEET_ID</strong></td>
+                                    <td>
+                                        {% if env_status.sheets_spreadsheet_id_set %}
+                                            <span class="badge-tag badge-success">Cloud Sync Active</span>
+                                        {% else %}
+                                            <span class="badge-tag badge-warning">Optional Sync Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><code style="font-size: 0.78rem;">{{ stats.masked_id }}</code></td>
+                                    <td><span style="font-size: 0.8rem; color: #94a3b8;">Private audit spreadsheet for diagnostic telemetry</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                {% else %}
-                <div style="text-align: center; padding: 2.5rem 1rem; color: #94a3b8;">
-                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
-                    <p style="margin: 0;">No patient consultation requests recorded in SQLite database yet.</p>
+            </section>
+
+            <!-- ================= TAB 3: SPECIALIST APPOINTMENTS ================= -->
+            <section id="section-appointments" class="admin-section">
+                <div class="dev-card">
+                    <div class="dash-header">
+                        <div class="dash-title-group">
+                            <h2>🏥 Priority Specialist Appointments &amp; Hospital Scheduling</h2>
+                            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">
+                                Authorized clinic care coordinator dashboard for reviewing and confirming patient hospital consultation requests.
+                            </p>
+                        </div>
+                        <div>
+                            <span class="badge-tag badge-success">
+                                Total Records: {{ appointments|length if appointments else 0 }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if appointments and appointments|length > 0 %}
+                    <div class="table-wrapper">
+                        <table class="dev-table">
+                            <thead>
+                                <tr>
+                                    <th>Reference ID</th>
+                                    <th>Patient Details</th>
+                                    <th>Condition &amp; Facility</th>
+                                    <th>Requested Schedule</th>
+                                    <th>Current Status</th>
+                                    <th>Admin Status Transition</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in appointments %}
+                                <tr id="adminRow-{{ apt.reference_id }}">
+                                    <td>
+                                        <strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;">
+                                            {{ apt.reference_id }}
+                                        </strong>
+                                        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.2rem;">
+                                            {{ apt.created_at }}
+                                        </div>
+                                        {% if apt.is_urgent %}
+                                            <span style="display: inline-block; background: #ef4444; color: #fff; font-size: 0.7rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-top: 4px;">🚨 URGENT</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong style="color: #f1f5f9;">{{ apt.patient_name }}</strong>
+                                        <div style="font-size: 0.8rem; color: #94a3b8;">{{ apt.email }}</div>
+                                        <div style="font-size: 0.8rem; color: #94a3b8;">{{ apt.phone }}</div>
+                                    </td>
+                                    <td>
+                                        <span style="color: #34d399; font-weight: 600;">{{ apt.condition_name }}</span>
+                                        <div style="font-size: 0.82rem; color: #e2e8f0; margin-top: 0.2rem;">{{ apt.hospital_name }}</div>
+                                        <div style="font-size: 0.78rem; color: #64748b;">{{ apt.hospital_address }}</div>
+                                    </td>
+                                    <td>
+                                        <div style="font-weight: 600; color: #f8fafc;">{{ apt.preferred_date }}</div>
+                                        <div style="font-size: 0.8rem; color: #94a3b8;">{{ apt.preferred_time_slot }}</div>
+                                        <div style="font-size: 0.75rem; color: #38bdf8; text-transform: uppercase;">
+                                            {{ 'In-Person' if apt.consultation_mode == 'in_person' else 'Telemedicine' }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span id="adminBadge-{{ apt.reference_id }}" class="status-pill {% if apt.status == 'Confirmed by Hospital' %}confirmed{% elif apt.status in ['Cancelled', 'Rejected'] %}cancelled{% else %}awaiting{% endif %}">
+                                            {{ apt.status }}
+                                        </span>
+                                        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.3rem;">
+                                            Notify: {{ apt.notification_status or 'Pending' }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div style="display: flex; flex-direction: column; gap: 0.4rem; min-width: 220px;">
+                                            <select id="statusSelect-{{ apt.reference_id }}" class="filter-select" style="font-size: 0.8rem; padding: 0.35rem 0.5rem;">
+                                                <option value="Confirmed by Hospital" {% if apt.status == 'Confirmed by Hospital' %}selected{% endif %}>Confirmed by Hospital</option>
+                                                <option value="Awaiting Hospital Confirmation" {% if apt.status == 'Awaiting Hospital Confirmation' %}selected{% endif %}>Awaiting Hospital Confirmation</option>
+                                                <option value="Rescheduling Required" {% if apt.status == 'Rescheduling Required' %}selected{% endif %}>Rescheduling Required</option>
+                                                <option value="Completed" {% if apt.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                                <option value="Cancelled" {% if apt.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                                <option value="Rejected" {% if apt.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                            </select>
+                                            <input type="text" id="adminNotes-{{ apt.reference_id }}" placeholder="Admin notes (optional)" style="font-size: 0.78rem; padding: 0.35rem 0.6rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: #f8fafc;">
+                                            <button type="button" class="btn-dev-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="adminUpdateStatus('{{ apt.reference_id }}')">
+                                                Update Status &rarr;
+                                            </button>
+                                            <span id="adminMsg-{{ apt.reference_id }}" style="font-size: 0.74rem;"></span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 2.5rem 1rem; color: #94a3b8;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+                        <p style="margin: 0;">No patient consultation requests recorded in SQLite database yet.</p>
+                    </div>
+                    {% endif %}
                 </div>
-                {% endif %}
-            </div>
+            </section>
+
+            <!-- ================= TAB 4: GOOGLE SHEETS CLOUD SYNC ================= -->
+            <section id="section-sheets" class="admin-section">
+                <div class="dev-card">
+                    <div class="dash-header">
+                        <div class="dash-title-group">
+                            <h2>Google Sheets Diagnostic Records</h2>
+                            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">
+                                Target Cloud Spreadsheet: <strong>{{ stats.spreadsheet_name }}</strong> (ID: <code>{{ stats.masked_id }}</code>)
+                            </p>
+                        </div>
+
+                        <div>
+                            {% if stats.direct_url %}
+                                <a href="{{ stats.direct_url }}" target="_blank" rel="noopener noreferrer" class="btn-dev-primary">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+                                    </svg>
+                                    <span>Open Google Spreadsheet &rarr;</span>
+                                </a>
+                            {% else %}
+                                <span class="btn-dev-secondary" style="opacity: 0.7; cursor: default;">
+                                    ⚠️ SPREADSHEET_ID Pending
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Cloud Sync State</span>
+                            <span class="stat-value {{ 'stat-success' if stats.has_credentials else 'stat-warning' }}" style="font-size: 1.2rem;">
+                                {% if stats.has_credentials %}
+                                    Authenticated
+                                {% else %}
+                                    Missing Creds
+                                {% endif %}
+                            </span>
+                            <span class="stat-subtext">Google Service Account</span>
+                        </div>
+
+                        <div class="stat-card">
+                            <span class="stat-label">Worksheet Tabs</span>
+                            <span class="stat-value">{{ stats.sheet_tabs|length }}</span>
+                            <span class="stat-subtext">Master + 7 Dedicated Tabs</span>
+                        </div>
+
+                        <div class="stat-card">
+                            <span class="stat-label">Logged This Session</span>
+                            <span class="stat-value">{{ stats.total_logged }}</span>
+                            <span class="stat-subtext">Background daemon worker</span>
+                        </div>
+
+                        <div class="stat-card">
+                            <span class="stat-label">Queue Backlog</span>
+                            <span class="stat-value" style="font-size: 1.2rem;">{{ stats.queue_pending }} pending</span>
+                            <span class="stat-subtext">Non-blocking async sync</span>
+                        </div>
+                    </div>
+
+                    <!-- Fast Actions Panel -->
+                    <div class="actions-panel">
+                        <div class="actions-info">
+                            <h4>Strict Confidentiality &amp; Cloud-Only Security Policy</h4>
+                            <p>No patient clinical inputs or model outputs are written to local disk. Google Drive permissions are strictly locked to <code>dharshankumarkumar3@gmail.com</code>.</p>
+                        </div>
+                        <div class="actions-buttons">
+                            <a href="/developer/logout" class="btn-dev-danger">
+                                Lock &amp; Exit Session
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Modules Table -->
+                    <h3 style="font-size: 1.2rem; font-weight: 500; color: var(--text); margin-bottom: 1rem;">
+                        Configured Google Sheets Tabs &amp; Column Schema
+                    </h3>
+
+                    <div class="table-wrapper">
+                        <table class="dev-table">
+                            <thead>
+                                <tr>
+                                    <th>Worksheet Tab</th>
+                                    <th>Category</th>
+                                    <th>Input Fields / Biomarkers</th>
+                                    <th>Conditional Highlighting</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tab in stats.sheet_tabs %}
+                                <tr>
+                                    <td>
+                                        <strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">
+                                            {{ tab }}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        {% if tab == 'Master_Log' %}
+                                            <span class="badge-tag badge-master">Global Audit Master</span>
+                                        {% else %}
+                                            <span class="badge-tag badge-module">Diagnostic Module</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span style="font-size: 0.8rem; color: #94a3b8;">
+                                            {% if tab == 'Diabetes' %}
+                                                Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, Age, HbA1c, etc.
+                                            {% elif tab == 'Heart_Disease' %}
+                                                age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal
+                                            {% elif tab == 'Kidney_Disease' %}
+                                                age, bp, sg, al, su, rbc, pc, pcc, ba, bgr, bu, sc, sod, pot, hemo, pcv, wc, rc, etc.
+                                            {% elif tab == 'Liver_Disease' %}
+                                                Age, Gender, Total_Bilirubin, Direct_Bilirubin, ALP, ALT, AST, Total_Protiens, Albumin, A/G
+                                            {% elif tab == 'Breast_Cancer' %}
+                                                mean_radius, mean_texture, mean_perimeter, mean_area, mean_smoothness
+                                            {% elif tab in ['Malaria', 'Pneumonia'] %}
+                                                Image_Filename, Original_Resolution, Input_Shape, Model_Used
+                                            {% else %}
+                                                Record_ID, Timestamp, Disease_Module, Patient_Summary, Image_or_Key_Feature
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span style="color: #ef4444; font-weight: 600; font-size: 0.75rem;">Positive: Soft Red</span>
+                                        <span style="color: #64748b;"> | </span>
+                                        <span style="color: #10b981; font-weight: 600; font-size: 0.75rem;">Negative: Soft Green</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
         {% endif %}
     </main>
 
     <footer class="dev-footer">
-        &copy; 2026 MediNova Clinical AI Systems. Strictly Confidential. Cloud Google Sheets Logging & SQLite Appointment Registry.
+        &copy; 2026 MediNova Clinical AI Systems. Internal Administrative Gate. Cloud Logging, User Audit &amp; SQLite Appointment Registry.
     </footer>
 
     <script>
@@ -923,6 +1463,51 @@
                 authMethod.value = 'otp';
             }
         }
+
+        function switchAdminTab(tabId) {
+            document.querySelectorAll('.admin-tab-btn').forEach(function(b) {
+                b.classList.remove('active');
+            });
+            document.querySelectorAll('.admin-section').forEach(function(s) {
+                s.classList.remove('active');
+            });
+
+            const activeBtn = document.getElementById('btn-tab-' + tabId);
+            const activeSection = document.getElementById('section-' + tabId);
+
+            if (activeBtn) activeBtn.classList.add('active');
+            if (activeSection) activeSection.classList.add('active');
+
+            try {
+                localStorage.setItem('medinova_admin_active_tab', tabId);
+            } catch(e) {}
+        }
+
+        function copyEnvSnippet() {
+            const codeEl = document.getElementById('envSnippetCode');
+            if (!codeEl) return;
+            const text = codeEl.innerText || codeEl.textContent;
+            navigator.clipboard.writeText(text).then(function() {
+                alert('Copied .env configuration snippet to clipboard!');
+            }).catch(function() {
+                const temp = document.createElement('textarea');
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                alert('Copied .env configuration snippet to clipboard!');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const savedTab = localStorage.getItem('medinova_admin_active_tab');
+                if (savedTab && document.getElementById('section-' + savedTab)) {
+                    switchAdminTab(savedTab);
+                }
+            } catch(e) {}
+        });
 
         async function requestOtp() {
             const emailInput = document.getElementById('dev_email');
@@ -961,7 +1546,7 @@
                 statusNote.textContent = 'Network error requesting OTP.';
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Send OTP \u2192';
+                btn.textContent = 'Send OTP →';
             }
         }
 

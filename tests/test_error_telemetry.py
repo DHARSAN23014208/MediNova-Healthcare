@@ -10,7 +10,9 @@ from utils.error_audit import (
     list_system_errors,
     get_error_summary_stats,
     resolve_system_error,
-    resolve_all_active_errors
+    resolve_all_active_errors,
+    execute_admin_approved_fix,
+    run_live_system_diagnostic_scan
 )
 
 
@@ -110,6 +112,87 @@ class TestErrorTelemetry(unittest.TestCase):
 
         stats = get_error_summary_stats()
         self.assertEqual(stats["active_errors"], 0)
+
+    def test_06_non_breaking_error_auto_healed(self):
+        """Non-breaking errors (e.g. Sheets logger outbox) auto-heal with zero user disruption."""
+        err_id = record_system_error(
+            severity="WARNING",
+            category="GOOGLE_SHEETS_LOG_SKIP",
+            route="/predict/thyroid",
+            error_message="Logging skipped: GOOGLE_SHEETS_SPREADSHEET_ID not set. Offline SQLite outbox active."
+        )
+        errors = list_system_errors(limit=20)
+        err = next((e for e in errors if e["error_id"] == err_id), None)
+        self.assertIsNotNone(err)
+        self.assertEqual(err["affects_page"], 0)
+        self.assertEqual(err["auto_healed"], 1)
+        self.assertEqual(err["status"], "AUTO_RESOLVED")
+        self.assertTrue("Auto-healed" in err["healing_action_taken"])
+
+    def test_07_page_breaking_error_requires_admin_permission(self):
+        """Critical model/database errors on core routes require admin permission."""
+        err_id = record_system_error(
+            severity="CRITICAL",
+            category="MODEL_FAULT",
+            route="/predict/diabetes",
+            error_message="Checksum mismatch for diabetes model weights"
+        )
+        errors = list_system_errors(limit=20)
+        err = next((e for e in errors if e["error_id"] == err_id), None)
+        self.assertIsNotNone(err)
+        self.assertEqual(err["affects_page"], 1)
+        self.assertEqual(err["auto_healed"], 0)
+        self.assertEqual(err["requires_permission"], 1)
+        self.assertEqual(err["status"], "REQUIRES_ADMIN_PERMISSION")
+        self.assertTrue(len(err["suggested_action"]) > 0)
+
+    def test_08_admin_execute_approved_fix(self):
+        """Admin can approve and execute a suggested fix via /api/admin/errors/execute-fix."""
+        err_id = record_system_error(
+            severity="CRITICAL",
+            category="SIMULATED_CRITICAL",
+            route="/predict/heart",
+            error_message="Simulated tensor memory overflow"
+        )
+        with self.client.session_transaction() as sess:
+            sess["dev_authenticated"] = True
+            sess["dev_email"] = "dharshankumarkumar3@gmail.com"
+
+        resp = self.client.post(
+            "/api/admin/errors/execute-fix",
+            data=json.dumps({"error_id": err_id, "action_type": "model_tensor"}),
+            content_type="application/json"
+        )
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertIn("Reloaded model registry", data.get("action_executed", ""))
+
+        # Verify incident is marked RESOLVED
+        errors = list_system_errors(limit=20)
+        err = next((e for e in errors if e["error_id"] == err_id), None)
+        self.assertEqual(err["status"], "RESOLVED")
+
+    def test_09_admin_live_error_scan_and_simulators(self):
+        """Admin can trigger live scan and test both auto-heal and critical simulators."""
+        with self.client.session_transaction() as sess:
+            sess["dev_authenticated"] = True
+            sess["dev_email"] = "dharshankumarkumar3@gmail.com"
+
+        # 1. Live scan
+        resp_scan = self.client.post("/api/admin/errors/scan-now")
+        self.assertEqual(resp_scan.status_code, 200)
+        self.assertIn("subsystems", resp_scan.get_json().get("scan", {}))
+
+        # 2. Simulate auto-heal
+        resp_auto = self.client.post("/api/admin/errors/simulate-auto-heal")
+        self.assertEqual(resp_auto.status_code, 200)
+        self.assertTrue(resp_auto.get_json().get("auto_healed"))
+
+        # 3. Simulate critical
+        resp_crit = self.client.post("/api/admin/errors/simulate-critical")
+        self.assertEqual(resp_crit.status_code, 200)
+        self.assertTrue(resp_crit.get_json().get("requires_permission"))
 
 
 if __name__ == "__main__":

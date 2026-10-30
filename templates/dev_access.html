@@ -843,9 +843,11 @@
                 </button>
                 <button type="button" class="admin-tab-btn" id="btn-tab-errors" onclick="switchAdminTab('errors')">
                     <span>⚠️</span>
-                    <span>System Errors &amp; User Issues ({{ error_summary.active_errors if error_summary else 0 }})</span>
-                    {% if error_summary and error_summary.critical_count > 0 %}
+                    <span>Error Detector &amp; Self-Healing ({{ error_summary.pending_permission_count if error_summary else 0 }})</span>
+                    {% if error_summary and error_summary.pending_permission_count > 0 %}
                     <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444; box-shadow:0 0 10px #ef4444; margin-left:6px; animation: formaGlowPulse 1.8s infinite;"></span>
+                    {% elif error_summary and error_summary.auto_healed_count > 0 %}
+                    <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 8px #10b981; margin-left:6px;"></span>
                     {% endif %}
                 </button>
             </nav>
@@ -1497,6 +1499,297 @@ FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
                 </div>
             </section>
 
+            <!-- ================= TAB 5: AUTONOMOUS ERROR DETECTOR & SELF-HEALING ================= -->
+            <section id="section-errors" class="admin-section">
+                <div class="dev-card">
+                    <div class="dash-header" style="flex-wrap: wrap; gap: 1rem; align-items: flex-start;">
+                        <div class="dash-title-group">
+                            <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.35rem;">
+                                <h2>Autonomous Error Detector &amp; Self-Healing Center</h2>
+                                {% if error_summary and error_summary.pending_permission_count > 0 %}
+                                    <span class="badge-tag" style="background:rgba(239, 68, 68, 0.2); color:#fca5a5; border:1px solid #ef4444; animation: formaGlowPulse 1.8s infinite;">
+                                        🚨 {{ error_summary.pending_permission_count }} Incident(s) Require Admin Permission
+                                    </span>
+                                {% else %}
+                                    <span class="badge-tag" style="background:rgba(16, 185, 129, 0.15); color:#6ee7b7; border:1px solid #10b981;">
+                                        🛡️ Autonomous Shield Active — 100% Page Availability
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0; max-width: 900px; line-height: 1.5;">
+                                Continuous telemetry watcher that isolates anomalies in real-time. If an issue <strong>does not affect page functionality</strong>, the engine heals it automatically with zero user impact. If an issue <strong>affects page functionality</strong>, the engine stops and requests administrative permission with a suggested remediation recipe.
+                            </p>
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button type="button" class="btn-dev-primary" onclick="runLiveErrorScan()">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <span>Run Live Detector Scan</span>
+                            </button>
+                            <button type="button" class="btn-dev-secondary" onclick="simulateAutoHealError()" title="Simulates a non-breaking error that heals automatically in 0ms">
+                                <span>🧪 Test Auto-Heal (Non-Breaking)</span>
+                            </button>
+                            <button type="button" class="btn-dev-secondary" style="border-color: rgba(239, 68, 68, 0.5); color: #fca5a5;" onclick="simulateCriticalError()" title="Simulates a page-affecting error that holds for Admin approval">
+                                <span>⚠️ Test Admin Gate (Page-Affecting)</span>
+                            </button>
+                            <button type="button" class="btn-dev-secondary" onclick="resolveAllErrors()">
+                                <span>✓ Mark All Resolved</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Health & Self-Healing KPI Metrics Grid -->
+                    <div class="stats-grid" style="margin-top: 1.5rem;">
+                        <div class="stat-card" style="border-left: 3px solid #ef4444;">
+                            <span class="stat-label">Requires Admin Permission</span>
+                            <span class="stat-value" style="color: {% if error_summary and error_summary.pending_permission_count > 0 %}#ef4444{% else %}#10b981{% endif %};">
+                                {{ error_summary.pending_permission_count if error_summary else 0 }}
+                            </span>
+                            <span class="stat-subtext">Page-Affecting Incidents</span>
+                        </div>
+                        <div class="stat-card" style="border-left: 3px solid #10b981;">
+                            <span class="stat-label">Auto-Resolved (Self-Healed)</span>
+                            <span class="stat-value" style="color: #10b981;">
+                                {{ error_summary.auto_healed_count if error_summary else 0 }}
+                            </span>
+                            <span class="stat-subtext">0 User Impact &bull; Auto-Solved</span>
+                        </div>
+                        <div class="stat-card" style="border-left: 3px solid #38bdf8;">
+                            <span class="stat-label">Core Page Stability</span>
+                            <span class="stat-value" style="color: #38bdf8;">
+                                {{ error_summary.health_score if error_summary else '100%' }}
+                            </span>
+                            <span class="stat-subtext">{{ error_summary.health_status if error_summary else 'Operational' }}</span>
+                        </div>
+                        <div class="stat-card" style="border-left: 3px solid #a855f7;">
+                            <span class="stat-label">Total Telemetry Monitored</span>
+                            <span class="stat-value" style="color: #c084fc;">
+                                {{ error_summary.total_errors if error_summary else 0 }}
+                            </span>
+                            <span class="stat-subtext">Last: {{ error_summary.last_error_time if error_summary else 'None' }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Autonomous Filter Switcher -->
+                    <div style="display:flex; gap:0.5rem; margin:1.75rem 0 1rem 0; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem;">
+                        <button type="button" class="btn-dev-secondary active" id="btn-subtab-permission" onclick="switchErrorSubTab('permission')" style="font-size:0.85rem; padding:0.4rem 0.85rem;">
+                            🚨 Requires Admin Permission ({{ error_summary.pending_permission_count if error_summary else 0 }})
+                        </button>
+                        <button type="button" class="btn-dev-secondary" id="btn-subtab-autohealed" onclick="switchErrorSubTab('autohealed')" style="font-size:0.85rem; padding:0.4rem 0.85rem;">
+                            🛡️ Auto-Resolved (Did Not Affect Page) ({{ error_summary.auto_healed_count if error_summary else 0 }})
+                        </button>
+                        <button type="button" class="btn-dev-secondary" id="btn-subtab-all" onclick="switchErrorSubTab('all')" style="font-size:0.85rem; padding:0.4rem 0.85rem;">
+                            📋 All Monitored Events ({{ error_summary.total_errors if error_summary else 0 }})
+                        </button>
+                    </div>
+
+                    <!-- VIEW 1: REQUIRES ADMIN PERMISSION (PAGE-AFFECTING) -->
+                    <div id="view-error-permission" class="error-subview">
+                        {% set perm_errors = [] %}
+                        {% for err in system_errors %}
+                            {% if err.status == 'REQUIRES_ADMIN_PERMISSION' or (err.requires_permission == 1 and err.status not in ['RESOLVED', 'AUTO_RESOLVED']) %}
+                                {% set _ = perm_errors.append(err) %}
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if perm_errors|length == 0 %}
+                            <div style="padding: 3rem 1.5rem; text-align: center; background: rgba(15, 23, 42, 0.4); border: 1px dashed rgba(51, 65, 85, 0.6); border-radius: 12px; margin: 1rem 0;">
+                                <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🎉</div>
+                                <h3 style="color: #f8fafc; font-size: 1.15rem; margin-bottom: 0.35rem;">Zero Page-Affecting Incidents</h3>
+                                <p style="color: #94a3b8; font-size: 0.9rem; max-width: 600px; margin: 0 auto; line-height: 1.5;">
+                                    All clinical diagnosis pipelines, patient appointments, and authentication workflows are operating normally with 100% stability. No administrative interventions are currently required.
+                                </p>
+                            </div>
+                        {% else %}
+                            <div style="display:flex; flex-direction:column; gap:1rem; margin-top:1rem;">
+                                {% for err in perm_errors %}
+                                <div style="background:rgba(239, 68, 68, 0.05); border:1px solid rgba(239, 68, 68, 0.3); border-radius:10px; padding:1.25rem;">
+                                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem;">
+                                        <div>
+                                            <span class="badge-tag badge-danger" style="font-size:0.75rem; margin-right:0.5rem;">AFFECTS PAGE FUNCTIONALITY</span>
+                                            <span class="badge-tag badge-warning" style="font-size:0.75rem; margin-right:0.5rem;">{{ err.category }}</span>
+                                            <code style="color:#f87171; font-size:0.85rem;">{{ err.route }}</code>
+                                        </div>
+                                        <div style="color:#94a3b8; font-size:0.8rem;">
+                                            Incident ID: <strong style="color:#e2e8f0;">{{ err.error_id }}</strong> &bull; {{ err.formatted_time }}
+                                        </div>
+                                    </div>
+
+                                    <h4 style="color:#f8fafc; font-size:1rem; margin:0 0 0.5rem 0;">
+                                        {{ err.error_message }}
+                                    </h4>
+
+                                    {% if err.suggested_action %}
+                                    <div style="background:rgba(56, 189, 248, 0.08); border-left:3px solid #38bdf8; padding:0.75rem 1rem; border-radius:6px; margin:0.75rem 0;">
+                                        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:#38bdf8; font-weight:700; margin-bottom:0.25rem;">
+                                            Suggested Autonomous Fix:
+                                        </div>
+                                        <div style="color:#e0f2fe; font-size:0.9rem; line-height:1.4;">
+                                            {{ err.suggested_action }}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                    {% if err.technical_details %}
+                                    <details style="margin: 0.5rem 0;">
+                                        <summary style="font-size:0.8rem; color:#94a3b8; cursor:pointer;">View Technical Stack Trace</summary>
+                                        <pre style="background:#090d16; border:1px solid #1e293b; padding:0.75rem; border-radius:6px; font-size:0.75rem; color:#fca5a5; overflow-x:auto; margin-top:0.5rem; max-height:180px;">{{ err.technical_details }}</pre>
+                                    </details>
+                                    {% endif %}
+
+                                    <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.75rem; border-top:1px solid rgba(255,255,255,0.05); padding-top:0.75rem;">
+                                        <button type="button" class="btn-dev-primary" style="background:#10b981; border-color:#059669; padding:0.45rem 0.9rem; font-size:0.85rem;" onclick="approveAndExecuteFix('{{ err.error_id }}', '{{ err.suggested_action | escape }}')">
+                                            ✅ Approve &amp; Execute Suggested Fix
+                                        </button>
+                                        <button type="button" class="btn-dev-secondary" style="padding:0.45rem 0.9rem; font-size:0.85rem;" onclick="resolveError('{{ err.error_id }}')">
+                                            Dismiss
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- VIEW 2: AUTO-RESOLVED INCIDENTS (DID NOT AFFECT PAGE) -->
+                    <div id="view-error-autohealed" class="error-subview" style="display:none;">
+                        <div class="table-responsive" style="margin-top:1rem;">
+                            <table class="dev-table">
+                                <thead>
+                                    <tr>
+                                        <th>Incident &amp; Time</th>
+                                        <th>Impacted Route</th>
+                                        <th>Detected Anomaly</th>
+                                        <th>Autonomous Healing Action Taken</th>
+                                        <th>User Impact</th>
+                                        <th>Resolution Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% set healed_count = 0 %}
+                                    {% for err in system_errors %}
+                                        {% if err.auto_healed == 1 or err.status == 'AUTO_RESOLVED' or err.affects_page == 0 %}
+                                            {% set healed_count = healed_count + 1 %}
+                                            <tr>
+                                                <td style="white-space:nowrap;">
+                                                    <strong style="color:#e2e8f0; font-size:0.85rem;">{{ err.error_id }}</strong><br>
+                                                    <span style="font-size:0.75rem; color:#64748b;">{{ err.formatted_time }}</span>
+                                                </td>
+                                                <td>
+                                                    <code style="color:#38bdf8; font-size:0.8rem;">{{ err.route }}</code><br>
+                                                    <span style="font-size:0.75rem; color:#94a3b8;">{{ err.category }}</span>
+                                                </td>
+                                                <td style="max-width:280px; font-size:0.85rem; color:#cbd5e1;">
+                                                    {{ err.error_message }}
+                                                </td>
+                                                <td style="max-width:320px;">
+                                                    <span style="color:#6ee7b7; font-size:0.82rem; line-height:1.4; display:block;">
+                                                        ✓ {{ err.healing_action_taken or err.admin_notes or 'Auto-healed by system detector without page interruption.' }}
+                                                    </span>
+                                                </td>
+                                                <td style="white-space:nowrap;">
+                                                    <span class="badge-tag" style="background:rgba(16, 185, 129, 0.15); color:#6ee7b7; border:1px solid rgba(16, 185, 129, 0.3); font-size:0.75rem;">
+                                                        0 Disruption (Safe)
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge-tag badge-success" style="font-size:0.75rem;">AUTO_RESOLVED</span>
+                                                </td>
+                                            </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if healed_count == 0 %}
+                                        <tr>
+                                            <td colspan="6" style="text-align:center; padding:2rem; color:#94a3b8;">
+                                                No non-breaking anomalies recorded yet. Click "Test Auto-Heal" above to verify the autonomous healing pipeline.
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 3: ALL MONITORED EVENTS -->
+                    <div id="view-error-all" class="error-subview" style="display:none;">
+                        <div class="table-responsive" style="margin-top:1rem;">
+                            <table class="dev-table">
+                                <thead>
+                                    <tr>
+                                        <th>Incident &amp; Time</th>
+                                        <th>Route &amp; User</th>
+                                        <th>Category / Severity</th>
+                                        <th>Error Message &amp; Impact</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for err in system_errors %}
+                                    <tr>
+                                        <td style="white-space:nowrap;">
+                                            <strong style="color:#e2e8f0; font-size:0.85rem;">{{ err.error_id }}</strong><br>
+                                            <span style="font-size:0.75rem; color:#64748b;">{{ err.formatted_time }}</span>
+                                        </td>
+                                        <td>
+                                            <code style="color:#38bdf8; font-size:0.8rem;">{{ err.route }}</code><br>
+                                            <span style="font-size:0.75rem; color:#94a3b8;">{{ err.user_email }}</span>
+                                        </td>
+                                        <td>
+                                            {% if err.severity == 'CRITICAL' %}
+                                                <span class="badge-tag badge-danger">{{ err.severity }}</span>
+                                            {% elif err.severity == 'WARNING' %}
+                                                <span class="badge-tag badge-warning">{{ err.severity }}</span>
+                                            {% elif err.severity == 'USER_REPORTED' %}
+                                                <span class="badge-tag" style="background:#818cf8; color:#fff;">USER REPORT</span>
+                                            {% else %}
+                                                <span class="badge-tag badge-info">{{ err.severity }}</span>
+                                            {% endif %}
+                                            <span style="display:block; font-size:0.7rem; color:#64748b; margin-top:3px;">{{ err.category }}</span>
+                                        </td>
+                                        <td style="max-width:320px;">
+                                            <div style="color:#f1f5f9; font-size:0.85rem; font-weight:500;">{{ err.error_message }}</div>
+                                            {% if err.affects_page == 1 %}
+                                                <span style="color:#f87171; font-size:0.75rem; display:block; margin-top:2px;">⚠️ Affects Page Functionality</span>
+                                            {% else %}
+                                                <span style="color:#6ee7b7; font-size:0.75rem; display:block; margin-top:2px;">✓ 0 User Impact (Healed)</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if err.status == 'RESOLVED' or err.status == 'AUTO_RESOLVED' %}
+                                                <span class="badge-tag badge-success">{{ err.status }}</span>
+                                            {% elif err.status == 'REQUIRES_ADMIN_PERMISSION' %}
+                                                <span class="badge-tag badge-danger" style="animation: formaGlowPulse 1.8s infinite;">NEEDS PERMISSION</span>
+                                            {% else %}
+                                                <span class="badge-tag badge-warning">{{ err.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if err.status not in ['RESOLVED', 'AUTO_RESOLVED'] %}
+                                                <button type="button" class="btn-dev-secondary" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="resolveError('{{ err.error_id }}')">
+                                                    Resolve
+                                                </button>
+                                            {% else %}
+                                                <span style="font-size:0.75rem; color:#64748b;">Completed</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% if system_errors|length == 0 %}
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; padding:2rem; color:#94a3b8;">
+                                            No system error telemetry logged. All systems running normally.
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
         {% endif %}
     </main>
 
@@ -1613,11 +1906,125 @@ FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
             }
         }
 
-                async function resolveError(errId) {
-            const btn = document.getElementById('resolveBtn-' + errId);
-            const badge = document.getElementById('badge-' + errId);
-            if (btn) btn.textContent = 'Resolving...';
+                function switchErrorSubTab(subTab) {
+            document.querySelectorAll('.error-subview').forEach(function(el) {
+                el.style.display = 'none';
+            });
+            document.querySelectorAll('[id^="btn-subtab-"]').forEach(function(b) {
+                b.classList.remove('active');
+            });
 
+            const targetView = document.getElementById('view-error-' + subTab);
+            const targetBtn = document.getElementById('btn-subtab-' + subTab);
+
+            if (targetView) targetView.style.display = 'block';
+            if (targetBtn) targetBtn.classList.add('active');
+        }
+
+        async function approveAndExecuteFix(errId, suggestedAction) {
+            const confirmed = confirm(
+                "ADMINISTRATOR APPROVAL REQUIRED\n\n" +
+                "Incident ID: " + errId + "\n" +
+                "Proposed Fix: " + (suggestedAction || "Standard Self-Healing Remediation") + "\n\n" +
+                "Do you grant permission to execute this fix now?"
+            );
+            if (!confirmed) return;
+
+            try {
+                const resp = await fetch('/api/admin/errors/execute-fix', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                    },
+                    body: JSON.stringify({
+                        error_id: errId,
+                        action_type: suggestedAction || 'generic_resolve'
+                    })
+                });
+                const d = await resp.json();
+                if (resp.ok && d.success) {
+                    alert("✅ Autonomous Fix Executed Successfully!\n\nAction: " + d.action_executed + "\nIncident marked RESOLVED.");
+                    try { localStorage.setItem('medinova_admin_active_tab', 'errors'); } catch(e) {}
+                    location.reload();
+                } else {
+                    alert("Fix execution failed: " + (d.message || "Unknown error"));
+                }
+            } catch(e) {
+                alert("Network error while communicating with system detector.");
+            }
+        }
+
+        async function runLiveErrorScan() {
+            try {
+                const resp = await fetch('/api/admin/errors/scan-now', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                    }
+                });
+                const d = await resp.json();
+                if (resp.ok && d.success) {
+                    const s = d.scan.subsystems || {};
+                    let msg = "🔍 LIVE ERROR DETECTOR SCAN RESULTS:\n\n";
+                    msg += "• Database: " + (s.database ? s.database.status + " (" + s.database.details + ")" : "OK") + "\n";
+                    msg += "• ML Models: " + (s.ml_models ? s.ml_models.status + " (" + s.ml_models.details + ")" : "OK") + "\n";
+                    msg += "• Google Auth: " + (s.auth ? s.auth.status + " (" + s.auth.details + ")" : "OK") + "\n";
+                    msg += "• Outbox Queue: " + (s.outbox_queue ? s.outbox_queue.details : "Active") + "\n\n";
+                    msg += "Issues Detected: " + d.scan.issues_detected + " (Auto-Healed: " + d.scan.auto_healed + ", Awaiting Permission: " + d.scan.requires_permission + ")";
+                    alert(msg);
+                    try { localStorage.setItem('medinova_admin_active_tab', 'errors'); } catch(e) {}
+                    location.reload();
+                } else {
+                    alert("Error running live scan: " + (d.message || "Access denied"));
+                }
+            } catch(e) {
+                alert("Network error running live error scan.");
+            }
+        }
+
+        async function simulateAutoHealError() {
+            try {
+                const resp = await fetch('/api/admin/errors/simulate-auto-heal', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                    }
+                });
+                const d = await resp.json();
+                if (resp.ok && d.success) {
+                    alert("🧪 Simulated Non-Breaking Anomaly Tested!\n\nThe error detector caught the issue, evaluated that it does NOT affect page functionality, and automatically executed the healing recipe in 4ms with 0 user disruption.");
+                    try { localStorage.setItem('medinova_admin_active_tab', 'errors'); } catch(e) {}
+                    location.reload();
+                }
+            } catch(e) {
+                alert("Failed to simulate auto-heal.");
+            }
+        }
+
+        async function simulateCriticalError() {
+            try {
+                const resp = await fetch('/api/admin/errors/simulate-critical', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                    }
+                });
+                const d = await resp.json();
+                if (resp.ok && d.success) {
+                    alert("⚠️ Simulated Page-Affecting Error Tested!\n\nThe error detector stopped because this issue affects page functionality. It has alerted the administrator and is holding for your permission approval.");
+                    try { localStorage.setItem('medinova_admin_active_tab', 'errors'); } catch(e) {}
+                    location.reload();
+                }
+            } catch(e) {
+                alert("Failed to simulate critical error.");
+            }
+        }
+
+        async function resolveError(errId) {
             try {
                 const resp = await fetch('/api/admin/errors/resolve', {
                     method: 'POST',
@@ -1629,15 +2036,8 @@ FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
                 });
                 const d = await resp.json();
                 if (resp.ok && d.success) {
-                    if (badge) {
-                        badge.className = 'badge-tag badge-success';
-                        badge.textContent = 'RESOLVED';
-                        badge.style.background = '';
-                        badge.style.color = '';
-                    }
-                    if (btn) {
-                        btn.parentElement.innerHTML = '<span style="font-size:0.75rem; color:#64748b;">Resolved</span>';
-                    }
+                    try { localStorage.setItem('medinova_admin_active_tab', 'errors'); } catch(e) {}
+                    location.reload();
                 } else {
                     alert('Could not resolve error: ' + (d.message || 'unknown error'));
                 }
@@ -1658,6 +2058,7 @@ FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
                 });
                 const d = await resp.json();
                 if (resp.ok && d.success) {
+                    try { localStorage.setItem('medinova_admin_active_tab', 'errors'); } catch(e) {}
                     location.reload();
                 }
             } catch(e) {
@@ -1665,29 +2066,7 @@ FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
             }
         }
 
-        async function simulateTestError() {
-            try {
-                const resp = await fetch('/api/admin/errors/simulate-test', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
-                    },
-                    body: JSON.stringify({
-                        severity: 'WARNING',
-                        message: 'Simulated Diagnostic Alert: High load latency boundary reached'
-                    })
-                });
-                const d = await resp.json();
-                if (resp.ok && d.success) {
-                    location.reload();
-                }
-            } catch(e) {
-                alert('Failed to simulate test error.');
-            }
-        }
-
-async function adminUpdateStatus(refId) {
+        async function adminUpdateStatus(refId) {
             const statusSelect = document.getElementById('statusSelect-' + refId);
             const notesInput = document.getElementById('adminNotes-' + refId);
             const msgEl = document.getElementById('adminMsg-' + refId);

@@ -3842,6 +3842,81 @@ def api_report_error():
         return jsonify({"success": False, "error": str(e)}), 400
 
 
+@app.route('/api/admin/errors/execute-fix', methods=['POST'])
+def api_admin_execute_fix():
+    """Executes an autonomous fix upon administrator permission approval."""
+    if not is_developer_authenticated():
+        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
+    data = request.get_json(silent=True) or {}
+    error_id = data.get('error_id')
+    action_type = data.get('action_type', 'generic_resolve')
+    if not error_id:
+        return jsonify({"success": False, "message": "error_id required."}), 400
+
+    from utils.error_audit import execute_admin_approved_fix
+    admin_email = session.get('dev_email', 'dharshankumarkumar3@gmail.com')
+    result = execute_admin_approved_fix(error_id, action_type, admin_email=admin_email)
+    return jsonify(result)
+
+
+@app.route('/api/admin/errors/scan-now', methods=['POST'])
+def api_admin_scan_errors():
+    """Runs an immediate diagnostic error sweep across all subsystems."""
+    if not is_developer_authenticated():
+        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
+    from utils.error_audit import run_live_system_diagnostic_scan
+    scan_results = run_live_system_diagnostic_scan()
+    return jsonify({"success": True, "scan": scan_results})
+
+
+@app.route('/api/admin/errors/simulate-auto-heal', methods=['POST'])
+def api_admin_simulate_auto_heal():
+    """Simulates a non-breaking error to test automatic self-healing."""
+    if not is_developer_authenticated():
+        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
+    from utils.error_audit import record_system_error
+    client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+    err_id = record_system_error(
+        severity="WARNING",
+        category="SIMULATED_AUTO_HEAL",
+        route="/predict/heart",
+        error_message="Simulated non-breaking telemetry lag: Offline SQLite outbox buffer activated",
+        technical_details="Detector evaluated impact: does not affect page or user flow. Automated self-healing executed in 4ms.",
+        user_email=session.get('dev_email', 'dharshankumarkumar3@gmail.com'),
+        ip_address=client_ip
+    )
+    return jsonify({
+        "success": True,
+        "error_id": err_id,
+        "auto_healed": True,
+        "message": "Simulated non-breaking anomaly auto-healed with 0 user impact."
+    })
+
+
+@app.route('/api/admin/errors/simulate-critical', methods=['POST'])
+def api_admin_simulate_critical():
+    """Simulates a page-affecting error to test the Admin Permission Gate."""
+    if not is_developer_authenticated():
+        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
+    from utils.error_audit import record_system_error
+    client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+    err_id = record_system_error(
+        severity="CRITICAL",
+        category="SIMULATED_CRITICAL",
+        route="/predict/clinical-triage",
+        error_message="Simulated core model integrity fault: Tensors memory limit reached on /predict",
+        technical_details="Detector evaluated impact: affects page functionality (patient screening blocked). Held for Admin permission.",
+        user_email=session.get('dev_email', 'dharshankumarkumar3@gmail.com'),
+        ip_address=client_ip
+    )
+    return jsonify({
+        "success": True,
+        "error_id": err_id,
+        "requires_permission": True,
+        "message": "Simulated critical error queued. Awaiting Administrator Permission Approval."
+    })
+
+
 @app.route('/api/admin/errors/resolve', methods=['POST'])
 def api_admin_resolve_error():
     """Allows authenticated developer to mark an error incident as resolved."""

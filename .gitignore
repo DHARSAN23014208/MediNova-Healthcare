@@ -43,3 +43,6 @@ Thumbs.db
 # Node artifacts
 node_modules/
 package-lock.json
+
+# CI / Third-party automation
+.harness/

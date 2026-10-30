@@ -184,6 +184,73 @@ def verify_firebase_id_token(id_token_jwt: str) -> Tuple[Optional[Dict[str, Any]
     return None, "Unable to cryptographically verify Firebase ID token."
 
 
+def _store_user_via_firestore_rest(
+    project_id: str,
+    api_key: str,
+    uid: str,
+    user_profile: Dict[str, Any],
+    ip_address: str = "",
+    user_agent: str = "",
+    login_method: str = "Google Sign-In"
+) -> bool:
+    """
+    Stores or updates user profile in Cloud Firestore via Google Firestore REST API v1.
+    Allows saving user login records even when service account credentials are not mounted.
+    Endpoint: https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/users/{uid}
+    """
+    try:
+        import requests
+        now_utc = datetime.now(timezone.utc)
+        now_str = now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
+
+        # 1. Update/set user document
+        url_suffix = f"?key={api_key}" if api_key and not api_key.startswith("your_") else ""
+        doc_url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/users/{uid}{url_suffix}"
+
+        email = user_profile.get("email", "").strip().lower()
+        display_name = user_profile.get("name") or user_profile.get("displayName", "MediNova Patient")
+        photo_url = user_profile.get("picture") or user_profile.get("photoURL", "")
+        role = user_profile.get("role", "patient")
+        provider = user_profile.get("provider", "google")
+
+        doc_body = {
+            "fields": {
+                "uid": {"stringValue": str(uid)},
+                "email": {"stringValue": email},
+                "displayName": {"stringValue": str(display_name)},
+                "photoURL": {"stringValue": str(photo_url)},
+                "role": {"stringValue": str(role)},
+                "provider": {"stringValue": str(provider)},
+                "lastLoginFormatted": {"stringValue": now_str},
+                "lastIp": {"stringValue": str(ip_address)},
+                "lastUserAgent": {"stringValue": str(user_agent)[:255]}
+            }
+        }
+
+        resp = requests.patch(doc_url, json=doc_body, timeout=6)
+        if resp.status_code not in (200, 201):
+            logger.warning(f"[FIRESTORE REST] User doc update returned status {resp.status_code}: {resp.text[:120]}")
+            return False
+
+        # 2. Append login session to subcollection users/{uid}/login_sessions
+        session_url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/users/{uid}/login_sessions{url_suffix}"
+        session_body = {
+            "fields": {
+                "formattedTime": {"stringValue": now_str},
+                "loginMethod": {"stringValue": str(login_method)},
+                "ipAddress": {"stringValue": str(ip_address)},
+                "userAgent": {"stringValue": str(user_agent)[:255]},
+                "status": {"stringValue": "SUCCESS"}
+            }
+        }
+        requests.post(session_url, json=session_body, timeout=6)
+        logger.info(f"[FIRESTORE REST] User '{email}' synchronized to Cloud Firestore collection 'users' (Doc ID: {uid}).")
+        return True
+    except Exception as e:
+        logger.warning(f"[FIRESTORE REST] Error synchronizing user to Cloud Firestore: {e}")
+        return False
+
+
 def store_user_in_firestore(
     user_profile: Dict[str, Any],
     ip_address: str = "",
@@ -201,6 +268,20 @@ def store_user_in_firestore(
 
     client = get_firestore_client()
     if not client:
+        # Fallback to direct Firestore REST API if Project ID is set
+        cfg = get_firebase_config()
+        project_id = cfg.get("projectId")
+        api_key = cfg.get("apiKey")
+        if project_id and not project_id.startswith("your_"):
+            return _store_user_via_firestore_rest(
+                project_id=project_id,
+                api_key=api_key,
+                uid=str(uid),
+                user_profile=user_profile,
+                ip_address=ip_address,
+                user_agent=user_agent,
+                login_method=login_method
+            )
         logger.info(f"[FIRESTORE SYNC] Firestore client not active. Profile for {user_profile.get('email')} logged locally.")
         return False
 
@@ -261,5 +342,5 @@ def get_firebase_status() -> Dict[str, Any]:
         "auth_domain": cfg.get("authDomain") or "Not Configured",
         "storage_bucket": cfg.get("storageBucket") or "Not Configured",
         "admin_sdk_connected": admin_ready,
-        "firestore_active": _FIRESTORE_CLIENT is not None
+        "firestore_active": _FIRESTORE_CLIENT is not None or is_ready
     }

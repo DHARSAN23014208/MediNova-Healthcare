@@ -7,6 +7,8 @@ Verifies:
 3. Error handling on invalid/missing Firebase ID tokens.
 4. Rendering of Firebase SDK in templates/login.html.
 5. Rendering of Firebase setup guide in templates/dev_access.html.
+6. Google One Tap GIS verify-token synchronization to Cloud Firestore.
+7. Firestore REST API fallback document and session formatting.
 """
 
 import os
@@ -18,7 +20,8 @@ from utils.firebase_service import (
     get_firebase_config,
     is_firebase_configured,
     get_firebase_status,
-    store_user_in_firestore
+    store_user_in_firestore,
+    _store_user_via_firestore_rest
 )
 from utils.auth_audit import list_user_accounts, list_login_history
 
@@ -119,6 +122,63 @@ class TestFirebaseAuthAndFirestore(unittest.TestCase):
             self.assertIn("FIREBASE_API_KEY=", html)
             self.assertIn("FIREBASE_PROJECT_ID=", html)
             self.assertIn("Firestore Database", html)
+
+    @patch('utils.google_auth_service.verify_google_id_token')
+    @patch('utils.firebase_service.store_user_in_firestore', return_value=True)
+    def test_06_google_gis_verify_token_syncs_firestore(self, mock_firestore_store, mock_gis_verify):
+        """Google GIS One Tap authentication must synchronize user to Cloud Firestore."""
+        mock_gis_verify.return_value = ({
+            'sub': 'google-uid-998877',
+            'email': 'gis.patient@example.com',
+            'name': 'GIS Patient',
+            'picture': 'https://example.com/gis.jpg',
+            'email_verified': True
+        }, None)
+
+        resp = self.client.post('/auth/google/verify-token', json={
+            'credential': 'fake-gis-google-token',
+            'next': '/dashboard'
+        })
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertTrue(data.get('success'))
+        mock_firestore_store.assert_called_once()
+        args, kwargs = mock_firestore_store.call_args
+        self.assertEqual(args[0]['email'], 'gis.patient@example.com')
+        self.assertIn('Google Identity Services', kwargs.get('login_method', ''))
+
+    @patch('requests.patch')
+    @patch('requests.post')
+    def test_07_firestore_rest_fallback(self, mock_post, mock_patch):
+        """Firestore REST API fallback stores user profile and session via HTTP."""
+        mock_patch.return_value.status_code = 200
+        mock_post.return_value.status_code = 200
+
+        user_profile = {
+            'google_id': 'rest-uid-12345',
+            'email': 'rest.user@example.com',
+            'name': 'REST User',
+            'picture': 'https://example.com/pic.png',
+            'role': 'patient',
+            'provider': 'google'
+        }
+
+        success = _store_user_via_firestore_rest(
+            project_id='medinova-2ddc1',
+            api_key='AIzaSyFakeKey',
+            uid='rest-uid-12345',
+            user_profile=user_profile,
+            ip_address='192.168.1.5',
+            user_agent='TestBrowser/1.0',
+            login_method='Google Sign-In'
+        )
+        self.assertTrue(success)
+        mock_patch.assert_called_once()
+        mock_post.assert_called_once()
+        patch_url = mock_patch.call_args[0][0]
+        self.assertIn('medinova-2ddc1', patch_url)
+        self.assertIn('rest-uid-12345', patch_url)
+        self.assertIn('key=AIzaSyFakeKey', patch_url)
 
 
 if __name__ == '__main__':

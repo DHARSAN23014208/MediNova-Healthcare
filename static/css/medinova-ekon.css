@@ -4148,3 +4148,256 @@ select:focus-visible {
   transform: translateX(6px) translateY(-2px) rotate(-45deg) !important;
   color: #00D9E8 !important;
 }
+
+
+/* ==========================================================================
+   Forma Executive Founder & Leadership Showcase (Dharsan Kumar Ramanathan)
+   ========================================================================== */
+.forma-leadership-section {
+  padding: clamp(4rem, 8vw, 7.5rem) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: radial-gradient(circle at 15% 40%, rgba(56, 189, 248, 0.04) 0%, transparent 60%),
+              radial-gradient(circle at 85% 70%, rgba(120, 86, 201, 0.04) 0%, transparent 60%),
+              #000000;
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="light"] .forma-leadership-section {
+  background: #f8fafc;
+  border-top-color: rgba(0, 0, 0, 0.06);
+  border-bottom-color: rgba(0, 0, 0, 0.06);
+}
+
+.forma-founder-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 390px) 1fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  margin-top: 2rem;
+}
+
+@media (max-width: 960px) {
+  .forma-founder-layout {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+}
+
+/* The Professional Founder Card (Modeled after reference pic1) */
+.forma-founder-card-wrapper {
+  position: relative;
+}
+
+.forma-founder-card {
+  background: #090d16;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 1.25rem;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 1px rgba(255, 255, 255, 0.2);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="light"] .forma-founder-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.07);
+}
+
+.forma-founder-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 25px rgba(56, 189, 248, 0.2);
+}
+
+.forma-founder-photo-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.05;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000000;
+}
+
+.forma-founder-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forma-founder-card:hover .forma-founder-photo {
+  transform: scale(1.03);
+}
+
+.forma-founder-badge-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 4px 10px;
+  border-radius: 100px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: #38bdf8;
+  letter-spacing: 0.06em;
+}
+
+.founder-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  display: inline-block;
+  animation: formaGlowPulse 2s infinite;
+}
+
+.forma-founder-body {
+  padding: 1.25rem 0.5rem 0.5rem 0.5rem;
+}
+
+.forma-founder-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  margin: 0 0 0.25rem 0;
+  line-height: 1.25;
+}
+
+[data-theme="light"] .forma-founder-name {
+  color: #0f172a;
+}
+
+.forma-founder-role {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  font-weight: 500;
+  margin: 0 0 0.85rem 0;
+}
+
+.forma-founder-bio {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+  margin-bottom: 1.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.85rem;
+}
+
+[data-theme="light"] .forma-founder-bio {
+  color: #475569;
+  border-top-color: #f1f5f9;
+}
+
+.forma-founder-linkedin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #38bdf8;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.forma-founder-linkedin-btn:hover {
+  color: #7dd3fc;
+  transform: translateX(4px);
+}
+
+/* Vision & Manifesto Columns */
+.forma-founder-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .forma-founder-stats-grid {
+  border-top-color: #e2e8f0;
+}
+
+.founder-stat-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.founder-stat-num {
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  line-height: 1;
+  background: linear-gradient(135deg, #ffffff 0%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .founder-stat-num {
+  background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.founder-stat-label {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin-top: 0.4rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* Footer Founder Showcase */
+.ekon-founder-footer-showcase {
+  padding: 1.75rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.btn-founder-linkedin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  padding: 6px 14px;
+  border-radius: 100px;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-founder-linkedin-pill:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(56, 189, 248, 0.25);
+}

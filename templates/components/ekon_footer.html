@@ -63,22 +63,31 @@
             </div>
         </div>
 
-        <!-- Developer Credit Showcase (Preserving Developer Identity) -->
-        <div style="padding: 1.75rem 0; border-top: 1px solid var(--border-glass); border-bottom: 1px solid var(--border-glass); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
-            <div style="display: flex; align-items: center; gap: 0.85rem;">
-                <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(120, 86, 201, 0.12); border: 1px solid rgba(120, 86, 201, 0.3); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #7856C9;">
-                    ⚡
-                </div>
+        <!-- Founder & Executive Leadership Showcase -->
+        <div class="ekon-founder-footer-showcase">
+            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <img src="{{ url_for('static', filename='images/founder_dharsan_kumar.jpg') }}" 
+                     alt="Dharsan Kumar Ramanathan" 
+                     style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);">
                 <div>
-                    <div style="font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; color: var(--text-subtle); text-transform: uppercase;">
-                        LEAD ARCHITECT &amp; MEDICAL AI ENGINEERING
+                    <div style="font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; color: #38bdf8; text-transform: uppercase; font-family: 'JetBrains Mono', monospace;">
+                        FOUNDER &bull; LEAD CLINICAL AI ARCHITECT
                     </div>
-                    <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-heading); letter-spacing: -0.01em;">
-                        DEVELOPED BY DHARSANKUMAR
+                    <div style="font-size: 1.05rem; font-weight: 700; color: #ffffff; letter-spacing: -0.01em;">
+                        DHARSAN KUMAR RAMANATHAN
                     </div>
                 </div>
             </div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="https://www.linkedin.com/in/dharsan-kumar-ramanathan-181365312/" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   class="btn-founder-linkedin-pill"
+                   aria-label="Connect with Dharsan Kumar Ramanathan on LinkedIn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                    <span>Get to know Dharsan &rsaquo;</span>
+                </a>
                 <span class="ekon-modality-badge">ISO/IEC 42001 GOVERNED</span>
                 <span class="ekon-modality-badge">AAMI EC57 BENCHMARKED</span>
             </div>

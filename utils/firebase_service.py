@@ -1,0 +1,265 @@
+"""
+MediNova Firebase Authentication & Cloud Firestore Integration Service
+======================================================================
+Handles Firebase Authentication token verification, Firebase Admin SDK lifecycle,
+and user profile & login persistence in Cloud Firestore.
+"""
+
+import os
+import json
+import logging
+from datetime import datetime, timezone
+from typing import Dict, Any, Optional, Tuple
+
+logger = logging.getLogger("medinova.firebase")
+if not logger.handlers:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+
+# Global Firebase Admin initialization state
+_FIREBASE_APP_INITIALIZED = False
+_FIRESTORE_CLIENT = None
+
+
+def get_firebase_config() -> Dict[str, str]:
+    """
+    Retrieve Firebase Web Client configuration from environment variables.
+    These are public-facing keys used by the browser Firebase Web SDK.
+    """
+    api_key = os.environ.get("FIREBASE_API_KEY", "").strip()
+    auth_domain = os.environ.get("FIREBASE_AUTH_DOMAIN", "").strip()
+    project_id = os.environ.get("FIREBASE_PROJECT_ID", "").strip()
+    storage_bucket = os.environ.get("FIREBASE_STORAGE_BUCKET", "").strip()
+    messaging_sender_id = os.environ.get("FIREBASE_MESSAGING_SENDER_ID", "").strip()
+    app_id = os.environ.get("FIREBASE_APP_ID", "").strip()
+
+    # If authDomain or storageBucket is empty but projectId is set, auto-construct defaults
+    if project_id and not auth_domain:
+        auth_domain = f"{project_id}.firebaseapp.com"
+    if project_id and not storage_bucket:
+        storage_bucket = f"{project_id}.appspot.com"
+
+    return {
+        "apiKey": api_key,
+        "authDomain": auth_domain,
+        "projectId": project_id,
+        "storageBucket": storage_bucket,
+        "messagingSenderId": messaging_sender_id,
+        "appId": app_id,
+    }
+
+
+def is_firebase_configured() -> bool:
+    """Check if Firebase Web API Key and Project ID are set and not placeholder values."""
+    cfg = get_firebase_config()
+    api_key = cfg.get("apiKey", "")
+    project_id = cfg.get("projectId", "")
+    return bool(
+        api_key
+        and project_id
+        and not api_key.startswith("your_")
+        and not project_id.startswith("your_")
+    )
+
+
+def init_firebase_admin():
+    """
+    Initializes the Firebase Admin Python SDK if not already initialized.
+    Attempts multiple credential sources:
+    1. FIREBASE_SERVICE_ACCOUNT_KEY (file path or raw JSON string)
+    2. GOOGLE_APPLICATION_CREDENTIALS / Service Account JSON
+    3. Project ID default initialization
+    """
+    global _FIREBASE_APP_INITIALIZED, _FIRESTORE_CLIENT
+
+    if _FIREBASE_APP_INITIALIZED:
+        return True
+
+    try:
+        import firebase_admin
+        from firebase_admin import credentials, firestore
+
+        # Check if already initialized in this process
+        if len(firebase_admin._apps) > 0:
+            _FIREBASE_APP_INITIALIZED = True
+            try:
+                _FIRESTORE_CLIENT = firestore.client()
+            except Exception:
+                pass
+            return True
+
+        # Option A: Explicit Firebase Service Account Key
+        service_key = os.environ.get("FIREBASE_SERVICE_ACCOUNT_KEY", "").strip()
+        service_json = os.environ.get("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+        google_creds = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+        project_id = os.environ.get("FIREBASE_PROJECT_ID", "").strip()
+
+        cred = None
+        if service_json and service_json.startswith("{"):
+            try:
+                key_dict = json.loads(service_json)
+                cred = credentials.Certificate(key_dict)
+            except Exception as e:
+                logger.warning(f"Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON: {e}")
+
+        elif service_key and os.path.exists(service_key):
+            cred = credentials.Certificate(service_key)
+
+        elif google_creds and os.path.exists(google_creds):
+            cred = credentials.Certificate(google_creds)
+
+        if cred:
+            firebase_admin.initialize_app(cred, {"projectId": project_id} if project_id else None)
+        elif project_id:
+            # Initialize with project ID (relies on Google Application Default Credentials or Cloud Metadata)
+            firebase_admin.initialize_app(options={"projectId": project_id})
+        else:
+            logger.info("[FIREBASE NOTICE] Firebase Admin credentials not specified. Client-side SDK active.")
+            return False
+
+        _FIREBASE_APP_INITIALIZED = True
+        try:
+            _FIRESTORE_CLIENT = firestore.client()
+            logger.info("[FIREBASE ADMIN] Firebase Admin SDK and Cloud Firestore successfully connected.")
+        except Exception as e:
+            logger.info(f"[FIREBASE NOTICE] Cloud Firestore client deferred: {e}")
+
+        return True
+    except Exception as e:
+        logger.warning(f"[FIREBASE INIT] Firebase Admin SDK initialization skipped: {e}")
+        return False
+
+
+def get_firestore_client():
+    """Retrieve active Firestore client if available."""
+    global _FIRESTORE_CLIENT
+    if _FIRESTORE_CLIENT:
+        return _FIRESTORE_CLIENT
+    if init_firebase_admin():
+        try:
+            from firebase_admin import firestore
+            _FIRESTORE_CLIENT = firestore.client()
+            return _FIRESTORE_CLIENT
+        except Exception as e:
+            logger.warning(f"Could not retrieve Firestore client: {e}")
+    return None
+
+
+def verify_firebase_id_token(id_token_jwt: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """
+    Verifies a Firebase ID token (JWT) using the Firebase Admin SDK or Google OAuth2 certificates.
+    Returns (decoded_claims_dict, error_message).
+    """
+    if not id_token_jwt or not isinstance(id_token_jwt, str):
+        return None, "Firebase ID token is missing or invalid."
+
+    # Method 1: Try Firebase Admin SDK verification
+    if init_firebase_admin():
+        try:
+            from firebase_admin import auth
+            decoded_token = auth.verify_id_token(id_token_jwt, check_revoked=False)
+            return decoded_token, None
+        except Exception as e:
+            logger.warning(f"Firebase Admin verify_id_token failed: {e}")
+
+    # Method 2: Fallback to google.oauth2.id_token verification (which works for Google-authenticated Firebase tokens)
+    try:
+        from google.oauth2 import id_token
+        from google.auth.transport import requests as google_requests
+
+        request_adapter = google_requests.Request()
+        cfg = get_firebase_config()
+        project_id = cfg.get("projectId")
+
+        # When project_id is available, audience check can be performed against project_id
+        decoded_info = id_token.verify_firebase_token(
+            id_token_jwt,
+            request_adapter,
+            audience=project_id if project_id else None,
+            clock_skew_in_seconds=10
+        )
+        return decoded_info, None
+    except Exception as e:
+        logger.warning(f"Google ID token verify_firebase_token fallback failed: {e}")
+
+    return None, "Unable to cryptographically verify Firebase ID token."
+
+
+def store_user_in_firestore(
+    user_profile: Dict[str, Any],
+    ip_address: str = "",
+    user_agent: str = "",
+    login_method: str = "Firebase Authentication"
+) -> bool:
+    """
+    Stores or updates the user document in Cloud Firestore ('users' collection)
+    and records an audit event in 'users/{uid}/login_sessions'.
+    """
+    uid = user_profile.get("google_id") or user_profile.get("uid") or user_profile.get("email")
+    if not uid:
+        logger.warning("Cannot store user in Firestore: missing UID/email.")
+        return False
+
+    client = get_firestore_client()
+    if not client:
+        logger.info(f"[FIRESTORE SYNC] Firestore client not active. Profile for {user_profile.get('email')} logged locally.")
+        return False
+
+    try:
+        from firebase_admin import firestore
+
+        now_utc = datetime.now(timezone.utc)
+        now_str = now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
+
+        user_ref = client.collection("users").document(str(uid))
+
+        # 1. Update or create user profile
+        user_data = {
+            "uid": str(uid),
+            "email": user_profile.get("email", "").strip().lower(),
+            "displayName": user_profile.get("name") or user_profile.get("displayName", "MediNova Patient"),
+            "photoURL": user_profile.get("picture") or user_profile.get("photoURL", ""),
+            "role": user_profile.get("role", "patient"),
+            "provider": user_profile.get("provider", "firebase_google"),
+            "lastLoginAt": firestore.SERVER_TIMESTAMP,
+            "lastLoginFormatted": now_str,
+            "lastIp": ip_address,
+            "lastUserAgent": user_agent,
+            "loginCount": firestore.Increment(1)
+        }
+
+        user_ref.set(user_data, merge=True)
+
+        # 2. Append login session record in subcollection
+        session_ref = user_ref.collection("login_sessions").document()
+        session_ref.set({
+            "timestamp": firestore.SERVER_TIMESTAMP,
+            "formattedTime": now_str,
+            "loginMethod": login_method,
+            "ipAddress": ip_address,
+            "userAgent": user_agent,
+            "status": "SUCCESS"
+        })
+
+        logger.info(f"[FIRESTORE SYNC] User '{user_profile.get('email')}' successfully synchronized to Cloud Firestore (Doc ID: {uid}).")
+        return True
+    except Exception as e:
+        logger.error(f"[FIRESTORE ERROR] Failed to store user profile in Cloud Firestore: {e}", exc_info=True)
+        return False
+
+
+def get_firebase_status() -> Dict[str, Any]:
+    """Retrieve summary status for Admin Dashboard."""
+    cfg = get_firebase_config()
+    is_ready = is_firebase_configured()
+    admin_ready = init_firebase_admin()
+
+    return {
+        "is_configured": is_ready,
+        "api_key_set": bool(cfg.get("apiKey")),
+        "api_key_preview": f"{cfg['apiKey'][:8]}...{cfg['apiKey'][-6:]}" if len(cfg.get("apiKey", "")) > 14 else (cfg.get("apiKey") or "Not Configured"),
+        "project_id": cfg.get("projectId") or "Not Configured",
+        "auth_domain": cfg.get("authDomain") or "Not Configured",
+        "storage_bucket": cfg.get("storageBucket") or "Not Configured",
+        "admin_sdk_connected": admin_ready,
+        "firestore_active": _FIRESTORE_CLIENT is not None
+    }

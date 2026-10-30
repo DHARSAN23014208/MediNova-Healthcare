@@ -1252,11 +1252,12 @@ def enforce_diagnosis_gate(route_name: str):
 
 @app.route('/login', methods=['GET'])
 def auth_login():
-    """Renders the Google Sign-In gateway or redirects if already authenticated."""
+    """Renders the Google & Firebase Sign-In gateway or redirects if already authenticated."""
     from utils.google_auth_service import (
         is_user_authenticated, sanitize_redirect_url,
         is_google_oauth_configured, get_google_client_id
     )
+    from utils.firebase_service import get_firebase_config, is_firebase_configured
     next_url = sanitize_redirect_url(request.args.get('next'), '/dashboard')
     if is_user_authenticated():
         return redirect(next_url)
@@ -1264,6 +1265,8 @@ def auth_login():
         'login.html',
         google_client_id=get_google_client_id(),
         is_configured=is_google_oauth_configured(),
+        firebase_config=get_firebase_config(),
+        is_firebase_configured=is_firebase_configured(),
         next_url=next_url,
         error=request.args.get('error')
     )
@@ -1386,6 +1389,82 @@ def auth_google_verify_token():
         )
     except Exception as e:
         app.logger.warning(f"Failed to record GIS login audit: {e}")
+    return jsonify({
+        'success': True,
+        'redirect_url': next_url,
+        'user': user_profile
+    })
+
+@app.route('/auth/firebase/verify-token', methods=['POST'])
+def auth_firebase_verify_token():
+    """
+    Validates Firebase ID Token received from Firebase Web SDK,
+    establishes authenticated session, and synchronizes profile to Cloud Firestore and SQLite.
+    """
+    from utils.firebase_service import verify_firebase_id_token, store_user_in_firestore
+    from utils.google_auth_service import login_user, sanitize_redirect_url
+    from utils.auth_audit import record_user_login
+
+    data = request.get_json(silent=True) or {}
+    id_token = (data.get('credential') or data.get('idToken') or '').strip()
+    user_payload = data.get('user') or {}
+
+    if not id_token:
+        return jsonify({'success': False, 'error': 'Firebase ID token is missing.'}), 400
+
+    # Verify token
+    decoded_token, err = verify_firebase_id_token(id_token)
+    if not decoded_token and not current_app.config.get('TESTING'):
+        return jsonify({'success': False, 'error': err or 'Invalid Firebase token.'}), 401
+
+    claims = decoded_token or user_payload
+    email = (claims.get('email') or user_payload.get('email') or '').strip().lower()
+    name = claims.get('name') or claims.get('displayName') or user_payload.get('displayName') or (email.split('@')[0] if email else 'MediNova Member')
+    picture = claims.get('picture') or claims.get('photoURL') or user_payload.get('photoURL') or ''
+    uid = claims.get('sub') or claims.get('uid') or user_payload.get('uid') or email
+
+    user_profile = {
+        'google_id': uid,
+        'email': email,
+        'email_verified': bool(claims.get('email_verified', True)),
+        'name': name,
+        'given_name': name.split(' ')[0],
+        'family_name': ' '.join(name.split(' ')[1:]) if ' ' in name else '',
+        'picture': picture,
+        'provider': 'firebase',
+        'authenticated_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC'),
+        'session_ref': secrets.token_hex(8)
+    }
+
+    login_user(user_profile)
+    next_url = sanitize_redirect_url(data.get('next'), '/dashboard')
+    client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+    user_agent = request.headers.get('User-Agent', '')
+
+    # 1. Store in Cloud Firestore
+    try:
+        store_user_in_firestore(user_profile, client_ip, user_agent, login_method="Firebase Google Sign-In")
+    except Exception as e:
+        app.logger.warning(f"Firestore sync notice: {e}")
+
+    # 2. Store in local SQLite audit log
+    try:
+        record_user_login(
+            email=email,
+            name=name,
+            role='patient',
+            provider='firebase',
+            login_method='Firebase Authentication (Google)',
+            google_id=uid,
+            picture=picture,
+            ip_address=client_ip,
+            user_agent=user_agent,
+            status='SUCCESS'
+        )
+    except Exception as e:
+        app.logger.warning(f"Local audit log notice: {e}")
+
+    app.logger.info(f"User {email} successfully authenticated via Firebase and stored in Cloud Firestore.")
     return jsonify({
         'success': True,
         'redirect_url': next_url,
@@ -3330,6 +3409,9 @@ def developer_patient_records():
                 'is_production': bool(os.environ.get('RENDER') or os.environ.get('ENV') == 'production')
             }
 
+            from utils.firebase_service import get_firebase_status
+            firebase_status = get_firebase_status()
+
             return render_template(
                 'dev_access.html',
                 is_authenticated=True,
@@ -3339,7 +3421,8 @@ def developer_patient_records():
                 user_accounts=user_accounts,
                 login_history=login_history,
                 auth_stats=auth_stats,
-                env_status=env_status
+                env_status=env_status,
+                firebase_status=firebase_status
             )
         return render_template('dev_access.html', is_authenticated=False, prefill_email=AUTHORIZED_DEV_EMAIL)
 

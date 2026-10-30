@@ -235,6 +235,10 @@
             color: #00D9E8;
         }
     </style>
+    <!-- Firebase App, Auth & Firestore SDKs (Compat v10) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 </head>
 <body class="mn-auth-canvas">
     <!-- Ekon Navbar Component -->
@@ -326,10 +330,114 @@
             var loadingState = document.getElementById('authLoadingState');
             var btnWrap = document.getElementById('gSigninBtnWrap');
 
+            // 1. Initialize Firebase if configured
+            var fbAuth = null;
+            var fbDb = null;
+            var firebaseConfig = {
+                apiKey: "{{ (firebase_config or {}).get('apiKey', '') }}",
+                authDomain: "{{ (firebase_config or {}).get('authDomain', '') }}",
+                projectId: "{{ (firebase_config or {}).get('projectId', '') }}",
+                storageBucket: "{{ (firebase_config or {}).get('storageBucket', '') }}",
+                messagingSenderId: "{{ (firebase_config or {}).get('messagingSenderId', '') }}",
+                appId: "{{ (firebase_config or {}).get('appId', '') }}"
+            };
+
+            if (firebaseConfig.apiKey && firebaseConfig.projectId && window.firebase) {
+                try {
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(firebaseConfig);
+                    }
+                    fbAuth = firebase.auth();
+                    fbDb = firebase.firestore();
+                    console.log("MediNova: Firebase Authentication & Cloud Firestore active.");
+                } catch (e) {
+                    console.warn("MediNova: Firebase initialization deferred:", e);
+                }
+            }
+
+            // 2. Intercept button click when Firebase is available
             if (directBtn) {
-                directBtn.addEventListener('click', function() {
-                    if (loadingState) loadingState.style.display = 'flex';
-                    if (btnWrap) btnWrap.style.opacity = '0.5';
+                directBtn.addEventListener('click', async function(e) {
+                    if (fbAuth) {
+                        e.preventDefault();
+                        if (loadingState) loadingState.style.display = 'flex';
+                        if (btnWrap) btnWrap.style.opacity = '0.5';
+
+                        try {
+                            var provider = new firebase.auth.GoogleAuthProvider();
+                            provider.addScope('email');
+                            provider.addScope('profile');
+                            provider.setCustomParameters({ prompt: 'select_account' });
+
+                            var result = await fbAuth.signInWithPopup(provider);
+                            var user = result.user;
+                            var idToken = await user.getIdToken();
+
+                            // Store user in Cloud Firestore from client
+                            if (fbDb) {
+                                try {
+                                    await fbDb.collection('users').doc(user.uid).set({
+                                        uid: user.uid,
+                                        email: user.email,
+                                        displayName: user.displayName || user.email.split('@')[0],
+                                        photoURL: user.photoURL || '',
+                                        provider: 'firebase_google',
+                                        role: 'patient',
+                                        lastLoginAt: firebase.firestore.FieldValue.serverTimestamp(),
+                                        loginCount: firebase.firestore.FieldValue.increment(1)
+                                    }, { merge: true });
+
+                                    await fbDb.collection('users').doc(user.uid).collection('login_sessions').add({
+                                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                                        loginMethod: 'Firebase Google Sign-In',
+                                        userAgent: navigator.userAgent,
+                                        status: 'SUCCESS'
+                                    });
+                                } catch (fsErr) {
+                                    console.warn("Client Firestore sync note:", fsErr);
+                                }
+                            }
+
+                            // Verify on MediNova backend to establish session & server-side sync
+                            var res = await fetch('/auth/firebase/verify-token', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-Token': '{{ csrf_token() }}'
+                                },
+                                body: JSON.stringify({
+                                    credential: idToken,
+                                    user: {
+                                        uid: user.uid,
+                                        email: user.email,
+                                        displayName: user.displayName,
+                                        photoURL: user.photoURL
+                                    },
+                                    next: "{{ next_url or '/dashboard' }}"
+                                })
+                            });
+
+                            var data = await res.json();
+                            if (res.ok && data.success && data.redirect_url) {
+                                window.location.href = data.redirect_url;
+                            } else {
+                                alert(data.error || 'Firebase authentication verification failed on server.');
+                                if (loadingState) loadingState.style.display = 'none';
+                                if (btnWrap) btnWrap.style.opacity = '1';
+                            }
+                        } catch (err) {
+                            console.error("Firebase Sign-In failed:", err);
+                            if (loadingState) loadingState.style.display = 'none';
+                            if (btnWrap) btnWrap.style.opacity = '1';
+                            if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+                                alert('Firebase Sign-In Error: ' + (err.message || err));
+                            }
+                        }
+                    } else {
+                        // Direct OAuth fallback
+                        if (loadingState) loadingState.style.display = 'flex';
+                        if (btnWrap) btnWrap.style.opacity = '0.5';
+                    }
                 });
             }
 

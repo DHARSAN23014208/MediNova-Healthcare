@@ -1112,6 +1112,62 @@ GOOGLE_OAUTH_REDIRECT_URI={{ env_status.google_redirect_uri }}</div>
                         </li>
                     </ol>
 
+
+                    <!-- ================= FIREBASE AUTHENTICATION & CLOUD FIRESTORE GUIDE ================= -->
+                    <div style="background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 1.5rem; margin-top: 2.5rem; margin-bottom: 2rem;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+                            <div style="display: flex; align-items: center; gap: 0.65rem;">
+                                <span style="font-size: 1.3rem;">🔥</span>
+                                <strong style="color: #ffffff; font-size: 1.05rem;">Firebase Authentication &amp; Cloud Firestore</strong>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                {% if firebase_status and firebase_status.is_configured %}
+                                    <span class="badge-tag badge-success">🟢 Firebase Active</span>
+                                {% else %}
+                                    <span class="badge-tag badge-warning">🟡 Firebase Keys Pending</span>
+                                {% endif %}
+                                <button type="button" class="btn-dev-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="copyFirebaseSnippet()">
+                                    📋 Copy Firebase .env
+                                </button>
+                            </div>
+                        </div>
+
+                        <p style="color: #94a3b8; font-size: 0.85rem; margin: 0 0 0.75rem 0;">
+                            When users authenticate on MediNova, their account credentials, profile details, and login timestamps are automatically saved to your Cloud Firestore database (Collection: <code>users</code>).
+                        </p>
+
+                        <div class="code-snippet-box" id="firebaseSnippetCode">FIREBASE_API_KEY={{ (firebase_status or {}).get('api_key_preview', 'your_firebase_api_key_here') }}
+FIREBASE_AUTH_DOMAIN={{ (firebase_status or {}).get('auth_domain', 'your_project_id.firebaseapp.com') }}
+FIREBASE_PROJECT_ID={{ (firebase_status or {}).get('project_id', 'your_project_id') }}
+FIREBASE_STORAGE_BUCKET={{ (firebase_status or {}).get('storage_bucket', 'your_project_id.appspot.com') }}
+FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
+
+                        <h4 style="font-size: 0.95rem; font-weight: 600; color: #f1f5f9; margin: 1.25rem 0 0.5rem 0;">
+                            How to configure Firebase for MediNova:
+                        </h4>
+                        <ol class="setup-steps-list">
+                            <li>
+                                Open the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" style="color: #38bdf8;">Firebase Console</a>.
+                            </li>
+                            <li>
+                                Select your active project (or create a new project matching your clinical node).
+                            </li>
+                            <li>
+                                Under <strong>Build &rarr; Authentication &rarr; Sign-in method</strong>, enable <strong>Google</strong> as a provider.
+                            </li>
+                            <li>
+                                In Authentication Settings &rarr; <strong>Authorized domains</strong>, ensure <code>medinova-healthcare.onrender.com</code> and <code>localhost</code> are listed.
+                            </li>
+                            <li>
+                                Under <strong>Build &rarr; Firestore Database</strong>, click <strong>Create database</strong> (choose your closest cloud region).
+                            </li>
+                            <li>
+                                In <strong>Project Settings &rarr; General</strong>, scroll to <strong>Your apps</strong> &rarr; Add Web app &rarr; Copy the keys into your Render Dashboard Environment Variables.
+                            </li>
+                        </ol>
+                    </div>
+
                     <!-- System Environment Variables Matrix -->
                     <h3 style="font-size: 1.15rem; font-weight: 600; color: #f8fafc; margin: 2.25rem 0 0.85rem 0;">
                         System Environment Health Matrix

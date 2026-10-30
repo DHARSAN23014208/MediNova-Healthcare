@@ -377,3 +377,113 @@ def get_firebase_status() -> Dict[str, Any]:
         "admin_sdk_connected": admin_ready,
         "firestore_active": _FIRESTORE_CLIENT is not None or is_ready
     }
+
+
+def fetch_firestore_audit_data():
+    """
+    Fetches all synchronized user profiles and login sessions from Cloud Firestore.
+    Returns (user_accounts_list, login_history_list).
+    Ensures Admin Panel displays live user data even across deployments and ephemeral environments.
+    """
+    cfg = get_firebase_config()
+    project_id = cfg.get("projectId")
+    api_key = cfg.get("apiKey")
+    if not project_id:
+        return [], []
+
+    auth_emails = {"dharshankumarkumar3@gmail.com", "dharsanverse@gmail.com"}
+    raw_admins = os.environ.get("ADMIN_EMAILS", "") + "," + os.environ.get("AUTHORIZED_DEV_EMAIL", "")
+    for e in raw_admins.split(","):
+        if e.strip():
+            auth_emails.add(e.strip().lower())
+
+    url_suffix = f"?key={api_key}" if api_key and not api_key.startswith("your_") else ""
+    url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/users{url_suffix}"
+    try:
+        import requests
+        resp = requests.get(url, timeout=5)
+        if resp.status_code != 200:
+            return [], []
+        docs = resp.json().get("documents", [])
+        users_by_email = {}
+        logins = []
+
+        for doc in docs:
+            f = doc.get("fields", {})
+            email = f.get("email", {}).get("stringValue", "").strip().lower()
+            if not email:
+                continue
+            name = f.get("displayName", {}).get("stringValue", "MediNova User")
+            picture = f.get("photoURL", {}).get("stringValue", "")
+            uid = f.get("uid", {}).get("stringValue", "")
+            last_login = f.get("lastLoginFormatted", {}).get("stringValue", "")
+            last_ip = f.get("lastIp", {}).get("stringValue", "")
+            is_admin = email in auth_emails
+            role = "developer" if is_admin else f.get("role", {}).get("stringValue", "patient")
+
+            if email not in users_by_email:
+                users_by_email[email] = {
+                    "email": email,
+                    "name": name,
+                    "picture": picture,
+                    "role": role,
+                    "provider": "google",
+                    "google_id": uid,
+                    "last_login": last_login,
+                    "first_seen": last_login,
+                    "last_ip": last_ip,
+                    "login_count": 1
+                }
+            else:
+                users_by_email[email]["login_count"] += 1
+                if last_login:
+                    users_by_email[email]["last_login"] = last_login
+
+            # Fetch login_sessions subcollection
+            doc_name = doc.get("name")
+            if doc_name:
+                sub_url = f"https://firestore.googleapis.com/v1/{doc_name}/login_sessions{url_suffix}"
+                try:
+                    s_resp = requests.get(sub_url, timeout=4)
+                    if s_resp.status_code == 200:
+                        for s_doc in s_resp.json().get("documents", []):
+                            sf = s_doc.get("fields", {})
+                            logins.append({
+                                "login_time": sf.get("formattedTime", {}).get("stringValue", last_login),
+                                "email": email,
+                                "name": name,
+                                "role": role,
+                                "login_method": "Google Sign-In (Firebase Cloud)",
+                                "ip_address": sf.get("ipAddress", {}).get("stringValue", last_ip or "Remote"),
+                                "status": "SUCCESS"
+                            })
+                except Exception:
+                    pass
+
+            if not any(l["email"] == email for l in logins) and last_login:
+                logins.append({
+                    "login_time": last_login,
+                    "email": email,
+                    "name": name,
+                    "role": role,
+                    "login_method": "Google Sign-In (Firebase Cloud)",
+                    "ip_address": last_ip or "Remote",
+                    "status": "SUCCESS"
+                })
+
+        return list(users_by_email.values()), logins
+    except Exception as e:
+        logger.warning(f"Error fetching Firestore audit data: {e}")
+        return [], []
+
+
+def fetch_firestore_users() -> list:
+    """Returns all synchronized user profiles from Cloud Firestore."""
+    users, _ = fetch_firestore_audit_data()
+    return users
+
+
+def fetch_firestore_login_history() -> list:
+    """Returns all synchronized login sessions from Cloud Firestore."""
+    _, logins = fetch_firestore_audit_data()
+    return logins

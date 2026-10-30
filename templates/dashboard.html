@@ -270,7 +270,13 @@
                 </div>
             </div>
 
-            <div class="mn-profile-actions">
+            <div class="mn-profile-actions" style="display:flex; align-items:center; gap:0.75rem;">
+                {% if is_admin %}
+                <a href="/admin" class="mn-signout-btn" style="border-color:rgba(56, 189, 248, 0.4); color:#38bdf8; background:rgba(56, 189, 248, 0.08);" id="dashboardAdminBtn">
+                    <span>⚡ Admin Panel</span>
+                    <span>→</span>
+                </a>
+                {% endif %}
                 <a href="{{ url_for('auth_logout') }}" class="mn-signout-btn" id="dashboardSignOutBtn">
                     <span>Sign Out</span>
                     <span>→</span>

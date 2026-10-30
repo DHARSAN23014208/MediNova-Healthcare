@@ -203,5 +203,76 @@ class TestFirebaseAuthAndFirestore(unittest.TestCase):
             self.assertIn('signInWithIdp', call_url)
 
 
+
+    @patch('requests.get')
+    def test_09_fetch_firestore_audit_data(self, mock_get):
+        """fetch_firestore_audit_data returns synchronized users and login sessions from Firestore REST API."""
+        from utils.firebase_service import fetch_firestore_audit_data, fetch_firestore_users, fetch_firestore_login_history
+
+        mock_user_resp = MagicMock()
+        mock_user_resp.status_code = 200
+        mock_user_resp.json.return_value = {
+            'documents': [
+                {
+                    'name': 'projects/test-proj/databases/(default)/documents/users/uid-dharsan',
+                    'fields': {
+                        'email': {'stringValue': 'dharsanverse@gmail.com'},
+                        'displayName': {'stringValue': 'Dharsankumar'},
+                        'photoURL': {'stringValue': 'https://example.com/avatar.png'},
+                        'uid': {'stringValue': 'uid-dharsan'},
+                        'role': {'stringValue': 'patient'},
+                        'lastLoginFormatted': {'stringValue': '2026-10-30 08:30:00 UTC'},
+                        'lastIp': {'stringValue': '14.98.52.4'}
+                    }
+                }
+            ]
+        }
+
+        mock_session_resp = MagicMock()
+        mock_session_resp.status_code = 200
+        mock_session_resp.json.return_value = {
+            'documents': [
+                {
+                    'fields': {
+                        'formattedTime': {'stringValue': '2026-10-30 08:30:00 UTC'},
+                        'ipAddress': {'stringValue': '14.98.52.4'}
+                    }
+                }
+            ]
+        }
+
+        mock_get.side_effect = [mock_user_resp, mock_session_resp, mock_user_resp, mock_session_resp, mock_user_resp, mock_session_resp]
+
+        with patch.dict(os.environ, {'FIREBASE_PROJECT_ID': 'test-proj', 'FIREBASE_API_KEY': 'test-key'}):
+            users, logins = fetch_firestore_audit_data()
+            self.assertEqual(len(users), 1)
+            self.assertEqual(users[0]['email'], 'dharsanverse@gmail.com')
+            # Since dharsanverse is an authorized admin email, role should be elevated to developer
+            self.assertEqual(users[0]['role'], 'developer')
+            self.assertEqual(len(logins), 1)
+            self.assertEqual(logins[0]['email'], 'dharsanverse@gmail.com')
+            self.assertEqual(logins[0]['role'], 'developer')
+            self.assertEqual(logins[0]['ip_address'], '14.98.52.4')
+
+    def test_10_seamless_admin_access_for_dharsanverse(self):
+        """Google authenticated session as dharsanverse@gmail.com gets seamless full admin access."""
+        with app.test_client() as client:
+            with client.session_transaction() as sess:
+                sess['user'] = {
+                    'email': 'dharsanverse@gmail.com',
+                    'name': 'Dharsankumar',
+                    'picture': 'https://example.com/d.jpg'
+                }
+
+            resp = client.get('/admin')
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn(b'Registered User Directory', resp.data)
+            self.assertIn(b'Recent Login Activity Log', resp.data)
+            # Verify session has been automatically elevated
+            with client.session_transaction() as sess:
+                self.assertTrue(sess.get('dev_authenticated'))
+                self.assertEqual(sess.get('dev_email'), 'dharsanverse@gmail.com')
+
+
 if __name__ == '__main__':
     unittest.main()

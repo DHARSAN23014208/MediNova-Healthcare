@@ -187,9 +187,18 @@ def get_csrf_token():
 @app.context_processor
 def inject_global_template_context():
     from utils.google_auth_service import get_current_user, is_google_oauth_configured, get_google_client_id
+    u = get_current_user()
+    is_adm = False
+    if u and isinstance(u, dict):
+        user_email = u.get('email', '').strip().lower()
+        if user_email in get_authorized_dev_emails():
+            is_adm = True
+    elif session.get('dev_authenticated'):
+        is_adm = True
     return dict(
         csrf_token=get_csrf_token,
-        current_user=get_current_user(),
+        current_user=u,
+        is_admin=is_adm,
         is_oauth_configured=is_google_oauth_configured(),
         google_client_id=get_google_client_id()
     )
@@ -273,6 +282,14 @@ def validate_csrf():
             return f"<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><h3>403 Forbidden</h3><p>{err_msg}</p></body></html>", 403
 
 # Developer Master Gate Configuration (Strictly restricted to authorized developer email)
+def get_authorized_dev_emails() -> set:
+    """Returns the set of all emails authorized for developer & admin access."""
+    raw = os.environ.get('AUTHORIZED_DEV_EMAIL', '') + ',' + os.environ.get('ADMIN_EMAILS', '')
+    emails = {e.strip().lower() for e in raw.split(',') if e.strip()}
+    emails.add('dharshankumarkumar3@gmail.com')
+    emails.add('dharsanverse@gmail.com')
+    return emails
+
 AUTHORIZED_DEV_EMAIL = os.environ.get('AUTHORIZED_DEV_EMAIL', 'dharshankumarkumar3@gmail.com').strip().lower()
 DEV_ACCESS_KEY = RAW_DEV_ACCESS_KEY or DEFAULT_INSECURE_DEV_KEY
 
@@ -3382,11 +3399,26 @@ def api_chat_reset():
 # ============================================================================
 
 def is_developer_authenticated() -> bool:
-    """Check if current session has authenticated as the authorized developer."""
-    return bool(
-        session.get('dev_authenticated') is True and 
-        session.get('dev_email', '').strip().lower() == AUTHORIZED_DEV_EMAIL
-    )
+    """Check if current session has authenticated as an authorized developer or admin."""
+    authorized = get_authorized_dev_emails()
+
+    # 1. Seamless Google Sign-In access:
+    # If the user is currently signed in via Google with an authorized admin email, grant instant admin!
+    user = session.get('user')
+    if user and isinstance(user, dict):
+        user_email = user.get('email', '').strip().lower()
+        if user_email in authorized:
+            session['dev_authenticated'] = True
+            session['dev_email'] = user_email
+            return True
+
+    # 2. Existing developer authenticated session
+    if session.get('dev_authenticated') is True:
+        dev_email = session.get('dev_email', '').strip().lower()
+        if not dev_email or dev_email in authorized:
+            return True
+
+    return False
 
 
 @app.route('/admin', methods=['GET', 'POST'])
@@ -3408,9 +3440,37 @@ def developer_patient_records():
             appointments = list_appointments_admin()
 
             from utils.auth_audit import list_user_accounts, list_login_history, get_auth_summary_stats
-            user_accounts = list_user_accounts(limit=100)
-            login_history = list_login_history(limit=50)
+            user_accounts = list_user_accounts(limit=200)
+            login_history = list_login_history(limit=100)
             auth_stats = get_auth_summary_stats()
+
+            # Merge with live Cloud Firestore users & login activity
+            try:
+                from utils.firebase_service import fetch_firestore_audit_data
+                fs_users, fs_logins = fetch_firestore_audit_data()
+                authorized = get_authorized_dev_emails()
+
+                known_emails = {u.get('email', '').lower() for u in user_accounts}
+                for fu in fs_users:
+                    fu_email = fu.get('email', '').lower()
+                    if fu_email in authorized:
+                        fu['role'] = 'developer'
+                    if fu_email not in known_emails:
+                        user_accounts.append(fu)
+                        known_emails.add(fu_email)
+
+                auth_stats['total_users'] = max(auth_stats.get('total_users', 0), len(user_accounts))
+
+                known_logins = {(l.get('email', '').lower(), l.get('login_time', '')) for l in login_history}
+                for fl in fs_logins:
+                    key = (fl.get('email', '').lower(), fl.get('login_time', ''))
+                    if key not in known_logins:
+                        login_history.insert(0, fl)
+                        known_logins.add(key)
+
+                auth_stats['total_logins'] = max(auth_stats.get('total_logins', 0), len(login_history))
+            except Exception as fe:
+                app.logger.warning(f"Firestore audit data fetch notice: {fe}")
 
             from utils.google_auth_service import (
                 get_google_client_id, get_google_client_secret,
@@ -3467,15 +3527,16 @@ def developer_patient_records():
     access_key = request.form.get('access_key', '').strip()
     otp_entered = request.form.get('otp', '').strip()
 
-    # Layer 1: Strict Developer Email Verification
-    if email != AUTHORIZED_DEV_EMAIL:
+    # Layer 1: Authorized Admin/Developer Email Verification
+    authorized_targets = get_authorized_dev_emails()
+    if email not in authorized_targets:
         app.logger.warning(
             f"[SECURITY 403] Unauthorized access attempt blocked from IP {client_ip} with email '{email}'. "
-            f"Authorized target is '{AUTHORIZED_DEV_EMAIL}'."
+            f"Authorized targets are {authorized_targets}."
         )
         return render_template(
             'dev_access.html',
-            error=f"403 Forbidden: Email '{email}' is not authorized. Access strictly reserved for Developer ({AUTHORIZED_DEV_EMAIL}).",
+            error=f"403 Forbidden: Email '{email}' is not authorized for administrator access.",
             error_code=403,
             is_authenticated=False,
             prefill_email=email
@@ -3567,7 +3628,7 @@ def developer_request_otp():
     data = request.get_json(silent=True) or {}
     email = data.get('email', '').strip().lower()
 
-    if email != AUTHORIZED_DEV_EMAIL:
+    if email not in get_authorized_dev_emails():
         app.logger.warning(f"[SECURITY 403] OTP generation blocked for unauthorized email '{email}' from IP {client_ip}")
         return jsonify({"success": False, "message": "403 Forbidden: Email is not authorized for developer access."}), 403
 

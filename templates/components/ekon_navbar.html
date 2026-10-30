@@ -47,6 +47,12 @@
                 {% endif %}
                 <span class="forma-user-name">{{ current_user.given_name }}</span>
             </a>
+            {% if is_admin %}
+            <a href="/admin" class="forma-auth-pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 0.35rem 0.75rem;" aria-label="Open Admin Dashboard">
+                <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
+                <span>Admin</span>
+            </a>
+            {% endif %}
             {% else %}
             <a href="/login" class="forma-auth-pill" aria-label="Sign In with Google">
                 <svg class="forma-google-mini-icon" viewBox="0 0 24 24" width="14" height="14" xmlns="http://www.w3.org/2000/svg">
@@ -151,6 +157,15 @@
                     <span class="forma-nav-arrow" aria-hidden="true">↗</span>
                 </a>
             </li>
+            {% if is_admin %}
+            <li class="forma-nav-item">
+                <a href="/admin" class="nav-link {% if active_page == 'admin' %}active{% endif %}" style="color: #38bdf8;">
+                    <span class="forma-nav-num" style="color: #38bdf8;">⚡</span>
+                    <span class="forma-nav-text">Admin Panel</span>
+                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+            {% endif %}
             {% else %}
             <li class="forma-nav-item">
                 <a href="/login" class="nav-link {% if active_page == 'login' %}active{% endif %}">

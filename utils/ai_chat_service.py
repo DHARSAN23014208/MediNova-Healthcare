@@ -16,14 +16,20 @@ logger = logging.getLogger('medinova.ai_chat_service')
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 ENV_FILE = os.path.join(BASE_DIR, '.env')
 
+_ENV_LOADED = False
+
 def load_environment_safely() -> None:
-    """Ensures .env is loaded safely from the MediNova root directory."""
+    """Ensures .env is loaded safely from the MediNova root directory on startup."""
+    global _ENV_LOADED
+    if _ENV_LOADED:
+        return
     try:
         from dotenv import load_dotenv
         if os.path.exists(ENV_FILE):
             load_dotenv(ENV_FILE, override=False)
         else:
             load_dotenv(override=False)
+        _ENV_LOADED = True
     except Exception as e:
         logger.debug(f"dotenv load skipped: {e}")
 
@@ -31,7 +37,7 @@ def load_environment_safely() -> None:
 load_environment_safely()
 
 # Default model recommended by Google Gemini API SDK for agentic multimodal tasks
-DEFAULT_GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash')
+DEFAULT_GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-flash-latest')
 
 # Placeholder substrings that indicate a template or unconfigured key
 PLACEHOLDER_SUBSTRINGS = (

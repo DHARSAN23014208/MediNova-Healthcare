@@ -4447,3 +4447,45 @@ select:focus-visible {
   transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(56, 189, 248, 0.25);
 }
+
+
+/* ==========================================================================
+   CELESTIAL SPACE ANIMATION INTEGRATION (HOME PAGE & GLOBAL SUBPAGES)
+   Section 1 (.forma-hero) remains pure obsidian #000000 with zero animation.
+   Starting at Section 2 (.forma-figures-section) through to the footer,
+   sections have transparent backgrounds so the drifting stars, comets,
+   and cruising clinical spacecraft shine through seamlessly.
+   ========================================================================== */
+html {
+  background-color: #08090C !important;
+}
+
+body.forma-body,
+body.home-page {
+  background-color: transparent !important;
+}
+
+.forma-hero {
+  position: relative !important;
+  z-index: 2 !important;
+  background-color: #000000 !important;
+}
+
+.forma-body .forma-figures-section,
+.forma-body .forma-about-section,
+.forma-body .forma-modules-section,
+.forma-body .forma-services-section,
+.forma-body .forma-feature-spotlight,
+.forma-body .forma-hospital-spotlight,
+.forma-body .forma-workflow-section,
+.forma-body .forma-faq-section,
+.forma-body .forma-footer {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+.forma-body .forma-leadership-section {
+  background: radial-gradient(circle at 15% 40%, rgba(56, 189, 248, 0.04) 0%, transparent 60%),
+              radial-gradient(circle at 85% 70%, rgba(120, 86, 201, 0.04) 0%, transparent 60%),
+              transparent !important;
+}

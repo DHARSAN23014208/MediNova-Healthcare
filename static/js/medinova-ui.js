@@ -265,4 +265,76 @@
     }, { passive: true });
     updateProgress();
   }
+
+  // =========================================================================
+  // Forma Design Studio — Sticky Stacking Cards Interactive Scroll Physics
+  // =========================================================================
+  function initStickyStackingCards() {
+    const stackContainer = document.getElementById('formaDiseaseStack');
+    if (!stackContainer) return;
+
+    const cards = Array.from(stackContainer.querySelectorAll('.forma-stack-card'));
+    if (cards.length === 0) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let ticking = false;
+
+    function updateCardStack() {
+      cards.forEach((card, i) => {
+        if (i === cards.length - 1) return;
+
+        const nextCard = cards[i + 1];
+        const cardRect = card.getBoundingClientRect();
+        const nextRect = nextCard.getBoundingClientRect();
+
+        const distance = nextRect.top - cardRect.top;
+        const totalTravel = cardRect.height || 420;
+
+        if (distance < totalTravel && distance > 0) {
+          const progress = 1 - Math.max(0, Math.min(1, distance / totalTravel));
+          const scale = 1 - (progress * 0.055);
+          const brightness = 1 - (progress * 0.22);
+          const opacity = 1 - (progress * 0.12);
+
+          card.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          card.style.filter = 'brightness(' + brightness.toFixed(3) + ')';
+          card.style.opacity = opacity.toFixed(3);
+        } else if (distance <= 0) {
+          card.style.transform = 'scale(0.945)';
+          card.style.filter = 'brightness(0.78)';
+          card.style.opacity = '0.88';
+        } else {
+          card.style.transform = '';
+          card.style.filter = '';
+          card.style.opacity = '';
+        }
+      });
+
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateCardStack);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateCardStack);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    updateCardStack();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStickyStackingCards);
+  } else {
+    initStickyStackingCards();
+  }
 })();

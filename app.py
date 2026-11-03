@@ -3867,9 +3867,7 @@ def readyz():
     }), status_code
 
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
+
 
 
 
@@ -4036,3 +4034,9 @@ def api_admin_simulate_test_error():
         ip_address=client_ip
     )
     return jsonify({"success": True, "error_id": err_id, "message": "Simulated test error logged."})
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    print(f"\n* MediNova Enterprise Core starting on http://127.0.0.1:{port}")
+    app.run(host="0.0.0.0", port=port, debug=False)

@@ -54,9 +54,12 @@
             </div>
         </div>
 
-        <div class="form-header-area no-print">
-            <h1>Breast Oncology Morphometry Screening</h1>
-            <p class="section-subtitle">Fine-needle aspirate (FNA) biopsy nuclear analysis evaluating nuclear radius, perimeter irregularity, and edge smoothness.</p>
+                <div class="form-header-area no-print" style="display: flex; align-items: center; gap: 1.25rem;">
+            <img src="{{ url_for('static', filename='images/disease_icons/breast_cancer.png') }}" alt="Breast Oncology Morphometry Screening" style="width: 56px; height: 56px; border-radius: 14px; object-fit: contain; background: rgba(30, 39, 23, 0.05); border: 1px solid rgba(30, 39, 23, 0.12); padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); flex-shrink: 0;">
+            <div>
+                <h1 style="margin: 0 0 0.25rem 0;">Breast Oncology Morphometry Screening</h1>
+                <p class="section-subtitle" style="margin: 0;">Fine-needle aspirate (FNA) biopsy nuclear analysis evaluating nuclear radius, perimeter irregularity, and edge smoothness.</p>
+            </div>
         </div>
 
         {% if error %}
@@ -510,6 +513,9 @@
         }
         window.fillBreastCancerSample = fillCancerSample;
     </script>
+    <!-- Reusable Stillroom Editorial Footer -->
+    {% include 'components/ekon_footer.html' %}
+
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=3"></script>
     <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>

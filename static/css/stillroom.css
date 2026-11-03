@@ -1800,3 +1800,401 @@ body.forma-menu-locked {
         min-height: 260px;
     }
 }
+
+/* ==========================================================================
+   15. STILLROOM INNER PAGE FORMS, CLINICAL WORKSTATIONS & RESULTS
+   ========================================================================== */
+.content-wrapper.container,
+.form-page-container {
+    max-width: var(--container-narrow);
+    margin: 0 auto;
+    padding: calc(80px + 3rem) 2rem 5rem;
+    box-sizing: border-box;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 2rem;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.back-button:hover {
+    color: var(--color-primary);
+    transform: translateX(-3px);
+}
+
+.form-header-area {
+    margin-bottom: 2.5rem;
+}
+
+.form-header-area h1 {
+    font-family: var(--font-sans);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    margin: 0 0 0.75rem 0;
+    line-height: var(--leading-tight);
+}
+
+.form-header-area .section-subtitle {
+    font-size: 1.05rem;
+    color: var(--color-text-secondary);
+    line-height: var(--leading-relaxed);
+    margin: 0;
+    max-width: 680px;
+}
+
+/* Stillroom Form Card */
+.form-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    padding: 3rem;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 3.5rem;
+    box-sizing: border-box;
+}
+
+.form-card-title {
+    font-family: var(--font-sans);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 1.5rem 0;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* 3-Column / 2-Column Clinical Grid */
+.clinical-3col-grid,
+.form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.med-form-group,
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+}
+
+.med-form-group label,
+.form-group label {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+}
+
+.med-form-group input,
+.med-form-group select,
+.form-group input,
+.form-group select {
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    color: var(--color-text);
+    outline: none;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.med-form-group input:focus,
+.med-form-group select:focus,
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(46, 58, 36, 0.12);
+    background-color: #FFFFFF;
+}
+
+/* Action Submit Buttons */
+.btn-submit,
+.btn-ekon-primary,
+.btn-forma-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 0.85rem 2rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+    box-shadow: 0 4px 16px rgba(46, 58, 36, 0.20);
+}
+
+.btn-submit:hover,
+.btn-ekon-primary:hover,
+.btn-forma-primary:hover {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(46, 58, 36, 0.28);
+}
+
+.btn-forma-secondary,
+.btn-ekon-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    padding: 0.75rem 1.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.btn-forma-secondary:hover,
+.btn-ekon-secondary:hover {
+    background-color: #FFFFFF;
+    border-color: var(--color-text);
+}
+
+/* Results & Clinical Protocol Cards */
+.result-section {
+    margin-top: 3.5rem;
+}
+
+.critical-alert-card,
+.safe-alert-card {
+    border-radius: var(--radius-2xl);
+    padding: 2.5rem;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 2rem;
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+}
+
+.critical-alert-card {
+    border-left: 6px solid var(--color-status-high);
+}
+
+.safe-alert-card {
+    border-left: 6px solid var(--color-status-normal);
+}
+
+.result-hero-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.result-badge-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+}
+
+.result-badge-icon.danger {
+    background-color: var(--color-status-high-bg);
+}
+
+.result-badge-icon.safe {
+    background-color: var(--color-status-normal-bg);
+}
+
+/* ==========================================================================
+   16. STILLROOM PATIENT DASHBOARD STYLES
+   ========================================================================== */
+.mn-dashboard-page {
+    background-color: var(--color-bg);
+    min-height: 100vh;
+    padding-bottom: 5rem;
+    color: var(--color-text);
+}
+
+.mn-dash-container {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: calc(80px + 2.5rem) 2rem 3rem;
+    box-sizing: border-box;
+}
+
+.mn-profile-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    padding: 2.25rem 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 3.5rem;
+}
+
+.mn-profile-meta {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.mn-avatar-img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-primary);
+}
+
+.mn-avatar-fallback {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.mn-profile-name {
+    font-family: var(--font-sans);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 0.35rem 0;
+}
+
+.mn-profile-email {
+    font-size: 0.88rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.mn-dash-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 3.5rem;
+}
+
+.mn-dash-stat-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem 1.75rem;
+    box-shadow: var(--shadow-soft);
+}
+
+.mn-dash-stat-val {
+    font-family: var(--font-sans);
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    line-height: 1;
+    margin-bottom: 0.35rem;
+}
+
+.mn-dash-stat-lbl {
+    font-size: 0.825rem;
+    color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   17. HOSPITAL DISCOVERY & SPECIALIST CARE STYLES
+   ========================================================================== */
+.hospitals-hero-section {
+    padding-top: calc(80px + 3rem);
+    padding-bottom: 3rem;
+    background-color: var(--color-bg);
+}
+
+.hospital-search-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    padding: 2rem 2.5rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-soft);
+}
+
+.hospital-result-item {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.hospital-result-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-card);
+}
+
+.hospital-name-text {
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 0.35rem 0;
+}
+
+.hospital-addr-text {
+    font-size: 0.88rem;
+    color: var(--color-text-secondary);
+    margin: 0 0 0.5rem 0;
+}
+
+@media (max-width: 768px) {
+    .clinical-3col-grid,
+    .form-grid-3,
+    .form-grid-2,
+    .mn-dash-stat-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-card {
+        padding: 1.75rem;
+    }
+}

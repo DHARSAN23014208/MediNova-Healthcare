@@ -104,14 +104,12 @@
             </div>
         </div>
 
-        <div class="form-header-area no-print">
-            <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.35); padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.8rem; font-size: 0.8rem; font-weight: 600; color: #06b6d4;">
-                <span>🔬 Modality: Serum Laboratory Panel</span>
-                <span>•</span>
-                <span>Calibrated Random Forest (UCI Garavan Cohort)</span>
+                <div class="form-header-area no-print" style="display: flex; align-items: center; gap: 1.25rem;">
+            <img src="{{ url_for('static', filename='images/disease_icons/thyroid.png') }}" alt="Thyroid Dysfunction Screening" style="width: 56px; height: 56px; border-radius: 14px; object-fit: contain; background: rgba(30, 39, 23, 0.05); border: 1px solid rgba(30, 39, 23, 0.12); padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); flex-shrink: 0;">
+            <div>
+                <h1 style="margin: 0 0 0.25rem 0;">Thyroid Dysfunction Screening</h1>
+                <p class="section-subtitle" style="margin: 0;">Multi-analyte laboratory screening evaluating Serum TSH, Total T4, Free Thyroxine Index (FTI), and Triiodothyronine (T3) for early detection of hypothyroidism.</p>
             </div>
-            <h1>Thyroid Dysfunction Screening</h1>
-            <p class="section-subtitle">Multi-analyte laboratory screening evaluating Serum TSH, Total T4, Free Thyroxine Index (FTI), and Triiodothyronine (T3) for early detection of hypothyroidism.</p>
         </div>
 
         {% if error %}

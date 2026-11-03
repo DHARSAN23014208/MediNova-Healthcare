@@ -112,14 +112,12 @@
             </div>
         </div>
 
-        <div class="form-header-area no-print">
-            <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.35); padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.8rem; font-size: 0.8rem; font-weight: 600; color: #06b6d4;">
-                <span>📈 Modality: Biosignal Telemetry (ECG Waveform)</span>
-                <span>•</span>
-                <span>Pan-Tompkins QRS & Morphological Feature Ensemble</span>
+                <div class="form-header-area no-print" style="display: flex; align-items: center; gap: 1.25rem;">
+            <img src="{{ url_for('static', filename='images/disease_icons/arrhythmia.png') }}" alt="ECG Arrhythmia Biosignal Screening" style="width: 56px; height: 56px; border-radius: 14px; object-fit: contain; background: rgba(30, 39, 23, 0.05); border: 1px solid rgba(30, 39, 23, 0.12); padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); flex-shrink: 0;">
+            <div>
+                <h1 style="margin: 0 0 0.25rem 0;">ECG Arrhythmia Biosignal Screening</h1>
+                <p class="section-subtitle" style="margin: 0;">Real-time digital signal processing pipeline for single-lead ECG telemetry. Evaluates QRS morphology, premature ventricular complexes (PVC), R-R interval coupling, and autonomic heart rate variability (HRV).</p>
             </div>
-            <h1>ECG Arrhythmia Biosignal Screening</h1>
-            <p class="section-subtitle">Real-time digital signal processing pipeline for single-lead ECG telemetry. Evaluates QRS morphology, premature ventricular complexes (PVC), R-R interval coupling, and autonomic heart rate variability (HRV).</p>
         </div>
 
         {% if error %}

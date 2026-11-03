@@ -531,7 +531,7 @@ def _replay_outbox_on_startup():
             WHERE status IN ('QUEUED', 'RETRYING')
               AND (module_appended = 0 OR master_appended = 0)
             ORDER BY id ASC
-            LIMIT 500
+            LIMIT 5000
         """)
         rows = cursor.fetchall()
         conn.close()

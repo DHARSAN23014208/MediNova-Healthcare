@@ -1,0 +1,849 @@
+/* ==========================================================================
+   MEDINOVA CLINICAL AI - STILLROOM EDITORIAL STYLESHEET
+   Design System Reference: Stillroom (warm cream #F7F5EE, deep forest green #1E2717,
+   editorial serif-italic typography, pill buttons, and subtle hairline borders).
+   ========================================================================== */
+
+@import url('tokens.css');
+
+/* ==========================================================================
+   1. GLOBAL NAVBAR (STILLROOM EDITORIAL)
+   ========================================================================== */
+.stillroom-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: 1.25rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color var(--duration-fast) var(--ease-stillroom),
+                padding var(--duration-fast) var(--ease-stillroom),
+                border-color var(--duration-fast) var(--ease-stillroom),
+                box-shadow var(--duration-fast) var(--ease-stillroom),
+                color var(--duration-fast) var(--ease-stillroom);
+    box-sizing: border-box;
+    color: #FFFFFF; /* Initial over-hero color */
+}
+
+/* Scrolled State: Transitions to Warm Cream with Dark Text */
+.stillroom-navbar.is-scrolled,
+.stillroom-navbar.navbar-cream {
+    background-color: rgba(247, 245, 238, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 4px 24px rgba(28, 35, 23, 0.05);
+    padding: 0.9rem 2.5rem;
+    color: var(--color-text);
+}
+
+/* Brand Wordmark */
+.stillroom-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: inherit;
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    transition: opacity var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-brand:hover {
+    opacity: 0.85;
+}
+
+.stillroom-brand-asterisk {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+}
+
+.stillroom-brand-text {
+    line-height: 1;
+}
+
+/* Center Links */
+.stillroom-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.stillroom-nav-link {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+    padding: 0.25rem 0;
+    position: relative;
+    opacity: 0.9;
+    transition: opacity var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-nav-link:hover {
+    opacity: 1;
+}
+
+.stillroom-nav-link.active,
+.stillroom-nav-link[aria-current="page"] {
+    opacity: 1;
+    font-weight: 600;
+}
+
+.stillroom-nav-link.active::after,
+.stillroom-nav-link[aria-current="page"]::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background-color: currentColor;
+    border-radius: 1px;
+}
+
+/* Right Actions */
+.stillroom-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+/* User Pill when Logged In */
+.stillroom-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem 0.35rem 0.45rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-navbar.is-scrolled .stillroom-user-pill,
+.stillroom-navbar.navbar-cream .stillroom-user-pill {
+    background-color: rgba(46, 58, 36, 0.05);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+
+.stillroom-user-pill:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.stillroom-user-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.stillroom-user-avatar-initial {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Sign In Pill */
+.stillroom-signin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    border: 1px solid currentColor;
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-signin-pill:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+}
+
+.stillroom-navbar.is-scrolled .stillroom-signin-pill:hover,
+.stillroom-navbar.navbar-cream .stillroom-signin-pill:hover {
+    background-color: rgba(46, 58, 36, 0.06);
+}
+
+/* Admin Badge Pill */
+.stillroom-admin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(46, 107, 68, 0.12);
+    border: 1px solid rgba(46, 107, 68, 0.3);
+    color: #2E6B44;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* Primary Action Pill */
+.stillroom-nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.35rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+    white-space: nowrap;
+}
+
+/* Over dark hero: white pill with dark text */
+.stillroom-nav-cta.cta-hero {
+    background-color: #FFFFFF;
+    color: var(--color-primary);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.stillroom-nav-cta.cta-hero:hover {
+    background-color: #F7F5EE;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+}
+
+/* Scrolled: dark olive-green pill with white text */
+.stillroom-navbar.is-scrolled .stillroom-nav-cta.cta-hero,
+.stillroom-navbar.navbar-cream .stillroom-nav-cta.cta-hero,
+.stillroom-nav-cta.cta-primary {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(46, 58, 36, 0.18);
+}
+
+.stillroom-navbar.is-scrolled .stillroom-nav-cta.cta-hero:hover,
+.stillroom-navbar.navbar-cream .stillroom-nav-cta.cta-hero:hover,
+.stillroom-nav-cta.cta-primary:hover {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(46, 58, 36, 0.25);
+}
+
+/* Mobile Menu Button */
+.stillroom-menu-btn {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    border: 1px solid currentColor;
+    color: inherit;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-menu-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.stillroom-navbar.is-scrolled .stillroom-menu-btn:hover,
+.stillroom-navbar.navbar-cream .stillroom-menu-btn:hover {
+    background-color: rgba(46, 58, 36, 0.06);
+}
+
+.stillroom-menu-icon {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 14px;
+}
+
+.stillroom-menu-icon span {
+    display: block;
+    width: 100%;
+    height: 1.5px;
+    background-color: currentColor;
+    border-radius: 1px;
+}
+
+/* ==========================================================================
+   2. MOBILE FULL-SCREEN NAVIGATION OVERLAY DRAWER
+   ========================================================================== */
+.stillroom-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.5rem 2rem 2.5rem;
+    box-sizing: border-box;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-stillroom),
+                visibility var(--duration-base) var(--ease-stillroom);
+    overflow-y: auto;
+}
+
+.stillroom-menu-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+body.forma-menu-locked {
+    overflow: hidden !important;
+}
+
+.stillroom-overlay-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 1.25rem;
+}
+
+.stillroom-overlay-badge {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+}
+
+.stillroom-overlay-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    padding: 0.45rem 1rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-overlay-close:hover {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #FFFFFF;
+}
+
+/* Overlay Navigation List */
+.stillroom-overlay-list {
+    list-style: none;
+    margin: 2rem 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.stillroom-overlay-item a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: clamp(1.35rem, 3.5vw, 2rem);
+    font-weight: 500;
+    letter-spacing: var(--tracking-tight);
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    transition: color var(--duration-fast) var(--ease-stillroom),
+                transform var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-overlay-item a:hover {
+    color: var(--color-primary);
+    transform: translateX(6px);
+}
+
+.stillroom-overlay-item a.active {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.stillroom-overlay-num {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    font-weight: 400;
+    margin-right: 1.25rem;
+}
+
+.stillroom-overlay-arrow {
+    font-size: 1.25rem;
+    color: var(--color-text-muted);
+    transition: transform var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-overlay-item a:hover .stillroom-overlay-arrow {
+    transform: translate(3px, -3px);
+    color: var(--color-primary);
+}
+
+/* Overlay Footer */
+.stillroom-overlay-footer {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+.stillroom-overlay-emergency {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+}
+
+.stillroom-overlay-emergency strong {
+    color: var(--color-status-high);
+}
+
+/* ==========================================================================
+   3. GLOBAL FOOTER (STILLROOM EDITORIAL)
+   ========================================================================== */
+.stillroom-footer {
+    background-color: var(--color-primary-dark);
+    color: var(--color-text-light);
+    padding: 5.5rem 2.5rem 3rem;
+    border-top: 1px solid rgba(247, 245, 238, 0.12);
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+}
+
+.stillroom-footer-container {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+/* Giant Tagline Strip */
+.stillroom-footer-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 4rem;
+    border-bottom: 1px solid rgba(247, 245, 238, 0.12);
+    padding-bottom: 3.5rem;
+}
+
+.stillroom-footer-tagline {
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 6vw, 4.8rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.stillroom-footer-tagline em,
+.stillroom-footer-tagline i {
+    font-style: italic;
+    font-family: var(--font-serif-italic);
+    color: var(--color-bg-accent);
+}
+
+.stillroom-footer-subline {
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    color: var(--color-text-light-muted);
+    max-width: 680px;
+    margin: 0;
+    line-height: var(--leading-normal);
+}
+
+/* Newsletter Input Pill */
+.stillroom-newsletter-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    background-color: rgba(247, 245, 238, 0.05);
+    border: 1px solid rgba(247, 245, 238, 0.14);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem 2.25rem;
+    margin-bottom: 4rem;
+}
+
+.stillroom-newsletter-info h4 {
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin: 0 0 0.35rem 0;
+}
+
+.stillroom-newsletter-info p {
+    font-size: 0.875rem;
+    color: var(--color-text-light-muted);
+    margin: 0;
+}
+
+.stillroom-newsletter-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(247, 245, 238, 0.2);
+    border-radius: var(--radius-pill);
+    padding: 0.35rem 0.35rem 0.35rem 1.25rem;
+    max-width: 440px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.stillroom-newsletter-input {
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    flex: 1;
+    outline: none;
+}
+
+.stillroom-newsletter-input::placeholder {
+    color: rgba(247, 245, 238, 0.45);
+}
+
+.stillroom-newsletter-btn {
+    background-color: #FFFFFF;
+    color: var(--color-primary);
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 0.65rem 1.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+    white-space: nowrap;
+}
+
+.stillroom-newsletter-btn:hover {
+    background-color: var(--color-bg-accent);
+    transform: translateY(-1px);
+}
+
+/* 4 Structured Columns */
+.stillroom-footer-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1.3fr;
+    gap: 3rem;
+    margin-bottom: 4.5rem;
+}
+
+.stillroom-footer-col h5 {
+    font-family: var(--font-sans);
+    font-size: 0.825rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-bg-accent);
+    margin: 0 0 1.25rem 0;
+}
+
+.stillroom-footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.stillroom-footer-col a {
+    color: var(--color-text-light-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: color var(--duration-fast) var(--ease-stillroom),
+                transform var(--duration-fast) var(--ease-stillroom);
+    display: inline-block;
+}
+
+.stillroom-footer-col a:hover {
+    color: #FFFFFF;
+    transform: translateX(3px);
+}
+
+/* Founder Card Column */
+.stillroom-founder-card {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(247, 245, 238, 0.12);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.stillroom-founder-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stillroom-founder-photo {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-bg-accent);
+    box-shadow: 0 0 16px rgba(232, 222, 192, 0.25);
+}
+
+.stillroom-founder-role {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-bg-accent);
+    text-transform: uppercase;
+}
+
+.stillroom-founder-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.01em;
+}
+
+.stillroom-founder-bio {
+    font-size: 0.825rem;
+    color: var(--color-text-light-muted);
+    line-height: var(--leading-normal);
+    margin: 0;
+}
+
+.stillroom-founder-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(247, 245, 238, 0.18);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    transition: all var(--duration-fast) var(--ease-stillroom);
+    width: fit-content;
+}
+
+.stillroom-founder-btn:hover {
+    background-color: #FFFFFF;
+    color: var(--color-primary);
+    transform: translateY(-1px);
+}
+
+.stillroom-founder-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+}
+
+.stillroom-badge-pill {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(232, 222, 192, 0.12);
+    border: 1px solid rgba(232, 222, 192, 0.22);
+    color: var(--color-bg-accent);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Bottom Safety & Disclaimer Strip */
+.stillroom-footer-bottom {
+    border-top: 1px solid rgba(247, 245, 238, 0.12);
+    padding-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.stillroom-footer-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.825rem;
+    color: var(--color-text-light-muted);
+}
+
+.stillroom-footer-legal-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.stillroom-footer-legal-links a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-footer-legal-links a:hover {
+    color: #FFFFFF;
+}
+
+.stillroom-back-to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-bg-accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: transform var(--duration-fast) var(--ease-stillroom);
+}
+
+.stillroom-back-to-top:hover {
+    transform: translateY(-2px);
+}
+
+/* MANDATORY CLINICAL DISCLAIMER & EMERGENCY BOX */
+.stillroom-disclaimer-box {
+    background-color: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(247, 245, 238, 0.14);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    font-size: 0.8rem;
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-light-muted);
+}
+
+.stillroom-disclaimer-box strong {
+    color: #FFFFFF;
+}
+
+.stillroom-disclaimer-emergency {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-bg-accent);
+    font-weight: 500;
+}
+
+.stillroom-emergency-badge {
+    background-color: var(--color-status-high);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   4. RESPONSIVE BREAKPOINTS (MOBILE-FIRST)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .stillroom-navbar {
+        padding: 1rem 1.5rem;
+    }
+
+    .stillroom-nav-links {
+        display: none;
+    }
+
+    .stillroom-menu-btn {
+        display: inline-flex;
+    }
+
+    .stillroom-footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .stillroom-navbar {
+        padding: 0.85rem 1.25rem;
+    }
+
+    .stillroom-brand {
+        font-size: 1.35rem;
+    }
+
+    .stillroom-nav-cta {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+    }
+
+    .stillroom-footer {
+        padding: 4rem 1.25rem 2.5rem;
+    }
+
+    .stillroom-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .stillroom-newsletter-strip {
+        padding: 1.25rem 1.25rem;
+    }
+
+    .stillroom-newsletter-form {
+        max-width: 100%;
+    }
+
+    .stillroom-footer-bottom-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

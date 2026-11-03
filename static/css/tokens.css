@@ -1,0 +1,310 @@
+/* ==========================================================================
+   MEDINOVA CLINICAL AI - STILLROOM EDITORIAL DESIGN SYSTEM TOKENS
+   Inspired by Stillroom (warm cream, deep olive green, serif-italic typography)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,500;1,600&display=swap');
+
+:root {
+    /* --- COLOR PALETTE (STILLROOM EDITORIAL SYSTEM) --- */
+    --color-bg: #F7F5EE;                /* Warm editorial cream */
+    --color-bg-secondary: #EFECE1;      /* Slightly darker cream for cards */
+    --color-bg-surface: #FFFFFF;        /* Crisp white for elevated cards */
+    --color-bg-accent: #E8DEC0;         /* Soft sand / beige accent */
+    --color-bg-card-tint: rgba(46, 58, 36, 0.04);
+
+    /* Text & Ink */
+    --color-text: #1C2317;              /* Near-black green-charcoal */
+    --color-text-secondary: #586150;    /* Muted earthy green-grey */
+    --color-text-muted: #7E8775;        /* Soft sage grey */
+    --color-text-light: #F7F5EE;        /* Cream text on dark sections */
+    --color-text-light-muted: rgba(247, 245, 238, 0.72);
+
+    /* Primary Dark Elements (Forest & Deep Olive) */
+    --color-primary: #2E3A24;           /* Deep olive-forest green */
+    --color-primary-hover: #222C1A;     /* Darker olive on interaction */
+    --color-primary-dark: #1E2717;      /* Midnight forest for validation/footer */
+    --color-primary-surface: #26321D;   /* Dark card surface */
+    --color-primary-border: rgba(247, 245, 238, 0.14);
+
+    /* Borders & Dividers */
+    --color-border: rgba(46, 58, 36, 0.12);       /* Hairline 1px border */
+    --color-border-subtle: rgba(46, 58, 36, 0.06);
+    --color-border-hover: rgba(46, 58, 36, 0.28);
+    --color-border-dark: rgba(247, 245, 238, 0.15);
+
+    /* Semantic Status (Clinical Grade - Icon + Label Mandatory) */
+    --color-status-normal: #2E6B44;      /* Soft forest green = low risk / normal */
+    --color-status-normal-bg: rgba(46, 107, 68, 0.10);
+    --color-status-normal-border: rgba(46, 107, 68, 0.24);
+
+    --color-status-elevated: #A66624;    /* Warm amber = elevated / moderate risk */
+    --color-status-elevated-bg: rgba(166, 102, 36, 0.10);
+    --color-status-elevated-border: rgba(166, 102, 36, 0.24);
+
+    --color-status-high: #A3362A;        /* Muted crimson = high risk */
+    --color-status-high-bg: rgba(163, 54, 42, 0.10);
+    --color-status-high-border: rgba(163, 54, 42, 0.24);
+
+    /* --- TYPOGRAPHY --- */
+    --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
+    --font-serif-italic: 'Instrument Serif', 'Newsreader', Georgia, serif;
+
+    /* Type Scale */
+    --text-hero-giant: clamp(3.5rem, 9vw, 9.5rem);
+    --text-display: clamp(2.4rem, 5vw, 4.2rem);
+    --text-title: clamp(1.8rem, 3.5vw, 2.75rem);
+    --text-headline: clamp(1.35rem, 2.2vw, 1.85rem);
+    --text-body-lg: 1.125rem;
+    --text-body: 0.9375rem;             /* 15px */
+    --text-small: 0.8125rem;            /* 13px */
+    --text-tiny: 0.75rem;               /* 12px */
+
+    /* Letter Spacing */
+    --tracking-tight: -0.025em;
+    --tracking-tighter: -0.04em;
+    --tracking-wide: 0.04em;
+    --tracking-widest: 0.08em;
+
+    /* Line Heights */
+    --leading-tight: 1.12;
+    --leading-snug: 1.25;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.65;
+
+    /* --- SHAPES & RADIUS --- */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
+    --radius-pill: 9999px;
+
+    /* --- SHADOWS (SUBTLE / ORGANIC) --- */
+    --shadow-soft: 0 4px 20px rgba(28, 35, 23, 0.05);
+    --shadow-card: 0 10px 30px rgba(28, 35, 23, 0.07);
+    --shadow-elevated: 0 20px 48px rgba(28, 35, 23, 0.10);
+    --shadow-dark: 0 24px 60px rgba(0, 0, 0, 0.35);
+
+    /* --- ANIMATION EASINGS --- */
+    --ease-stillroom: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 300ms;
+    --duration-base: 600ms;
+    --duration-slow: 1000ms;
+    --duration-gentle: 1400ms;
+
+    /* Layout Max Widths */
+    --container-max: 1360px;
+    --container-narrow: 1040px;
+    --container-tight: 780px;
+}
+
+/* Base Body Application */
+html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: var(--leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: auto; /* Managed by Lenis */
+}
+
+body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* Serif & Italic Accent Classes */
+.font-serif {
+    font-family: var(--font-serif);
+}
+
+.font-italic-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.heading-headline {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+}
+
+.heading-headline em,
+.heading-headline i {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.text-greyed {
+    color: var(--color-text-muted);
+    font-weight: 400;
+}
+
+/* Hairline Wavy Divider */
+.wavy-divider {
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+    padding: 2.5rem 0;
+}
+
+.wavy-divider svg {
+    display: block;
+    width: 100%;
+    height: 48px;
+    stroke: var(--color-border);
+    fill: none;
+}
+
+/* Pills & Buttons */
+.btn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 500;
+    text-decoration: none;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+    cursor: pointer;
+    border: none;
+}
+
+.btn-pill-primary {
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+}
+
+.btn-pill-primary:hover {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(46, 58, 36, 0.20);
+}
+
+.btn-pill-white {
+    background-color: #FFFFFF;
+    color: var(--color-primary);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.btn-pill-white:hover {
+    background-color: #F7F5EE;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.btn-pill-secondary {
+    background-color: transparent;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+.btn-pill-secondary:hover {
+    border-color: var(--color-text);
+    background-color: var(--color-bg-secondary);
+}
+
+/* Text link with thin underline and right arrow nudge */
+.link-editorial {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-text);
+    font-size: var(--text-body);
+    font-weight: 500;
+    text-decoration: none;
+    position: relative;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--color-text);
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.link-editorial:hover {
+    color: var(--color-primary-hover);
+    border-bottom-color: var(--color-primary-hover);
+}
+
+.link-editorial svg,
+.link-editorial .arrow-icon {
+    transition: transform var(--duration-fast) var(--ease-stillroom);
+}
+
+.link-editorial:hover svg,
+.link-editorial:hover .arrow-icon {
+    transform: translateX(4px);
+}
+
+/* Circular 36px Arrow Button (Stillroom pattern) */
+.btn-circle-arrow {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    transition: all var(--duration-fast) var(--ease-stillroom);
+    text-decoration: none;
+}
+
+.btn-circle-arrow:hover {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #FFFFFF;
+    transform: scale(1.05);
+}
+
+/* Status Chips */
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-tiny);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.status-chip-normal {
+    background-color: var(--color-status-normal-bg);
+    color: var(--color-status-normal);
+    border: 1px solid var(--color-status-normal-border);
+}
+
+.status-chip-elevated {
+    background-color: var(--color-status-elevated-bg);
+    color: var(--color-status-elevated);
+    border: 1px solid var(--color-status-elevated-border);
+}
+
+.status-chip-high {
+    background-color: var(--color-status-high-bg);
+    color: var(--color-status-high);
+    border: 1px solid var(--color-status-high-border);
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

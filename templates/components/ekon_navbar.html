@@ -1,194 +1,218 @@
 <!-- ========================================================================= -->
-<!-- MEDINOVA FORMA DESIGN STUDIO TOP INFORMATION ROW & MENU OVERLAY             -->
-<!-- Starburst ✳ MEDINOVA | Platform Metadata | Contact | Registry | [ ≡ MENU ] -->
+<!-- MEDINOVA STILLROOM EDITORIAL TOP NAVIGATION ROW & MENU OVERLAY              -->
+<!-- Serif Wordmark | 4 Centred Links | User Pill / Sign In | Pill CTA | [ MENU ] -->
 <!-- ========================================================================= -->
 
 {% include 'components/starfield.html' %}
 
-<header class="forma-header" role="banner">
-    <div class="forma-top-nav">
-        <!-- Brand Wordmark with Geometric 8-Point Asterisk Starburst -->
-        <a href="/" class="forma-brand" aria-label="MediNova Clinical AI Home">
-            <span class="forma-brand-asterisk" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                    <line x1="12" y1="2" x2="12" y2="22"></line>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                    <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
-                </svg>
-            </span>
-            <span class="forma-brand-wordmark">MEDINOVA</span>
+<!-- Stillroom Design Tokens & Animation Dependencies -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=3.2">
+<script src="{{ url_for('static', filename='vendor/gsap.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vendor/ScrollTrigger.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vendor/lenis.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/animations.js') }}?v=3.2" defer></script>
+
+<header class="stillroom-navbar forma-header" role="banner">
+    <!-- Left: Brand Wordmark with Geometric 8-Point Asterisk Starburst in Serif -->
+    <a href="/" class="stillroom-brand forma-brand" aria-label="MediNova Clinical AI Home">
+        <span class="stillroom-brand-asterisk forma-brand-asterisk" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="12" y1="2" x2="12" y2="22"></line>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
+            </svg>
+        </span>
+        <span class="stillroom-brand-text">MediNova</span>
+    </a>
+
+    <!-- Center: 4 Refined Editorial Links -->
+    <nav class="stillroom-nav-links" role="navigation" aria-label="Primary Navigation">
+        <a href="/features" class="nav-link stillroom-nav-link {% if active_page == 'features' %}active{% endif %}">Platform</a>
+        <a href="/features#engines" class="nav-link stillroom-nav-link">Screening Engines</a>
+        <a href="/contact" class="nav-link stillroom-nav-link {% if active_page == 'contact' %}active{% endif %}">Specialist Care</a>
+        <a href="/appointments" class="nav-link stillroom-nav-link {% if active_page == 'appointments' %}active{% endif %}">Appointments</a>
+    </nav>
+
+    <!-- Right: User Auth Status, Primary Pill CTA, and Mobile Menu Trigger -->
+    <div class="stillroom-nav-actions forma-top-actions">
+        {% if current_user %}
+        <a href="/dashboard" class="stillroom-user-pill forma-user-pill" aria-label="Open User Dashboard (Signed in as {{ current_user.name }})">
+            {% if current_user.picture %}
+            <img src="{{ current_user.picture }}" alt="{{ current_user.name }}" class="stillroom-user-avatar forma-user-avatar" referrerpolicy="no-referrer">
+            {% else %}
+            <span class="stillroom-user-avatar-initial forma-user-avatar-initial">{{ current_user.given_name[0] if current_user.given_name else 'M' }}</span>
+            {% endif %}
+            <span class="forma-user-name">{{ current_user.given_name }}</span>
+        </a>
+        {% if is_admin %}
+        <a href="/admin" class="stillroom-admin-pill" aria-label="Open Admin Dashboard">
+            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#2E6B44;"></span>
+            <span>Admin</span>
+        </a>
+        {% endif %}
+        {% else %}
+        <a href="/login" class="stillroom-signin-pill" aria-label="Sign In with Google">
+            <svg class="forma-google-mini-icon" viewBox="0 0 24 24" width="13" height="13" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+            </svg>
+            <span>Sign In</span>
+        </a>
+        {% endif %}
+
+        <!-- Stillroom Pill CTA -->
+        <a href="/features" class="stillroom-nav-cta cta-hero" aria-label="Start AI Clinical Diagnosis">
+            <span>Start Diagnosis</span>
+            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
         </a>
 
-        <!-- Metadata Column 1: Platform Architecture -->
-        <div class="forma-top-meta-col forma-hide-mobile">
-            <span class="forma-meta-label">Clinical Platform</span>
-            <span class="forma-meta-value">Deterministic AI</span>
-        </div>
-
-        <!-- Metadata Column 2: Emergency & Support Lines -->
-        <div class="forma-top-meta-col forma-hide-mobile">
-            <span class="forma-meta-label">Emergency: 112 / 911</span>
-            <a href="mailto:support@medinova.ai" class="forma-meta-link">support@medinova.ai</a>
-        </div>
-
-        <!-- Metadata Column 3: Guidelines & Registry External Pointers -->
-        <div class="forma-top-meta-col forma-hide-mobile">
-            <a href="/features" class="forma-meta-sublink">Clinical Guidelines ↗</a>
-            <a href="/contact" class="forma-meta-sublink">Specialist Registry ↗</a>
-        </div>
-
-        <!-- Far Right: User Auth Status & Forma Signature Pill MENU Trigger Button -->
-        <div class="forma-top-actions">
-            {% if current_user %}
-            <a href="/dashboard" class="forma-user-pill" aria-label="Open User Dashboard (Signed in as {{ current_user.name }})">
-                {% if current_user.picture %}
-                <img src="{{ current_user.picture }}" alt="{{ current_user.name }}" class="forma-user-avatar" referrerpolicy="no-referrer">
-                {% else %}
-                <span class="forma-user-avatar-initial">{{ current_user.given_name[0] if current_user.given_name else 'M' }}</span>
-                {% endif %}
-                <span class="forma-user-name">{{ current_user.given_name }}</span>
-            </a>
-            {% if is_admin %}
-            <a href="/admin" class="forma-auth-pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 0.35rem 0.75rem;" aria-label="Open Admin Dashboard">
-                <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
-                <span>Admin</span>
-            </a>
-            {% endif %}
-            {% else %}
-            <a href="/login" class="forma-auth-pill" aria-label="Sign In with Google">
-                <svg class="forma-google-mini-icon" viewBox="0 0 24 24" width="14" height="14" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
-                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
-                </svg>
-                <span>Sign In</span>
-            </a>
-            {% endif %}
-
-            <button id="formaMenuOpenBtn" class="forma-menu-trigger" type="button" aria-expanded="false" aria-controls="formaMenuOverlay" aria-label="Open Navigation Menu">
-                <span class="forma-menu-bars" aria-hidden="true">
-                    <span></span>
-                    <span></span>
-                </span>
-                <span class="forma-menu-label">MENU</span>
-            </button>
-        </div>
+        <!-- Mobile Editorial Menu Trigger Button -->
+        <button id="formaMenuOpenBtn" class="stillroom-menu-btn forma-menu-trigger" type="button" aria-expanded="false" aria-controls="formaMenuOverlay" aria-label="Open Navigation Menu">
+            <span class="stillroom-menu-icon" aria-hidden="true">
+                <span></span>
+                <span></span>
+            </span>
+            <span class="forma-menu-label">MENU</span>
+        </button>
     </div>
 </header>
 
 <!-- ========================================================================= -->
-<!-- FORMA FULL-SCREEN NAVIGATION OVERLAY DRAWER                                 -->
+<!-- STILLROOM EDITORIAL FULL-SCREEN NAVIGATION OVERLAY DRAWER                   -->
 <!-- ========================================================================= -->
-<div id="formaMenuOverlay" class="forma-menu-overlay" role="dialog" aria-modal="true" aria-label="Main Navigation Menu" aria-hidden="true">
+<div id="formaMenuOverlay" class="stillroom-menu-overlay forma-menu-overlay" role="dialog" aria-modal="true" aria-label="Main Navigation Menu" aria-hidden="true">
     <!-- Overlay Top Bar -->
-    <div class="forma-overlay-top">
-        <a href="/" class="forma-brand" aria-label="MediNova Home">
-            <span class="forma-brand-asterisk" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <div class="stillroom-overlay-header">
+        <a href="/" class="stillroom-brand" aria-label="MediNova Home">
+            <span class="stillroom-brand-asterisk" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
                     <line x1="12" y1="2" x2="12" y2="22"></line>
                     <line x1="2" y1="12" x2="22" y2="12"></line>
                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
                     <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
                 </svg>
             </span>
-            <span class="forma-brand-wordmark">MEDINOVA</span>
+            <span class="stillroom-brand-text">MediNova</span>
         </a>
 
-        <div class="forma-overlay-center-tag">
-            <span>[ NAVIGATION DIRECTORY ]</span>
+        <div class="stillroom-overlay-badge">
+            <span>[ CLINICAL DIRECTORY ]</span>
         </div>
 
-        <button id="formaMenuCloseBtn" class="forma-overlay-close-btn" type="button" aria-label="Close Navigation Menu">
+        <button id="formaMenuCloseBtn" class="stillroom-overlay-close forma-overlay-close-btn" type="button" aria-label="Close Navigation Menu">
             <span>CLOSE</span>
-            <span class="forma-close-icon" aria-hidden="true">✕</span>
+            <span aria-hidden="true">&times;</span>
         </button>
     </div>
 
-    <!-- Overlay Primary Nav Links (Oversized Editorial Typography) -->
-    <nav class="forma-overlay-nav" role="navigation" aria-label="Full Menu">
-        <ul class="forma-nav-list">
-            <li class="forma-nav-item">
+    <!-- Overlay Primary Nav Links (Numbered Editorial Typography) -->
+    <nav class="stillroom-overlay-nav" role="navigation" aria-label="Full Navigation Directory">
+        <ul class="stillroom-overlay-list">
+            <li class="stillroom-overlay-item">
                 <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">
-                    <span class="forma-nav-num">01</span>
-                    <span class="forma-nav-text">Home</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                    <div>
+                        <span class="stillroom-overlay-num">01</span>
+                        <span>Home</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
-            <li class="forma-nav-item">
+            <li class="stillroom-overlay-item">
                 <a href="/features" class="nav-link {% if active_page == 'features' %}active{% endif %}">
-                    <span class="forma-nav-num">02</span>
-                    <span class="forma-nav-text">Disease Prediction</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                    <div>
+                        <span class="stillroom-overlay-num">02</span>
+                        <span>Disease Prediction</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
-            <li class="forma-nav-item">
+            <li class="stillroom-overlay-item">
                 <a href="/features#scanner" class="nav-link">
-                    <span class="forma-nav-num">03</span>
-                    <span class="forma-nav-text">Lab Report Scanner</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                    <div>
+                        <span class="stillroom-overlay-num">03</span>
+                        <span>Lab Report Scanner</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
-            <li class="forma-nav-item">
+            <li class="stillroom-overlay-item">
                 <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">
-                    <span class="forma-nav-num">04</span>
-                    <span class="forma-nav-text">Find Specialist Hospitals</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                    <div>
+                        <span class="stillroom-overlay-num">04</span>
+                        <span>Find Specialist Hospitals</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
-            <li class="forma-nav-item">
+            <li class="stillroom-overlay-item">
                 <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}">
-                    <span class="forma-nav-num">05</span>
-                    <span class="forma-nav-text">Appointments &amp; Tracking</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                    <div>
+                        <span class="stillroom-overlay-num">05</span>
+                        <span>Appointments &amp; Tracking</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
-            <li class="forma-nav-item">
+            <li class="stillroom-overlay-item">
                 <a href="/#how-it-works" class="nav-link">
-                    <span class="forma-nav-num">06</span>
-                    <span class="forma-nav-text">How It Works</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+                    <div>
+                        <span class="stillroom-overlay-num">06</span>
+                        <span>How It Works</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
-            <li class="forma-nav-item">
+            <li class="stillroom-overlay-item">
                 <a href="/#founder" class="nav-link">
-                    <span class="forma-nav-num">07</span>
-                    <span class="forma-nav-text">Founder &amp; Leadership</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">&rsaquo;</span>
+                    <div>
+                        <span class="stillroom-overlay-num">07</span>
+                        <span>Founder &amp; Leadership</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
             {% if current_user %}
-            <li class="forma-nav-item">
-                <a href="/dashboard" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
-                    <span class="forma-nav-num">07</span>
-                    <span class="forma-nav-text">Dashboard ({{ current_user.given_name }})</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+            <li class="stillroom-overlay-item">
+                <a href="/dashboard" class="{% if active_page == 'dashboard' %}active{% endif %}">
+                    <div>
+                        <span class="stillroom-overlay-num">08</span>
+                        <span>Dashboard ({{ current_user.given_name }})</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
             {% if is_admin %}
-            <li class="forma-nav-item">
-                <a href="/admin" class="nav-link {% if active_page == 'admin' %}active{% endif %}" style="color: #38bdf8;">
-                    <span class="forma-nav-num" style="color: #38bdf8;">⚡</span>
-                    <span class="forma-nav-text">Admin Panel</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+            <li class="stillroom-overlay-item">
+                <a href="/admin" class="{% if active_page == 'admin' %}active{% endif %}" style="color: #2E6B44;">
+                    <div>
+                        <span class="stillroom-overlay-num" style="color: #2E6B44;">⚡</span>
+                        <span>Admin Panel</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
             {% endif %}
             {% else %}
-            <li class="forma-nav-item">
-                <a href="/login" class="nav-link {% if active_page == 'login' %}active{% endif %}">
-                    <span class="forma-nav-num">07</span>
-                    <span class="forma-nav-text">Sign In with Google</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
+            <li class="stillroom-overlay-item">
+                <a href="/login" class="{% if active_page == 'login' %}active{% endif %}">
+                    <div>
+                        <span class="stillroom-overlay-num">08</span>
+                        <span>Sign In with Google</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
                 </a>
             </li>
             {% endif %}
-            <li class="forma-nav-item">
-                <a href="javascript:void(0)" onclick="reportUserFeedbackIssue()" class="nav-link" style="color: #cbd5e1;">
-                    <span class="forma-nav-num">⚠️</span>
-                    <span class="forma-nav-text">Report Website Issue</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">→</span>
+            <li class="stillroom-overlay-item">
+                <a href="javascript:void(0)" onclick="reportUserFeedbackIssue()" style="color: var(--color-text-secondary);">
+                    <div>
+                        <span class="stillroom-overlay-num">⚠️</span>
+                        <span>Report Website Issue</span>
+                    </div>
+                    <span class="stillroom-overlay-arrow" aria-hidden="true">&rarr;</span>
                 </a>
             </li>
         </ul>
@@ -241,25 +265,22 @@
     </script>
 
     <!-- Overlay Bottom Footer Strip: Emergency Hotline, Direct CTA -->
-    <div class="forma-overlay-bottom">
-        <div class="forma-overlay-contact-group">
-            <span class="forma-overlay-subhead">Clinical Emergency Support</span>
-            <div class="forma-overlay-contact-lines">
-                <span>National Emergency: <strong>112 / 911</strong></span>
-                <a href="mailto:support@medinova.ai">support@medinova.ai</a>
-            </div>
+    <div class="stillroom-overlay-footer">
+        <div class="stillroom-overlay-emergency">
+            <span>National Emergency: <strong>112 / 911</strong></span> &bull; 
+            <a href="mailto:support@medinova.ai" style="color:inherit; text-decoration:underline;">support@medinova.ai</a>
         </div>
 
-        <div class="forma-overlay-cta-group">
+        <div>
             {% if current_user %}
-            <a href="/logout" class="forma-overlay-action-btn" style="border-color:rgba(239, 68, 68, 0.4); color:#fca5a5;">
+            <a href="/logout" class="btn-pill btn-pill-secondary" style="font-size: 0.85rem; padding: 0.5rem 1.25rem;">
                 <span>Sign Out</span>
-                <span class="forma-action-arrow" aria-hidden="true">→</span>
+                <span aria-hidden="true">&rarr;</span>
             </a>
             {% else %}
-            <a href="/login" class="forma-overlay-action-btn">
+            <a href="/login" class="btn-pill btn-pill-primary" style="font-size: 0.85rem; padding: 0.5rem 1.25rem;">
                 <span>Continue with Google</span>
-                <span class="forma-action-arrow" aria-hidden="true">→</span>
+                <span aria-hidden="true">&rarr;</span>
             </a>
             {% endif %}
         </div>

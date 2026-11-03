@@ -1,29 +1,40 @@
 <!-- ========================================================================= -->
-<!-- MEDINOVA EKON-INSPIRED EDITORIAL FOOTER                                    -->
+<!-- MEDINOVA STILLROOM EDITORIAL FOOTER                                         -->
+<!-- Deep Forest Green (#1E2717) | Serif-Italic Headline | 4 Structured Columns  -->
+<!-- Founder Leadership Showcase | Permanent Clinical Disclaimer & Emergency 112 -->
 <!-- ========================================================================= -->
-<footer class="ekon-footer" role="contentinfo">
-    <div class="container">
-        <!-- Big Statement Wordmark (Ekon Signature) -->
-        <div class="ekon-footer-wordmark">
-            MEDINOVA® CLINICAL AI
+
+<footer class="stillroom-footer ekon-footer" role="contentinfo">
+    <div class="stillroom-footer-container">
+        <!-- 1. Giant Editorial Headline Strip -->
+        <div class="stillroom-footer-hero">
+            <h2 class="stillroom-footer-tagline">
+                Clinical precision, <em>human care.</em>
+            </h2>
+            <p class="stillroom-footer-subline">
+                Deterministic clinical decision support bridging machine learning ensembles, digital biosignals (MIT-BIH ECG 360Hz), convolutional vision networks, and verified specialist care into a single high-reliability workstation.
+            </p>
         </div>
 
-        <div class="ekon-footer-grid">
-            <div class="ekon-footer-col" style="padding-right: 1.5rem;">
-                <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
-                    <span class="brand-gradient" style="font-size: 1.15rem; font-weight: 600;">MediNova CDSS</span>
-                    <span class="ekon-modality-badge">ACTIVE SUITE</span>
-                </div>
-                <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.6; margin-bottom: 1.25rem;">
-                    Multi-parametric clinical decision support suite bridging biochemical machine learning, digital biosignals (MIT-BIH ECG 360Hz), deep vision convolutional networks, progressive 7-tier geocoding, and cryptographic report verification.
-                </p>
-                <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 500; color: #10b981; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 10px; border-radius: 6px;">
-                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
-                    <span>89 / 89 Validated Clinical Tests Passed (100%)</span>
-                </div>
+        <!-- 2. Stillroom Newsletter Pill Strip -->
+        <div class="stillroom-newsletter-strip">
+            <div class="stillroom-newsletter-info">
+                <h4>Stay informed on clinical intelligence updates</h4>
+                <p>Curated insights on ML validation, biosignal analysis, and hospital discovery protocols.</p>
             </div>
+            <form class="stillroom-newsletter-form" onsubmit="event.preventDefault(); alert('Thank you for subscribing to MediNova clinical intelligence updates.');">
+                <input type="email" class="stillroom-newsletter-input" placeholder="Enter clinical email address..." required aria-label="Clinical email address">
+                <button type="submit" class="stillroom-newsletter-btn">
+                    <span>Subscribe</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+            </form>
+        </div>
 
-            <div class="ekon-footer-col">
+        <!-- 3. 4 Structured Navigation & Discovery Columns -->
+        <div class="stillroom-footer-grid">
+            <!-- Column 1: Diagnostic Suite -->
+            <div class="stillroom-footer-col">
                 <h5>Diagnostic Suite</h5>
                 <ul>
                     <li><a href="/heart">Cardiovascular Risk</a></li>
@@ -38,8 +49,9 @@
                 </ul>
             </div>
 
-            <div class="ekon-footer-col">
-                <h5>Platform & Care</h5>
+            <!-- Column 2: Platform & Care -->
+            <div class="stillroom-footer-col">
+                <h5>Platform &amp; Care</h5>
                 <ul>
                     <li><a href="/features">Diagnostic Catalog</a></li>
                     <li><a href="/features#scanner">Lab Report Scanner</a></li>
@@ -51,8 +63,9 @@
                 </ul>
             </div>
 
-            <div class="ekon-footer-col">
-                <h5>Clinical Safety</h5>
+            <!-- Column 3: Clinical Safety & Governance -->
+            <div class="stillroom-footer-col">
+                <h5>Safety &amp; Standards</h5>
                 <ul>
                     <li><a href="/#how-it-works">How It Works</a></li>
                     <li><a href="/#privacy">Patient Data Privacy</a></li>
@@ -60,45 +73,67 @@
                     <li><a href="/api/monitoring">System Telemetry</a></li>
                     <li><a href="/contact">Emergency Hotlines (112 / 911)</a></li>
                 </ul>
-            </div>
-        </div>
-
-        <!-- Founder & Executive Leadership Showcase -->
-        <div class="ekon-founder-footer-showcase">
-            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-                <img src="{{ url_for('static', filename='images/founder_dharsan_kumar.jpg') }}" 
-                     alt="Dharsan Kumar Ramanathan" 
-                     style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);">
-                <div>
-                    <div style="font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; color: #38bdf8; text-transform: uppercase; font-family: 'JetBrains Mono', monospace;">
-                        FOUNDER &bull; LEAD CLINICAL AI ARCHITECT
-                    </div>
-                    <div style="font-size: 1.05rem; font-weight: 700; color: #ffffff; letter-spacing: -0.01em;">
-                        DHARSAN KUMAR RAMANATHAN
-                    </div>
+                <div style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                    <span class="stillroom-badge-pill" style="width: fit-content;">ISO/IEC 42001 GOVERNED</span>
+                    <span class="stillroom-badge-pill" style="width: fit-content;">AAMI EC57 BENCHMARKED</span>
+                    <span class="stillroom-badge-pill" style="width: fit-content;">89/89 VALIDATED TESTS (100%)</span>
                 </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                <a href="https://www.linkedin.com/in/dharsan-kumar-ramanathan-181365312/" 
-                   target="_blank" 
-                   rel="noopener noreferrer" 
-                   class="btn-founder-linkedin-pill"
-                   aria-label="Connect with Dharsan Kumar Ramanathan on LinkedIn">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                    <span>Get to know Dharsan &rsaquo;</span>
-                </a>
-                <span class="ekon-modality-badge">ISO/IEC 42001 GOVERNED</span>
-                <span class="ekon-modality-badge">AAMI EC57 BENCHMARKED</span>
+            <!-- Column 4: Executive Leadership & Founder Showcase -->
+            <div class="stillroom-footer-col">
+                <h5>Platform Architect</h5>
+                <div class="stillroom-founder-card">
+                    <div class="stillroom-founder-header">
+                        <img src="{{ url_for('static', filename='images/founder_dharsan_kumar.jpg') }}" 
+                             alt="Dharsan Kumar Ramanathan" 
+                             class="stillroom-founder-photo">
+                        <div>
+                            <div class="stillroom-founder-role">FOUNDER &bull; LEAD AI ARCHITECT</div>
+                            <div class="stillroom-founder-name">DHARSAN KUMAR RAMANATHAN</div>
+                        </div>
+                    </div>
+                    <p class="stillroom-founder-bio">
+                        Architecting deterministic machine learning, zero-retention health data quarantine, and patient-centric clinical decision intelligence.
+                    </p>
+                    <a href="https://www.linkedin.com/in/dharsan-kumar-ramanathan-181365312/" 
+                       target="_blank" 
+                       rel="noopener noreferrer" 
+                       class="stillroom-founder-btn"
+                       aria-label="Connect with Dharsan Kumar Ramanathan on LinkedIn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                        <span>Get to know Dharsan &rsaquo;</span>
+                    </a>
+                </div>
             </div>
         </div>
 
-        <div class="ekon-footer-bottom">
-            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-                <span>&copy; 2026 MediNova CDSS. All rights reserved. Built with precision for clinical decision intelligence.</span>
+        <!-- 4. Mandatory Clinical Safety Disclaimer & Emergency Information -->
+        <div class="stillroom-footer-bottom">
+            <div class="stillroom-disclaimer-box" role="note" aria-label="Clinical Disclaimer and Emergency Notice">
+                <div>
+                    <strong>CLINICAL DISCLAIMER:</strong> MediNova is an AI-assisted clinical decision support system designed exclusively for preliminary risk stratification, educational exploration, and specialist workflow assistance. It is not an automated diagnostic instrument and does not replace the professional judgment, examination, or diagnosis of licensed healthcare professionals.
+                </div>
+                <div class="stillroom-disclaimer-emergency">
+                    <span class="stillroom-emergency-badge">ACUTE EMERGENCY</span>
+                    <span>If experiencing acute symptoms, chest pain, or trauma, contact emergency services immediately: <strong>112 / 911 / 108</strong>.</span>
+                </div>
             </div>
-            <div style="max-width: 600px; font-size: 0.75rem; line-height: 1.5; color: var(--text-subtle);">
-                <strong>CLINICAL DISCLAIMER:</strong> MediNova is an AI-assisted clinical decision support system designed for preliminary screening, risk stratification, and educational exploration. It is not an automated diagnostic tool and does not replace the professional clinical judgment of licensed physicians. For acute symptoms, immediately contact emergency services (112 / 911 / 108).
+
+            <div class="stillroom-footer-bottom-row">
+                <div>
+                    &copy; 2026 MediNova CDSS. All rights reserved. Precision-engineered for clinical decision intelligence.
+                </div>
+                <div class="stillroom-footer-legal-links">
+                    <a href="/#privacy">Privacy Policy</a>
+                    <a href="/#disclaimer">Terms of Service</a>
+                    <a href="#" class="stillroom-back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;">
+                        <span>Back to top</span>
+                        <span aria-hidden="true">&uarr;</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>

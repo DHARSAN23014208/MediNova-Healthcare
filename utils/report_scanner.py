@@ -26,7 +26,11 @@ if not logger.handlers:
 SUPPORTED_MODULES = {"diabetes", "heart", "kidney", "liver", "breast_cancer", "thyroid"}
 
 # Maximum upload file size in bytes (10 MB default)
-MAX_FILE_SIZE = int(os.environ.get("MAX_SCANNER_FILE_SIZE", 10 * 1024 * 1024))
+MAX_FILE_SIZE = int(os.environ.get("MAX_SCANNER_FILE_SIZE", 16 * 1024 * 1024))
+
+# Phase 1: Intelligent Multimodal Medical Report Scanner utilities
+from utils.biomarker_normalizer import BiomarkerNormalizer, NormalizedBiomarker, NAME_ALIASES
+from utils.disease_router import DiseaseRouter, RoutingResult, MatchedModule
 # Maximum PDF pages to process to preserve RAM
 MAX_PDF_PAGES = int(os.environ.get("MAX_PDF_PAGES", 3))
 
@@ -1487,4 +1491,204 @@ def process_report_pipeline(
         "probability": None,
         "report_id": None,
         "insights": None
+    }
+
+
+
+# ============================================================================
+# PHASE 1: STAGE 1, 2 & 3 - UNIVERSAL TWO-STAGE INTELLIGENT SCANNER PIPELINE
+# ============================================================================
+
+def extract_all_biomarkers_from_text(text: str) -> List[NormalizedBiomarker]:
+    """
+    Performs layout-aware extraction of all clinical analytes across the entire document text.
+    Combines tabular column parsing with multi-analyte synonym dictionary matching,
+    then normalizes and deduplicates using BiomarkerNormalizer.
+    """
+    raw_findings: List[Dict[str, Any]] = []
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+
+    # 1. Tabular column sequence parser (Analyte Name -> Value -> Unit -> Reference Range)
+    for i in range(len(lines)):
+        line = lines[i]
+        canonical = BiomarkerNormalizer.resolve_canonical_name(line)
+        if canonical and (i + 1 < len(lines)):
+            val_match = re.search(r'[-+]?\d*\.?\d+', lines[i + 1])
+            if val_match:
+                try:
+                    val = float(val_match.group())
+                    unit = lines[i + 2] if i + 2 < len(lines) and len(lines[i + 2]) < 18 and not any(c.isdigit() for c in lines[i + 2]) else ""
+                    ref = lines[i + 3] if i + 3 < len(lines) and ("ref" in lines[i + 3].lower() or "-" in lines[i + 3]) else ""
+                    raw_findings.append({
+                        "name": line,
+                        "value": val,
+                        "unit": unit,
+                        "reference_range": ref,
+                        "source_text": f"{line}: {val} {unit}".strip(),
+                        "confidence": 0.95
+                    })
+                except (ValueError, TypeError):
+                    pass
+
+    # 2. Dense line-by-line regex scanning across all clinical aliases
+    unit_pattern = r'(?:mg/dl|mmol/l|g/dl|g/l|%|uiu/ml|µiu/ml|miu/l|umol/l|µmol/l|ng/ml|pg/ml|u/l|meq/l|m/µl|cells/cu\.mm|mmhg)'
+    for line in lines:
+        for alias in NAME_ALIASES.keys():
+            if len(alias) < 3:
+                continue
+            pattern = rf'\b{re.escape(alias)}\b[:\s\-]*([0-9]+\.?[0-9]*)\s*({unit_pattern})?'
+            m = re.search(pattern, line, re.IGNORECASE)
+            if m:
+                try:
+                    val = float(m.group(1))
+                    unit = m.group(2) or ""
+                    raw_findings.append({
+                        "name": alias,
+                        "value": val,
+                        "unit": unit,
+                        "reference_range": "",
+                        "source_text": line,
+                        "confidence": 0.90
+                    })
+                except (ValueError, TypeError):
+                    pass
+
+    # Stage 2: Biomarker Normalization & Deduplication
+    return BiomarkerNormalizer.normalize_batch(raw_findings)
+
+
+def process_universal_report(
+    file_bytes: bytes,
+    filename: str,
+    mime_type: str = "application/octet-stream"
+) -> Dict[str, Any]:
+    """
+    Master Phase 1 Intelligent Multimodal Medical Report Processing Pipeline.
+    
+    Stages:
+    1. Document Extraction: Validates file, extracts text via pypdf / PyMuPDF or Tesseract OCR,
+       or routes medical computer vision studies (Chest X-ray, Malaria smear, Fundus, MRI).
+    2. Biomarker Normalization: Standardizes names, units, conversion formulas, reference ranges,
+       and computes physiological abnormal flags (LOW, NORMAL, HIGH, CRITICAL).
+    3. Disease Routing: Matches biomarkers to diagnostic modules (Diabetes, Kidney, Liver,
+       Thyroid, Heart, Anemia, PCOS, Hypertension) with multi-disease detection.
+    
+    Returns standardized JSON matching Master Implementation Directive Phase 1 specifications.
+    """
+    if not file_bytes:
+        return {"success": False, "error": "Empty file content (0 bytes)."}
+
+    if len(file_bytes) > MAX_FILE_SIZE:
+        max_mb = MAX_FILE_SIZE // (1024 * 1024)
+        return {"success": False, "error": f"File size exceeds maximum upload limit of {max_mb} MB."}
+
+    clean_name = os.path.basename(filename).lower()
+    _, ext = os.path.splitext(clean_name)
+    ext_clean = ext.lstrip(".")
+
+    if ext_clean not in ALLOWED_EXTENSIONS:
+        return {
+            "success": False,
+            "error": f"Unsupported file type '.{ext_clean}'. Supported formats: {sorted(list(ALLOWED_EXTENSIONS))}"
+        }
+
+    raw_text = ""
+    engine_used = "unknown"
+    is_pdf = (ext_clean == "pdf")
+
+    # Check for direct vision routing first if image filename/metadata indicates imaging
+    vision_pre_check = DiseaseRouter.route_vision_document(clean_name, "")
+    if vision_pre_check and not is_pdf:
+        return {
+            "success": True,
+            "document_type": vision_pre_check.document_type,
+            "extraction_confidence": vision_pre_check.overall_confidence,
+            "engine": "vision_modality_analyzer",
+            "is_multimodal_vision": True,
+            "biomarkers": vision_pre_check.detected_biomarkers,
+            "routing": vision_pre_check.to_dict(),
+            "raw_text_snippet": "Direct medical imaging study detected.",
+            "warnings": []
+        }
+
+    # Stage 1: Document Text Extraction
+    if is_pdf:
+        extracted_text, page_count = extract_text_from_pdf(file_bytes)
+        if extracted_text and len(extracted_text.strip()) > 30:
+            raw_text = extracted_text
+            engine_used = f"local_pdf_text ({page_count} pages)"
+        else:
+            engine_used = "local_pdf_empty"
+    else:
+        ocr_text, tess_avail = extract_text_from_image(file_bytes)
+        if ocr_text and len(ocr_text.strip()) > 10:
+            raw_text = ocr_text
+            engine_used = "local_tesseract_ocr"
+        else:
+            engine_used = "local_ocr_unavailable" if not tess_avail else "local_ocr_no_text"
+
+    # Fallback to vision API if local text is empty and API keys are configured
+    if not raw_text.strip():
+        gemini_key = os.environ.get("GEMINI_API_KEY")
+        openai_key = os.environ.get("OPENAI_API_KEY")
+        if gemini_key:
+            logger.info("[UNIVERSAL SCANNER] Invoking Gemini Vision fallback for sparse document...")
+            gemini_res = call_vision_api_gemini(file_bytes, mime_type, "diabetes")
+            if gemini_res.get("success"):
+                engine_used = "cloud_gemini_vision"
+                raw_text = json.dumps(gemini_res.get("values", {}))
+        elif openai_key:
+            logger.info("[UNIVERSAL SCANNER] Invoking OpenAI Vision fallback for sparse document...")
+            openai_res = call_vision_api_openai(file_bytes, mime_type, "diabetes")
+            if openai_res.get("success"):
+                engine_used = "cloud_openai_vision"
+                raw_text = json.dumps(openai_res.get("values", {}))
+
+    # Stage 2: Layout-Aware Biomarker Extraction & Normalization
+    normalized_biomarkers = extract_all_biomarkers_from_text(raw_text)
+
+    # Stage 3: Automatic Disease Routing & Multi-Disease Detection
+    routing_result = DiseaseRouter.route_biomarkers(
+        normalized_biomarkers=normalized_biomarkers,
+        raw_text=raw_text,
+        filename=clean_name
+    )
+
+    # Format biomarkers matching the Directive Phase 1 JSON schema:
+    biomarkers_json = [
+        {
+            "name": b.name,
+            "canonical_name": b.canonical_name,
+            "value": b.value,
+            "unit": b.unit,
+            "original_value": b.original_value,
+            "original_unit": b.original_unit,
+            "reference_range": b.reference_range,
+            "flag": b.flag,
+            "source_text": b.source_text,
+            "confidence": b.confidence,
+            "conversion_applied": b.conversion_applied,
+            "conversion_note": b.conversion_note
+        }
+        for b in normalized_biomarkers
+    ]
+
+    extraction_conf = 0.95 if normalized_biomarkers else (0.50 if raw_text else 0.0)
+
+    warnings = []
+    if not normalized_biomarkers and not routing_result.is_multimodal_vision:
+        warnings.append("No clinical biomarkers could be reliably extracted. Please confirm the document clarity or enter values manually.")
+    if engine_used == "local_ocr_unavailable":
+        warnings.append("Local OCR engine is not configured. Digital text-based PDFs are recommended for highest accuracy.")
+
+    return {
+        "success": True,
+        "document_type": routing_result.document_type,
+        "extraction_confidence": extraction_conf,
+        "engine": engine_used,
+        "is_multimodal_vision": routing_result.is_multimodal_vision,
+        "biomarkers": biomarkers_json,
+        "routing": routing_result.to_dict(),
+        "raw_text_snippet": raw_text[:500] if raw_text else "",
+        "warnings": warnings
     }

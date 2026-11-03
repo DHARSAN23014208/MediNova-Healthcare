@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
+    <title>Universal Medical Report Scanner — MediNova Clinical Workstation</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+    /* ========================================================================= */
+    /* MEDINOVA CLINICAL WORKSTATION - INTELLIGENT SCANNER STYLES                */
+    /* ========================================================================= */
+    body {
+        background-color: #000000;
+        color: #ffffff;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .workstation-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 6rem 1.5rem 5rem 1.5rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .workstation-header {
+        margin-bottom: 2.5rem;
+        text-align: center;
+    }
+
+    .workstation-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.9rem;
+        background: rgba(107, 71, 192, 0.15);
+        border: 1px solid rgba(107, 71, 192, 0.35);
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #a78bfa;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+    }
+
+    .workstation-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        margin-bottom: 0.75rem;
+        line-height: 1.2;
+    }
+
+    .workstation-subtitle {
+        font-size: 1.05rem;
+        color: #94a3b8;
+        max-width: 720px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    /* Glassmorphic Upload Card */
+    .upload-card {
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        margin-bottom: 2.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .upload-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #6B47C0, #00D9E8);
+    }
+
+    .dropzone-area {
+        border: 2px dashed rgba(107, 71, 192, 0.4);
+        border-radius: 1rem;
+        padding: 3.5rem 2rem;
+        text-align: center;
+        background: rgba(10, 15, 30, 0.4);
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .dropzone-area:hover, .dropzone-area.dragover {
+        border-color: #00D9E8;
+        background: rgba(0, 217, 232, 0.04);
+        box-shadow: 0 0 30px rgba(0, 217, 232, 0.12);
+    }
+
+    .dropzone-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 1.25rem auto;
+        color: #00D9E8;
+        background: rgba(0, 217, 232, 0.1);
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(0, 217, 232, 0.25);
+    }
+
+    .dropzone-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 0.5rem;
+    }
+
+    .dropzone-hint {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-browse {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.65rem 1.5rem;
+        background: linear-gradient(135deg, #6B47C0, #4c2889);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        color: #ffffff;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-browse:hover {
+        box-shadow: 0 0 20px rgba(107, 71, 192, 0.5);
+        transform: translateY(-1px);
+    }
+
+    /* Sample Quick Actions */
+    .sample-reports-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .sample-pill {
+        padding: 0.35rem 0.8rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.5rem;
+        font-size: 0.78rem;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .sample-pill:hover {
+        background: rgba(0, 217, 232, 0.1);
+        border-color: rgba(0, 217, 232, 0.4);
+        color: #00D9E8;
+    }
+
+    /* Results Section */
+    .results-container {
+        display: none;
+        margin-top: 2rem;
+    }
+
+    .meta-status-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 1rem;
+        padding: 1rem 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .meta-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+        color: #e2e8f0;
+    }
+
+    /* Table Styles */
+    .biomarkers-table-wrapper {
+        overflow-x: auto;
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(10, 15, 30, 0.6);
+        margin-bottom: 2.5rem;
+    }
+
+    .biomarkers-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.9rem;
+    }
+
+    .biomarkers-table th {
+        background: rgba(15, 23, 42, 0.9);
+        padding: 1rem 1.25rem;
+        color: #94a3b8;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .biomarkers-table td {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        color: #e2e8f0;
+    }
+
+    .biomarkers-table tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Physiological Flags */
+    .flag-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.65rem;
+        border-radius: 0.375rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .flag-normal {
+        background: rgba(16, 185, 129, 0.15);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .flag-high {
+        background: rgba(244, 63, 94, 0.15);
+        color: #f43f5e;
+        border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .flag-low {
+        background: rgba(245, 158, 11, 0.15);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .flag-critical {
+        background: rgba(239, 68, 68, 0.25);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.6);
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+        animation: criticalPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes criticalPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    /* Module Routing Cards */
+    .routing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .routing-card {
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 1.25rem;
+        padding: 1.75rem;
+        position: relative;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .routing-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(0, 217, 232, 0.4);
+    }
+
+    .routing-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .routing-card-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .routing-card-modality {
+        font-size: 0.78rem;
+        color: #00D9E8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        margin-top: 0.2rem;
+    }
+
+    .confidence-meter {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #a78bfa;
+        padding: 0.25rem 0.6rem;
+        background: rgba(107, 71, 192, 0.15);
+        border-radius: 0.5rem;
+        border: 1px solid rgba(107, 71, 192, 0.3);
+    }
+
+    .btn-launch-module {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        margin-top: 1.25rem;
+        padding: 0.75rem 1rem;
+        background: linear-gradient(135deg, #00D9E8, #0284c7);
+        color: #000000;
+        font-weight: 700;
+        font-size: 0.88rem;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-launch-module:hover {
+        box-shadow: 0 0 20px rgba(0, 217, 232, 0.4);
+        transform: translateY(-1px);
+    }
+
+    /* Multi-disease Alert Banner */
+    .comorbidity-alert {
+        background: rgba(107, 71, 192, 0.12);
+        border: 1px solid rgba(107, 71, 192, 0.4);
+        border-radius: 1rem;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    </style>
+</head>
+<body>
+    {% include 'components/ekon_navbar.html' %}
+
+    <div class="workstation-container">
+        <!-- Header -->
+        <div class="workstation-header">
+            <div class="workstation-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+                MediNova Workstation Core • Phase 1
+            </div>
+            <h1 class="workstation-title">Universal Medical Report Scanner</h1>
+            <p class="workstation-subtitle">
+                Autonomous multi-disease report ingestion engine. Upload laboratory PDF panels, cellular micrographs, or radiographic scans for instant biomarker normalization and clinical diagnostic routing.
+            </p>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="upload-card">
+            <div class="dropzone-area" id="dropzone">
+                <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" style="display: none;">
+                <div class="dropzone-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div class="dropzone-title">Drag & Drop Clinical Report or Medical Scan</div>
+                <div class="dropzone-hint">Supports PDF, PNG, JPG, JPEG, WebP • Maximum upload size 16 MB</div>
+                <button type="button" class="btn-browse" onclick="document.getElementById('fileInput').click()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Browse Local Files
+                </button>
+            </div>
+
+            <!-- Pre-loaded Synthetic Benchmarks -->
+            <div class="sample-reports-bar">
+                <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Load Demo Benchmark:</span>
+                <button type="button" class="sample-pill" onclick="loadSampleReport('diabetes_sample_positive.pdf')">Glycemic Panel (Diabetes)</button>
+                <button type="button" class="sample-pill" onclick="loadSampleReport('kidney_sample_positive.pdf')">Renal & Multi-Organ Panel</button>
+                <button type="button" class="sample-pill" onclick="loadSampleReport('thyroid_sample_positive.pdf')">Endocrine TSH Panel</button>
+                <button type="button" class="sample-pill" onclick="loadSampleReport('pneumonia_detected.jpeg')">Chest Radiograph CXR</button>
+            </div>
+        </div>
+
+        <!-- Processing Loader -->
+        <div id="processingIndicator" style="display: none; text-align: center; padding: 3rem 0;">
+            <div style="display: inline-block; width: 48px; height: 48px; border: 3px solid rgba(0, 217, 232, 0.2); border-top-color: #00D9E8; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+            <p style="margin-top: 1rem; color: #cbd5e1; font-weight: 600;">Analyzing Document Layout & Normalizing Biomarkers...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="results-container">
+            <!-- Status Row -->
+            <div class="meta-status-bar">
+                <div class="meta-badge">
+                    <span style="color: #64748b;">Document Classification:</span>
+                    <strong id="resDocType" style="color: #00D9E8;">Blood Test Report</strong>
+                </div>
+                <div class="meta-badge">
+                    <span style="color: #64748b;">Extraction Confidence:</span>
+                    <strong id="resConfidence" style="color: #10b981;">96%</strong>
+                </div>
+                <div class="meta-badge">
+                    <span style="color: #64748b;">Extraction Engine:</span>
+                    <span id="resEngine" style="color: #a78bfa;">Local Layout Engine</span>
+                </div>
+            </div>
+
+            <!-- Comorbidity Notice -->
+            <div id="comorbidityBanner" class="comorbidity-alert" style="display: none;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div>
+                    <strong style="color: #ffffff; display: block; margin-bottom: 0.25rem;">Multi-System Comorbidity Indicators Detected</strong>
+                    <p id="comorbidityText" style="color: #cbd5e1; font-size: 0.88rem; line-height: 1.5; margin: 0;"></p>
+                </div>
+            </div>
+
+            <!-- Normalized Biomarkers Table -->
+            <div class="biomarkers-table-wrapper" id="tableSection">
+                <table class="biomarkers-table">
+                    <thead>
+                        <tr>
+                            <th>Biomarker / Analyte</th>
+                            <th>Standard Value</th>
+                            <th>Original Extracted</th>
+                            <th>Physiological Flag</th>
+                            <th>Reference Interval</th>
+                            <th>Extraction Snippet</th>
+                        </tr>
+                    </thead>
+                    <tbody id="biomarkersBody">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Automatic Disease Routing Section -->
+            <div>
+                <h3 style="font-size: 1.35rem; font-weight: 700; color: #ffffff; margin-bottom: 0.5rem;">
+                    Autonomous Clinical Disease Routing
+                </h3>
+                <p style="font-size: 0.88rem; color: #94a3b8; margin-bottom: 1.25rem;">
+                    Based on detected analytes, the engine matched the report against the following MediNova diagnostic modules:
+                </p>
+
+                <div class="routing-grid" id="routingGrid">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'components/ekon_footer.html' %}
+
+    <script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            uploadReport(e.dataTransfer.files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) {
+            uploadReport(fileInput.files[0]);
+        }
+    });
+
+    async function uploadReport(file) {
+        const formData = new FormData();
+        formData.append('report_file', file);
+
+        document.getElementById('processingIndicator').style.display = 'block';
+        document.getElementById('resultsSection').style.display = 'none';
+
+        // Extract CSRF token if meta tag present
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        const headers = {};
+        if (csrfMeta && csrfMeta.content) {
+            headers['X-CSRFToken'] = csrfMeta.content;
+        }
+
+        try {
+            const res = await fetch('/api/scan-report', {
+                method: 'POST',
+                headers: headers,
+                body: formData
+            });
+            const data = await res.json();
+            renderResults(data);
+        } catch (err) {
+            alert('Network or processing error: ' + err.message);
+        } finally {
+            document.getElementById('processingIndicator').style.display = 'none';
+        }
+    }
+
+    async function loadSampleReport(sampleFilename) {
+        document.getElementById('processingIndicator').style.display = 'block';
+        document.getElementById('resultsSection').style.display = 'none';
+
+        try {
+            const fileRes = await fetch('/static/samples/' + sampleFilename);
+            const blob = await fileRes.blob();
+            const testFile = new File([blob], sampleFilename, { type: blob.type });
+            uploadReport(testFile);
+        } catch (err) {
+            alert('Could not load synthetic sample: ' + err.message);
+            document.getElementById('processingIndicator').style.display = 'none';
+        }
+    }
+
+    function renderResults(data) {
+        if (!data.success) {
+            alert('Report Extraction Error: ' + (data.error || 'Failed to process document'));
+            return;
+        }
+
+        document.getElementById('resultsSection').style.display = 'block';
+        document.getElementById('resDocType').textContent = (data.document_type || 'Unknown').replace(/_/g, ' ').toUpperCase();
+        document.getElementById('resConfidence').textContent = Math.round((data.extraction_confidence || 0.95) * 100) + '%';
+        document.getElementById('resEngine').textContent = data.engine || 'Local Extraction Pipeline';
+
+        // Comorbidity banner
+        const comorb = data.routing && data.routing.multi_disease_assessment;
+        const comorbBanner = document.getElementById('comorbidityBanner');
+        if (comorb) {
+            comorbBanner.style.display = 'flex';
+            document.getElementById('comorbidityText').textContent = comorb;
+        } else {
+            comorbBanner.style.display = 'none';
+        }
+
+        // Biomarkers table
+        const tbody = document.getElementById('biomarkersBody');
+        tbody.innerHTML = '';
+        const biomarkers = data.biomarkers || [];
+
+        if (biomarkers.length === 0) {
+            document.getElementById('tableSection').style.display = 'none';
+        } else {
+            document.getElementById('tableSection').style.display = 'block';
+            biomarkers.forEach(b => {
+                const tr = document.createElement('tr');
+                
+                let flagClass = 'flag-normal';
+                if (b.flag === 'HIGH') flagClass = 'flag-high';
+                else if (b.flag === 'LOW') flagClass = 'flag-low';
+                else if (b.flag === 'CRITICAL') flagClass = 'flag-critical';
+
+                tr.innerHTML = `
+                    <td><strong>${escapeHtml(b.name)}</strong></td>
+                    <td><span style="color: #00D9E8; font-weight: 700;">${b.value}</span> <span style="font-size: 0.8rem; color: #94a3b8;">${escapeHtml(b.unit)}</span></td>
+                    <td><span style="color: #cbd5e1;">${b.original_value} ${escapeHtml(b.original_unit)}</span></td>
+                    <td><span class="flag-badge ${flagClass}">${escapeHtml(b.flag)}</span></td>
+                    <td><span style="font-size: 0.82rem; color: #94a3b8;">${escapeHtml(b.reference_range)}</span></td>
+                    <td><span style="font-size: 0.8rem; color: #64748b; font-family: monospace;">${escapeHtml(b.source_text || '')}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Routing Grid
+        const rGrid = document.getElementById('routingGrid');
+        rGrid.innerHTML = '';
+        const modules = (data.routing && data.routing.matched_modules) || [];
+
+        if (modules.length === 0) {
+            rGrid.innerHTML = '<div style="color: #94a3b8; font-style: italic;">No specific disease module could be deterministically matched.</div>';
+        } else {
+            modules.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'routing-card';
+
+                const confPct = Math.round((m.confidence || 0.8) * 100);
+
+                let missingHtml = '';
+                if (m.missing_required_inputs && m.missing_required_inputs.length > 0) {
+                    missingHtml = `<div style="font-size: 0.78rem; color: #f59e0b; margin-top: 0.5rem;">Pending inputs: ${m.missing_required_inputs.join(', ')}</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="routing-card-header">
+                        <div>
+                            <div class="routing-card-title">${escapeHtml(m.display_name)}</div>
+                            <div class="routing-card-modality">${escapeHtml(m.modality)}</div>
+                        </div>
+                        <div class="confidence-meter">${confPct}% Match</div>
+                    </div>
+                    <div style="font-size: 0.82rem; color: #cbd5e1; margin-top: 0.5rem;">
+                        Matched Biomarkers: <strong>${(m.matched_biomarkers || []).join(', ') || 'Modality'}</strong>
+                    </div>
+                    ${missingHtml}
+                    ${m.clinical_note ? `<div style="font-size: 0.78rem; color: #a78bfa; margin-top: 0.5rem;">${escapeHtml(m.clinical_note)}</div>` : ''}
+                    <a href="${escapeHtml(m.endpoint)}" class="btn-launch-module">
+                        Launch Diagnostic Module
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </a>
+                `;
+                rGrid.appendChild(card);
+            });
+        }
+
+        document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>"']/g, function(m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+        });
+    }
+    </script>
+</body>
+</html>

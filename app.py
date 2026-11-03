@@ -41,15 +41,30 @@ import requests
 from flask import Flask, render_template, request, jsonify, redirect, url_for, session, send_file, abort, Response, stream_with_context
 from werkzeug.utils import secure_filename
 
-# Modern Keras 3 loader with backward compatibility fallback
-try:
-    import keras
-    from keras.models import load_model as keras_load_model
-    from keras.preprocessing import image as keras_image
-except ImportError:
-    from tensorflow.keras.models import load_model as keras_load_model
-    # pyrefly: ignore[missing-import]
-    from tensorflow.keras.preprocessing import image as keras_image
+# Resource-Optimized Lazy Keras / Image Loader (Protects Render 512 MB Budget)
+class LazyKerasImage:
+    @staticmethod
+    def load_img(filepath, target_size=None):
+        from PIL import Image
+        img = Image.open(filepath).convert('RGB')
+        if target_size:
+            resample = Image.Resampling.BILINEAR if hasattr(Image, 'Resampling') else Image.BILINEAR
+            img = img.resize(target_size, resample)
+        return img
+
+    @staticmethod
+    def img_to_array(img):
+        return np.array(img, dtype=np.float32)
+
+keras_image = LazyKerasImage()
+
+def keras_load_model(*args, **kwargs):
+    try:
+        import keras
+        return keras.models.load_model(*args, **kwargs)
+    except ImportError:
+        from tensorflow.keras.models import load_model as tf_load_model
+        return tf_load_model(*args, **kwargs)
 
 from utils.google_sheets_logger import (
     log_patient_prediction,
@@ -80,7 +95,12 @@ from utils.calendar_service import (
     generate_ics_content
 )
 from utils.appointment_notifier import notify_appointment_request
-from utils.report_scanner import process_report_pipeline, SUPPORTED_MODULES, MAX_FILE_SIZE
+from utils.report_scanner import (
+    process_report_pipeline,
+    process_universal_report,
+    SUPPORTED_MODULES,
+    MAX_FILE_SIZE
+)
 from utils.report_verifier import (
     init_report_verifier_db,
     get_verified_report,
@@ -2240,6 +2260,59 @@ def get_sample_report(sample_type, module_name=None):
             return send_file(pdf_path, mimetype='application/pdf', as_attachment=False)
             
     return jsonify({"error": f"Sample report '{sample_type}' not found"}), 404
+
+
+@app.route('/scan-report', methods=['GET'])
+def scan_report_workstation():
+    """
+    Dedicated Full-Screen Clinical Report Scanner Workstation.
+    Empowers clinicians and patients to drop medical reports, visualize
+    normalized biomarkers with physiological flags, and review multi-disease routing.
+    """
+    return render_template('scan_report_workstation.html')
+
+
+@app.route('/api/scan-report', methods=['POST'])
+def api_universal_scan_report():
+    """
+    Master Phase 1 Universal Intelligent Medical Report Scanner Endpoint.
+    Accepts laboratory PDFs and clinical scans, runs 3-stage extraction,
+    normalizes biomarkers, and auto-routes across 8 disease modules with
+    multi-disease comorbidity detection.
+    """
+    uploaded_file = request.files.get('report_file') or request.files.get('file')
+    if not uploaded_file:
+        return jsonify({'success': False, 'error': "No report file provided in upload request."}), 400
+
+    raw_filename = uploaded_file.filename or ''
+    clean_filename = secure_filename(raw_filename)
+    if not clean_filename:
+        clean_filename = f"report_upload_{uuid.uuid4().hex[:6]}.pdf"
+
+    allowed_exts = {'.jpg', '.jpeg', '.png', '.webp', '.pdf'}
+    _, ext = os.path.splitext(clean_filename.lower())
+    if ext not in allowed_exts:
+        return jsonify({
+            'success': False,
+            'error': f"Unsupported file type '{ext}'. Supported formats: .pdf, .jpg, .png, .webp"
+        }), 400
+
+    file_bytes = uploaded_file.read()
+    if not file_bytes:
+        return jsonify({'success': False, 'error': "Uploaded file is empty (0 bytes)."}), 400
+
+    if len(file_bytes) > MAX_FILE_SIZE:
+        max_mb = MAX_FILE_SIZE // (1024 * 1024)
+        return jsonify({'success': False, 'error': f"File size exceeds maximum upload limit of {max_mb} MB."}), 413
+
+    scan_res = process_universal_report(
+        file_bytes=file_bytes,
+        filename=clean_filename,
+        mime_type=uploaded_file.mimetype or 'application/octet-stream'
+    )
+
+    status_code = 200 if scan_res.get('success') else 400
+    return jsonify(scan_res), status_code
 
 
 @app.route('/api/scan-report/<module_name>', methods=['POST'])

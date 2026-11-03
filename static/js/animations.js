@@ -69,20 +69,35 @@ function initNavbarScroll() {
     }, { passive: true });
 }
 
-/* 3. PINNED HERO TRANSITION */
+/* 3. PINNED HERO TRANSITION (Smooth fade & glide matching Stillroom reference) */
 function initPinnedHero() {
     const heroPin = document.querySelector('.stillroom-hero-pin');
-    const aboutSlide = document.querySelector('.stillroom-about-slide');
-    if (!heroPin || !aboutSlide) return;
+    const centerWord = document.querySelector('.stillroom-hero-center-word');
+    const heroBottom = document.querySelector('.stillroom-hero-bottom');
+    if (!heroPin) return;
 
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
         ScrollTrigger.create({
             trigger: heroPin,
             start: 'top top',
-            end: '+=100%',
+            end: '+=80%',
             pin: true,
             pinSpacing: false
         });
+
+        if (centerWord && heroBottom) {
+            gsap.to([centerWord, heroBottom], {
+                opacity: 0,
+                y: -45,
+                ease: 'power2.out',
+                scrollTrigger: {
+                    trigger: heroPin,
+                    start: 'top top',
+                    end: '+=45%',
+                    scrub: 0.6
+                }
+            });
+        }
     }
 }
 

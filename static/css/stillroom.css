@@ -856,12 +856,12 @@ body.forma-menu-locked {
     width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
-    background-color: #000000;
+    background-color: #1E2717;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: calc(80px + 2rem) 3rem 3rem;
+    padding: calc(75px + 1.25rem) 3.5rem 2.5rem;
     box-sizing: border-box;
 }
 
@@ -872,10 +872,10 @@ body.forma-menu-locked {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center center;
+    object-position: center 20%;
     z-index: 1;
     pointer-events: none;
-    filter: brightness(0.92) contrast(1.04);
+    filter: brightness(0.96) contrast(1.02);
 }
 
 .stillroom-hero-overlay {
@@ -884,15 +884,15 @@ body.forma-menu-locked {
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle at 50% 30%, transparent 40%, rgba(0, 0, 0, 0.45) 80%, rgba(0, 0, 0, 0.8) 100%);
+    background: linear-gradient(180deg, rgba(20, 26, 16, 0.32) 0%, rgba(20, 26, 16, 0.04) 40%, rgba(20, 26, 16, 0.52) 100%);
     z-index: 2;
     pointer-events: none;
 }
 
-/* Giant Layered Serif Typography Centered at Top */
+/* Giant Layered Serif Typography Centered in Open Sky - Matching Stillroom "breathe" */
 .stillroom-hero-center-word {
     position: absolute;
-    top: 18%;
+    top: 34%;
     left: 50%;
     transform: translate(-50%, -50%);
     width: 100%;
@@ -900,27 +900,35 @@ body.forma-menu-locked {
     z-index: 2;
     pointer-events: none;
     user-select: none;
+    padding: 0 1rem;
+    box-sizing: border-box;
 }
 
 .hero-giant-serif {
     font-family: var(--font-serif);
-    font-size: clamp(3.2rem, 11vw, 11rem);
+    font-size: clamp(3.5rem, 12.5vw, 10.5rem);
     font-weight: 400;
-    line-height: 0.9;
-    letter-spacing: -0.035em;
+    line-height: 0.82;
+    letter-spacing: -0.03em;
     color: rgba(255, 255, 255, 0.95);
     margin: 0;
-    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
     display: inline-flex;
     justify-content: center;
-    gap: 0.02em;
+    text-transform: lowercase;
+    text-shadow: 0 2px 25px rgba(0, 0, 0, 0.25);
 }
 
-.hero-giant-serif em,
-.hero-giant-serif i {
-    font-family: var(--font-serif-italic);
-    font-style: italic;
-    color: var(--color-bg-accent);
+.hero-clinical-tag {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.15em;
 }
 
 .forma-hero-char {
@@ -943,17 +951,17 @@ body.forma-menu-locked {
 }
 
 .stillroom-hero-headline-group {
-    max-width: 540px;
+    max-width: 580px;
 }
 
 .stillroom-hero-tagline {
     font-family: var(--font-sans);
-    font-size: clamp(1.6rem, 3.2vw, 2.75rem);
-    font-weight: 500;
+    font-size: clamp(1.8rem, 3.2vw, 2.85rem);
+    font-weight: 400;
     color: #FFFFFF;
-    line-height: 1.15;
-    letter-spacing: var(--tracking-tight);
-    margin: 0 0 1rem 0;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    margin: 0 0 1.15rem 0;
 }
 
 .stillroom-hero-tagline em,
@@ -961,15 +969,7 @@ body.forma-menu-locked {
     font-family: var(--font-serif-italic);
     font-style: italic;
     font-weight: 400;
-    color: var(--color-bg-accent);
-}
-
-.stillroom-hero-subtext {
-    font-family: var(--font-sans);
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.78);
-    line-height: var(--leading-relaxed);
-    margin: 0 0 1.5rem 0;
+    color: #FFFFFF;
 }
 
 .stillroom-hero-actions {
@@ -979,35 +979,32 @@ body.forma-menu-locked {
     flex-wrap: wrap;
 }
 
-/* Mobile Hero Framing: Adjust aspect ratio to prevent over-zooming on phone screens */
-@media (max-width: 768px) {
-    .stillroom-hero-section {
-        padding: calc(70px + 1.5rem) 1.5rem 2.5rem;
-        min-height: 92dvh;
-    }
+.stillroom-hero-emergency-badge {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+    text-align: right;
+    max-width: 260px;
+}
 
-    .stillroom-hero-bg {
-        object-fit: cover;
-        object-position: center 25%;
-    }
+.stillroom-hero-emergency-badge .emergency-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+}
 
-    .stillroom-hero-center-word {
-        top: 22%;
-    }
+.stillroom-hero-emergency-badge .emergency-phone {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    margin: 0.15rem 0;
+}
 
-    .hero-giant-serif {
-        font-size: clamp(2.6rem, 11vw, 4.2rem);
-    }
-
-    .stillroom-hero-tagline {
-        font-size: 1.5rem;
-    }
-
-    .stillroom-hero-bottom {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 1.5rem;
-    }
+.stillroom-hero-emergency-badge .emergency-sub {
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.6);
 }
 
 /* ==========================================================================
@@ -1019,7 +1016,7 @@ body.forma-menu-locked {
     color: var(--color-text);
     padding: 6.5rem 2rem 5rem;
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
-    margin-top: -30px;
+    margin-top: 0;
     z-index: 10;
     box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.12);
 }

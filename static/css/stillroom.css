@@ -847,3 +847,956 @@ body.forma-menu-locked {
         align-items: flex-start;
     }
 }
+
+/* ==========================================================================
+   5. STILLROOM PINNED HERO SECTION & MOBILE-FIRST FRAMING
+   ========================================================================== */
+.stillroom-hero-section {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: #000000;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(80px + 2rem) 3rem 3rem;
+    box-sizing: border-box;
+}
+
+.stillroom-hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    z-index: 1;
+    pointer-events: none;
+    filter: brightness(0.92) contrast(1.04);
+}
+
+.stillroom-hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 30%, transparent 40%, rgba(0, 0, 0, 0.45) 80%, rgba(0, 0, 0, 0.8) 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Giant Layered Serif Typography Centered at Top */
+.stillroom-hero-center-word {
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    text-align: center;
+    z-index: 2;
+    pointer-events: none;
+    user-select: none;
+}
+
+.hero-giant-serif {
+    font-family: var(--font-serif);
+    font-size: clamp(3.2rem, 11vw, 11rem);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    color: rgba(255, 255, 255, 0.95);
+    margin: 0;
+    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+    display: inline-flex;
+    justify-content: center;
+    gap: 0.02em;
+}
+
+.hero-giant-serif em,
+.hero-giant-serif i {
+    font-family: var(--font-serif-italic);
+    font-style: italic;
+    color: var(--color-bg-accent);
+}
+
+.forma-hero-char {
+    display: inline-block;
+    transition: transform 0.4s var(--ease-stillroom);
+}
+
+/* Hero Bottom Content Row */
+.stillroom-hero-bottom {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    width: 100%;
+    max-width: var(--container-max);
+    margin: auto auto 0;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.stillroom-hero-headline-group {
+    max-width: 540px;
+}
+
+.stillroom-hero-tagline {
+    font-family: var(--font-sans);
+    font-size: clamp(1.6rem, 3.2vw, 2.75rem);
+    font-weight: 500;
+    color: #FFFFFF;
+    line-height: 1.15;
+    letter-spacing: var(--tracking-tight);
+    margin: 0 0 1rem 0;
+}
+
+.stillroom-hero-tagline em,
+.stillroom-hero-tagline i {
+    font-family: var(--font-serif-italic);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--color-bg-accent);
+}
+
+.stillroom-hero-subtext {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: var(--leading-relaxed);
+    margin: 0 0 1.5rem 0;
+}
+
+.stillroom-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* Mobile Hero Framing: Adjust aspect ratio to prevent over-zooming on phone screens */
+@media (max-width: 768px) {
+    .stillroom-hero-section {
+        padding: calc(70px + 1.5rem) 1.5rem 2.5rem;
+        min-height: 92dvh;
+    }
+
+    .stillroom-hero-bg {
+        object-fit: cover;
+        object-position: center 25%;
+    }
+
+    .stillroom-hero-center-word {
+        top: 22%;
+    }
+
+    .hero-giant-serif {
+        font-size: clamp(2.6rem, 11vw, 4.2rem);
+    }
+
+    .stillroom-hero-tagline {
+        font-size: 1.5rem;
+    }
+
+    .stillroom-hero-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+}
+
+/* ==========================================================================
+   6. STILLROOM ABOUT SECTION WITH WORD-BY-WORD SCROLL ILLUMINATION
+   ========================================================================== */
+.stillroom-about-section {
+    position: relative;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    padding: 6.5rem 2rem 5rem;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    margin-top: -30px;
+    z-index: 10;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.12);
+}
+
+.stillroom-about-container {
+    max-width: var(--container-narrow);
+    margin: 0 auto;
+    text-align: center;
+}
+
+.stillroom-eyebrow {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 2rem;
+}
+
+.scroll-reveal-text {
+    font-family: var(--font-sans);
+    font-size: clamp(1.6rem, 3.2vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: #8C9482; /* Muted starting state for scroll reveal */
+    margin: 0 auto 3rem;
+    max-width: 980px;
+    transition: color 0.3s ease;
+}
+
+.scroll-reveal-text .reveal-word {
+    display: inline-block;
+    color: #8C9482;
+    transition: color 0.25s ease;
+}
+
+.scroll-reveal-text .inline-capsule-thumb {
+    display: inline-block;
+    vertical-align: middle;
+    width: 60px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+    margin: 0 0.35rem;
+    box-shadow: 0 4px 12px rgba(28, 35, 23, 0.15);
+    border: 1px solid rgba(46, 58, 36, 0.15);
+}
+
+/* 3 Portrait Cards Grid */
+.about-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 4.5rem;
+    text-align: left;
+}
+
+.about-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--duration-fast) var(--ease-stillroom),
+                box-shadow var(--duration-fast) var(--ease-stillroom);
+}
+
+.about-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card);
+}
+
+.about-card-media {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    display: block;
+}
+
+.about-card-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.about-card-title {
+    font-family: var(--font-sans);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+}
+
+.about-card-desc {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+    margin: 0;
+}
+
+/* ==========================================================================
+   7. 9 SCREENING ENGINES - HORIZONTAL EXPANDING PANELS
+   ========================================================================== */
+.stillroom-engines-section {
+    background-color: var(--color-bg);
+    padding: 5rem 2rem 6.5rem;
+}
+
+.stillroom-section-header {
+    max-width: var(--container-max);
+    margin: 0 auto 3rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.stillroom-section-title {
+    font-family: var(--font-sans);
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    margin: 0;
+}
+
+.stillroom-section-title em,
+.stillroom-section-title i {
+    font-family: var(--font-serif-italic);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--color-primary);
+}
+
+.expanding-panels-row {
+    display: flex;
+    gap: 0.75rem;
+    height: 480px;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.engine-panel {
+    position: relative;
+    flex: 1;
+    min-width: 72px;
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    cursor: pointer;
+    transition: flex 0.65s var(--ease-stillroom),
+                background-color 0.4s var(--ease-stillroom),
+                border-color 0.4s var(--ease-stillroom);
+    display: flex;
+    flex-direction: column;
+}
+
+.engine-panel.is-active,
+.engine-panel:hover {
+    flex: 4;
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-card);
+}
+
+/* Collapsed State: Vertical Rotated Label */
+.panel-collapsed-view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 72px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 0.5rem;
+    box-sizing: border-box;
+    transition: opacity 0.3s var(--ease-stillroom);
+    pointer-events: none;
+}
+
+.engine-panel.is-active .panel-collapsed-view {
+    opacity: 0;
+}
+
+.panel-col-num {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.panel-col-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+/* Active Expanded Content */
+.panel-active-view {
+    opacity: 0;
+    pointer-events: none;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    box-sizing: border-box;
+    transition: opacity 0.45s 0.15s var(--ease-stillroom);
+}
+
+.engine-panel.is-active .panel-active-view,
+.engine-panel:hover .panel-active-view {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.panel-header-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.panel-icon-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    margin: 1rem 0;
+}
+
+.panel-icon-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.panel-active-title {
+    font-family: var(--font-sans);
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 0.5rem 0;
+}
+
+.panel-active-desc {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+    margin: 0 0 1.5rem 0;
+}
+
+/* Mobile Fallback: Standard Flex Column */
+@media (max-width: 900px) {
+    .expanding-panels-row {
+        flex-direction: column;
+        height: auto;
+        gap: 1rem;
+    }
+
+    .engine-panel {
+        min-width: 100%;
+        min-height: 220px;
+    }
+
+    .panel-collapsed-view {
+        display: none;
+    }
+
+    .panel-active-view {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* ==========================================================================
+   8. PLATFORM TOUR INTERACTIVE SHOWCASE
+   ========================================================================== */
+.platform-tour-section {
+    background-color: var(--color-bg-secondary);
+    padding: 5.5rem 2rem;
+}
+
+.platform-tour-container {
+    max-width: var(--container-max);
+    margin: 0 auto;
+}
+
+.tour-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    box-shadow: var(--shadow-card);
+}
+
+.tour-media-side {
+    position: relative;
+    background-color: #000000;
+    min-height: 380px;
+    overflow: hidden;
+}
+
+.tour-media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.tour-content-side {
+    padding: 3.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.tour-tab-list {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+}
+
+.tour-tab-btn {
+    background: transparent;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    border-radius: var(--radius-pill);
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.tour-tab-btn.is-active {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   9. STICKY STEPPER SECTION
+   ========================================================================== */
+.sticky-stepper-section {
+    background-color: var(--color-bg);
+    padding: 6rem 2rem;
+}
+
+.stepper-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    max-width: var(--container-max);
+    margin: 0 auto;
+}
+
+.stepper-col-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+.stepper-step {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.stepper-num {
+    font-family: var(--font-serif);
+    font-size: 2.2rem;
+    color: var(--color-primary);
+    line-height: 1;
+}
+
+.stepper-step h4 {
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem 0;
+}
+
+.stepper-step p {
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+    margin: 0;
+}
+
+.stepper-media-col {
+    position: sticky;
+    top: 120px;
+    height: fit-content;
+}
+
+.stepper-media-card {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+}
+
+.stepper-media-card img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+    display: block;
+}
+
+/* ==========================================================================
+   10. FULL-BLEED SCANNER BAND
+   ========================================================================== */
+.scanner-band-section {
+    position: relative;
+    width: 100%;
+    height: 480px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #FFFFFF;
+}
+
+.scanner-band-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    filter: brightness(0.55);
+}
+
+.scanner-band-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    padding: 2rem;
+}
+
+.btn-circle-play {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    text-decoration: none;
+    transition: transform var(--duration-fast) var(--ease-stillroom);
+}
+
+.btn-circle-play:hover {
+    transform: scale(1.08);
+}
+
+/* ==========================================================================
+   11. SERVICES ACCORDION
+   ========================================================================== */
+.services-accordion-section {
+    background-color: var(--color-bg);
+    padding: 6rem 2rem;
+}
+
+.services-accordion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 4rem;
+    max-width: var(--container-max);
+    margin: 0 auto;
+}
+
+.services-accordion-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.service-accordion-item {
+    border-bottom: 1px solid var(--color-border);
+    padding: 1.5rem 0;
+}
+
+.service-accordion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.service-accordion-header span:last-child {
+    font-size: 1.5rem;
+    transition: transform 0.3s ease;
+}
+
+.service-accordion-item.is-open .service-accordion-header span:last-child {
+    transform: rotate(45deg);
+}
+
+.service-accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s var(--ease-stillroom);
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+}
+
+.service-accordion-item.is-open .service-accordion-body {
+    max-height: 200px;
+    padding-top: 1rem;
+}
+
+/* ==========================================================================
+   12. DARK VALIDATION SECTION WITH DUAL MARQUEE
+   ========================================================================== */
+.dark-validation-section {
+    background-color: var(--color-primary-dark);
+    color: var(--color-text-light);
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    padding: 6rem 2rem 5rem;
+    overflow: hidden;
+}
+
+.validation-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    max-width: var(--container-max);
+    margin: 0 auto 5rem;
+}
+
+.stat-item {
+    border-top: 1px solid rgba(247, 245, 238, 0.15);
+    padding-top: 1.25rem;
+}
+
+.stat-number {
+    font-family: var(--font-sans);
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1;
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.825rem;
+    color: var(--color-text-light-muted);
+}
+
+.marquee-row {
+    display: flex;
+    gap: 1.5rem;
+    width: 200%;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.marquee-track {
+    display: flex;
+    gap: 1.5rem;
+    animation: marqueeScroll 35s linear infinite;
+}
+
+.marquee-track.reverse {
+    animation-direction: reverse;
+}
+
+@keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.marquee-card {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(247, 245, 238, 0.12);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.75rem;
+    white-space: nowrap;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   13. ACCURACY TABLE & SELECTOR CARD
+   ========================================================================== */
+.accuracy-section {
+    background-color: var(--color-bg);
+    padding: 6rem 2rem;
+}
+
+.accuracy-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 4rem;
+    max-width: var(--container-max);
+    margin: 0 auto;
+}
+
+.accuracy-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.accuracy-table th,
+.accuracy-table td {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+}
+
+.accuracy-table td:last-child {
+    text-align: right;
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.accuracy-selector-card {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    border-radius: var(--radius-2xl);
+    padding: 3rem;
+    height: fit-content;
+}
+
+.accuracy-score-display {
+    font-family: var(--font-sans);
+    font-size: 4.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--color-bg-accent);
+}
+
+/* ==========================================================================
+   14. FAQ & FINAL CTA
+   ========================================================================== */
+.faq-section {
+    background-color: var(--color-bg);
+    padding: 5rem 2rem 6rem;
+}
+
+.faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    max-width: var(--container-max);
+    margin: 0 auto;
+}
+
+.faq-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-stillroom);
+}
+
+.faq-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-soft);
+}
+
+.faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+}
+
+.faq-card.is-open .faq-a {
+    max-height: 160px;
+    padding-top: 1rem;
+}
+
+.final-cta-section {
+    background-color: var(--color-bg);
+    padding: 0 2rem 6rem;
+}
+
+.final-cta-card {
+    background-color: var(--color-bg-accent);
+    border-radius: var(--radius-2xl);
+    max-width: var(--container-max);
+    margin: 0 auto;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+}
+
+.final-cta-body {
+    padding: 4.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.final-cta-body h2 {
+    font-family: var(--font-sans);
+    font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+    font-weight: 600;
+    line-height: 1.1;
+    margin: 0 0 1.25rem 0;
+    color: var(--color-text);
+}
+
+.final-cta-body h2 em {
+    font-family: var(--font-serif-italic);
+    font-style: italic;
+    color: var(--color-primary);
+}
+
+.final-cta-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 900px) {
+    .about-cards-grid,
+    .stepper-layout,
+    .tour-card,
+    .services-accordion-grid,
+    .accuracy-grid,
+    .validation-stats-grid,
+    .faq-grid,
+    .final-cta-card {
+        grid-template-columns: 1fr;
+    }
+
+    .tour-media-side,
+    .final-cta-media {
+        min-height: 260px;
+    }
+}

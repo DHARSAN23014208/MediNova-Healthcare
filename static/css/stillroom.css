@@ -884,20 +884,32 @@ body.forma-menu-locked {
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(180deg, rgba(20, 26, 16, 0.32) 0%, rgba(20, 26, 16, 0.04) 40%, rgba(20, 26, 16, 0.52) 100%);
+    background: linear-gradient(180deg, rgba(20, 26, 16, 0.24) 0%, rgba(20, 26, 16, 0.02) 40%, rgba(20, 26, 16, 0.44) 100%);
     z-index: 2;
+    pointer-events: none;
+}
+
+.stillroom-hero-cutout {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    z-index: 4;
     pointer-events: none;
 }
 
 /* Giant Layered Serif Typography Centered in Open Sky - Matching Stillroom "breathe" */
 .stillroom-hero-center-word {
     position: absolute;
-    top: 34%;
+    top: 32%;
     left: 50%;
     transform: translate(-50%, -50%);
     width: 100%;
     text-align: center;
-    z-index: 2;
+    z-index: 3;
     pointer-events: none;
     user-select: none;
     padding: 0 1rem;
@@ -939,7 +951,7 @@ body.forma-menu-locked {
 /* Hero Bottom Content Row */
 .stillroom-hero-bottom {
     position: relative;
-    z-index: 3;
+    z-index: 5;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -1437,15 +1449,22 @@ body.forma-menu-locked {
     border-radius: var(--radius-2xl);
     overflow: hidden;
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 3rem;
+    padding: 2.5rem;
     box-shadow: var(--shadow-card);
+    align-items: center;
 }
 
 .tour-media-side {
     position: relative;
-    background-color: #000000;
-    min-height: 380px;
+    border-radius: var(--radius-xl);
     overflow: hidden;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-secondary);
+    aspect-ratio: 16 / 11;
+    max-height: 380px;
+    box-shadow: 0 10px 30px rgba(46, 58, 36, 0.08);
 }
 
 .tour-media-img {
@@ -1453,13 +1472,18 @@ body.forma-menu-locked {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: opacity 0.35s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tour-media-side:hover .tour-media-img {
+    transform: scale(1.03);
 }
 
 .tour-content-side {
-    padding: 3.5rem;
+    padding: 0.5rem 1rem 0.5rem 0;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
 }
 
 .tour-tab-list {
@@ -1852,16 +1876,20 @@ body.forma-menu-locked {
 
 .final-cta-card {
     background-color: var(--color-bg-accent);
+    border: 1px solid rgba(46, 58, 36, 0.12);
     border-radius: var(--radius-2xl);
     max-width: var(--container-max);
     margin: 0 auto;
-    overflow: hidden;
+    padding: 3rem 3.5rem;
     display: grid;
     grid-template-columns: 1.2fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    box-shadow: var(--shadow-card);
 }
 
 .final-cta-body {
-    padding: 4.5rem 4rem;
+    padding: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -1869,10 +1897,10 @@ body.forma-menu-locked {
 
 .final-cta-body h2 {
     font-family: var(--font-sans);
-    font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
     font-weight: 600;
-    line-height: 1.1;
-    margin: 0 0 1.25rem 0;
+    line-height: 1.15;
+    margin: 0 0 1rem 0;
     color: var(--color-text);
 }
 
@@ -1882,11 +1910,27 @@ body.forma-menu-locked {
     color: var(--color-primary);
 }
 
+.final-cta-media {
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid rgba(46, 58, 36, 0.14);
+    box-shadow: 0 12px 32px rgba(46, 58, 36, 0.12);
+    aspect-ratio: 16 / 10;
+    max-height: 300px;
+    background-color: var(--color-bg-secondary);
+}
+
 .final-cta-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.final-cta-media:hover img {
+    transform: scale(1.03);
 }
 
 @media (max-width: 900px) {

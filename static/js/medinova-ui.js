@@ -332,9 +332,92 @@
     updateCardStack();
   }
 
+
+  // =========================================================================
+  // Platform Workstation Tour Interactive Tab Switcher
+  // =========================================================================
+  function initPlatformTourTabs() {
+    const tourTabs = document.querySelectorAll('.tour-tab-btn');
+    const tourMediaImg = document.getElementById('tourMediaImg');
+    const tourTitle = document.getElementById('tourTitle');
+    const tourDesc = document.getElementById('tourDesc');
+    const tourLink = document.getElementById('tourLink');
+
+    if (!tourTabs.length || !tourMediaImg || !tourTitle || !tourDesc || !tourLink) {
+      return;
+    }
+
+    const tourData = [
+      {
+        title: 'Multi-Modal OCR Lab Report Scanner',
+        desc: 'Upload PDF, PNG, or JPEG pathology panels. MediNova automatically extracts clinical markers (HbA1c, Creatinine, Bilirubin, Blood Pressure), normalizes units, and routes values into validated risk models with instant confidence verification.',
+        link: '/features#scanner',
+        linkText: 'Explore Lab Report Scanner',
+        image: '/static/images/stillroom_clinical_desk.webp'
+      },
+      {
+        title: 'Verified Hospital & Specialist Directory',
+        desc: 'Geolocation-driven hospital discovery across accredited oncology, cardiology, nephrology, and endocrinology centers. Filter by capacity, verified triage credentials, and emergency readiness.',
+        link: '/features#hospitals',
+        linkText: 'Discover Specialist Network',
+        image: '/static/images/stillroom_reception_hall.webp'
+      },
+      {
+        title: 'Priority Consultations & Triage Booking',
+        desc: 'Direct clinical appointment scheduling synchronized with real-time specialist availability. Instant cryptographic confirmation slips ensure verifiable chain of custody for all clinical referrals.',
+        link: '/appointments',
+        linkText: 'Schedule Consultation',
+        image: '/static/images/stillroom_telehealth_consult.webp'
+      },
+      {
+        title: 'Zero-Retention Quarantine Architecture',
+        desc: 'All patient health information (PHI) is processed in isolated volatile memory and discarded immediately following inference. Verified by SHA-256 cryptographic attestation.',
+        link: '/verify-report',
+        linkText: 'Verify Cryptographic Integrity',
+        image: '/static/images/stillroom_consultation_room.webp'
+      }
+    ];
+
+    tourTabs.forEach((tab) => {
+      tab.addEventListener('click', (e) => {
+        e.preventDefault();
+        const tabIdx = parseInt(tab.getAttribute('data-tab'), 10);
+        if (isNaN(tabIdx) || !tourData[tabIdx]) return;
+
+        tourTabs.forEach((t) => {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('is-active');
+        tab.setAttribute('aria-selected', 'true');
+
+        const item = tourData[tabIdx];
+
+        // Smooth transition
+        tourMediaImg.style.opacity = '0.15';
+        tourTitle.style.opacity = '0.3';
+        tourDesc.style.opacity = '0.3';
+
+        setTimeout(() => {
+          tourMediaImg.src = item.image;
+          tourTitle.textContent = item.title;
+          tourDesc.textContent = item.desc;
+          tourLink.setAttribute('href', item.link);
+          const linkText = tourLink.querySelector('span');
+          if (linkText) linkText.textContent = item.linkText;
+
+          tourMediaImg.style.opacity = '1';
+          tourTitle.style.opacity = '1';
+          tourDesc.style.opacity = '1';
+        }, 160);
+      });
+    });
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initStickyStackingCards);
+    document.addEventListener('DOMContentLoaded', () => { initStickyStackingCards(); initPlatformTourTabs(); });
   } else {
     initStickyStackingCards();
+    initPlatformTourTabs();
   }
 })();

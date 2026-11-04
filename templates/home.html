@@ -52,13 +52,13 @@
     <!-- High-Contrast Hero Photo | Giant Layered Serif Words | Clean Sans Subhead -->
     <!-- ========================================================================= -->
     <section class="stillroom-hero-section stillroom-hero-pin" id="hero" aria-label="MediNova Clinical AI Hero">
-        <!-- Background Hero Visual -->
-        <img src="{{ url_for('static', filename='images/stillroom_hero_medinova.jpg') }}" 
+        <!-- Clean High-Res Hero Photo -->
+        <img src="{{ url_for('static', filename='images/stillroom_hero_bg.webp') }}" 
              alt="MediNova Clinical Intelligence Hero" 
              class="stillroom-hero-bg">
         <div class="stillroom-hero-overlay"></div>
 
-        <!-- Giant Layered Serif Word Centered Behind Subject Head -->
+        <!-- Giant Layered Serif Word Centered in Open Sky -->
         <div class="stillroom-hero-center-word" aria-hidden="true">
             <div class="hero-clinical-tag">
                 <span class="forma-hero-char" data-char="C">C</span>
@@ -82,6 +82,12 @@
             </h1>
         </div>
 
+        <!-- Foreground Subject Cutout for Authentic 3D Layered Depth -->
+        <img src="{{ url_for('static', filename='images/stillroom_hero_cutout.webp') }}" 
+             alt="" 
+             aria-hidden="true" 
+             class="stillroom-hero-cutout">
+
         <!-- Hero Bottom Action Row -->
         <div class="stillroom-hero-bottom">
             <div class="stillroom-hero-headline-group">
@@ -92,6 +98,10 @@
                 <div class="stillroom-hero-actions">
                     <a href="/features" class="btn-pill btn-pill-white">
                         <span>Start Diagnosis</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <a href="/contact" class="btn-pill btn-pill-outline-white">
+                        <span>Find Specialist Care</span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
@@ -114,9 +124,9 @@
 
             <p class="scroll-reveal-text">
                 MediNova bridges deterministic machine learning 
-                <img src="{{ url_for('static', filename='images/hero_clinical_imaging.jpg') }}" alt="Biomarker panel" class="inline-capsule-thumb">
+                <img src="{{ url_for('static', filename='images/stillroom_clinical_desk.webp') }}" alt="Biomarker panel" class="inline-capsule-thumb">
                 multi-modal clinical screening, and verified specialist care into a single, high-reliability decision platform. Designed to make medical information 
-                <img src="{{ url_for('static', filename='images/hero_medical_consult.jpg') }}" alt="Specialist consult" class="inline-capsule-thumb">
+                <img src="{{ url_for('static', filename='images/stillroom_consultation_room.webp') }}" alt="Specialist consult" class="inline-capsule-thumb">
                 structured, transparent, and instantly actionable when it matters most.
             </p>
 
@@ -128,7 +138,7 @@
             <!-- 3 Editorial Feature Cards -->
             <div class="about-cards-grid">
                 <div class="about-card">
-                    <img src="{{ url_for('static', filename='images/hero_clinical_imaging.jpg') }}" alt="Biochemical Ensembles" class="about-card-media">
+                    <img src="{{ url_for('static', filename='images/stillroom_clinical_desk.webp') }}" alt="Biochemical Ensembles" class="about-card-media">
                     <div class="about-card-body">
                         <span class="status-chip status-chip-normal" style="width: fit-content;">7 Core Models</span>
                         <h3 class="about-card-title">Deterministic Biochemical Ensembles</h3>
@@ -137,7 +147,7 @@
                 </div>
 
                 <div class="about-card">
-                    <img src="{{ url_for('static', filename='images/hero_cinematic_medical.jpg') }}" alt="Biosignal Arrhythmia" class="about-card-media">
+                    <img src="{{ url_for('static', filename='images/panels/panel_05_stillroom.webp') }}" alt="Biosignal Arrhythmia" class="about-card-media">
                     <div class="about-card-body">
                         <span class="status-chip status-chip-normal" style="width: fit-content;">MIT-BIH 360Hz</span>
                         <h3 class="about-card-title">Digital Biosignal Telemetry</h3>
@@ -146,7 +156,7 @@
                 </div>
 
                 <div class="about-card">
-                    <img src="{{ url_for('static', filename='images/hero_clinician_portrait.jpg') }}" alt="Specialist Network" class="about-card-media">
+                    <img src="{{ url_for('static', filename='images/stillroom_reception_hall.webp') }}" alt="Specialist Network" class="about-card-media">
                     <div class="about-card-body">
                         <span class="status-chip status-chip-normal" style="width: fit-content;">7-Tier Geocoding</span>
                         <h3 class="about-card-title">Verified Specialist Routing</h3>
@@ -341,7 +351,7 @@
 
             <div class="tour-card">
                 <div class="tour-media-side">
-                    <img src="{{ url_for('static', filename='images/hero_clinical_imaging.jpg') }}" alt="Platform Tour Preview" class="tour-media-img" id="tourMediaImg">
+                    <img src="{{ url_for('static', filename='images/stillroom_clinical_desk.webp') }}" alt="Platform Tour Preview" class="tour-media-img" id="tourMediaImg">
                 </div>
                 <div class="tour-content-side">
                     <div>
@@ -409,7 +419,7 @@
 
             <div class="stepper-media-col">
                 <div class="stepper-media-card">
-                    <img src="{{ url_for('static', filename='images/hero_medical_consult.jpg') }}" alt="Clinical Workflow Consultation">
+                    <img src="{{ url_for('static', filename='images/stillroom_telehealth_consult.webp') }}" alt="Clinical Workflow Consultation">
                 </div>
             </div>
         </div>
@@ -419,7 +429,7 @@
     <!-- 6. FULL-BLEED SCANNER BAND                                                -->
     <!-- ========================================================================= -->
     <section class="scanner-band-section" aria-label="Scanner Spotlight">
-        <img src="{{ url_for('static', filename='images/hero_cinematic_medical.jpg') }}" alt="Scanner Spotlight" class="scanner-band-bg">
+        <img src="{{ url_for('static', filename='images/stillroom_care_sanctuary.webp') }}" alt="Scanner Spotlight" class="scanner-band-bg">
         <div class="scanner-band-inner">
             <a href="/features#scanner" class="btn-circle-play" aria-label="Launch Lab Report Scanner">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -453,7 +463,7 @@
                     Every layer of MediNova is built to clinical software standards, ensuring deterministic execution, ISO/IEC 42001 governance, and patient privacy.
                 </p>
                 <div style="border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--color-border); max-width: 440px;">
-                    <img src="{{ url_for('static', filename='images/hero_clinician_portrait.jpg') }}" alt="Clinician Portrait" style="width: 100%; height: 320px; object-fit: cover; display: block;">
+                    <img src="{{ url_for('static', filename='images/stillroom_reception_hall.webp') }}" alt="Clinician Portrait" style="width: 100%; height: 320px; object-fit: cover; display: block;">
                 </div>
             </div>
 
@@ -727,7 +737,7 @@
                 </div>
             </div>
             <div class="final-cta-media">
-                <img src="{{ url_for('static', filename='images/hero_medical_consult.jpg') }}" alt="Clinician Consultation">
+                <img src="{{ url_for('static', filename='images/stillroom_consultation_room.webp') }}" alt="Clinician Consultation">
             </div>
         </div>
     </section>

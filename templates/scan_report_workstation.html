@@ -8,16 +8,20 @@
     
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+        <!-- Fonts: Inter Tight & Instrument Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
 
-    <style>
+    <!-- Stillroom Design System Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
+<style>
     /* ========================================================================= */
     /* MEDINOVA CLINICAL WORKSTATION - INTELLIGENT SCANNER STYLES                */
     /* ========================================================================= */
     body {
-        background-color: #000000;
-        color: #ffffff;
+        background-color: var(--color-bg);
+        color: var(--color-text);
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         margin: 0;
         padding: 0;
@@ -57,7 +61,7 @@
         font-size: 2.5rem;
         font-weight: 800;
         letter-spacing: -0.02em;
-        color: #ffffff;
+        color: var(--color-text);
         margin-bottom: 0.75rem;
         line-height: 1.2;
     }
@@ -127,7 +131,7 @@
     .dropzone-title {
         font-size: 1.25rem;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--color-text);
         margin-bottom: 0.5rem;
     }
 
@@ -144,7 +148,7 @@
         padding: 0.65rem 1.5rem;
         background: linear-gradient(135deg, #6B47C0, #4c2889);
         border: 1px solid rgba(167, 139, 250, 0.3);
-        color: #ffffff;
+        color: var(--color-text);
         border-radius: 0.75rem;
         font-weight: 600;
         font-size: 0.9rem;
@@ -326,7 +330,7 @@
     .routing-card-title {
         font-size: 1.15rem;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--color-text);
     }
 
     .routing-card-modality {
@@ -456,7 +460,7 @@
             <div id="comorbidityBanner" class="comorbidity-alert" style="display: none;">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 <div>
-                    <strong style="color: #ffffff; display: block; margin-bottom: 0.25rem;">Multi-System Comorbidity Indicators Detected</strong>
+                    <strong style="color: var(--color-text); display: block; margin-bottom: 0.25rem;">Multi-System Comorbidity Indicators Detected</strong>
                     <p id="comorbidityText" style="color: #cbd5e1; font-size: 0.88rem; line-height: 1.5; margin: 0;"></p>
                 </div>
             </div>
@@ -482,7 +486,7 @@
 
             <!-- Automatic Disease Routing Section -->
             <div>
-                <h3 style="font-size: 1.35rem; font-weight: 700; color: #ffffff; margin-bottom: 0.5rem;">
+                <h3 style="font-size: 1.35rem; font-weight: 700; color: var(--color-text); margin-bottom: 0.5rem;">
                     Autonomous Clinical Disease Routing
                 </h3>
                 <p style="font-size: 0.88rem; color: #94a3b8; margin-bottom: 1.25rem;">

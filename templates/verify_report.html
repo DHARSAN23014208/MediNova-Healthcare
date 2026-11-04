@@ -15,9 +15,14 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <style>
+        <!-- Fonts: Inter Tight & Instrument Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+
+    <!-- Stillroom Design System Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
+<style>
         .navbar {
             padding-right: 24px !important;
             box-sizing: border-box !important;
@@ -191,11 +196,7 @@
 </head>
 <body>
     <div class="mn-progress" data-scroll-progress></div>
-    <div class="animated-bg">
-        <div class="gradient-orb orb-1"></div>
-        <div class="gradient-orb orb-2"></div>
-    </div>
-    <div class="bg-grid"></div>
+    
 
     {% set active_page = 'features' %}
 {% include 'components/ekon_navbar.html' %}
@@ -423,7 +424,9 @@
             window.exitVerification = exitVerification;
         })();
     </script>
-    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
+    {% include 'components/ekon_footer.html' %}
+
+    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}"?v=1.0" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=4" defer></script>
 </body>
 </html>

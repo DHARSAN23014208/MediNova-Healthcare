@@ -2398,3 +2398,293 @@ body.forma-menu-locked {
     transform: scale(1.1);
     box-shadow: 0 0 0 3px var(--color-primary);
 }
+
+
+/* ==========================================================================
+   18. STILLROOM CLINICAL ENGINE WORKSTATIONS & RESULTS
+   ========================================================================== */
+body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Hide legacy glowing orbs and cyberpunk grids */
+.animated-bg,
+.bg-grid,
+.gradient-orb {
+    display: none !important;
+}
+
+/* Sample Bar */
+.sample-action-bar,
+.one-click-sample-bar,
+div[style*="background: #111114"] {
+    background-color: var(--color-bg-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+/* Form Headings & Subtitles */
+.form-section-title,
+.form-header-row h2 {
+    font-family: var(--font-sans) !important;
+    font-size: 1.45rem !important;
+    font-weight: 600 !important;
+    color: var(--color-text) !important;
+    margin: 0 0 0.35rem 0 !important;
+}
+
+.form-section-subtitle,
+.form-header-row p {
+    font-family: var(--font-sans) !important;
+    font-size: 0.92rem !important;
+    color: var(--color-text-secondary) !important;
+    margin: 0 !important;
+}
+
+.form-badge-count {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--color-bg-secondary);
+    color: var(--color-primary);
+    border: 1px solid var(--color-border);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-pill);
+}
+
+.normal-range-badge {
+    font-size: 0.72rem !important;
+    font-weight: 500 !important;
+    color: var(--color-text-secondary) !important;
+    background-color: var(--color-bg-secondary) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-pill) !important;
+    padding: 2px 8px !important;
+}
+
+/* Form CTA Container */
+.form-cta-container {
+    margin-top: 2.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn-primary-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background-color: var(--color-primary) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: var(--radius-pill) !important;
+    padding: 1rem 2.5rem !important;
+    font-family: var(--font-sans) !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(46, 58, 36, 0.20) !important;
+    transition: all var(--duration-fast) var(--ease-stillroom) !important;
+}
+
+.btn-primary-cta:hover {
+    background-color: var(--color-primary-hover) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 24px rgba(46, 58, 36, 0.28) !important;
+}
+
+.cta-security-note {
+    font-size: 0.825rem;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+/* Protocol Cards & Glass Cards -> Stillroom Elevated Cards */
+.protocol-card,
+.glass-card {
+    background-color: var(--color-bg-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 1.75rem !important;
+    box-shadow: var(--shadow-soft) !important;
+    backdrop-filter: none !important;
+    color: var(--color-text) !important;
+}
+
+.protocol-card-title {
+    font-family: var(--font-sans) !important;
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+    color: var(--color-text) !important;
+}
+
+.protocol-card-title.danger {
+    color: var(--color-status-high) !important;
+}
+
+.protocol-card-title.success {
+    color: var(--color-status-normal) !important;
+}
+
+.protocol-card-title.warning {
+    color: var(--color-status-elevated) !important;
+}
+
+.protocol-list li {
+    color: var(--color-text-secondary) !important;
+    font-size: 0.92rem !important;
+    line-height: var(--leading-relaxed) !important;
+}
+
+/* Physiological Range Indicators & Feature Importances */
+.biomarker-gauges-panel,
+.risk-factors-panel {
+    background-color: var(--color-bg-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+.gauge-analyte-name {
+    font-family: var(--font-sans) !important;
+    font-weight: 600 !important;
+    color: var(--color-text) !important;
+}
+
+.gauge-track {
+    background-color: var(--color-bg-secondary) !important;
+    border: 1px solid var(--color-border) !important;
+}
+
+/* Patient Data Summary Table */
+.patient-data-table-wrapper {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    box-shadow: var(--shadow-soft);
+    margin-top: 2.5rem;
+}
+
+.patient-data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.patient-data-table th {
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+}
+
+.patient-data-table td {
+    padding: 0.85rem 1.25rem;
+    font-size: 0.92rem;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.patient-data-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Dropzone & Vision Upload Cards */
+.upload-dropzone,
+.dropzone-container,
+.image-upload-wrapper {
+    background-color: var(--color-bg-surface) !important;
+    border: 2px dashed var(--color-border) !important;
+    border-radius: var(--radius-2xl) !important;
+    padding: 3rem 2rem !important;
+    text-align: center !important;
+    box-shadow: var(--shadow-soft) !important;
+    transition: all var(--duration-fast) var(--ease-stillroom) !important;
+}
+
+.upload-dropzone:hover,
+.dropzone-container:hover {
+    border-color: var(--color-primary) !important;
+    background-color: var(--color-bg-secondary) !important;
+}
+
+/* Report Verification Page Stillroom Theme */
+.verify-card {
+    max-width: 780px !important;
+    margin: 3.5rem auto !important;
+    background-color: var(--color-bg-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-2xl) !important;
+    padding: 3rem !important;
+    box-shadow: var(--shadow-card) !important;
+    color: var(--color-text) !important;
+}
+
+.verify-badge-header {
+    border-bottom: 1px solid var(--color-border) !important;
+}
+
+.verify-seal-icon {
+    background: #E8F4EC !important;
+    color: #2E6B44 !important;
+    box-shadow: none !important;
+}
+
+.verify-main-heading {
+    font-family: var(--font-serif) !important;
+    font-size: 2.2rem !important;
+    font-weight: 400 !important;
+    color: var(--color-text) !important;
+}
+
+.verify-sub-title {
+    color: var(--color-text-secondary) !important;
+}
+
+.verify-grid {
+    border-radius: var(--radius-xl);
+}
+
+.verify-stat-box {
+    background-color: var(--color-bg-secondary) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 1rem 1.25rem !important;
+}
+
+.verify-stat-label {
+    color: var(--color-text-secondary) !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+}
+
+.verify-stat-value {
+    color: var(--color-text) !important;
+    font-weight: 600 !important;
+}

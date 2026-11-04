@@ -420,4 +420,207 @@
     initStickyStackingCards();
     initPlatformTourTabs();
   }
+
+  // =========================================================================
+  // BioGen Obsidian/Chrome/Crimson UI Enhancements
+  // =========================================================================
+
+  // 1. Live Chennai / IST Clock (ticking every second)
+  function initBiogenLiveClock() {
+    const clockEl = document.getElementById('biogenClockText');
+    if (!clockEl) return;
+
+    function updateTime() {
+      try {
+        const now = new Date();
+        const istTime = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        }).format(now);
+        clockEl.textContent = `${istTime} IST`;
+      } catch (e) {
+        const d = new Date();
+        const utc = d.getTime() + (d.getTimezoneOffset() * 60000);
+        const ist = new Date(utc + (3600000 * 5.5));
+        let h = ist.getHours();
+        const m = String(ist.getMinutes()).padStart(2, '0');
+        const s = String(ist.getSeconds()).padStart(2, '0');
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        clockEl.textContent = `${String(h).padStart(2, '0')}:${m}:${s} ${ampm} IST`;
+      }
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+  }
+
+  // 2. Custom Laser Crimson Cursor Dot & Ring
+  function initBiogenCursor() {
+    const dot = document.getElementById('biogenCursorDot');
+    const ring = document.getElementById('biogenCursorRing');
+    const finePointer = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)').matches : false;
+    const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+    if (!dot || !ring || !finePointer || reduce) return;
+
+    let mouseX = -100, mouseY = -100;
+    let ringX = -100, ringY = -100;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = `${mouseX}px`;
+      dot.style.top = `${mouseY}px`;
+    }, { passive: true });
+
+    function renderRing() {
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      ring.style.left = `${ringX}px`;
+      ring.style.top = `${ringY}px`;
+      requestAnimationFrame(renderRing);
+    }
+    requestAnimationFrame(renderRing);
+
+    const interactives = document.querySelectorAll('a, button, input, select, textarea, .biogen-tab-btn, .faq-q, .biogen-pipeline-row');
+    interactives.forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        ring.style.width = '42px';
+        ring.style.height = '42px';
+        ring.style.borderColor = 'var(--crimson)';
+        ring.style.backgroundColor = 'rgba(212, 21, 20, 0.10)';
+        dot.style.transform = 'translate(-50%, -50%) scale(1.5)';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width = '28px';
+        ring.style.height = '28px';
+        ring.style.borderColor = 'var(--crimson)';
+        ring.style.backgroundColor = 'transparent';
+        dot.style.transform = 'translate(-50%, -50%) scale(1)';
+      });
+    });
+  }
+
+  // 3. BioGen Count-Up Numbers (easeOutExpo)
+  function initBiogenCounters() {
+    const counters = document.querySelectorAll('.biogen-counter');
+    const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+    if (!counters.length) return;
+
+    function startCounter(el) {
+      const target = parseFloat(el.getAttribute('data-target')) || 0;
+      const prefix = el.getAttribute('data-prefix') || '';
+      const suffix = el.getAttribute('data-suffix') || '';
+      const isDecimal = String(target).includes('.');
+      const duration = 1600;
+      const start = performance.now();
+
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        const current = target * ease;
+        el.textContent = `${prefix}${isDecimal ? current.toFixed(1) : Math.floor(current)}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = `${prefix}${target}${suffix}`;
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    if ('IntersectionObserver' in window && !reduce) {
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            startCounter(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.25 });
+      counters.forEach((c) => obs.observe(c));
+    } else {
+      counters.forEach(startCounter);
+    }
+  }
+
+  // 4. BioGen Tabbed Feature Switcher
+  function initBiogenTabs() {
+    const tabBtns = document.querySelectorAll('.biogen-tab-btn');
+    if (!tabBtns.length) return;
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-tab');
+        tabBtns.forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+
+        const panels = document.querySelectorAll('.biogen-tab-content');
+        panels.forEach((p) => {
+          p.classList.remove('is-active');
+          p.style.display = 'none';
+        });
+
+        const targetPanel = document.getElementById(targetId);
+        if (targetPanel) {
+          targetPanel.style.display = 'grid';
+          setTimeout(() => targetPanel.classList.add('is-active'), 20);
+        }
+      });
+    });
+  }
+
+  // 5. BioGen FAQ Accordion
+  function initBiogenFaq() {
+    const faqCards = document.querySelectorAll('.faq-card');
+    if (!faqCards.length) return;
+
+    faqCards.forEach((card) => {
+      const header = card.querySelector('.faq-q');
+      const answer = card.querySelector('.faq-a');
+      const icon = card.querySelector('.faq-toggle-icon');
+      if (!header || !answer) return;
+
+      header.addEventListener('click', () => {
+        const isOpen = card.classList.contains('is-open');
+
+        faqCards.forEach((c) => {
+          c.classList.remove('is-open');
+          const ans = c.querySelector('.faq-a');
+          const ic = c.querySelector('.faq-toggle-icon');
+          if (ans) ans.style.display = 'none';
+          if (ic) { ic.innerHTML = '+'; ic.style.color = 'var(--chrome-muted)'; }
+        });
+
+        if (!isOpen) {
+          card.classList.add('is-open');
+          answer.style.display = 'block';
+          if (icon) { icon.innerHTML = '&times;'; icon.style.color = 'var(--crimson)'; }
+        }
+      });
+    });
+  }
+
+  // Initialize all BioGen functions
+  function initAllBiogen() {
+    initBiogenLiveClock();
+    initBiogenCursor();
+    initBiogenCounters();
+    initBiogenTabs();
+    initBiogenFaq();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllBiogen);
+  } else {
+    initAllBiogen();
+  }
+
 })();

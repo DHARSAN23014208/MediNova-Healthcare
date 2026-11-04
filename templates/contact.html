@@ -11,14 +11,14 @@
     <!-- Design System Typography & Stillroom Tokens -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,300..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=10.0">
 
     <style>
         body.hospitals-page {
-            background-color: var(--color-background);
+            background-color: var(--obsidian);
             color: var(--color-text);
             font-family: var(--font-sans);
             min-height: 100vh;
@@ -42,7 +42,7 @@
             color: var(--color-text-secondary);
             padding: 0.35rem 0.9rem;
             border-radius: var(--radius-pill);
-            background: rgba(30, 39, 23, 0.04);
+            background: var(--chrome-card-bg);
             border: 1px solid var(--color-border);
             margin-bottom: 1.25rem;
         }
@@ -85,7 +85,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #FFFFFF;
+            background: var(--obsidian-lift);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-pill);
             padding: 0.85rem 1.75rem;
@@ -112,7 +112,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(30, 39, 23, 0.05);
+            background: var(--chrome-card-bg);
             border: 1px solid var(--color-border);
             color: var(--color-text-secondary);
         }
@@ -135,7 +135,7 @@
         }
 
         .workflow-divider-arrow {
-            color: rgba(30, 39, 23, 0.25);
+            color: var(--chrome-muted);
             font-size: 0.9rem;
         }
 
@@ -154,7 +154,7 @@
         }
 
         .emergency-card {
-            background: #FFFFFF;
+            background: var(--obsidian-lift);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-lg);
             padding: 1.5rem;
@@ -171,7 +171,7 @@
 
         /* Discovery Filter Card */
         .discovery-panel-card {
-            background: #FFFFFF;
+            background: var(--obsidian-lift);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-xl);
             padding: 2rem;
@@ -215,7 +215,7 @@
         }
 
         .input-location-field:focus {
-            background: #FFFFFF;
+            background: var(--obsidian-lift);
             border-color: var(--color-primary);
             box-shadow: 0 0 0 3px rgba(30, 39, 23, 0.08);
         }
@@ -281,7 +281,7 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            background: rgba(30, 39, 23, 0.04);
+            background: var(--chrome-card-bg);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-pill);
             padding: 0.4rem 1rem;
@@ -293,7 +293,7 @@
 
         /* Hospital Cards in Results Feed */
         .hospital-card-item {
-            background: #FFFFFF;
+            background: var(--obsidian-lift);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-lg);
             padding: 1.75rem;
@@ -362,7 +362,7 @@
         }
 
         .forma-modal-card {
-            background: #FFFFFF;
+            background: var(--obsidian-lift);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-xl);
             max-width: 650px;

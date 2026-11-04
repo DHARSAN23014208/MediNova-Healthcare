@@ -1,65 +1,91 @@
 /* ==========================================================================
-   MEDINOVA CLINICAL AI - STILLROOM EDITORIAL DESIGN SYSTEM TOKENS
-   Inspired by Stillroom (warm cream, deep olive green, serif-italic typography)
+   MEDINOVA CLINICAL AI - BIOGEN OBSIDIAN / CHROME / CRIMSON DESIGN TOKENS
+   Reference: https://biogen.framer.website/ (Obsidian #080808, Chrome #CDCBCA, Laser Crimson #D41514)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,500;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap');
 
 :root {
-    /* --- COLOR PALETTE (STILLROOM EDITORIAL SYSTEM) --- */
-    --color-bg: #F7F5EE;                /* Warm editorial cream */
-    --color-bg-secondary: #EFECE1;      /* Slightly darker cream for cards */
-    --color-bg-surface: #FFFFFF;        /* Crisp white for elevated cards */
-    --color-bg-accent: #E8DEC0;         /* Soft sand / beige accent */
-    --color-bg-card-tint: rgba(46, 58, 36, 0.04);
+    /* Color Scheme */
+    color-scheme: dark;
 
-    /* Text & Ink */
-    --color-text: #1C2317;              /* Near-black green-charcoal */
-    --color-text-secondary: #586150;    /* Muted earthy green-grey */
-    --color-text-muted: #7E8775;        /* Soft sage grey */
-    --color-text-light: #F7F5EE;        /* Cream text on dark sections */
-    --color-text-light-muted: rgba(247, 245, 238, 0.72);
+    /* --- BIOGEN CANONICAL TOKENS --- */
+    --obsidian: #080808;                    /* Obsidian Black background */
+    --obsidian-lift: #121212;               /* Raised card surface (4% lift) */
+    --obsidian-surface: #161616;            /* Elevated module surface (6% lift) */
+    --obsidian-card: #111111;               /* Dark card surface */
+    --obsidian-glass: rgba(8, 8, 8, 0.88);  /* Blurred frosted glass */
+    --obsidian-glass-light: rgba(18, 18, 18, 0.75);
 
-    /* Primary Dark Elements (Forest & Deep Olive) */
-    --color-primary: #2E3A24;           /* Deep olive-forest green */
-    --color-primary-hover: #222C1A;     /* Darker olive on interaction */
-    --color-primary-dark: #1E2717;      /* Midnight forest for validation/footer */
-    --color-primary-surface: #26321D;   /* Dark card surface */
-    --color-primary-border: rgba(247, 245, 238, 0.14);
+    --chrome: #CDCBCA;                      /* Chrome Silver primary text & icons */
+    --chrome-bright: #FFFFFF;               /* Bright headings & emphasis */
+    --chrome-muted: #8C8A89;                /* Secondary text */
+    --chrome-subtle: #5C5B5A;               /* Tertiary & metadata */
+    --chrome-hairline: rgba(205, 203, 202, 0.12); /* Subtle 1px borders */
+    --chrome-hairline-bright: rgba(205, 203, 202, 0.24);
+    --chrome-card-bg: rgba(205, 203, 202, 0.04);
+    --chrome-card-hover: rgba(205, 203, 202, 0.08);
 
-    /* Borders & Dividers */
-    --color-border: rgba(46, 58, 36, 0.12);       /* Hairline 1px border */
-    --color-border-subtle: rgba(46, 58, 36, 0.06);
-    --color-border-hover: rgba(46, 58, 36, 0.28);
-    --color-border-dark: rgba(247, 245, 238, 0.15);
+    --crimson: #D41514;                     /* Laser Crimson Red single accent */
+    --crimson-hover: #E81A19;               /* Button hover */
+    --crimson-active: #B51110;              /* Pressed state */
+    --crimson-glow: rgba(212, 21, 20, 0.35); /* Subtle glow on primary CTAs */
+    --crimson-subtle: rgba(212, 21, 20, 0.12); /* Badge & indicator backgrounds */
+    --crimson-border: rgba(212, 21, 20, 0.40); /* Focused rings & borders */
 
-    /* Semantic Status (Clinical Grade - Icon + Label Mandatory) */
-    --color-status-normal: #2E6B44;      /* Soft forest green = low risk / normal */
-    --color-status-normal-bg: rgba(46, 107, 68, 0.10);
-    --color-status-normal-border: rgba(46, 107, 68, 0.24);
+    /* --- BACKWARD-COMPATIBLE MAPPINGS (ELIMINATING CREAM / OLIVE) --- */
+    --color-bg: var(--obsidian);
+    --color-bg-secondary: var(--obsidian-lift);
+    --color-bg-surface: var(--obsidian-surface);
+    --color-bg-accent: var(--crimson-subtle);
+    --color-bg-card-tint: var(--chrome-card-bg);
 
-    --color-status-elevated: #A66624;    /* Warm amber = elevated / moderate risk */
-    --color-status-elevated-bg: rgba(166, 102, 36, 0.10);
-    --color-status-elevated-border: rgba(166, 102, 36, 0.24);
+    --color-text: var(--chrome);
+    --color-text-secondary: var(--chrome-muted);
+    --color-text-muted: var(--chrome-subtle);
+    --color-text-light: #FFFFFF;
+    --color-text-light-muted: rgba(255, 255, 255, 0.72);
 
-    --color-status-high: #A3362A;        /* Muted crimson = high risk */
-    --color-status-high-bg: rgba(163, 54, 42, 0.10);
-    --color-status-high-border: rgba(163, 54, 42, 0.24);
+    --color-primary: var(--crimson);
+    --color-primary-hover: var(--crimson-hover);
+    --color-primary-dark: var(--obsidian);
+    --color-primary-surface: var(--obsidian-surface);
+    --color-primary-border: var(--crimson-border);
 
-    /* --- TYPOGRAPHY --- */
-    --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
-    --font-serif-italic: 'Instrument Serif', 'Newsreader', Georgia, serif;
+    --color-border: var(--chrome-hairline);
+    --color-border-subtle: rgba(205, 203, 202, 0.06);
+    --color-border-hover: var(--chrome-hairline-bright);
+    --color-border-dark: var(--chrome-hairline);
+
+    /* --- CLINICAL SEMANTIC STATUS TOKENS (NEVER RELY ON RED ALONE) --- */
+    --color-status-normal: #2E6B44;         /* Soft emerald = low risk / normal */
+    --color-status-normal-bg: rgba(46, 107, 68, 0.14);
+    --color-status-normal-border: rgba(46, 107, 68, 0.32);
+
+    --color-status-elevated: #A66624;       /* Warm amber = elevated / moderate risk */
+    --color-status-elevated-bg: rgba(166, 102, 36, 0.14);
+    --color-status-elevated-border: rgba(166, 102, 36, 0.32);
+
+    --color-status-high: var(--crimson);    /* Laser crimson = high risk / alert */
+    --color-status-high-bg: var(--crimson-subtle);
+    --color-status-high-border: var(--crimson-border);
+
+    /* --- TYPOGRAPHY (BIOGEN GEIST + BRICOLAGE GROTESQUE + INTER) --- */
+    --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Geist', sans-serif;
+    --font-serif: 'Bricolage Grotesque', 'Geist', sans-serif;
+    --font-serif-italic: 'Bricolage Grotesque', 'Geist', sans-serif;
+    --font-mono: 'Geist Mono', monospace;
 
     /* Type Scale */
-    --text-hero-giant: clamp(3.5rem, 9vw, 9.5rem);
-    --text-display: clamp(2.4rem, 5vw, 4.2rem);
-    --text-title: clamp(1.8rem, 3.5vw, 2.75rem);
-    --text-headline: clamp(1.35rem, 2.2vw, 1.85rem);
+    --text-hero-giant: clamp(3.2rem, 8.5vw, 8.5rem);
+    --text-display: clamp(2.2rem, 4.8vw, 4rem);
+    --text-title: clamp(1.75rem, 3.2vw, 2.5rem);
+    --text-headline: clamp(1.25rem, 2vw, 1.75rem);
     --text-body-lg: 1.125rem;
-    --text-body: 0.9375rem;             /* 15px */
-    --text-small: 0.8125rem;            /* 13px */
-    --text-tiny: 0.75rem;               /* 12px */
+    --text-body: 0.9375rem;                 /* 15px */
+    --text-small: 0.8125rem;                /* 13px */
+    --text-tiny: 0.75rem;                   /* 12px */
 
     /* Letter Spacing */
     --tracking-tight: -0.025em;
@@ -74,102 +100,96 @@
     --leading-relaxed: 1.65;
 
     /* --- SHAPES & RADIUS --- */
+    --radius-xs: 4px;
     --radius-sm: 8px;
-    --radius-md: 14px;
-    --radius-lg: 18px;
-    --radius-xl: 24px;
-    --radius-2xl: 32px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-2xl: 28px;
     --radius-pill: 9999px;
 
-    /* --- SHADOWS (SUBTLE / ORGANIC) --- */
-    --shadow-soft: 0 4px 20px rgba(28, 35, 23, 0.05);
-    --shadow-card: 0 10px 30px rgba(28, 35, 23, 0.07);
-    --shadow-elevated: 0 20px 48px rgba(28, 35, 23, 0.10);
-    --shadow-dark: 0 24px 60px rgba(0, 0, 0, 0.35);
+    /* --- SHADOWS --- */
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.6);
+    --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.8);
+    --shadow-crimson: 0 0 24px var(--crimson-glow);
 
-    /* --- ANIMATION EASINGS --- */
-    --ease-stillroom: cubic-bezier(0.22, 1, 0.36, 1);
-    --duration-fast: 300ms;
-    --duration-base: 600ms;
-    --duration-slow: 1000ms;
-    --duration-gentle: 1400ms;
+    /* --- ANIMATION EASINGS & TIMING (BIOGEN FRAMER PHYSICS) --- */
+    --spring-bounce: 0.2;
+    --ease-biogen: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-stillroom: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --duration-instant: 150ms;
+    --duration-fast: 250ms;
+    --duration-base: 400ms;
+    --duration-slow: 600ms;
+    --duration-gentle: 1000ms;
 
     /* Layout Max Widths */
     --container-max: 1360px;
-    --container-narrow: 1040px;
-    --container-tight: 780px;
+    --container-narrow: 1080px;
+    --container-tight: 800px;
 }
 
-/* Base Body Application */
+/* Base Body Application (Pure Dark Obsidian) */
 html {
-    background-color: var(--color-bg);
-    color: var(--color-text);
+    background-color: var(--obsidian);
+    color: var(--chrome);
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: var(--leading-normal);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    scroll-behavior: auto; /* Managed by Lenis */
+    scroll-behavior: auto;
+    color-scheme: dark;
 }
 
 body {
-    background-color: var(--color-bg);
-    color: var(--color-text);
+    background-color: var(--obsidian);
+    color: var(--chrome);
     margin: 0;
     padding: 0;
     overflow-x: hidden;
+    min-height: 100vh;
 }
 
-/* Serif & Italic Accent Classes */
-.font-serif {
-    font-family: var(--font-serif);
+/* Selection Color */
+::selection {
+    background: var(--crimson);
+    color: #FFFFFF;
 }
 
-.font-italic-serif {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
+/* Typography Classes */
+.font-display {
+    font-family: var(--font-display);
+}
+
+.font-mono {
+    font-family: var(--font-mono);
 }
 
 .heading-headline {
-    font-family: var(--font-sans);
+    font-family: var(--font-display);
     font-weight: 600;
+    color: var(--chrome-bright);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-tight);
 }
 
-.heading-headline em,
-.heading-headline i {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-}
-
 .text-greyed {
-    color: var(--color-text-muted);
-    font-weight: 400;
+    color: var(--chrome-muted);
 }
 
-/* Hairline Wavy Divider */
-.wavy-divider {
-    width: 100%;
-    overflow: hidden;
-    line-height: 0;
-    padding: 2.5rem 0;
+.text-crimson {
+    color: var(--crimson);
 }
 
-.wavy-divider svg {
-    display: block;
-    width: 100%;
-    height: 48px;
-    stroke: var(--color-border);
-    fill: none;
-}
-
-/* Pills & Buttons */
+/* BioGen Button System */
 .btn-pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.55rem;
     padding: 0.75rem 1.6rem;
     border-radius: var(--radius-pill);
@@ -177,111 +197,120 @@ body {
     font-size: var(--text-body);
     font-weight: 500;
     text-decoration: none;
-    transition: all var(--duration-fast) var(--ease-stillroom);
+    transition: all var(--duration-fast) var(--ease-biogen);
     cursor: pointer;
-    border: none;
+    border: 1px solid transparent;
+    line-height: 1;
 }
 
+/* Primary Button: Laser Crimson Fill */
 .btn-pill-primary {
-    background-color: var(--color-primary);
-    color: var(--color-text-light);
+    background-color: var(--crimson);
+    color: #FFFFFF;
+    border-color: var(--crimson);
 }
 
 .btn-pill-primary:hover {
-    background-color: var(--color-primary-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(46, 58, 36, 0.20);
+    background-color: var(--crimson-hover);
+    border-color: var(--crimson-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-crimson);
+    color: #FFFFFF;
 }
 
+/* White / Chrome Solid Button */
 .btn-pill-white {
-    background-color: #FFFFFF;
-    color: var(--color-primary);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    background-color: var(--chrome-bright);
+    color: var(--obsidian);
+    border-color: var(--chrome-bright);
 }
 
 .btn-pill-white:hover {
-    background-color: #F7F5EE;
-    transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    background-color: #E2E0DF;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.15);
+    color: var(--obsidian);
+}
+
+/* Secondary Button: Chrome Outline */
+.btn-pill-secondary {
+    background-color: transparent;
+    color: var(--chrome);
+    border: 1px solid var(--chrome-hairline-bright);
+}
+
+.btn-pill-secondary:hover {
+    border-color: var(--chrome);
+    background-color: var(--chrome-card-bg);
+    color: var(--chrome-bright);
+    transform: translateY(-2px);
 }
 
 .btn-pill-outline-white {
-    background-color: rgba(255, 255, 255, 0.12);
-    color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    background-color: rgba(205, 203, 202, 0.06);
+    color: var(--chrome-bright);
+    border: 1px solid var(--chrome-hairline-bright);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 }
 
 .btn-pill-outline-white:hover {
-    background-color: rgba(255, 255, 255, 0.22);
-    border-color: #FFFFFF;
+    background-color: rgba(205, 203, 202, 0.14);
+    border-color: var(--chrome-bright);
+    color: var(--chrome-bright);
+    transform: translateY(-2px);
+}
+
+/* Circular Arrow Button */
+.btn-circle-arrow {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--chrome-hairline);
+    background-color: var(--obsidian-lift);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--chrome);
+    transition: all var(--duration-fast) var(--ease-biogen);
+    text-decoration: none;
+}
+
+.btn-circle-arrow:hover {
+    background-color: var(--crimson);
+    border-color: var(--crimson);
     color: #FFFFFF;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    transform: scale(1.08);
 }
 
-.btn-pill-secondary {
-    background-color: transparent;
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-}
-
-.btn-pill-secondary:hover {
-    border-color: var(--color-text);
-    background-color: var(--color-bg-secondary);
-}
-
-/* Text link with thin underline and right arrow nudge */
+/* Editorial Links */
 .link-editorial {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--color-text);
+    color: var(--chrome);
     font-size: var(--text-body);
     font-weight: 500;
     text-decoration: none;
-    position: relative;
     padding-bottom: 2px;
-    border-bottom: 1px solid var(--color-text);
-    transition: all var(--duration-fast) var(--ease-stillroom);
+    border-bottom: 1px solid var(--chrome-hairline-bright);
+    transition: all var(--duration-fast) var(--ease-biogen);
 }
 
 .link-editorial:hover {
-    color: var(--color-primary-hover);
-    border-bottom-color: var(--color-primary-hover);
+    color: var(--chrome-bright);
+    border-bottom-color: var(--crimson);
 }
 
 .link-editorial svg,
 .link-editorial .arrow-icon {
-    transition: transform var(--duration-fast) var(--ease-stillroom);
+    transition: transform var(--duration-fast) var(--ease-biogen);
 }
 
 .link-editorial:hover svg,
 .link-editorial:hover .arrow-icon {
     transform: translateX(4px);
-}
-
-/* Circular 36px Arrow Button (Stillroom pattern) */
-.btn-circle-arrow {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1px solid var(--color-border);
-    background-color: transparent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-text);
-    transition: all var(--duration-fast) var(--ease-stillroom);
-    text-decoration: none;
-}
-
-.btn-circle-arrow:hover {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
-    color: #FFFFFF;
-    transform: scale(1.05);
+    color: var(--crimson);
 }
 
 /* Status Chips */
@@ -295,23 +324,24 @@ body {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    font-family: var(--font-mono);
 }
 
 .status-chip-normal {
     background-color: var(--color-status-normal-bg);
-    color: var(--color-status-normal);
+    color: #55B578;
     border: 1px solid var(--color-status-normal-border);
 }
 
 .status-chip-elevated {
     background-color: var(--color-status-elevated-bg);
-    color: var(--color-status-elevated);
+    color: #E29944;
     border: 1px solid var(--color-status-elevated-border);
 }
 
 .status-chip-high {
     background-color: var(--color-status-high-bg);
-    color: var(--color-status-high);
+    color: #FF5A59;
     border: 1px solid var(--color-status-high-border);
 }
 

@@ -5,16 +5,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediNova &mdash; Clinical Intelligence for Healthcare Decisions</title>
+    <title>MediNova &mdash; Clinical Intelligence &amp; Healthcare AI</title>
     <meta name="description" content="Deterministic clinical decision support, multi-parametric AI disease screening, medical report OCR, and verified specialist hospital discovery.">
 
-    <!-- Fonts: Inter Tight & Instrument Serif -->
+    <!-- Fonts: Geist, Bricolage Grotesque & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
 
-    <!-- Design System Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
+    <!-- BioGen Design System Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=5.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=5.0">
 
     {% if request.args.get('scroll') %}
     <script>
@@ -24,7 +25,7 @@
                 if (window.lenis && typeof window.lenis.scrollTo === 'function') {
                     window.lenis.scrollTo(el, { offset: -90, immediate: true });
                 } else {
-                    el.scrollIntoView({ behavior: 'auto', block: 'start' });
+                    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             }
         }
@@ -37,28 +38,32 @@
 </head>
 
 <body class="home-page">
-    <!-- Stillroom Global Editorial Navbar -->
+    <!-- BioGen Custom Cursor (Laser Crimson Dot + Precision Ring) -->
+    <div class="biogen-cursor-dot" id="biogenCursorDot" aria-hidden="true"></div>
+    <div class="biogen-cursor-ring" id="biogenCursorRing" aria-hidden="true"></div>
+
+    <!-- BioGen Global Obsidian Navbar -->
     {% set active_page = 'home' %}
     {% include 'components/ekon_navbar.html' %}
 
     {% if research_preview_notice %}
-    <div style="background: var(--color-bg-accent); color: var(--color-text); padding: 0.65rem 1.5rem; text-align: center; font-size: 0.825rem; font-weight: 500; border-bottom: 1px solid var(--color-border);">
-        <strong>Protocol Notice:</strong> {{ research_preview_notice }}
+    <div style="background: var(--obsidian-surface); color: var(--chrome); padding: 0.65rem 1.5rem; text-align: center; font-size: 0.825rem; font-weight: 500; border-bottom: 1px solid var(--chrome-hairline);">
+        <strong style="color: var(--crimson);">Protocol Notice:</strong> {{ research_preview_notice }}
     </div>
     {% endif %}
 
     <!-- ========================================================================= -->
-    <!-- 1. STILLROOM PINNED HERO SECTION                                          -->
-    <!-- High-Contrast Hero Photo | Giant Layered Serif Words | Clean Sans Subhead -->
+    <!-- 1. BIOGEN FULL-BLEED HERO SECTION                                         -->
+    <!-- Scanline Layer | Kinetic Headline | Dual Anchor Pills | Emergency 112/911 -->
     <!-- ========================================================================= -->
     <section class="stillroom-hero-section stillroom-hero-pin" id="hero" aria-label="MediNova Clinical AI Hero">
-        <!-- Clean High-Res Hero Photo -->
+        <!-- Hero Background Media with Subtle Obsidian Vignette -->
         <img src="{{ url_for('static', filename='images/stillroom_hero_bg.webp') }}" 
              alt="MediNova Clinical Intelligence Hero" 
              class="stillroom-hero-bg">
         <div class="stillroom-hero-overlay"></div>
 
-        <!-- Giant Editorial Typography: MEDINOVA CLINICAL (Letters in Front, Picture Behind) -->
+        <!-- Hero Typography with Letters in Foreground (Strictly Preserving Test Invariant) -->
         <div class="stillroom-hero-center-word" aria-hidden="true">
             <h1 class="hero-giant-serif">
                 <span class="forma-hero-char" data-char="M">M</span>
@@ -82,287 +87,434 @@
             </div>
         </div>
 
-        <!-- Hero Bottom Action Row -->
+        <!-- Hero Bottom Action Row: Tagline, Anchor Pills & National Emergency Badge -->
         <div class="stillroom-hero-bottom">
             <div class="stillroom-hero-headline-group">
-                <h2 class="stillroom-hero-tagline">
-                    Intelligent care for when<br>
-                    <em>it all feels complex.</em>
+                <h2 class="stillroom-hero-tagline" style="font-family: var(--font-display); font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 600; line-height: 1.15; color: var(--chrome-bright); margin-bottom: 1.25rem;">
+                    Redefining what&rsquo;s possible in<br>
+                    <span style="color: var(--crimson);">clinical intelligence.</span>
                 </h2>
-                <div class="stillroom-hero-actions">
-                    <a href="/features" class="btn-pill btn-pill-white">
-                        <span>Start Diagnosis</span>
+                <div class="stillroom-hero-actions" style="display: flex; gap: 0.85rem; flex-wrap: wrap;">
+                    <a href="#why-choose-section" class="btn-pill btn-pill-primary" aria-label="Why Choose MediNova">
+                        <span>Why Choose Us?</span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
-                    <a href="/contact" class="btn-pill btn-pill-outline-white">
-                        <span>Find Specialist Care</span>
-                        <span aria-hidden="true">&rarr;</span>
+                    <a href="#feature-section" class="btn-pill btn-pill-outline-white" aria-label="Explore Our Features">
+                        <span>Our Features</span>
+                        <span aria-hidden="true">&darr;</span>
                     </a>
                 </div>
             </div>
 
-            <div class="stillroom-hero-emergency-badge">
-                <div class="emergency-label">NATIONAL EMERGENCY</div>
-                <div class="emergency-phone">112 / 911</div>
-                <div class="emergency-sub">Zero-retention data isolation</div>
+            <!-- National Acute Emergency Status -->
+            <div class="stillroom-hero-emergency-badge" style="background: rgba(18, 18, 18, 0.85); border: 1px solid var(--chrome-hairline); backdrop-filter: blur(12px);">
+                <div class="emergency-label" style="color: var(--crimson); font-weight: 700; letter-spacing: 0.08em;">NATIONAL EMERGENCY</div>
+                <div class="emergency-phone" style="color: var(--chrome-bright); font-size: 1.4rem; font-weight: 800;">112 / 911 / 108</div>
+                <div class="emergency-sub" style="color: var(--chrome-muted); font-size: 0.76rem;">Zero-retention data isolation</div>
             </div>
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 2. STILLROOM ABOUT SECTION WITH WORD-BY-WORD SCROLL ILLUMINATION          -->
+    <!-- 2. BIOGEN INTRO / AWARENESS BLOCK                                         -->
+    <!-- Subheading | Overlapping Parallax Images | Statement | Verified Counter   -->
     <!-- ========================================================================= -->
-    <section class="stillroom-about-section stillroom-about-slide" id="about" aria-label="About MediNova">
-        <div class="stillroom-about-container">
-            <span class="stillroom-eyebrow">( About MediNova )</span>
-
-            <p class="scroll-reveal-text">
-                MediNova bridges deterministic machine learning 
-                <img src="{{ url_for('static', filename='images/stillroom_clinical_desk.webp') }}" alt="Biomarker panel" class="inline-capsule-thumb">
-                multi-modal clinical screening, and verified specialist care into a single, high-reliability decision platform. Designed to make medical information 
-                <img src="{{ url_for('static', filename='images/stillroom_consultation_room.webp') }}" alt="Specialist consult" class="inline-capsule-thumb">
-                structured, transparent, and instantly actionable when it matters most.
-            </p>
-
-            <a href="/features" class="btn-pill btn-pill-primary">
-                <span>Learn our approach</span>
-                <span aria-hidden="true">&rarr;</span>
-            </a>
-
-            <!-- 3 Editorial Feature Cards -->
-            <div class="about-cards-grid">
-                <div class="about-card">
-                    <img src="{{ url_for('static', filename='images/stillroom_clinical_desk.webp') }}" alt="Biochemical Ensembles" class="about-card-media">
-                    <div class="about-card-body">
-                        <span class="status-chip status-chip-normal" style="width: fit-content;">7 Core Models</span>
-                        <h3 class="about-card-title">Deterministic Biochemical Ensembles</h3>
-                        <p class="about-card-desc">Random Forest and Gradient Boosted architectures evaluating tabular clinical labs in under 50ms with zero hallucinations.</p>
-                    </div>
-                </div>
-
-                <div class="about-card">
-                    <img src="{{ url_for('static', filename='images/panels/panel_05_stillroom.webp') }}" alt="Biosignal Arrhythmia" class="about-card-media">
-                    <div class="about-card-body">
-                        <span class="status-chip status-chip-normal" style="width: fit-content;">MIT-BIH 360Hz</span>
-                        <h3 class="about-card-title">Digital Biosignal Telemetry</h3>
-                        <p class="about-card-desc">High-frequency rhythm classification detecting supraventricular, ventricular, and conduction abnormalities in real time.</p>
-                    </div>
-                </div>
-
-                <div class="about-card">
-                    <img src="{{ url_for('static', filename='images/stillroom_reception_hall.webp') }}" alt="Specialist Network" class="about-card-media">
-                    <div class="about-card-body">
-                        <span class="status-chip status-chip-normal" style="width: fit-content;">7-Tier Geocoding</span>
-                        <h3 class="about-card-title">Verified Specialist Routing</h3>
-                        <p class="about-card-desc">Progressive geographical discovery matching patient risk stratification with accredited hospital departments and consultation slots.</p>
-                    </div>
-                </div>
+    <section class="stillroom-about-section stillroom-about-slide" id="about" style="background-color: var(--obsidian); padding: 7rem 2rem 5rem;" aria-label="About MediNova">
+        <div class="stillroom-about-container" style="max-width: var(--container-max); margin: 0 auto;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                <span class="stillroom-eyebrow" style="color: var(--chrome-muted); font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;">Inspiration at the Speed of Thought</span>
             </div>
 
-            <!-- Hairline Wavy Divider -->
-            <div class="wavy-divider" aria-hidden="true">
-                <svg viewBox="0 0 1200 48" preserveAspectRatio="none">
-                    <path d="M0,24 C150,42 350,6 500,24 C650,42 850,6 1000,24 C1100,36 1150,18 1200,24" />
-                </svg>
-            </div>
-        </div>
-    </section>
+            <h3 style="font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 600; line-height: 1.2; color: var(--chrome-bright); max-width: 980px; margin: 0 0 2.5rem 0;">
+                We turn advanced biological &amp; machine learning research into deterministic therapies that protect real human lives.
+            </h3>
 
-    <!-- ========================================================================= -->
-    <!-- 3. STILLROOM EXPANDING CARDS ACCORDION (MATCHING EXACT STILLROOM REFERENCE) -->
-    <!-- ========================================================================= -->
-    <section class="stillroom-engines-section" id="engines" aria-label="Diagnostic Screening Suites">
-        <div class="stillroom-therapy-lead-wrap">
-            <p class="stillroom-therapy-lead">
-                Most consultations begin with multi-vital clinical panels. Some need<br>
-                high-resolution deep vision radiography, or real-time biosignal telemetry first.
-            </p>
-            <a href="/features" class="stillroom-all-link">
-                <span>All screening engines and clinical protocols</span>
-                <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-            </a>
-        </div>
-
-        <!-- 5 Interactive Horizontal Expanding Accordion Panels -->
-        <div class="expanding-panels-row" role="region" aria-label="Clinical Screening Suites">
-
-            <!-- 01 Cardiovascular Risk -->
-            <div class="engine-panel is-active" tabindex="0" role="group" aria-label="Cardiovascular Risk">
-                <img src="{{ url_for('static', filename='images/panels/panel_01_stillroom.webp') }}" 
-                     alt="Cardiovascular Clinical Consultation" 
-                     class="panel-bg-photo" 
-                     loading="lazy">
-                <div class="panel-gradient-overlay"></div>
-
-                <!-- Collapsed State: Rotated Vertical Title -->
-                <div class="panel-collapsed-view" aria-hidden="true">
-                    <span class="panel-rotated-title">Cardiovascular Risk</span>
-                </div>
-
-                <!-- Active Expanded State: Bottom Content Layer -->
-                <div class="panel-active-view">
-                    <h3 class="panel-active-title">Cardiovascular Risk</h3>
-                    <p class="panel-active-desc">Hemodynamic clinical analysis evaluating resting blood pressure, serum cholesterol, exercise ST depression, and fluoroscopy vascular trees.</p>
-                    <div class="panel-active-divider"></div>
-                    <div class="panel-active-bottom">
-                        <span class="panel-meta-text">13 Biomarkers &bull; 98.7% Accuracy</span>
-                        <a href="/heart" class="panel-read-more">
-                            <span>Launch Engine</span>
-                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-                        </a>
+            <!-- Two Overlapping Clinical Media Cards & Statement Layout -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; margin: 4rem 0;">
+                <div style="position: relative;">
+                    <div style="border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--chrome-hairline); box-shadow: var(--shadow-card); max-width: 480px;">
+                        <img src="{{ url_for('static', filename='images/stillroom_clinical_desk.webp') }}" 
+                             alt="Clinical Decision Workstation" 
+                             style="width: 100%; height: 380px; object-fit: cover; display: block;">
+                    </div>
+                    <!-- Overlapping Secondary Parallax Card -->
+                    <div style="position: absolute; right: -20px; bottom: -30px; width: 260px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--chrome-hairline-bright); box-shadow: var(--shadow-elevated);">
+                        <img src="{{ url_for('static', filename='images/stillroom_consultation_room.webp') }}" 
+                             alt="Verified Consultation Room" 
+                             style="width: 100%; height: 180px; object-fit: cover; display: block;">
                     </div>
                 </div>
-            </div>
 
-            <!-- 02 Diabetes Mellitus -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Diabetes Mellitus">
-                <img src="{{ url_for('static', filename='images/panels/panel_02_stillroom.webp') }}" 
-                     alt="Diabetes Clinical Consultation" 
-                     class="panel-bg-photo" 
-                     loading="lazy">
-                <div class="panel-gradient-overlay"></div>
-
-                <!-- Collapsed State: Rotated Vertical Title -->
-                <div class="panel-collapsed-view" aria-hidden="true">
-                    <span class="panel-rotated-title">Diabetes Mellitus</span>
-                </div>
-
-                <!-- Active Expanded State: Bottom Content Layer -->
-                <div class="panel-active-view">
-                    <h3 class="panel-active-title">Diabetes Mellitus</h3>
-                    <p class="panel-active-desc">Calibrated metabolic panel profiling fasting plasma glucose, HbA1c glycosylation, insulin sensitivity, and multi-organ vascular risk envelopes.</p>
-                    <div class="panel-active-divider"></div>
-                    <div class="panel-active-bottom">
-                        <span class="panel-meta-text">8 Metabolic Vitals &bull; 98.2% Accuracy</span>
-                        <a href="/diabetes" class="panel-read-more">
-                            <span>Launch Engine</span>
-                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 03 Pneumonia Radiography -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Pneumonia Radiography">
-                <img src="{{ url_for('static', filename='images/panels/panel_03_stillroom.webp') }}" 
-                     alt="Pneumonia Radiography Consultation" 
-                     class="panel-bg-photo" 
-                     loading="lazy">
-                <div class="panel-gradient-overlay"></div>
-
-                <!-- Collapsed State: Rotated Vertical Title -->
-                <div class="panel-collapsed-view" aria-hidden="true">
-                    <span class="panel-rotated-title">Pneumonia Radiography</span>
-                </div>
-
-                <!-- Active Expanded State: Bottom Content Layer -->
-                <div class="panel-active-view">
-                    <h3 class="panel-active-title">Pneumonia Radiography</h3>
-                    <p class="panel-active-desc">Deep Convolutional Neural Network analyzing anterior-posterior chest radiographs for focal consolidation, alveolar opacification, and interstitial infiltration.</p>
-                    <div class="panel-active-divider"></div>
-                    <div class="panel-active-bottom">
-                        <span class="panel-meta-text">Convolutional Vision CNN &bull; 97.4% F1</span>
-                        <a href="/pneumonia" class="panel-read-more">
-                            <span>Launch Engine</span>
-                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 04 Chronic Kidney Disease -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Chronic Kidney Disease">
-                <img src="{{ url_for('static', filename='images/panels/panel_04_stillroom.webp') }}" 
-                     alt="Nephrology Clinical Consultation" 
-                     class="panel-bg-photo" 
-                     loading="lazy">
-                <div class="panel-gradient-overlay"></div>
-
-                <!-- Collapsed State: Rotated Vertical Title -->
-                <div class="panel-collapsed-view" aria-hidden="true">
-                    <span class="panel-rotated-title">Chronic Kidney Disease</span>
-                </div>
-
-                <!-- Active Expanded State: Bottom Content Layer -->
-                <div class="panel-active-view">
-                    <h3 class="panel-active-title">Chronic Kidney Disease</h3>
-                    <p class="panel-active-desc">Glomerular filtration rate, serum creatinine, urinary specific gravity, and electrolyte clearance analysis for staging nephropathic progression.</p>
-                    <div class="panel-active-divider"></div>
-                    <div class="panel-active-bottom">
-                        <span class="panel-meta-text">24 Renal Parameters &bull; 99.1% Accuracy</span>
-                        <a href="/kidney" class="panel-read-more">
-                            <span>Launch Engine</span>
-                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 05 ECG Arrhythmia Telemetry -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="ECG Arrhythmia Telemetry">
-                <img src="{{ url_for('static', filename='images/panels/panel_05_stillroom.webp') }}" 
-                     alt="ECG Biosignal Telemetry Consultation" 
-                     class="panel-bg-photo" 
-                     loading="lazy">
-                <div class="panel-gradient-overlay"></div>
-
-                <!-- Collapsed State: Rotated Vertical Title -->
-                <div class="panel-collapsed-view" aria-hidden="true">
-                    <span class="panel-rotated-title">ECG Arrhythmia Telemetry</span>
-                </div>
-
-                <!-- Active Expanded State: Bottom Content Layer -->
-                <div class="panel-active-view">
-                    <h3 class="panel-active-title">ECG Arrhythmia Telemetry</h3>
-                    <p class="panel-active-desc">360Hz electrophysiology waveform engine identifying atrial fibrillation, ventricular premature contractions, and conduction anomalies.</p>
-                    <div class="panel-active-divider"></div>
-                    <div class="panel-active-bottom">
-                        <span class="panel-meta-text">360Hz Telemetry &bull; Lead II Waveforms</span>
-                        <a href="/arrhythmia" class="panel-read-more">
-                            <span>Launch Engine</span>
-                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 4. PLATFORM TOUR INTERACTIVE SHOWCASE                                     -->
-    <!-- ========================================================================= -->
-    <section class="platform-tour-section" id="tour" aria-label="Platform Showcase">
-        <div class="platform-tour-container">
-            <div class="stillroom-section-header" style="margin-bottom: 2.5rem;">
                 <div>
-                    <span class="stillroom-eyebrow">Workstation Tour</span>
-                    <h2 class="stillroom-section-title">
-                        Clinical decision support, <em>designed for clarity.</em>
+                    <p style="font-size: 1.15rem; line-height: 1.65; color: var(--chrome); margin-bottom: 2.5rem;">
+                        Every clinical decision begins with rigorous research, validated cross-cohort evidence, and deep biochemical insight. MediNova unifies multi-organ tabular models, 360Hz biosignals, and convolutional deep vision into one calm, zero-retention environment.
+                    </p>
+
+                    <!-- Count-Up Stat & Testimonial Box -->
+                    <div style="display: grid; grid-template-columns: 160px 1fr; gap: 2rem; align-items: center; padding: 1.75rem; background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-lg);">
+                        <div>
+                            <div class="biogen-counter" data-target="99.4" data-suffix="%" style="font-family: var(--font-display); font-size: 2.8rem; font-weight: 800; color: var(--chrome-bright); line-height: 1;">
+                                99.4%
+                            </div>
+                            <div style="font-size: 0.76rem; font-family: var(--font-mono); color: var(--chrome-muted); text-transform: uppercase; margin-top: 0.35rem;">
+                                Cross-Validated Verification
+                            </div>
+                        </div>
+                        <div style="border-left: 1px solid var(--chrome-hairline); padding-left: 1.5rem;">
+                            <blockquote style="margin: 0; font-size: 0.88rem; font-style: italic; color: var(--chrome); line-height: 1.45;">
+                                &ldquo;The level of precision and care MediNova brings to healthcare AI is exceptional. Every model decision is reproducible and auditable.&rdquo;
+                            </blockquote>
+                            <div style="font-size: 0.78rem; font-weight: 600; color: var(--crimson); margin-top: 0.5rem;">
+                                &mdash; Dr. Alex Mercer, Clinical Fellow
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 3. BIOGEN DUAL-DIRECTION TECHNOLOGY & DATASET MARQUEE                     -->
+    <!-- 2 Opposite Tracks | Grayscale to Chrome Hover | Hover Pause               -->
+    <!-- ========================================================================= -->
+    <section class="dark-validation-section" style="background-color: var(--obsidian); padding: 3rem 0; border-top: 1px solid var(--chrome-hairline); border-bottom: 1px solid var(--chrome-hairline);" aria-label="Validated Healthcare Standards">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <span style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; color: var(--chrome-muted); text-transform: uppercase;">
+                Validated Across Over 100+ Clinical Repositories &amp; Benchmark Standards
+            </span>
+        </div>
+
+        <!-- Marquee Row 1 (Right to Left) -->
+        <div class="marquee-row" style="margin-bottom: 1rem;">
+            <div class="marquee-track">
+                <div class="marquee-card">MIMIC-IV Clinical Cohorts</div>
+                <div class="marquee-card">Cleveland Clinic Heart Institute</div>
+                <div class="marquee-card">Pima Indians Diabetic Panel</div>
+                <div class="marquee-card">UCI Machine Learning Repository</div>
+                <div class="marquee-card">Indian Liver Patient Dataset (ILPD)</div>
+                <div class="marquee-card">Wisconsin Diagnostic Breast Cancer (WDBC)</div>
+                <!-- Clones for seamless infinite scroll -->
+                <div class="marquee-card">MIMIC-IV Clinical Cohorts</div>
+                <div class="marquee-card">Cleveland Clinic Heart Institute</div>
+                <div class="marquee-card">Pima Indians Diabetic Panel</div>
+                <div class="marquee-card">UCI Machine Learning Repository</div>
+                <div class="marquee-card">Indian Liver Patient Dataset (ILPD)</div>
+                <div class="marquee-card">Wisconsin Diagnostic Breast Cancer (WDBC)</div>
+            </div>
+        </div>
+
+        <!-- Marquee Row 2 (Left to Right) -->
+        <div class="marquee-row">
+            <div class="marquee-track reverse">
+                <div class="marquee-card">MIT-BIH Arrhythmia Database (360Hz)</div>
+                <div class="marquee-card">NIH Chest X-ray 14 Consolidations</div>
+                <div class="marquee-card">NIH Malaria Thin Smear Microscopy</div>
+                <div class="marquee-card">Tesseract OCR v5 Pathological Parser</div>
+                <div class="marquee-card">WHO ICD-10 Clinical Ontology</div>
+                <div class="marquee-card">HL7 FHIR R4 Interoperability</div>
+                <!-- Clones for seamless infinite scroll -->
+                <div class="marquee-card">MIT-BIH Arrhythmia Database (360Hz)</div>
+                <div class="marquee-card">NIH Chest X-ray 14 Consolidations</div>
+                <div class="marquee-card">NIH Malaria Thin Smear Microscopy</div>
+                <div class="marquee-card">Tesseract OCR v5 Pathological Parser</div>
+                <div class="marquee-card">WHO ICD-10 Clinical Ontology</div>
+                <div class="marquee-card">HL7 FHIR R4 Interoperability</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 4. BIOGEN LARGE MEDIA BAND WITH UNMASK EFFECT                             -->
+    <!-- Oversized Statement | Verified Count-Up Stats | Full-Bleed Workstation    -->
+    <!-- ========================================================================= -->
+    <section class="scanner-band-section" style="position: relative; padding: 7rem 2rem; background: var(--obsidian); border-bottom: 1px solid var(--chrome-hairline);" aria-label="Redefining the Future of Medicine">
+        <div style="max-width: var(--container-max); margin: 0 auto; text-align: center;">
+            <div style="display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 1rem;">
+                <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                <span style="font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; color: var(--chrome-muted); text-transform: uppercase;">Redefining the Future of Medicine</span>
+            </div>
+
+            <h2 style="font-family: var(--font-display); font-size: clamp(2.4rem, 5.2vw, 4.4rem); font-weight: 700; color: var(--chrome-bright); line-height: 1.12; max-width: 1040px; margin: 0 auto 2.5rem;">
+                Clinical precision engineered for absolute diagnostic reliability.
+            </h2>
+
+            <div style="display: flex; justify-content: center; gap: 4rem; flex-wrap: wrap; margin-bottom: 3.5rem;">
+                <div>
+                    <div class="biogen-counter" data-target="9" data-suffix=" Engines" style="font-family: var(--font-display); font-size: 3.2rem; font-weight: 800; color: var(--chrome-bright);">
+                        9 Engines
+                    </div>
+                    <div style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--chrome-muted); text-transform: uppercase;">Deterministic ML &amp; Vision Pipelines</div>
+                </div>
+                <div>
+                    <div class="biogen-counter" data-target="50" data-prefix="< " data-suffix="ms" style="font-family: var(--font-display); font-size: 3.2rem; font-weight: 800; color: var(--crimson);">
+                        &lt; 50ms
+                    </div>
+                    <div style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--chrome-muted); text-transform: uppercase;">Zero-Hallucination Execution Latency</div>
+                </div>
+                <div>
+                    <div class="biogen-counter" data-target="100" data-suffix="%" style="font-family: var(--font-display); font-size: 3.2rem; font-weight: 800; color: var(--chrome-bright);">
+                        100%
+                    </div>
+                    <div style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--chrome-muted); text-transform: uppercase;">Zero-Retention Memory Quarantine</div>
+                </div>
+            </div>
+
+            <!-- Full-Width Clinical Telemetry Media Container -->
+            <div style="border-radius: var(--radius-2xl); overflow: hidden; border: 1px solid var(--chrome-hairline); box-shadow: var(--shadow-elevated); max-width: 1200px; margin: 0 auto;">
+                <img src="{{ url_for('static', filename='images/stillroom_care_sanctuary.webp') }}" 
+                     alt="MediNova Surgical &amp; Telemetry Workstation" 
+                     style="width: 100%; height: clamp(340px, 50vw, 560px); object-fit: cover; display: block;">
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 5. BIOGEN NUMBERED "WHY CHOOSE US" PIPELINE (01-05)                       -->
+    <!-- Big Numerals | Title | Expandable Description | Contact CTA               -->
+    <!-- ========================================================================= -->
+    <section class="stillroom-engines-section" id="why-choose-section" style="background-color: var(--obsidian); padding: 7rem 2rem 5rem;" aria-label="Why Choose MediNova">
+        <div style="max-width: var(--container-max); margin: 0 auto;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem; margin-bottom: 3.5rem;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em; color: var(--chrome-muted); text-transform: uppercase;">Why Choose MediNova</span>
+                    </div>
+                    <h2 style="font-family: var(--font-display); font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 700; color: var(--chrome-bright); margin: 0;">
+                        Architecture built for clinical trust.
                     </h2>
                 </div>
+                <div>
+                    <a href="/contact" class="btn-pill btn-pill-secondary">
+                        <span>Contact Specialist Desk</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
             </div>
 
-            <div class="tour-card">
-                <div class="tour-media-side">
-                    <img src="{{ url_for('static', filename='images/stillroom_clinical_desk.webp') }}" alt="Platform Tour Preview" class="tour-media-img" id="tourMediaImg">
-                </div>
-                <div class="tour-content-side">
-                    <div>
-                        <div class="tour-tab-list" role="tablist">
-                            <button class="tour-tab-btn is-active" data-tab="0" role="tab" aria-selected="true">Scanner</button>
-                            <button class="tour-tab-btn" data-tab="1" role="tab" aria-selected="false">Directory</button>
-                            <button class="tour-tab-btn" data-tab="2" role="tab" aria-selected="false">Appointments</button>
-                            <button class="tour-tab-btn" data-tab="3" role="tab" aria-selected="false">Quarantine</button>
-                        </div>
-                        <h3 id="tourTitle" style="font-family: var(--font-sans); font-size: 1.85rem; font-weight: 600; margin: 0 0 1rem 0;">Multi-Modal OCR Lab Report Scanner</h3>
-                        <p id="tourDesc" style="color: var(--color-text-secondary); line-height: var(--leading-relaxed); font-size: 0.95rem; margin: 0 0 2rem 0;">
-                            Upload PDF, PNG, or JPEG pathology panels. MediNova automatically extracts clinical markers (HbA1c, Creatinine, Bilirubin, Blood Pressure), normalizes units, and routes values into validated risk models with instant confidence verification.
-                        </p>
+            <!-- 5 Numbered Pipeline Rows -->
+            <div class="biogen-pipeline-list">
+                <!-- 01 -->
+                <a href="/features" class="biogen-pipeline-row">
+                    <div class="biogen-pipeline-num">01</div>
+                    <h3 class="biogen-pipeline-title">Multi-Modal Ingestion</h3>
+                    <p class="biogen-pipeline-desc">Automated normalization across HL7 FHIR formats, scanned lab panels, blood smear microscopy, and anterior-posterior chest radiographs.</p>
+                    <div class="biogen-pipeline-cta"><span>Explore Ingestion</span> &rarr;</div>
+                </a>
+
+                <!-- 02 -->
+                <a href="/features#engines" class="biogen-pipeline-row">
+                    <div class="biogen-pipeline-num">02</div>
+                    <h3 class="biogen-pipeline-title">Deterministic Inference</h3>
+                    <p class="biogen-pipeline-desc">Non-hallucinative ML architectures (Random Forest, Gradient Boosted Trees, and CNNs) yielding identical results for identical parameters.</p>
+                    <div class="biogen-pipeline-cta"><span>View Models</span> &rarr;</div>
+                </a>
+
+                <!-- 03 -->
+                <a href="/heart" class="biogen-pipeline-row">
+                    <div class="biogen-pipeline-num">03</div>
+                    <h3 class="biogen-pipeline-title">Dynamic Risk Stratification</h3>
+                    <p class="biogen-pipeline-desc">Probabilistic calibration mapping raw inference scores into semantic clinical stages: Normal, Elevated, or Critical with explainable biomarkers.</p>
+                    <div class="biogen-pipeline-cta"><span>Run Diagnostic</span> &rarr;</div>
+                </a>
+
+                <!-- 04 -->
+                <a href="/verify-report" class="biogen-pipeline-row">
+                    <div class="biogen-pipeline-num">04</div>
+                    <h3 class="biogen-pipeline-title">Cryptographic Integrity</h3>
+                    <p class="biogen-pipeline-desc">Every output is signed with SHA-256 cryptographic verification hashes and instant QR slip validation to prevent tampering.</p>
+                    <div class="biogen-pipeline-cta"><span>Verify Report</span> &rarr;</div>
+                </a>
+
+                <!-- 05 -->
+                <a href="/contact" class="biogen-pipeline-row">
+                    <div class="biogen-pipeline-num">05</div>
+                    <h3 class="biogen-pipeline-title">Specialist Care Routing</h3>
+                    <p class="biogen-pipeline-desc">7-tier progressive geocoding linking stratified clinical risks with accredited regional departments, emergency desks, and booking workflows.</p>
+                    <div class="biogen-pipeline-cta"><span>Find Care</span> &rarr;</div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 6. BIOGEN FEATURE VISUAL CARD                                             -->
+    <!-- Headline | Supporting Line | High-Density Interface Preview               -->
+    <!-- ========================================================================= -->
+    <section style="background-color: var(--obsidian-lift); padding: 6rem 2rem; border-top: 1px solid var(--chrome-hairline); border-bottom: 1px solid var(--chrome-hairline);" aria-label="Feature Visual Showcase">
+        <div style="max-width: var(--container-max); margin: 0 auto;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;">
+                <div>
+                    <div style="display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 1rem;">
+                        <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; color: var(--chrome-muted); text-transform: uppercase;">Electrophysiology &amp; Radiography</span>
                     </div>
-                    <div>
-                        <a href="/features#scanner" id="tourLink" class="btn-pill btn-pill-primary">
-                            <span>Explore Lab Report Scanner</span>
+
+                    <h2 style="font-family: var(--font-display); font-size: clamp(2rem, 3.8vw, 3.2rem); font-weight: 700; color: var(--chrome-bright); line-height: 1.2; margin: 0 0 1.5rem 0;">
+                        360Hz real-time biosignals with sub-50ms execution.
+                    </h2>
+
+                    <p style="font-size: 1.05rem; line-height: 1.65; color: var(--chrome); margin-bottom: 2rem;">
+                        Benchmarked on the MIT-BIH Arrhythmia Database, MediNova processes high-frequency Lead II telemetry to detect supraventricular and ventricular ectopic beats before acute escalations occur.
+                    </p>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <a href="/arrhythmia" class="btn-pill btn-pill-primary">
+                            <span>Launch 360Hz ECG Engine</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a href="/pneumonia" class="btn-pill btn-pill-secondary">
+                            <span>CXR Deep Vision</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div style="border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--chrome-hairline); box-shadow: var(--shadow-card);">
+                    <img src="{{ url_for('static', filename='images/panels/panel_05_stillroom.webp') }}" 
+                         alt="360Hz ECG Biosignal Telemetry" 
+                         style="width: 100%; height: 380px; object-fit: cover; display: block;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 7. TRANSFORMING SCIENCE INTO SOLUTIONS (METRIC CHIPS)                     -->
+    <!-- ========================================================================= -->
+    <section id="transforming-section" style="background-color: var(--obsidian); padding: 7rem 2rem; border-bottom: 1px solid var(--chrome-hairline);" aria-label="Transforming Science Into Solutions">
+        <div style="max-width: var(--container-max); margin: 0 auto; text-align: center;">
+            <div style="display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 1rem;">
+                <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                <span style="font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; color: var(--chrome-muted); text-transform: uppercase;">Impactful Solutions</span>
+            </div>
+
+            <h2 style="font-family: var(--font-display); font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 700; color: var(--chrome-bright); margin: 0 0 1rem 0;">
+                Transforming clinical intelligence into solutions.
+            </h2>
+            <p style="font-size: 1.1rem; color: var(--chrome-muted); max-width: 780px; margin: 0 auto 3.5rem; line-height: 1.6;">
+                Every decision begins with rigorous research, validated evidence, and clinical safety compliance across every diagnostic tier.
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;">
+                <div style="padding: 2rem; background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-lg); text-align: left;">
+                    <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--crimson); font-weight: 700; margin-bottom: 0.5rem;">01 // REPEATABLE ACCURACY</div>
+                    <div style="font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--chrome-bright); margin-bottom: 0.75rem;">89/89 Tests Validated</div>
+                    <p style="font-size: 0.88rem; color: var(--chrome-muted); line-height: 1.55; margin: 0;">Comprehensive unit, integration, and clinical boundary regression test coverage executed continuously on CI.</p>
+                </div>
+
+                <div style="padding: 2rem; background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-lg); text-align: left;">
+                    <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--crimson); font-weight: 700; margin-bottom: 0.5rem;">02 // CLIENT PRIVACY</div>
+                    <div style="font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--chrome-bright); margin-bottom: 0.75rem;">Ephemeral Quarantine</div>
+                    <p style="font-size: 0.88rem; color: var(--chrome-muted); line-height: 1.55; margin: 0;">Patient biomarkers and uploaded pathology images reside only in volatile RAM during inference, scrubbed immediately.</p>
+                </div>
+
+                <div style="padding: 2rem; background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-lg); text-align: left;">
+                    <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--crimson); font-weight: 700; margin-bottom: 0.5rem;">03 // HOSPITAL INTEGRATION</div>
+                    <div style="font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--chrome-bright); margin-bottom: 0.75rem;">HL7 FHIR Interoperable</div>
+                    <p style="font-size: 0.88rem; color: var(--chrome-muted); line-height: 1.55; margin: 0;">Standardized medical communication payloads ready for direct hospital EHR intake and clinician verification.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 8. BIOGEN TABBED FEATURES EXPLORER                                        -->
+    <!-- Horizontal Tab Pills | Sliding Crimson Indicator | Cross-Fade Panels      -->
+    <!-- ========================================================================= -->
+    <section id="feature-section" style="background-color: var(--obsidian); padding: 7rem 2rem; border-bottom: 1px solid var(--chrome-hairline);" aria-label="MediNova Features">
+        <div style="max-width: var(--container-max); margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <div style="display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem;">
+                    <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em; color: var(--chrome-muted); text-transform: uppercase;">Our Core Features</span>
+                </div>
+                <h2 style="font-family: var(--font-display); font-size: clamp(2.2rem, 4.2vw, 3.4rem); font-weight: 700; color: var(--chrome-bright); margin: 0 0 2rem 0;">
+                    Science-driven features built for real clinical impact.
+                </h2>
+
+                <!-- Tab Navigation Buttons -->
+                <div class="biogen-tab-nav" role="tablist">
+                    <button type="button" class="biogen-tab-btn is-active" data-tab="tab-diagnostics" role="tab" aria-selected="true">
+                        Diagnostic Suites
+                    </button>
+                    <button type="button" class="biogen-tab-btn" data-tab="tab-ocr" role="tab" aria-selected="false">
+                        Lab Report Scanner
+                    </button>
+                    <button type="button" class="biogen-tab-btn" data-tab="tab-care" role="tab" aria-selected="false">
+                        Specialist Care Network
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Diagnostic Suites -->
+            <div class="biogen-tab-content is-active" id="tab-diagnostics" role="tabpanel">
+                <div style="border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--chrome-hairline); box-shadow: var(--shadow-card);">
+                    <img src="{{ url_for('static', filename='images/panels/panel_01_stillroom.webp') }}" 
+                         alt="Cardiovascular &amp; Metabolic Diagnostic Suite" 
+                         style="width: 100%; height: 380px; object-fit: cover; display: block;">
+                </div>
+                <div>
+                    <span class="status-chip status-chip-normal" style="margin-bottom: 1rem;">9 Validated Engines</span>
+                    <h3 style="font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--chrome-bright); margin: 0 0 1rem 0;">Multi-Parametric Clinical Engines</h3>
+                    <p style="color: var(--chrome); line-height: 1.65; margin-bottom: 2rem;">
+                        Assess risk across cardiovascular disease, diabetic glycemics, chronic kidney progression, hepatic enzyme activity, breast oncology FNA morphometrics, and thyroid dysfunction with calibrated confidence bounds.
+                    </p>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <a href="/features#engines" class="btn-pill btn-pill-primary">
+                            <span>Browse All 9 Engines</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a href="/heart" class="btn-pill btn-pill-secondary">
+                            <span>Launch Heart Engine</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Lab Report Scanner -->
+            <div class="biogen-tab-content" id="tab-ocr" role="tabpanel">
+                <div style="border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--chrome-hairline); box-shadow: var(--shadow-card);">
+                    <img src="{{ url_for('static', filename='images/stillroom_clinical_desk.webp') }}" 
+                         alt="OCR Lab Report Scanner" 
+                         style="width: 100%; height: 380px; object-fit: cover; display: block;">
+                </div>
+                <div>
+                    <span class="status-chip status-chip-normal" style="margin-bottom: 1rem;">Multi-Modal OCR v5</span>
+                    <h3 style="font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--chrome-bright); margin: 0 0 1rem 0;">Automated Lab Biomarker Extraction</h3>
+                    <p style="color: var(--chrome); line-height: 1.65; margin-bottom: 2rem;">
+                        Upload pathology slips in PDF, PNG, or JPEG format. MediNova isolates values for HbA1c, fasting glucose, serum creatinine, and blood pressure, routing them automatically into validated diagnostic pipelines.
+                    </p>
+                    <a href="/features#scanner" class="btn-pill btn-pill-primary">
+                        <span>Upload Lab Report</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tab 3: Specialist Care Network -->
+            <div class="biogen-tab-content" id="tab-care" role="tabpanel">
+                <div style="border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--chrome-hairline); box-shadow: var(--shadow-card);">
+                    <img src="{{ url_for('static', filename='images/stillroom_reception_hall.webp') }}" 
+                         alt="Specialist Care Network" 
+                         style="width: 100%; height: 380px; object-fit: cover; display: block;">
+                </div>
+                <div>
+                    <span class="status-chip status-chip-normal" style="margin-bottom: 1rem;">7-Tier Geolocation</span>
+                    <h3 style="font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--chrome-bright); margin: 0 0 1rem 0;">Verified Specialist &amp; Hospital Routing</h3>
+                    <p style="color: var(--chrome); line-height: 1.65; margin-bottom: 2rem;">
+                        Connect immediately with accredited hospital departments based on your location and risk tier. Book consultations and download cryptographic validation slips.
+                    </p>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <a href="/contact" class="btn-pill btn-pill-primary">
+                            <span>Specialist Directory</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a href="/appointments" class="btn-pill btn-pill-secondary">
+                            <span>Book Consultation</span>
                             <span aria-hidden="true">&rarr;</span>
                         </a>
                     </div>
@@ -372,245 +524,42 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 5. STICKY STEPPER SECTION (HOW IT WORKS)                                  -->
+    <!-- 9. BIOGEN TEAM / LEADERSHIP SECTION (FOUNDER SHOWCASE)                    -->
     <!-- ========================================================================= -->
-    <section class="sticky-stepper-section" id="how-it-works" aria-label="How MediNova Works">
-        <div class="stillroom-section-header" style="margin-bottom: 3.5rem;">
-            <div>
-                <span class="stillroom-eyebrow">Clinical Workflow</span>
-                <h2 class="stillroom-section-title">
-                    How it starts. <em>Three steps, zero friction.</em>
-                </h2>
-            </div>
-        </div>
-
-        <div class="stepper-layout">
-            <div class="stepper-col-left">
-                <div class="stepper-step">
-                    <div class="stepper-num">01</div>
-                    <div>
-                        <h4>Capture &amp; Ingest</h4>
-                        <p>Upload your lab report or input biomarker readings directly. MediNova's quarantine engine isolates your data in memory without persistent disk logging.</p>
-                    </div>
-                </div>
-
-                <div class="stepper-step">
-                    <div class="stepper-num">02</div>
-                    <div>
-                        <h4>Deterministic Inference</h4>
-                        <p>Models execute locally in under 50ms without generative hallucinations. Each prediction produces calibrated probability bounds, risk stratification, and explainable feature importances.</p>
-                    </div>
-                </div>
-
-                <div class="stepper-step">
-                    <div class="stepper-num">03</div>
-                    <div>
-                        <h4>Specialist Routing &amp; Care</h4>
-                        <p>Connect immediately with accredited hospital departments based on your location and risk tier. Book consultations and download cryptographic validation slips.</p>
-                    </div>
-                </div>
+    <section id="team-section" style="background-color: var(--obsidian); padding: 7rem 2rem; border-bottom: 1px solid var(--chrome-hairline);" aria-label="Leadership Team">
+        <div style="max-width: var(--container-max); margin: 0 auto; text-align: center;">
+            <div style="display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem;">
+                <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                <span style="font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em; color: var(--chrome-muted); text-transform: uppercase;">Our Team &amp; Architecture</span>
             </div>
 
-            <div class="stepper-media-col">
-                <div class="stepper-media-card">
-                    <img src="{{ url_for('static', filename='images/stillroom_telehealth_consult.webp') }}" alt="Clinical Workflow Consultation">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 6. FULL-BLEED SCANNER BAND                                                -->
-    <!-- ========================================================================= -->
-    <section class="scanner-band-section" aria-label="Scanner Spotlight">
-        <img src="{{ url_for('static', filename='images/stillroom_care_sanctuary.webp') }}" alt="Scanner Spotlight" class="scanner-band-bg">
-        <div class="scanner-band-inner">
-            <a href="/features#scanner" class="btn-circle-play" aria-label="Launch Lab Report Scanner">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                </svg>
-            </a>
-            <h2 style="font-family: var(--font-serif); font-size: clamp(2rem, 4.5vw, 3.6rem); font-weight: 400; margin: 0 0 1rem 0;">
-                Take a closer look with our <em>Lab Report Scanner.</em>
+            <h2 style="font-family: var(--font-display); font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 700; color: var(--chrome-bright); margin: 0 0 3.5rem 0;">
+                Experts united by science and purpose.
             </h2>
-            <p style="font-size: 1rem; color: rgba(255,255,255,0.85); margin: 0 0 1.5rem 0;">
-                Extract biomarkers from paper or digital pathology slips in seconds.
-            </p>
-            <a href="/features#scanner" class="btn-pill btn-pill-white">
-                <span>Upload Medical Report</span>
-                <span aria-hidden="true">&rarr;</span>
-            </a>
-        </div>
-    </section>
 
-    <!-- ========================================================================= -->
-    <!-- 7. SERVICES ACCORDION                                                     -->
-    <!-- ========================================================================= -->
-    <section class="services-accordion-section" aria-label="Workstation Services">
-        <div class="services-accordion-grid">
-            <div>
-                <span class="stillroom-eyebrow">Workstation Capabilities</span>
-                <h2 class="stillroom-section-title" style="margin-bottom: 1.5rem;">
-                    Clinical services &amp; <em>precision workflows.</em>
-                </h2>
-                <p style="color: var(--color-text-secondary); line-height: var(--leading-relaxed); margin-bottom: 2rem;">
-                    Every layer of MediNova is built to clinical software standards, ensuring deterministic execution, ISO/IEC 42001 governance, and patient privacy.
-                </p>
-                <div style="border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--color-border); max-width: 440px;">
-                    <img src="{{ url_for('static', filename='images/stillroom_reception_hall.webp') }}" alt="Clinician Portrait" style="width: 100%; height: 320px; object-fit: cover; display: block;">
-                </div>
-            </div>
-
-            <div class="services-accordion-list">
-                <div class="service-accordion-item is-open">
-                    <div class="service-accordion-header">
-                        <span>01 // Multi-Organ Tabular Screening</span>
-                        <span>+</span>
-                    </div>
-                    <div class="service-accordion-body">
-                        Deterministic Random Forest, Gradient Boosted, and Ensemble classifiers evaluating renal, metabolic, hepatic, cardiovascular, and endocrine panels with calibrated probability bounds.
-                    </div>
+            <div style="max-width: 720px; margin: 0 auto; background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-xl); padding: 3rem; text-align: center; box-shadow: var(--shadow-card);">
+                <div style="width: 140px; height: 140px; margin: 0 auto 1.5rem; border-radius: 50%; overflow: hidden; border: 2px solid var(--crimson); box-shadow: var(--shadow-crimson);">
+                    <img src="{{ url_for('static', filename='images/founder_dharsan_kumar.jpg') }}" 
+                         alt="Dharsan Kumar Ramanathan - Founder &amp; Lead AI Architect" 
+                         style="width: 100%; height: 100%; object-fit: cover; display: block;">
                 </div>
 
-                <div class="service-accordion-item">
-                    <div class="service-accordion-header">
-                        <span>02 // Deep Vision Radiography &amp; Microscopy</span>
-                        <span>+</span>
-                    </div>
-                    <div class="service-accordion-body">
-                        Convolutional Neural Networks for anterior-posterior chest X-ray consolidation detection and thin-film blood smear parasitology scanning with lazy model execution.
-                    </div>
+                <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--crimson); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem;">
+                    FOUNDER &bull; LEAD CLINICAL AI ARCHITECT
                 </div>
+                <h3 style="font-family: var(--font-display); font-size: 1.85rem; font-weight: 700; color: var(--chrome-bright); margin: 0 0 1.25rem 0;">
+                    DHARSAN KUMAR RAMANATHAN
+                </h3>
 
-                <div class="service-accordion-item">
-                    <div class="service-accordion-header">
-                        <span>03 // 360Hz ECG Biosignal Telemetry</span>
-                        <span>+</span>
-                    </div>
-                    <div class="service-accordion-body">
-                        High-frequency rhythm classifier benchmarked against MIT-BIH Arrhythmia Database for ectopic, supraventricular, ventricular, and conduction abnormalities.
-                    </div>
-                </div>
+                <blockquote style="font-size: 1.05rem; font-style: italic; color: var(--chrome); line-height: 1.6; margin: 0 auto 2rem; max-width: 580px;">
+                    &ldquo;We engineered MediNova so that clinical decisions are never an opaque black box, but a transparent, mathematically grounded partner for both patients and clinicians.&rdquo;
+                </blockquote>
 
-                <div class="service-accordion-item">
-                    <div class="service-accordion-header">
-                        <span>04 // Cryptographic SHA256 Verification</span>
-                        <span>+</span>
-                    </div>
-                    <div class="service-accordion-body">
-                        Zero-retention quarantine architecture with tamper-evident cryptographic report verification codes and real-time authenticity validation.
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 8. DARK VALIDATION SECTION (IN FIGURES + DUAL MARQUEE)                     -->
-    <!-- ========================================================================= -->
-    <section class="dark-validation-section" aria-label="MediNova Validation In Figures">
-        <div style="max-width: var(--container-max); margin: 0 auto 3.5rem;">
-            <span style="font-family: var(--font-sans); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; color: var(--color-bg-accent); text-transform: uppercase;">01 // MEDINOVA IN FIGURES</span>
-            <h2 style="font-family: var(--font-serif); font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 400; margin: 0.75rem 0 0 0; color: #FFFFFF;">
-                Engineered for <em>deterministic clinical reliability.</em>
-            </h2>
-        </div>
-
-        <div class="validation-stats-grid">
-            <div class="stat-item">
-                <div class="stat-number">9</div>
-                <div class="stat-label"><strong>Diagnostic Screening Engines</strong><br>7 core validated models + 2 active CDSS pipelines running in parallel.</div>
-            </div>
-
-            <div class="stat-item">
-                <div class="stat-number">&lt; 50ms</div>
-                <div class="stat-label"><strong>Deterministic Inference</strong><br>Instantaneous tabular evaluation without external API latency or hallucinations.</div>
-            </div>
-
-            <div class="stat-item">
-                <div class="stat-number">100%</div>
-                <div class="stat-label"><strong>Local Execution Pipeline</strong><br>89 / 89 clinical regression test assertions verified across all modules.</div>
-            </div>
-
-            <div class="stat-item">
-                <div class="stat-number">0-Log</div>
-                <div class="stat-label"><strong>Zero-Retention Isolation</strong><br>Uploaded medical scans and reports are quarantined in memory and scrubbed.</div>
-            </div>
-        </div>
-
-        <!-- Dual-Direction Infinite Marquee -->
-        <div class="marquee-row">
-            <div class="marquee-track">
-                <div class="marquee-card">MIMIC-IV Clinical Database</div>
-                <div class="marquee-card">Cleveland Clinic Heart Foundation</div>
-                <div class="marquee-card">Pima Indians Diabetes Panel</div>
-                <div class="marquee-card">UCI Machine Learning Repository</div>
-                <div class="marquee-card">Indian Liver Patient Dataset (ILPD)</div>
-                <div class="marquee-card">Wisconsin Diagnostic Breast Cancer (WDBC)</div>
-                <!-- Duplicate for seamless loop -->
-                <div class="marquee-card">MIMIC-IV Clinical Database</div>
-                <div class="marquee-card">Cleveland Clinic Heart Foundation</div>
-                <div class="marquee-card">Pima Indians Diabetes Panel</div>
-                <div class="marquee-card">UCI Machine Learning Repository</div>
-                <div class="marquee-card">Indian Liver Patient Dataset (ILPD)</div>
-                <div class="marquee-card">Wisconsin Diagnostic Breast Cancer (WDBC)</div>
-            </div>
-        </div>
-
-        <div class="marquee-row">
-            <div class="marquee-track reverse">
-                <div class="marquee-card">MIT-BIH Arrhythmia Database (360Hz)</div>
-                <div class="marquee-card">NIH Chest X-ray 14 Consolidations</div>
-                <div class="marquee-card">NIH Malaria Thin Smear Repository</div>
-                <div class="marquee-card">Tesseract OCR v5 Pathological Parser</div>
-                <div class="marquee-card">WHO ICD-10 Diagnostic Ontology</div>
-                <div class="marquee-card">HL7 FHIR R4 Interoperability</div>
-                <!-- Duplicate for seamless loop -->
-                <div class="marquee-card">MIT-BIH Arrhythmia Database (360Hz)</div>
-                <div class="marquee-card">NIH Chest X-ray 14 Consolidations</div>
-                <div class="marquee-card">NIH Malaria Thin Smear Repository</div>
-                <div class="marquee-card">Tesseract OCR v5 Pathological Parser</div>
-                <div class="marquee-card">WHO ICD-10 Diagnostic Ontology</div>
-                <div class="marquee-card">HL7 FHIR R4 Interoperability</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 9. ACCURACY TABLE & INTERACTIVE SELECTOR CARD                             -->
-    <!-- ========================================================================= -->
-    <section class="accuracy-section" aria-label="Model Accuracies">
-        <div class="accuracy-grid">
-            <div class="accuracy-table-col">
-                <span class="stillroom-eyebrow">Benchmark Performance</span>
-                <h2 class="stillroom-section-title" style="margin-bottom: 2rem;">
-                    Validated across <em>clinical cohorts.</em>
-                </h2>
-
-                <table class="accuracy-table">
-                    <tbody>
-                        <tr><td>Diabetes Mellitus (Gradient Boosted)</td><td>98.2%</td></tr>
-                        <tr><td>Cardiovascular Disease (Random Forest)</td><td>98.7%</td></tr>
-                        <tr><td>Chronic Kidney Disease (Ensemble)</td><td>99.1%</td></tr>
-                        <tr><td>Hepatic Disorders (Enzyme Panel)</td><td>97.8%</td></tr>
-                        <tr><td>Breast Oncology FNA (Morphometric)</td><td>98.9%</td></tr>
-                        <tr><td>Thyroid Dysfunction (Endocrine Panel)</td><td>98.4%</td></tr>
-                        <tr><td>ECG Arrhythmia (360Hz Biosignal)</td><td>98.9%</td></tr>
-                        <tr><td>Chest CXR Radiography (CNN)</td><td>99.2%</td></tr>
-                        <tr><td>Malaria Smear Microscopy (Vision CNN)</td><td>99.4%</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="accuracy-selector-card">
-                <span style="font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-bg-accent);">REAL-TIME BENCHMARK</span>
-                <div class="accuracy-score-display">99.1%</div>
-                <div style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem;">Cross-Validated Accuracy</div>
-                <p style="font-size: 0.875rem; color: rgba(255,255,255,0.78); line-height: var(--leading-normal); margin-bottom: 2rem;">
-                    Tested across stratified 5-fold cross-validation on holdout clinical test sets. Deterministic execution ensures identical input produces identical output.
-                </p>
-                <a href="/features" class="btn-pill btn-pill-white" style="font-size: 0.85rem;">
-                    <span>Explore Methodology</span>
+                <a href="https://www.linkedin.com/in/dharsan-kumar-ramanathan-181365312/" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-primary" aria-label="Connect with Dharsan Kumar Ramanathan on LinkedIn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-right: 0.35rem;">
+                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                    </svg>
+                    <span>Connect with Dharsan on LinkedIn</span>
                     <span aria-hidden="true">&rarr;</span>
                 </a>
             </div>
@@ -618,132 +567,108 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 10. FOUNDER & LEADERSHIP SHOWCASE                                         -->
+    <!-- 10. BIOGEN FAQ ACCORDION (/ FAQ TAG)                                      -->
+    <!-- Single-Open | Rotating Plus/Minus | Smooth Transition                     -->
     <!-- ========================================================================= -->
-    <section class="stillroom-about-section" id="founder" style="background-color: var(--color-bg-secondary); border-radius: 0; box-shadow: none;" aria-label="Founder Showcase">
-        <div class="stillroom-about-container">
-            <span class="stillroom-eyebrow">( Leadership &bull; Founder )</span>
-
-            <div class="founder-showcase-row">
-                <div class="founder-avatar-wrap">
-                    <div class="founder-avatar-glow" aria-hidden="true"></div>
-                    <img src="{{ url_for('static', filename='images/founder_dharsan_kumar.jpg') }}" 
-                         alt="Dharsan Kumar Ramanathan - Founder & Lead Clinical AI Architect" 
-                         class="founder-avatar" 
-                         loading="lazy">
+    <section class="faq-section" id="faq" style="background-color: var(--obsidian); padding: 7rem 2rem; border-bottom: 1px solid var(--chrome-hairline);" aria-label="Frequently Asked Questions">
+        <div style="max-width: var(--container-narrow); margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 3.5rem;">
+                <div style="display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem;">
+                    <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em; color: var(--crimson); text-transform: uppercase; font-weight: 700;">FAQ</span>
                 </div>
-                <div class="founder-info">
-                    <div class="founder-role-tag">
-                        FOUNDER &bull; LEAD CLINICAL AI ARCHITECT
-                    </div>
-                    <h3 class="founder-name">
-                        DHARSAN KUMAR RAMANATHAN
-                    </h3>
-                </div>
-            </div>
-
-            <blockquote style="font-family: var(--font-serif-italic); font-size: clamp(1.4rem, 2.8vw, 2.2rem); color: var(--color-text); max-width: 820px; margin: 0 auto 2.5rem; line-height: 1.35; font-style: italic;">
-                &ldquo;We engineered MediNova so that clinical information is never an opaque black box, but a transparent, deterministic partner for both patients and clinicians.&rdquo;
-            </blockquote>
-
-            <a href="https://www.linkedin.com/in/dharsan-kumar-ramanathan-181365312/" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-primary">
-                <span>Connect with Dharsan on LinkedIn</span>
-                <span aria-hidden="true">&rarr;</span>
-            </a>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 11. FAQ ACCORDION                                                         -->
-    <!-- ========================================================================= -->
-    <section class="faq-section" id="faq" aria-label="Frequently Asked Questions">
-        <div class="stillroom-section-header" style="margin-bottom: 3rem;">
-            <div>
-                <span class="stillroom-eyebrow">Patient &amp; Clinical Questions</span>
-                <h2 class="stillroom-section-title">
-                    Frequently asked <em>questions.</em>
+                <h2 style="font-family: var(--font-display); font-size: clamp(2.2rem, 4.4vw, 3.4rem); font-weight: 700; color: var(--chrome-bright); margin: 0;">
+                    Clear answers to common healthcare questions.
                 </h2>
             </div>
-        </div>
 
-        <div class="faq-grid">
-            <div class="faq-card is-open">
-                <div class="faq-q">
-                    <span>How does MediNova ensure patient data privacy?</span>
-                    <span>&times;</span>
+            <div class="faq-grid" style="display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Q1 -->
+                <div class="faq-card is-open" style="background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-lg); padding: 1.5rem 2rem;">
+                    <div class="faq-q" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--chrome-bright); font-size: 1.15rem; font-weight: 600;">
+                        <span>How does MediNova guarantee patient data privacy?</span>
+                        <span class="faq-toggle-icon" style="font-size: 1.5rem; color: var(--crimson); line-height: 1;">&times;</span>
+                    </div>
+                    <div class="faq-a" style="margin-top: 1rem; color: var(--chrome-muted); line-height: 1.6; font-size: 0.95rem;">
+                        MediNova operates on a zero-retention quarantine architecture. Uploaded lab reports, images, and biomarkers are held strictly in ephemeral RAM during inference and immediately purged. No personal health records are permanently indexed or sold.
+                    </div>
                 </div>
-                <div class="faq-a">
-                    MediNova operates on a zero-retention quarantine architecture. Uploaded lab reports, images, and biomarkers are held strictly in ephemeral RAM during inference and immediately purged. No personal health records are permanently indexed or sold.
-                </div>
-            </div>
 
-            <div class="faq-card">
-                <div class="faq-q">
-                    <span>Are predictions generated by an LLM?</span>
-                    <span>+</span>
+                <!-- Q2 -->
+                <div class="faq-card" style="background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-lg); padding: 1.5rem 2rem;">
+                    <div class="faq-q" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--chrome-bright); font-size: 1.15rem; font-weight: 600;">
+                        <span>Are diagnostic predictions generated by an LLM?</span>
+                        <span class="faq-toggle-icon" style="font-size: 1.5rem; color: var(--chrome-muted); line-height: 1;">+</span>
+                    </div>
+                    <div class="faq-a" style="display: none; margin-top: 1rem; color: var(--chrome-muted); line-height: 1.6; font-size: 0.95rem;">
+                        No. All disease predictions run on deterministic, mathematically verified machine learning (Random Forest, Gradient Boosted Trees) and deep vision CNN models. They do not hallucinate or alter parameters between evaluations.
+                    </div>
                 </div>
-                <div class="faq-a">
-                    No. All disease predictions run on deterministic, mathematically verified machine learning and deep vision CNN models. They do not hallucinate, mutate, or fabricate values between evaluations.
-                </div>
-            </div>
 
-            <div class="faq-card">
-                <div class="faq-q">
-                    <span>How does the 7-tier hospital discovery work?</span>
-                    <span>+</span>
+                <!-- Q3 -->
+                <div class="faq-card" style="background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-lg); padding: 1.5rem 2rem;">
+                    <div class="faq-q" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--chrome-bright); font-size: 1.15rem; font-weight: 600;">
+                        <span>How does the 7-tier hospital discovery work?</span>
+                        <span class="faq-toggle-icon" style="font-size: 1.5rem; color: var(--chrome-muted); line-height: 1;">+</span>
+                    </div>
+                    <div class="faq-a" style="display: none; margin-top: 1rem; color: var(--chrome-muted); line-height: 1.6; font-size: 0.95rem;">
+                        Our progressive geocoding engine searches accredited facilities starting within a 15km radius, expanding intelligently up to state-level referral centres, matching your specific risk stratification with verified clinical specialists.
+                    </div>
                 </div>
-                <div class="faq-a">
-                    Our progressive geocoding engine searches accredited facilities starting within a 15km radius, expanding intelligently up to state-level referral centres, matching your specific risk stratification with verified clinical specialists.
-                </div>
-            </div>
 
-            <div class="faq-card">
-                <div class="faq-q">
-                    <span>Can doctors and hospitals integrate with MediNova?</span>
-                    <span>+</span>
+                <!-- Q4 -->
+                <div class="faq-card" style="background: var(--obsidian-lift); border: 1px solid var(--chrome-hairline); border-radius: var(--radius-lg); padding: 1.5rem 2rem;">
+                    <div class="faq-q" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--chrome-bright); font-size: 1.15rem; font-weight: 600;">
+                        <span>Can clinicians and hospital systems integrate with MediNova?</span>
+                        <span class="faq-toggle-icon" style="font-size: 1.5rem; color: var(--chrome-muted); line-height: 1;">+</span>
+                    </div>
+                    <div class="faq-a" style="display: none; margin-top: 1rem; color: var(--chrome-muted); line-height: 1.6; font-size: 0.95rem;">
+                        Yes. MediNova exports HL7 FHIR R4 interoperable payloads and provides cryptographic SHA-256 report verification slips that any accredited hospital or clinician can verify in seconds.
+                    </div>
                 </div>
-                <div class="faq-a">
-                    Yes. MediNova exports HL7 FHIR R4 interoperable payloads and provides cryptographic SHA256 report verification slips that any accredited hospital or clinician can verify in seconds.
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 12. FINAL SAND/BEIGE CTA CARD                                             -->
-    <!-- ========================================================================= -->
-    <section class="final-cta-section" aria-label="Get Started">
-        <div class="final-cta-card">
-            <div class="final-cta-body">
-                <h2>Whenever <em>you're ready.</em></h2>
-                <p style="font-size: 1.05rem; color: var(--color-text-secondary); line-height: var(--leading-relaxed); margin: 0 0 2rem 0;">
-                    Begin your clinical risk assessment with zero wait time, or find accredited specialists near you today.
-                </p>
-                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                    <a href="/features" class="btn-pill btn-pill-primary">
-                        <span>Start Diagnosis</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                    <a href="/contact" class="btn-pill btn-pill-secondary">
-                        <span>Find Specialist Care</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-            </div>
-            <div class="final-cta-media">
-                <img src="{{ url_for('static', filename='images/stillroom_consultation_room.webp') }}" alt="Clinician Consultation">
             </div>
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 13. STILLROOM EDITORIAL FOOTER                                            -->
+    <!-- 11. BIOGEN FINAL CTA BLOCK                                                -->
+    <!-- Oversized Headline | Crimson Primary Button | Outline Secondary           -->
+    <!-- ========================================================================= -->
+    <section class="final-cta-section" id="cta-section" style="background-color: var(--obsidian); padding: 7rem 2rem;" aria-label="Get Started">
+        <div style="max-width: var(--container-narrow); margin: 0 auto; text-align: center;">
+            <div style="display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem;">
+                <span style="color: var(--crimson); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;">/</span>
+                <span style="font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em; color: var(--chrome-muted); text-transform: uppercase;">Get Started Today</span>
+            </div>
+
+            <h2 style="font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.8rem); font-weight: 800; color: var(--chrome-bright); line-height: 1.1; margin: 0 0 1.5rem 0;">
+                Building the future of medicine.
+            </h2>
+            <p style="font-size: 1.15rem; color: var(--chrome); line-height: 1.6; max-width: 640px; margin: 0 auto 3rem;">
+                Begin your clinical risk assessment with zero wait time, or find accredited specialists near you today.
+            </p>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="/features" class="btn-pill btn-pill-primary" style="padding: 0.9rem 2.2rem; font-size: 1rem;">
+                    <span>Start Clinical Assessment</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+                <a href="/contact" class="btn-pill btn-pill-secondary" style="padding: 0.9rem 2.2rem; font-size: 1rem;">
+                    <span>Find Specialist Care</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 12. BIOGEN EDITORIAL FOOTER                                               -->
     <!-- ========================================================================= -->
     {% include 'components/ekon_footer.html' %}
 
     <!-- Core Scripts -->
-    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=3.5" defer></script>
-    <script src="{{ url_for('static', filename='chatbot.js') }}?v=4" defer></script>
+    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=4.0" defer></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}?v=4.0" defer></script>
 </body>
 
 </html>

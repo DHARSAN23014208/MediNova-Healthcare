@@ -13,20 +13,34 @@
 <script src="{{ url_for('static', filename='js/animations.js') }}?v=3.2" defer></script>
 
 <header class="stillroom-navbar forma-header" role="banner">
-    <!-- Left: Brand Wordmark with Geometric 8-Point Asterisk Starburst in Serif -->
-    <a href="/" class="stillroom-brand forma-brand" aria-label="MediNova Clinical AI Home">
-        <span class="stillroom-brand-asterisk forma-brand-asterisk" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                <line x1="12" y1="2" x2="12" y2="22"></line>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
-            </svg>
-        </span>
-        <span class="stillroom-brand-text">MediNova</span>
-    </a>
+    <!-- Left: Brand Wordmark with Micro Navigation Arrows & Live Chennai/IST Clock -->
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+        <a href="/" class="stillroom-brand forma-brand" aria-label="MediNova Clinical AI Home">
+            <span class="stillroom-brand-asterisk forma-brand-asterisk" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                    <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
+                </svg>
+            </span>
+            <span class="stillroom-brand-text">MediNova</span>
+        </a>
 
-    <!-- Center: 4 Refined Editorial Links -->
+        <!-- BioGen Nav Micro Arrow Controls -->
+        <div class="biogen-nav-arrow-pair" aria-hidden="true" style="display: flex; gap: 4px;">
+            <button type="button" style="background: transparent; border: 1px solid var(--chrome-hairline); border-radius: 4px; color: var(--chrome-muted); font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 7px; cursor: pointer;" onclick="window.history.back()" title="Back">&larr;</button>
+            <button type="button" style="background: transparent; border: 1px solid var(--chrome-hairline); border-radius: 4px; color: var(--chrome-muted); font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 7px; cursor: pointer;" onclick="window.history.forward()" title="Forward">&rarr;</button>
+        </div>
+
+        <!-- Live Chennai / IST Clock -->
+        <div class="biogen-clock-badge" id="biogenLiveClock" title="Current Local Time in Chennai / IST">
+            <span class="biogen-clock-dot"></span>
+            <span id="biogenClockText">--:--:-- IST</span>
+        </div>
+    </div>
+
+    <!-- Center: 4 Refined BioGen Editorial Links -->
     <nav class="stillroom-nav-links" role="navigation" aria-label="Primary Navigation">
         <a href="/features" class="nav-link stillroom-nav-link {% if active_page == 'features' %}active{% endif %}">Platform</a>
         <a href="/features#engines" class="nav-link stillroom-nav-link">Screening Engines</a>

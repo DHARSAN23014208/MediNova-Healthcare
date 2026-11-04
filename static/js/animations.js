@@ -25,8 +25,6 @@ function initLenisScroll() {
 
     try {
         const lenis = new Lenis({
-        window.lenis = lenis;
-
             duration: 1.2,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             orientation: 'vertical',
@@ -42,6 +40,7 @@ function initLenisScroll() {
             requestAnimationFrame(raf);
         }
         requestAnimationFrame(raf);
+        window.lenis = lenis;
 
         // Sync with GSAP ScrollTrigger if present
         if (typeof ScrollTrigger !== 'undefined') {
@@ -146,7 +145,7 @@ function initScrollWordReveal() {
     }
 }
 
-/* 5. 9 SCREENING ENGINES - HORIZONTAL EXPANDING PANELS */
+/* 5. STILLROOM EXPANDING CARDS ACCORDION (INTERACTIVE HOVER & ACCESSIBILITY) */
 function initExpandingPanels() {
     const container = document.querySelector('.expanding-panels-row');
     if (!container) return;
@@ -155,6 +154,7 @@ function initExpandingPanels() {
     if (panels.length === 0) return;
 
     function activatePanel(panel) {
+        if (panel.classList.contains('is-active')) return;
         panels.forEach(p => {
             p.classList.remove('is-active');
             p.setAttribute('aria-expanded', 'false');
@@ -164,13 +164,26 @@ function initExpandingPanels() {
     }
 
     panels.forEach(panel => {
+        // Immediate hover expansion matching Stillroom video reference
         panel.addEventListener('mouseenter', () => {
             activatePanel(panel);
         });
+
+        // Focus & Keyboard accessibility
+        panel.addEventListener('focusin', () => {
+            activatePanel(panel);
+        });
+        panel.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('a')) {
+                e.preventDefault();
+                activatePanel(panel);
+            }
+        });
+
+        // Click / touch toggle
         panel.addEventListener('click', (e) => {
-            // If already active and clicked button/link, let it navigate
             if (panel.classList.contains('is-active') && e.target.closest('a')) {
-                return;
+                return; // Let the link navigate
             }
             activatePanel(panel);
         });

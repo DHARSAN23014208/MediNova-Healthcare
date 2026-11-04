@@ -165,355 +165,160 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 3. 9 SCREENING ENGINES - HORIZONTAL EXPANDING PANELS                      -->
+    <!-- 3. STILLROOM EXPANDING CARDS ACCORDION (MATCHING EXACT STILLROOM REFERENCE) -->
     <!-- ========================================================================= -->
-    <section class="stillroom-engines-section" id="engines" aria-label="Diagnostic Screening Suite">
-        <div class="stillroom-section-header">
-            <div>
-                <span class="stillroom-eyebrow">Diagnostic Suite</span>
-                <h2 class="stillroom-section-title">
-                    Nine screening engines, <em>at your own pace.</em>
-                </h2>
-            </div>
-            <a href="/features" class="link-editorial">
-                <span>View complete diagnostic catalog</span>
+    <section class="stillroom-engines-section" id="engines" aria-label="Diagnostic Screening Suites">
+        <div class="stillroom-therapy-lead-wrap">
+            <p class="stillroom-therapy-lead">
+                Most consultations begin with multi-vital clinical panels. Some need<br>
+                high-resolution deep vision radiography, or real-time biosignal telemetry first.
+            </p>
+            <a href="/features" class="stillroom-all-link">
+                <span>All screening engines and clinical protocols</span>
                 <span class="arrow-icon" aria-hidden="true">&rarr;</span>
             </a>
         </div>
 
-                <!-- 9 Side-by-Side Expanding Panels (Matching Pic 4 Reference) -->
-        <div class="expanding-panels-row" role="region" aria-label="Screening Modules Row">
+        <!-- 5 Interactive Horizontal Expanding Accordion Panels -->
+        <div class="expanding-panels-row" role="region" aria-label="Clinical Screening Suites">
 
-            <!-- 01 Diabetes Mellitus -->
-            <div class="engine-panel is-active" tabindex="0" role="group" aria-label="Diabetes Mellitus">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">01</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_01_slice.png') }}" 
-                             alt="Diabetes Mellitus Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">Diabetes Mellitus</span>
+            <!-- 01 Cardiovascular Risk -->
+            <div class="engine-panel is-active" tabindex="0" role="group" aria-label="Cardiovascular Risk">
+                <img src="{{ url_for('static', filename='images/panels/panel_01_stillroom.webp') }}" 
+                     alt="Cardiovascular Clinical Consultation" 
+                     class="panel-bg-photo" 
+                     loading="lazy">
+                <div class="panel-gradient-overlay"></div>
+
+                <!-- Collapsed State: Rotated Vertical Title -->
+                <div class="panel-collapsed-view" aria-hidden="true">
+                    <span class="panel-rotated-title">Cardiovascular Risk</span>
                 </div>
 
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
+                <!-- Active Expanded State: Bottom Content Layer -->
                 <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Metabolic &bull; 8 Vitals</span>
-                            <span class="panel-accuracy">98.2%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_01_active.png') }}" 
-                                 alt="Diabetes Mellitus Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">Diabetes Mellitus</h3>
-                        <p class="panel-active-desc">Gradient boosted metabolic panel evaluating fasting glucose, HbA1c glycosylation, BMI, blood pressure, and vascular risk envelopes.</p>
+                    <h3 class="panel-active-title">Cardiovascular Risk</h3>
+                    <p class="panel-active-desc">Hemodynamic clinical analysis evaluating resting blood pressure, serum cholesterol, exercise ST depression, and fluoroscopy vascular trees.</p>
+                    <div class="panel-active-divider"></div>
+                    <div class="panel-active-bottom">
+                        <span class="panel-meta-text">13 Biomarkers &bull; 98.7% Accuracy</span>
+                        <a href="/heart" class="panel-read-more">
+                            <span>Launch Engine</span>
+                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
+                        </a>
                     </div>
-                    <a href="/diabetes" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
                 </div>
             </div>
 
-            <!-- 02 Cardiovascular Disease -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Cardiovascular Disease">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">02</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_02_slice.png') }}" 
-                             alt="Cardiovascular Disease Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">Cardiovascular Risk</span>
+            <!-- 02 Diabetes Mellitus -->
+            <div class="engine-panel" tabindex="0" role="group" aria-label="Diabetes Mellitus">
+                <img src="{{ url_for('static', filename='images/panels/panel_02_stillroom.webp') }}" 
+                     alt="Diabetes Clinical Consultation" 
+                     class="panel-bg-photo" 
+                     loading="lazy">
+                <div class="panel-gradient-overlay"></div>
+
+                <!-- Collapsed State: Rotated Vertical Title -->
+                <div class="panel-collapsed-view" aria-hidden="true">
+                    <span class="panel-rotated-title">Diabetes Mellitus</span>
                 </div>
 
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
+                <!-- Active Expanded State: Bottom Content Layer -->
                 <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Cardiology &bull; 13 Vitals</span>
-                            <span class="panel-accuracy">98.7%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_02_card.png') }}" 
-                                 alt="Cardiovascular Disease Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">Cardiovascular Disease</h3>
-                        <p class="panel-active-desc">Random Forest classifier analyzing resting blood pressure, serum cholesterol, exercise ST depression, resting ECG, and fluoroscopy vessels.</p>
+                    <h3 class="panel-active-title">Diabetes Mellitus</h3>
+                    <p class="panel-active-desc">Calibrated metabolic panel profiling fasting plasma glucose, HbA1c glycosylation, insulin sensitivity, and multi-organ vascular risk envelopes.</p>
+                    <div class="panel-active-divider"></div>
+                    <div class="panel-active-bottom">
+                        <span class="panel-meta-text">8 Metabolic Vitals &bull; 98.2% Accuracy</span>
+                        <a href="/diabetes" class="panel-read-more">
+                            <span>Launch Engine</span>
+                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
+                        </a>
                     </div>
-                    <a href="/heart" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
                 </div>
             </div>
 
-            <!-- 03 Chronic Kidney Disease -->
+            <!-- 03 Pneumonia Radiography -->
+            <div class="engine-panel" tabindex="0" role="group" aria-label="Pneumonia Radiography">
+                <img src="{{ url_for('static', filename='images/panels/panel_03_stillroom.webp') }}" 
+                     alt="Pneumonia Radiography Consultation" 
+                     class="panel-bg-photo" 
+                     loading="lazy">
+                <div class="panel-gradient-overlay"></div>
+
+                <!-- Collapsed State: Rotated Vertical Title -->
+                <div class="panel-collapsed-view" aria-hidden="true">
+                    <span class="panel-rotated-title">Pneumonia Radiography</span>
+                </div>
+
+                <!-- Active Expanded State: Bottom Content Layer -->
+                <div class="panel-active-view">
+                    <h3 class="panel-active-title">Pneumonia Radiography</h3>
+                    <p class="panel-active-desc">Deep Convolutional Neural Network analyzing anterior-posterior chest radiographs for focal consolidation, alveolar opacification, and interstitial infiltration.</p>
+                    <div class="panel-active-divider"></div>
+                    <div class="panel-active-bottom">
+                        <span class="panel-meta-text">Convolutional Vision CNN &bull; 97.4% F1</span>
+                        <a href="/pneumonia" class="panel-read-more">
+                            <span>Launch Engine</span>
+                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 04 Chronic Kidney Disease -->
             <div class="engine-panel" tabindex="0" role="group" aria-label="Chronic Kidney Disease">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">03</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_03_slice.png') }}" 
-                             alt="Chronic Kidney Disease Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">Chronic Kidney</span>
+                <img src="{{ url_for('static', filename='images/panels/panel_04_stillroom.webp') }}" 
+                     alt="Nephrology Clinical Consultation" 
+                     class="panel-bg-photo" 
+                     loading="lazy">
+                <div class="panel-gradient-overlay"></div>
+
+                <!-- Collapsed State: Rotated Vertical Title -->
+                <div class="panel-collapsed-view" aria-hidden="true">
+                    <span class="panel-rotated-title">Chronic Kidney Disease</span>
                 </div>
 
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
+                <!-- Active Expanded State: Bottom Content Layer -->
                 <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Nephrology &bull; 24 Labs</span>
-                            <span class="panel-accuracy">99.1%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_03_card.png') }}" 
-                                 alt="Chronic Kidney Disease Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">Chronic Kidney Disease</h3>
-                        <p class="panel-active-desc">Comprehensive renal ensemble evaluating urinary albumin, specific gravity, serum creatinine, blood urea, and electrolyte homeostasis.</p>
+                    <h3 class="panel-active-title">Chronic Kidney Disease</h3>
+                    <p class="panel-active-desc">Glomerular filtration rate, serum creatinine, urinary specific gravity, and electrolyte clearance analysis for staging nephropathic progression.</p>
+                    <div class="panel-active-divider"></div>
+                    <div class="panel-active-bottom">
+                        <span class="panel-meta-text">24 Renal Parameters &bull; 99.1% Accuracy</span>
+                        <a href="/kidney" class="panel-read-more">
+                            <span>Launch Engine</span>
+                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
+                        </a>
                     </div>
-                    <a href="/kidney" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
                 </div>
             </div>
 
-            <!-- 04 Hepatic Disorders -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Hepatic Disorders">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">04</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_04_slice.png') }}" 
-                             alt="Hepatic Disorders Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">Hepatic Disorders</span>
+            <!-- 05 ECG Arrhythmia Telemetry -->
+            <div class="engine-panel" tabindex="0" role="group" aria-label="ECG Arrhythmia Telemetry">
+                <img src="{{ url_for('static', filename='images/panels/panel_05_stillroom.webp') }}" 
+                     alt="ECG Biosignal Telemetry Consultation" 
+                     class="panel-bg-photo" 
+                     loading="lazy">
+                <div class="panel-gradient-overlay"></div>
+
+                <!-- Collapsed State: Rotated Vertical Title -->
+                <div class="panel-collapsed-view" aria-hidden="true">
+                    <span class="panel-rotated-title">ECG Arrhythmia Telemetry</span>
                 </div>
 
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
+                <!-- Active Expanded State: Bottom Content Layer -->
                 <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Hepatology &bull; 10 Enzymes</span>
-                            <span class="panel-accuracy">97.8%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_04_card.png') }}" 
-                                 alt="Hepatic Disorders Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">Hepatic Disorders</h3>
-                        <p class="panel-active-desc">Liver function panel screening total bilirubin, transaminases (ALT/AST), alkaline phosphatase, serum albumin, and albumin-globulin ratio.</p>
+                    <h3 class="panel-active-title">ECG Arrhythmia Telemetry</h3>
+                    <p class="panel-active-desc">360Hz electrophysiology waveform engine identifying atrial fibrillation, ventricular premature contractions, and conduction anomalies.</p>
+                    <div class="panel-active-divider"></div>
+                    <div class="panel-active-bottom">
+                        <span class="panel-meta-text">360Hz Telemetry &bull; Lead II Waveforms</span>
+                        <a href="/arrhythmia" class="panel-read-more">
+                            <span>Launch Engine</span>
+                            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
+                        </a>
                     </div>
-                    <a href="/liver" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 05 Breast Cancer FNA -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Breast Cancer FNA">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">05</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_05_slice.png') }}" 
-                             alt="Breast Cancer FNA Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">Breast Cancer FNA</span>
-                </div>
-
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
-                <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Oncology &bull; Morphometry</span>
-                            <span class="panel-accuracy">98.9%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_05_card.png') }}" 
-                                 alt="Breast Cancer FNA Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">Breast Cancer FNA</h3>
-                        <p class="panel-active-desc">Cellular morphometric nuclear analysis distinguishing benign tissue architectures from malignant neoplasms with calibrated probability.</p>
-                    </div>
-                    <a href="/breast_cancer" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 06 Thyroid Dysfunction -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Thyroid Dysfunction">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">06</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_06_slice.png') }}" 
-                             alt="Thyroid Dysfunction Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">Thyroid Panel</span>
-                </div>
-
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
-                <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Endocrinology &bull; TSH/T3/T4</span>
-                            <span class="panel-accuracy">98.4%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_06_card.png') }}" 
-                                 alt="Thyroid Dysfunction Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">Thyroid Dysfunction</h3>
-                        <p class="panel-active-desc">Multi-class endocrine classifier stratifying hyperthyroid, hypothyroid, and euthyroid metabolic states via serum thyrotropin panels.</p>
-                    </div>
-                    <a href="/thyroid" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 07 ECG Arrhythmia (360Hz) -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="ECG Arrhythmia (360Hz)">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">07</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_07_slice.png') }}" 
-                             alt="ECG Arrhythmia (360Hz) Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">ECG Arrhythmia</span>
-                </div>
-
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
-                <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Biosignals &bull; 360Hz</span>
-                            <span class="panel-accuracy">98.9%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_07_card.png') }}" 
-                                 alt="ECG Arrhythmia (360Hz) Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">ECG Arrhythmia (360Hz)</h3>
-                        <p class="panel-active-desc">Digital waveform feature extractor benchmarked against MIT-BIH Arrhythmia Database for continuous rhythm stratification.</p>
-                    </div>
-                    <a href="/arrhythmia" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 08 Chest CXR Radiography -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Chest CXR Radiography">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">08</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_08_slice.png') }}" 
-                             alt="Chest CXR Radiography Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">Chest CXR Radiography</span>
-                </div>
-
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
-                <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Radiology &bull; Deep CNN</span>
-                            <span class="panel-accuracy">99.2%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_08_card.png') }}" 
-                                 alt="Chest CXR Radiography Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">Chest CXR Radiography</h3>
-                        <p class="panel-active-desc">Convolutional Neural Network classifying anterior-posterior chest radiographs for focal lobar consolidations and viral infiltrates.</p>
-                    </div>
-                    <a href="/pneumonia" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 09 Malaria Microscopy -->
-            <div class="engine-panel" tabindex="0" role="group" aria-label="Malaria Microscopy">
-                <!-- Collapsed State: Image Slice + Number + Rotated Label -->
-                <div class="panel-collapsed-view">
-                    <span class="panel-col-num">09</span>
-                    <div class="panel-collapsed-photo-wrap">
-                        <img src="{{ url_for('static', filename='images/panels/panel_09_slice.png') }}" 
-                             alt="Malaria Microscopy Preview" 
-                             class="panel-collapsed-photo" 
-                             loading="lazy">
-                    </div>
-                    <span class="panel-col-title">Thin Smear Microscopy</span>
-                </div>
-
-                <!-- Active Expanded State: Badge Row + Consultation Photo + Title + Desc + CTA -->
-                <div class="panel-active-view">
-                    <div>
-                        <div class="panel-header-badge-row">
-                            <span class="status-chip status-chip-normal">Parasitology &bull; 50x50 CNN</span>
-                            <span class="panel-accuracy">99.4%</span>
-                        </div>
-                        <div class="panel-active-photo-wrap">
-                            <img src="{{ url_for('static', filename='images/panels/panel_09_card.png') }}" 
-                                 alt="Malaria Microscopy Consultation" 
-                                 class="panel-active-photo" 
-                                 loading="lazy">
-                        </div>
-                        <h3 class="panel-active-title">Malaria Microscopy</h3>
-                        <p class="panel-active-desc">Deep vision network scanning Giemsa-stained erythrocyte thin blood smears for intracellular Plasmodium falciparum trophozoites.</p>
-                    </div>
-                    <a href="/malaria" class="btn-pill btn-pill-primary panel-launch-btn">
-                        <span>Launch Engine</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
                 </div>
             </div>
 

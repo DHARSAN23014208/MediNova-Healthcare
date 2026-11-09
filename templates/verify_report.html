@@ -11,16 +11,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Official Report Verification - MediNova Clinical AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=6.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
-
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
-            <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
+    <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
-
-    <!-- Stillroom Design System Stylesheets -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
 <style>
         .navbar {
@@ -30,8 +34,8 @@
         .verify-card {
             max-width: 760px;
             margin: 3rem auto;
-            background: #0f172a !important; /* Force high-contrast dark card container */
-            border: 1px solid #334155 !important;
+            background: var(--obsidian-lift) !important; /* Force high-contrast dark card container */
+            border: 1px solid var(--chrome-12) !important;
             border-radius: 16px;
             padding: 2.5rem;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
@@ -45,7 +49,7 @@
             gap: 1rem;
             margin-bottom: 1.5rem;
             padding-bottom: 1.25rem;
-            border-bottom: 1px solid #334155;
+            border-bottom: 1px solid var(--chrome-12);
         }
         .verify-seal-icon {
             width: 56px;
@@ -74,8 +78,8 @@
             margin: 1.5rem 0;
         }
         .verify-field {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--obsidian-surface);
+            border: 1px solid var(--chrome-12);
             border-radius: 10px;
             padding: 1rem;
         }
@@ -83,7 +87,7 @@
             font-size: 0.78rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: #94a3b8 !important;
+            color: var(--chrome-muted) !important;
             margin-bottom: 0.35rem;
             display: block;
             font-weight: 600;
@@ -91,12 +95,12 @@
         .verify-value {
             font-size: 1.05rem;
             font-weight: 600 !important;
-            color: #f1f5f9 !important;
+            color: var(--chrome-bright) !important;
             word-break: break-all;
         }
         .mono-val {
             font-family: 'JetBrains Mono', monospace;
-            color: #06b6d4 !important;
+            color: var(--crimson) !important;
         }
         .audit-tag {
             display: inline-flex;
@@ -108,9 +112,9 @@
             font-weight: 500;
         }
         .tag-scanner {
-            background: rgba(6, 182, 212, 0.15);
-            color: #06b6d4;
-            border: 1px solid rgba(6, 182, 212, 0.4);
+            background: var(--crimson-subtle);
+            color: var(--crimson);
+            border: 1px solid var(--crimson-border);
         }
         .tag-direct {
             background: rgba(99, 102, 241, 0.15);
@@ -120,13 +124,13 @@
         .verify-audit-box {
             margin-top: 2rem;
             padding: 1rem 1.25rem;
-            background: rgba(14, 165, 233, 0.08);
-            border-left: 4px solid #0284c7;
+            background: var(--obsidian-surface);
+            border-left: 4px solid var(--crimson);
             border-radius: 4px;
         }
         .verify-audit-text {
             font-size: 0.82rem;
-            color: #cbd5e1 !important;
+            color: var(--chrome) !important;
             line-height: 1.45;
             margin: 0;
         }

@@ -2804,12 +2804,7 @@ div[style*="background: #111114"] {
 }
 
 .biogen-clock-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: #55B578;
-    box-shadow: 0 0 8px rgba(85, 181, 120, 0.6);
-    animation: biogenClockPulse 2s infinite ease-in-out;
+    display: none !important;
 }
 
 @keyframes biogenClockPulse {
@@ -2994,4 +2989,1034 @@ div[style*="background: #111114"] {
     .biogen-tab-content.is-active {
         grid-template-columns: 1fr;
     }
+}
+
+
+/* ==========================================================================
+   BIOGEN V2 SCREEN RECORDING FAITHFUL STYLES (OBSIDIAN / CHROME / CRIMSON)
+   ========================================================================== */
+
+/* --- Top Bar (Pinned Over Hero) --- */
+.biogen-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: 1rem 2.5rem;
+    box-sizing: border-box;
+    transition: background-color 0.3s var(--ease-biogen),
+                backdrop-filter 0.3s var(--ease-biogen),
+                border-color 0.3s var(--ease-biogen);
+}
+
+.biogen-topbar.is-scrolled {
+    background-color: var(--obsidian-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--chrome-hairline);
+    padding: 0.8rem 2.5rem;
+}
+
+.biogen-topbar-inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+/* Cycling Logo (Alternates about every 0.6s) */
+.biogen-cycling-logo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    text-decoration: none;
+    color: var(--chrome-bright);
+}
+
+.biogen-logo-variant {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.35s var(--ease-biogen), transform 0.35s var(--ease-biogen);
+    white-space: nowrap;
+}
+
+.biogen-logo-variant.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.biogen-starburst {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--crimson);
+}
+
+.biogen-brand-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--chrome-bright);
+}
+
+.biogen-logo-pill {
+    background-color: var(--crimson);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    letter-spacing: 0.05em;
+}
+
+/* Center-Right Meta Blocks */
+.biogen-topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+}
+
+.biogen-meta-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.biogen-meta-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--chrome-muted);
+    letter-spacing: 0.04em;
+}
+
+.biogen-meta-value {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--chrome);
+    font-weight: 500;
+}
+
+.biogen-meta-clock {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.biogen-clock-dot {
+    display: none !important;
+}
+
+/* 3x3 Dot Grid Menu Icon Button */
+.biogen-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.biogen-signin-link {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--chrome);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.biogen-signin-link:hover {
+    color: var(--crimson);
+}
+
+.biogen-grid-menu-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--chrome-04);
+    border: 1px solid var(--chrome-hairline);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.biogen-grid-menu-btn:hover {
+    background: var(--chrome-12);
+    border-color: var(--crimson);
+}
+
+.biogen-3x3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    grid-template-rows: repeat(3, 4px);
+    gap: 3px;
+}
+
+.biogen-3x3-grid span {
+    width: 4px;
+    height: 4px;
+    border-radius: 1px;
+    background-color: var(--chrome);
+    transition: background-color 0.2s;
+}
+
+.biogen-grid-menu-btn:hover .biogen-3x3-grid span {
+    background-color: var(--crimson);
+}
+
+/* --- Hero Section (Section B) --- */
+.biogen-hero-container {
+    position: relative;
+    min-height: 100vh;
+    padding-top: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 80% 35%, rgba(205, 203, 202, 0.08) 0%, rgba(8, 8, 8, 1) 70%),
+                radial-gradient(ellipse at 90% 90%, rgba(212, 21, 20, 0.08) 0%, transparent 60%);
+    border-bottom: 1px solid var(--chrome-hairline);
+}
+
+/* Faint Rounded-Rectangle Hairline Frame Behind Hero's Right Half */
+.biogen-hero-frame-bg {
+    position: absolute;
+    right: 5%;
+    top: 15%;
+    width: 45%;
+    height: 70%;
+    border: 1px solid var(--chrome-hairline);
+    border-radius: var(--radius-2xl);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Three.js Canvas Container */
+.biogen-hero-3d-wrap {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 60%;
+    height: 90%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+#biogenHeroCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Hero Typography: Uppercase Grotesque Sans, Leading ~0.95 */
+.biogen-hero-content {
+    position: relative;
+    z-index: 3;
+    max-width: var(--container-max);
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 2.5rem 4rem;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: flex-end;
+    gap: 2rem;
+}
+
+.biogen-hero-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 5.2vw, 4.8rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--chrome-bright);
+    margin: 0;
+}
+
+/* Preserving character spans for test_11 */
+.forma-hero-char {
+    display: inline-block;
+    transition: transform 0.2s, color 0.2s;
+}
+
+/* Bottom Right Hero Link Rows */
+.biogen-hero-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    justify-self: end;
+    width: 100%;
+    max-width: 320px;
+}
+
+.biogen-hero-link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--chrome-hairline);
+    color: var(--chrome);
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s var(--ease-biogen);
+}
+
+.biogen-hero-link-row:hover {
+    color: var(--chrome-bright);
+    border-bottom-color: var(--crimson);
+    padding-left: 0.4rem;
+}
+
+.biogen-hero-link-row .chevron {
+    color: var(--chrome-muted);
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    transition: transform 0.2s, color 0.2s;
+}
+
+.biogen-hero-link-row:hover .chevron {
+    transform: translateX(4px);
+    color: var(--crimson);
+}
+
+/* --- Section C: "Inspiration at the Speed of Thought" Intro --- */
+.biogen-intro-section {
+    padding: 6.5rem 2.5rem;
+    background: var(--obsidian);
+    border-bottom: 1px solid var(--chrome-hairline);
+}
+
+.biogen-intro-grid {
+    max-width: var(--container-max);
+    margin: 0 auto;
+}
+
+.biogen-intro-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 3.5rem;
+}
+
+.biogen-intro-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+    font-weight: 600;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: var(--chrome-bright);
+    max-width: 760px;
+    margin: 0;
+}
+
+.biogen-intro-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.biogen-circle-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--chrome-24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--chrome);
+}
+
+.biogen-intro-body-grid {
+    display: grid;
+    grid-template-columns: 280px 280px 1fr;
+    gap: 2rem;
+    align-items: stretch;
+}
+
+.biogen-photo-card {
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--chrome-hairline);
+    height: 320px;
+}
+
+.biogen-photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.biogen-photo-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.5rem 1.25rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(8, 8, 8, 0.95) 100%);
+    font-size: 0.85rem;
+    color: var(--chrome);
+    line-height: 1.4;
+}
+
+.biogen-stat-card {
+    background: var(--obsidian-lift);
+    border: 1px solid var(--chrome-hairline);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.biogen-quote-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.5rem 2rem;
+}
+
+/* --- Section D: Bubble Cluster --- */
+.biogen-bubble-section {
+    position: relative;
+    padding: 3rem 0;
+    background: var(--obsidian);
+    overflow: hidden;
+    border-bottom: 1px solid var(--chrome-hairline);
+}
+
+.biogen-bubble-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1.25rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 1rem 2rem 0;
+    margin-bottom: -2.5rem; /* Clipped by bottom straight edge */
+}
+
+.biogen-bubble {
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--chrome-hairline);
+    background: var(--obsidian-lift);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s var(--ease-biogen), border-color 0.3s;
+}
+
+.biogen-bubble:hover {
+    transform: translateY(-8px) scale(1.06);
+    border-color: var(--crimson);
+}
+
+.biogen-bubble img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.biogen-bubble.crimson-brand {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.2rem;
+    box-shadow: var(--shadow-crimson);
+}
+
+.biogen-bubble.tag-bubble {
+    background: var(--chrome-04);
+    border: 1px solid var(--chrome-24);
+    color: var(--chrome);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* --- Section E: Full-Width DNA Band --- */
+.biogen-dna-band {
+    position: relative;
+    padding: 6rem 2.5rem;
+    background: radial-gradient(circle at center, rgba(205, 203, 202, 0.06) 0%, var(--obsidian) 70%);
+    border-bottom: 1px solid var(--chrome-hairline);
+    text-align: center;
+}
+
+.biogen-dna-center-art {
+    width: 320px;
+    height: 320px;
+    margin: 0 auto 3rem;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--chrome-hairline);
+    box-shadow: var(--shadow-card);
+}
+
+.biogen-dna-center-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: biogenSlowRotate 40s linear infinite;
+}
+
+@keyframes biogenSlowRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.biogen-dna-band-bottom {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+}
+
+/* --- Section F: Redefining Medicine Numbered List --- */
+.biogen-numbered-section {
+    padding: 6.5rem 2.5rem;
+    background: var(--obsidian);
+    border-bottom: 1px solid var(--chrome-hairline);
+}
+
+.biogen-numbered-layout {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 4rem;
+    align-items: start;
+}
+
+.biogen-numbered-accordion {
+    display: flex;
+    flex-direction: column;
+}
+
+.biogen-num-row {
+    border-bottom: 1px solid var(--chrome-hairline);
+    padding: 1.6rem 0;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.biogen-num-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.biogen-num-badge {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--chrome-hairline);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--chrome-muted);
+}
+
+.biogen-num-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--chrome-bright);
+    margin: 0;
+    flex: 1;
+}
+
+.biogen-num-icon {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    color: var(--chrome-muted);
+}
+
+.biogen-num-desc {
+    display: none;
+    padding-top: 0.85rem;
+    font-size: 0.92rem;
+    color: var(--chrome-muted);
+    line-height: 1.6;
+}
+
+.biogen-num-row.is-open .biogen-num-desc {
+    display: block;
+}
+
+.biogen-num-row.is-open .biogen-num-icon {
+    color: var(--crimson);
+}
+
+/* --- Section G: Orbit Section ("Transforming Science Into Solutions") --- */
+.biogen-orbit-section {
+    position: relative;
+    padding: 6.5rem 2.5rem;
+    background: var(--obsidian);
+    border-bottom: 1px solid var(--chrome-hairline);
+    overflow: hidden;
+}
+
+.biogen-orbit-container {
+    position: relative;
+    width: 600px;
+    height: 600px;
+    margin: 3.5rem auto 0;
+}
+
+/* Concentric Hairline Rings */
+.biogen-orbit-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    border: 1px solid var(--chrome-hairline);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.biogen-orbit-ring.ring-inner {
+    width: 380px;
+    height: 380px;
+}
+
+.biogen-orbit-ring.ring-outer {
+    width: 560px;
+    height: 560px;
+}
+
+/* Orbit Center Circle */
+.biogen-orbit-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--chrome-hairline);
+    box-shadow: var(--shadow-card);
+    z-index: 2;
+}
+
+.biogen-orbit-center img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Orbiting Elements (Counter-rotated to stay upright) */
+.biogen-orbit-item-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    margin-top: -50%;
+    margin-left: -50%;
+    pointer-events: none;
+    animation: biogenOrbitLoop 50s linear infinite;
+}
+
+.biogen-orbit-item {
+    position: absolute;
+    pointer-events: auto;
+    animation: biogenCounterRotate 50s linear infinite;
+}
+
+@keyframes biogenOrbitLoop {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes biogenCounterRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(-360deg); }
+}
+
+.biogen-orbit-container:hover .biogen-orbit-item-wrap,
+.biogen-orbit-container:hover .biogen-orbit-item {
+    animation-play-state: paused;
+}
+
+/* Orbit Dot Attachment */
+.biogen-orbit-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--crimson);
+    box-shadow: 0 0 8px var(--crimson-glow);
+    display: inline-block;
+    margin-right: 6px;
+}
+
+/* --- Section H: Science-Driven Tabs --- */
+.biogen-tabs-section {
+    padding: 6.5rem 2.5rem;
+    background: var(--obsidian);
+    border-bottom: 1px solid var(--chrome-hairline);
+}
+
+.biogen-tabs-layout {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 220px 1fr 1fr;
+    gap: 3.5rem;
+    align-items: center;
+}
+
+.biogen-vertical-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.biogen-vtab-btn {
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 0.85rem 1.25rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--chrome-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.biogen-vtab-btn.is-active {
+    background: var(--crimson);
+    color: #FFFFFF;
+    box-shadow: var(--shadow-crimson);
+}
+
+/* --- Section I: Experts Circles Team --- */
+.biogen-team-circles-section {
+    position: relative;
+    padding: 6.5rem 2.5rem;
+    background: var(--obsidian);
+    border-bottom: 1px solid var(--chrome-hairline);
+    overflow: hidden;
+}
+
+.biogen-team-circles-grid {
+    max-width: var(--container-max);
+    margin: 3.5rem auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.biogen-member-circle {
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--chrome-hairline);
+    background: var(--obsidian-lift);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.25s var(--ease-biogen), border-color 0.25s;
+}
+
+.biogen-member-circle:hover {
+    transform: translateY(-6px) scale(1.05);
+    border-color: var(--crimson);
+}
+
+.biogen-member-circle.founder-big {
+    width: 220px;
+    height: 220px;
+    border: 2px solid var(--crimson);
+    box-shadow: var(--shadow-crimson);
+}
+
+.biogen-member-circle.med-module {
+    width: 140px;
+    height: 140px;
+}
+
+.biogen-member-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.biogen-member-hover-title {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 8, 8, 0.88);
+    color: var(--chrome-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.biogen-member-circle:hover .biogen-member-hover-title {
+    opacity: 1;
+}
+
+/* --- Section K: Mask-Fade Closing Strip & Dual Cards --- */
+.biogen-footer-wrap {
+    background: var(--obsidian);
+    padding: 5rem 2.5rem 3rem;
+    box-sizing: border-box;
+}
+
+.biogen-closing-strip {
+    max-width: var(--container-max);
+    margin: 0 auto 4rem;
+}
+
+.biogen-mask-photo-wrap {
+    width: 100%;
+    height: 380px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 15%, black 85%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, black 15%, black 85%, transparent 100%);
+}
+
+.biogen-mask-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.biogen-closing-labels-hairline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--chrome-hairline);
+    margin-top: 1rem;
+}
+
+.biogen-bullet-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--chrome-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* Two Rounded Cards in Footer */
+.biogen-footer-cards-grid {
+    max-width: var(--container-max);
+    margin: 0 auto 3rem;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 2rem;
+}
+
+.biogen-footer-card {
+    background: var(--obsidian-lift);
+    border: 1px solid var(--chrome-hairline);
+    border-radius: var(--radius-2xl);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.biogen-hatched-graphic {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    opacity: 0.15;
+    pointer-events: none;
+    color: var(--chrome);
+}
+
+.biogen-footer-desc {
+    color: var(--chrome-muted);
+    line-height: 1.65;
+    font-size: 0.95rem;
+    margin: 1.5rem 0 2rem;
+    max-width: 540px;
+}
+
+.biogen-footer-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2.5rem;
+}
+
+.biogen-pill-link {
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--chrome-04);
+    border: 1px solid var(--chrome-hairline);
+    color: var(--chrome);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.biogen-pill-link:hover {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #FFFFFF;
+}
+
+.biogen-footer-copy {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--chrome-subtle);
+}
+
+.biogen-card-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--chrome-bright);
+    margin: 0 0 1.5rem;
+}
+
+.biogen-social-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+}
+
+.biogen-social-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--chrome-24);
+    background: var(--obsidian);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--chrome);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.biogen-social-circle:hover {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+.biogen-newsletter-box {
+    margin-top: auto;
+}
+
+.biogen-newsletter-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--chrome-muted);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+
+.biogen-email-form {
+    display: flex;
+    align-items: center;
+    background: var(--obsidian);
+    border: 1px solid var(--chrome-hairline);
+    border-radius: var(--radius-pill);
+    padding: 4px 6px 4px 16px;
+    transition: border-color 0.2s;
+}
+
+.biogen-email-form:focus-within {
+    border-color: var(--crimson);
+}
+
+.biogen-email-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--chrome-bright);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+}
+
+.biogen-privacy-note {
+    font-size: 0.76rem;
+    color: var(--chrome-subtle);
+    margin-top: 0.75rem;
+}
+
+.biogen-privacy-note a {
+    color: var(--chrome-muted);
+    text-decoration: underline;
+}
+
+.biogen-disclaimer-bar {
+    max-width: var(--container-max);
+    margin: 2rem auto 0;
+    padding: 1.25rem 2rem;
+    background: var(--obsidian-lift);
+    border: 1px solid var(--chrome-hairline);
+    border-radius: var(--radius-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--chrome-muted);
+}
+
+.biogen-emergency-tag {
+    background: var(--crimson);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: var(--radius-xs);
+    font-size: 0.7rem;
+    margin-right: 0.5rem;
+}
+
+@media (max-width: 900px) {
+    .biogen-topbar-meta { display: none; }
+    .biogen-hero-content { grid-template-columns: 1fr; }
+    .biogen-hero-3d-wrap { width: 100%; opacity: 0.45; }
+    .biogen-intro-top-row { flex-direction: column; }
+    .biogen-intro-body-grid { grid-template-columns: 1fr; }
+    .biogen-numbered-layout { grid-template-columns: 1fr; }
+    .biogen-tabs-layout { grid-template-columns: 1fr; }
+    .biogen-footer-cards-grid { grid-template-columns: 1fr; }
 }

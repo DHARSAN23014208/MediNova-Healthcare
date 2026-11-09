@@ -1,22 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find Specialist Hospitals — MediNova Clinical AI</title>
-    <meta name="description" content="Discover verified healthcare facilities, accredited apex specialty centres, and disease-specific clinics tailored to your clinical screening.">
+{% block title %}Find Specialist Hospitals & Care Network — MediNova Clinical OS{% endblock %}
 
-    <!-- Design System Typography & Stillroom Tokens -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=11.0">
+<style>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=10.0">
-
-    <style>
         body.hospitals-page {
             background-color: var(--obsidian);
             color: var(--color-text);
@@ -373,17 +362,14 @@
             position: relative;
             box-shadow: var(--shadow-card);
         }
-    </style>
-</head>
+    
+</style>
+{% endblock %}
 
-<body class="hospitals-page">
-    <div class="mn-progress" data-scroll-progress></div>
+{% block page_class %}hospitals-page{% endblock %}
 
-    <!-- Navigation Component -->
-    {% set active_page = 'contact' %}
-    {% include 'components/ekon_navbar.html' %}
-
-    <main class="hospitals-hero-section">
+{% block content %}
+<main class="hospitals-hero-section">
         <div class="stillroom-container">
             
             <!-- Category Tag -->
@@ -613,10 +599,10 @@
     </div>
 
     <!-- Reusable Footer -->
-    {% include 'components/ekon_footer.html' %}
+{% endblock %}
 
-    <!-- Hospital Discovery Core Script -->
-    <script>
+{% block scripts %}
+<script>
         // State variables
         let ALL_DISCOVERED_HOSPITALS = [];
         let CURRENT_SELECTED_HOSPITAL = null;
@@ -733,7 +719,7 @@
         async function fetchHospitals() {
             const container = document.getElementById('hospitalResultsList');
             container.innerHTML = `
-                <div style="background:#FFFFFF; border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:3rem 1.5rem; text-align:center;">
+                <div style="background:var(--obsidian-lift); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:3rem 1.5rem; text-align:center;">
                     <div style="font-size:2.2rem; margin-bottom:0.75rem;">⏳</div>
                     <h4 style="color:var(--color-text); margin:0 0 0.35rem 0; font-family:var(--font-serif); font-size:1.35rem;">Searching Verified Facilities...</h4>
                     <p style="color:var(--color-text-secondary); font-size:0.88rem; margin:0;">Scanning accredited departments within ${SEARCH_RADIUS_KM} km of active location...</p>
@@ -766,7 +752,7 @@
                     updateMapMarkers(ALL_DISCOVERED_HOSPITALS);
                 } else {
                     container.innerHTML = `
-                        <div style="background:#FFFFFF; border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:2.5rem; text-align:center;">
+                        <div style="background:var(--obsidian-lift); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:2.5rem; text-align:center;">
                             <p style="color:var(--color-text-secondary); margin:0;">${escapeHtml(data.message || 'No facilities found for current criteria.')}</p>
                         </div>
                     `;
@@ -774,7 +760,7 @@
             } catch (err) {
                 console.error('Fetch hospitals error:', err);
                 container.innerHTML = `
-                    <div style="background:#FFFFFF; border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:2.5rem; text-align:center;">
+                    <div style="background:var(--obsidian-lift); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:2.5rem; text-align:center;">
                         <p style="color:var(--color-text-secondary); margin:0;">Connection error while discovering facilities. Please try again.</p>
                     </div>
                 `;
@@ -805,7 +791,7 @@
             const container = document.getElementById('hospitalResultsList');
             if (!hospitals || hospitals.length === 0) {
                 container.innerHTML = `
-                    <div style="background:#FFFFFF; border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:3rem; text-align:center;">
+                    <div style="background:var(--obsidian-lift); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:3rem; text-align:center;">
                         <h4 style="color:var(--color-text); margin-bottom:0.5rem; font-family:var(--font-serif); font-size:1.35rem;">No Facilities Found</h4>
                         <p style="color:var(--color-text-secondary); font-size:0.88rem; margin:0;">Try increasing the search radius or selecting a Quick Metro city above.</p>
                     </div>
@@ -816,8 +802,10 @@
             let html = '';
             hospitals.forEach(h => {
                 const distLabel = h.distance_km ? `~${h.distance_km.toFixed(1)} km (straight-line)` : 'Regional Apex Centre';
-                const rating = h.rating ? h.rating.toFixed(1) : '4.5';
-                const reviews = h.review_count ? h.review_count.toLocaleString() : '350+';
+                const ratingBadge = h.rating 
+                    ? `<div style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--chrome-bright); background:var(--chrome-08); padding:0.2rem 0.55rem; border-radius:var(--radius-pill); border:1px solid var(--chrome-hairline); display:inline-block;">★ ${h.rating.toFixed(1)}</div>`
+                    : `<div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--chrome-muted); padding:0.2rem 0.5rem; border-radius:var(--radius-pill); border:1px solid var(--chrome-hairline); display:inline-block;">Accredited</div>`;
+                const reviewsText = h.review_count ? `<div style="font-size:0.75rem; color:var(--color-text-secondary); margin-top:2px;">${h.review_count.toLocaleString()} reviews</div>` : '';
                 const isApex = (h.facility_type || '').includes('Apex');
 
                 html += `
@@ -833,8 +821,8 @@
                                 <p style="font-size:0.85rem; color:var(--color-text-secondary); margin:0;">${escapeHtml(h.address || h.city || '')}</p>
                             </div>
                             <div style="text-align:right; flex-shrink:0;">
-                                <div style="font-family:var(--font-sans); font-size:0.95rem; font-weight:700; color:#d97706; background:rgba(217, 119, 6, 0.08); padding:0.2rem 0.55rem; border-radius:var(--radius-pill); display:inline-block;">★ ${rating}</div>
-                                <div style="font-size:0.75rem; color:var(--color-text-secondary); margin-top:2px;">${reviews} reviews</div>
+                                ${ratingBadge}
+                                ${reviewsText}
                             </div>
                         </div>
 
@@ -887,7 +875,7 @@
             document.getElementById('modalHospAddress').textContent = h.address || h.city || 'Verified Address';
             document.getElementById('modalHospSpecialty').textContent = h.primary_specialty || 'General Specialist Medicine';
             document.getElementById('modalHospEvidence').textContent = h.department_evidence_text || 'Accredited clinical department verified via medical registry.';
-            document.getElementById('modalHospRating').textContent = `★ ${h.rating ? h.rating.toFixed(1) : '4.5'} (${h.review_count || '350+'} reviews)`;
+            document.getElementById('modalHospRating').textContent = h.rating ? (`★ ${h.rating.toFixed(1)}` + (h.review_count ? ` (${h.review_count} reviews)` : '')) : 'Accredited Facility';
             document.getElementById('modalHospDistance').textContent = h.distance_km ? `~${h.distance_km.toFixed(1)} km straight-line` : 'Regional Apex Centre';
 
             const dirBtn = document.getElementById('modalDirectionsBtn');
@@ -966,6 +954,4 @@
         }
     </script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=4" defer></script>
-</body>
-
-</html>
+{% endblock %}

@@ -1,0 +1,108 @@
+/* ==========================================================================
+   MEDINOVA CLINICAL OS - RESPONSIVE STYLESHEET
+   Layer: utilities
+   ========================================================================== */
+
+@layer utilities {
+    /* --------------------------------------------------------------------------
+       1. MOBILE BREAKPOINT (< 768px)
+       -------------------------------------------------------------------------- */
+    @media (max-width: 767px) {
+        .clinical-nav-links,
+        .clinical-cmd-k-btn,
+        .clinical-ist-clock {
+            display: none !important;
+        }
+
+        .clinical-mobile-trigger {
+            display: inline-flex !important;
+        }
+
+        /* Mobile Bottom App Navigation */
+        .clinical-mobile-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: rgba(8, 8, 8, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 0.5rem;
+        }
+
+        .clinical-mobile-bar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--chrome-muted, #8C8A89);
+            font-size: 0.7rem;
+            text-decoration: none;
+            padding: 6px 12px;
+            min-height: 48px;
+            min-width: 48px;
+            border-radius: var(--radius-md);
+            transition: color var(--transition-fast, 150ms ease);
+        }
+
+        .clinical-mobile-bar-item.active,
+        .clinical-mobile-bar-item:hover {
+            color: var(--chrome-bright, #FFFFFF);
+        }
+
+        .clinical-mobile-bar-item.active {
+            color: var(--crimson, #D41514);
+        }
+
+        .clinical-mobile-bar-icon {
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        /* Add bottom padding to main content for mobile bottom bar */
+        .clinical-main-content {
+            padding-bottom: 76px;
+        }
+
+        /* Bento Grid Collapse to Single Column */
+        .col-span-12, .col-span-8, .col-span-6, .col-span-4, .col-span-3 {
+            grid-column: span 12 !important;
+        }
+
+        /* Dialog Fullscreen on Mobile */
+        dialog#clinical-command-palette {
+            width: 95%;
+            max-height: 85vh;
+        }
+    }
+
+    /* --------------------------------------------------------------------------
+       2. TABLET BREAKPOINT (768px - 1023px)
+       -------------------------------------------------------------------------- */
+    @media (min-width: 768px) and (max-width: 1023px) {
+        .clinical-mobile-bottom-bar {
+            display: none !important;
+        }
+
+        .col-span-8, .col-span-6, .col-span-4, .col-span-3 {
+            grid-column: span 6 !important;
+        }
+    }
+
+    /* --------------------------------------------------------------------------
+       3. DESKTOP BREAKPOINT (>= 1024px)
+       -------------------------------------------------------------------------- */
+    @media (min-width: 1024px) {
+        .clinical-mobile-bottom-bar,
+        .clinical-mobile-trigger {
+            display: none !important;
+        }
+    }
+}

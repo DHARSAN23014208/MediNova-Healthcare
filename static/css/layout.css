@@ -1,0 +1,135 @@
+/* ==========================================================================
+   MEDINOVA CLINICAL OS - LAYOUT STYLESHEET
+   Layer: layout
+   ========================================================================== */
+
+@layer layout {
+    /* Accessible Skip Navigation Link */
+    .skip-link {
+        position: absolute;
+        top: -9999px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--crimson, #D41514);
+        color: #FFFFFF;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        border-radius: 0 0 var(--radius-md, 14px) var(--radius-md, 14px);
+        z-index: 9999;
+        text-decoration: none;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        transition: top 0.2s ease;
+    }
+
+    .skip-link:focus {
+        top: 0;
+        outline: 2px solid #FFFFFF;
+        outline-offset: 2px;
+    }
+
+    /* Primary Application Shell */
+    .clinical-os-shell {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        position: relative;
+    }
+
+    .clinical-main-content {
+        flex: 1 0 auto;
+        padding-top: var(--nav-height, 72px);
+        width: 100%;
+        position: relative;
+    }
+
+    /* Container Utilities */
+    .clinical-container {
+        width: 100%;
+        max-width: var(--container-max-width, 1280px);
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: clamp(1rem, 3vw, 2.5rem);
+        padding-right: clamp(1rem, 3vw, 2.5rem);
+    }
+
+    .clinical-container-wide {
+        width: 100%;
+        max-width: 1440px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: clamp(1rem, 3vw, 2.5rem);
+        padding-right: clamp(1rem, 3vw, 2.5rem);
+    }
+
+    .clinical-container-narrow {
+        width: 100%;
+        max-width: 860px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    /* Section Spacing */
+    .clinical-section {
+        padding-top: clamp(3rem, 6vw, 6rem);
+        padding-bottom: clamp(3rem, 6vw, 6rem);
+        position: relative;
+    }
+
+    .clinical-section-header {
+        margin-bottom: clamp(2rem, 4vw, 3.5rem);
+        text-align: left;
+    }
+
+    .clinical-section-header.text-center {
+        text-align: center;
+    }
+
+    .clinical-section-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-mono, monospace);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--chrome-muted, #8C8A89);
+        background: var(--chrome-04, rgba(205, 203, 202, 0.04));
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        padding: 0.35rem 0.85rem;
+        border-radius: var(--radius-pill, 9999px);
+        margin-bottom: 1rem;
+    }
+
+    .clinical-section-eyebrow::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--crimson, #D41514);
+        box-shadow: 0 0 8px var(--crimson, #D41514);
+    }
+
+    /* Bento Grid System */
+    .clinical-bento-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: clamp(1rem, 2vw, 1.75rem);
+    }
+
+    .col-span-12 { grid-column: span 12; }
+    .col-span-8  { grid-column: span 8; }
+    .col-span-6  { grid-column: span 6; }
+    .col-span-4  { grid-column: span 4; }
+    .col-span-3  { grid-column: span 3; }
+
+    /* Technical Grid Overlay */
+    .clinical-technical-grid-bg {
+        background-image: 
+            linear-gradient(to right, rgba(205, 203, 202, 0.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(205, 203, 202, 0.03) 1px, transparent 1px);
+        background-size: 48px 48px;
+    }
+}

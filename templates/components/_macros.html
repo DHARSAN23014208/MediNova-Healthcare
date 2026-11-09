@@ -1,0 +1,146 @@
+{# ==========================================================================
+   MEDINOVA CLINICAL OS - REUSABLE MACROS LIBRARY
+   ========================================================================== #}
+
+{# 1. Section Header Macro #}
+{% macro section_header(eyebrow, title, subtitle=None, align='left') %}
+<div class="clinical-section-header {{ 'text-center' if align == 'center' else '' }}">
+    {% if eyebrow %}
+    <div class="clinical-section-eyebrow">{{ eyebrow }}</div>
+    {% endif %}
+    <h2>{{ title }}</h2>
+    {% if subtitle %}
+    <p class="clinical-section-subtitle" style="color: var(--chrome-muted); max-width: 680px; margin: 0.75rem {{ 'auto 0' if align == 'center' else '0 0' }}; font-size: 1.05rem;">
+        {{ subtitle }}
+    </p>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# 2. Text / Number Input Macro #}
+{% macro input_field(name, label, value='', type='text', placeholder='', unit=None, hint=None, error=None, required=false, min=None, max=None, step=None, id=None) %}
+<div class="clinical-form-group">
+    <label for="{{ id or name }}" class="clinical-label">
+        <span>{{ label }}{% if required %} <span style="color: var(--crimson);">*</span>{% endif %}</span>
+        {% if unit %}
+        <span class="clinical-label-unit">{{ unit }}</span>
+        {% endif %}
+    </label>
+    <input 
+        type="{{ type }}" 
+        id="{{ id or name }}" 
+        name="{{ name }}" 
+        value="{{ value }}"
+        class="clinical-input" 
+        placeholder="{{ placeholder }}"
+        {% if min is not none %}min="{{ min }}"{% endif %}
+        {% if max is not none %}max="{{ max }}"{% endif %}
+        {% if step is not none %}step="{{ step }}"{% endif %}
+        {% if required %}required{% endif %}
+    >
+    {% if hint %}
+    <div class="clinical-hint">{{ hint }}</div>
+    {% endif %}
+    {% if error %}
+    <div class="clinical-error-msg">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# 3. Select Dropdown Macro #}
+{% macro select_field(name, label, options, selected_value='', hint=None, required=false, id=None) %}
+<div class="clinical-form-group">
+    <label for="{{ id or name }}" class="clinical-label">
+        <span>{{ label }}{% if required %} <span style="color: var(--crimson);">*</span>{% endif %}</span>
+    </label>
+    <select id="{{ id or name }}" name="{{ name }}" class="clinical-select" {% if required %}required{% endif %}>
+        {% for val, opt_label in options %}
+        <option value="{{ val }}" {% if (val|string) == (selected_value|string) %}selected{% endif %}>
+            {{ opt_label }}
+        </option>
+        {% endfor %}
+    </select>
+    {% if hint %}
+    <div class="clinical-hint">{{ hint }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# 4. Accessible Risk Badge Macro (Color + Icon + Text) #}
+{% macro risk_badge(level, label=None) %}
+    {% set lvl = level|lower %}
+    {% if lvl in ['low', 'absence', 'negative', 'normal', 'euthyroid', 'benign'] %}
+        <span class="clinical-risk-badge clinical-risk-low" role="status">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            <span>{{ label or 'Low Risk / Normal' }}</span>
+        </span>
+    {% elif lvl in ['elevated', 'moderate', 'borderline', 'uncertain'] %}
+        <span class="clinical-risk-badge clinical-risk-elevated" role="status">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>{{ label or 'Elevated Risk' }}</span>
+        </span>
+    {% elif lvl in ['high', 'positive', 'presence', 'malignant', 'arrhythmia'] %}
+        <span class="clinical-risk-badge clinical-risk-high" role="status">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>{{ label or 'High Risk Detected' }}</span>
+        </span>
+    {% else %}
+        <span class="clinical-risk-badge clinical-risk-neutral" role="status">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+            <span>{{ label or 'Screening Pending' }}</span>
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{# 5. Clinical Engine Module Card Macro #}
+{% macro module_card(title, condition, specialty, route_url, icon_svg=None, status='available') %}
+<a href="{{ route_url }}" class="clinical-card clinical-card-interactive" style="display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; height: 100%;">
+    <div>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+            <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--chrome-04); border: 1px solid var(--chrome-12); display: flex; align-items: center; justify-content: center; color: var(--crimson);">
+                {% if icon_svg %}
+                    {{ icon_svg|safe }}
+                {% else %}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                {% endif %}
+            </div>
+            {% if status == 'available' %}
+                <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); padding: 0.2rem 0.5rem; border-radius: var(--radius-pill);">
+                    ACTIVE
+                </span>
+            {% else %}
+                <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--chrome-muted); background: var(--chrome-04); border: 1px solid var(--chrome-12); padding: 0.2rem 0.5rem; border-radius: var(--radius-pill);">
+                    PREVIEW
+                </span>
+            {% endif %}
+        </div>
+        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">{{ title }}</h3>
+        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">{{ condition }}</p>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--chrome-12); font-size: 0.775rem;">
+        <span style="color: var(--chrome-subtle); font-family: var(--font-mono);">{{ specialty }}</span>
+        <span style="color: var(--crimson); font-weight: 500; display: inline-flex; align-items: center; gap: 0.25rem;">
+            Launch &rarr;
+        </span>
+    </div>
+</a>
+{% endmacro %}
+
+{# 6. Statistic Tile Macro #}
+{% macro stat_tile(label, value, description=None) %}
+<div class="clinical-stat-tile">
+    <span class="clinical-stat-label">{{ label }}</span>
+    <span class="clinical-stat-value">{{ value }}</span>
+    {% if description %}
+    <span style="font-size: 0.775rem; color: var(--chrome-muted);">{{ description }}</span>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# 7. Skeleton Loader Macro #}
+{% macro skeleton(height='24px', width='100%', radius='var(--radius-sm)') %}
+<div class="clinical-skeleton" style="height: {{ height }}; width: {{ width }}; border-radius: {{ radius }};"></div>
+{% endmacro %}

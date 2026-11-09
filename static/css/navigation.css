@@ -1,0 +1,352 @@
+/* ==========================================================================
+   MEDINOVA CLINICAL OS - NAVIGATION & COMMAND PALETTE STYLESHEET
+   Layer: components
+   ========================================================================== */
+
+@layer components {
+    /* --------------------------------------------------------------------------
+       1. TOP CLINICAL OS NAVIGATION BAR
+       -------------------------------------------------------------------------- */
+    .clinical-nav-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--nav-height, 72px);
+        background: rgba(8, 8, 8, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .clinical-nav-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 clamp(1rem, 3vw, 2.5rem);
+    }
+
+    /* Brand Logo */
+    .clinical-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: var(--chrome-bright, #FFFFFF);
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .clinical-brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--crimson, #D41514);
+        box-shadow: 0 0 10px var(--crimson, #D41514);
+        animation: pulse-crimson 2s infinite ease-in-out;
+    }
+
+    .clinical-brand-version {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: var(--chrome-08, rgba(205, 203, 202, 0.08));
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        color: var(--chrome-muted, #8C8A89);
+        padding: 0.15rem 0.45rem;
+        border-radius: var(--radius-pill);
+    }
+
+    /* Desktop Navigation Links */
+    .clinical-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        list-style: none;
+    }
+
+    .clinical-nav-link {
+        color: var(--chrome, #CDCBCA);
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 0.5rem 0.85rem;
+        border-radius: var(--radius-pill);
+        transition: all var(--transition-fast, 150ms ease);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        text-decoration: none;
+    }
+
+    .clinical-nav-link:hover {
+        color: var(--chrome-bright, #FFFFFF);
+        background: var(--chrome-04, rgba(205, 203, 202, 0.04));
+    }
+
+    .clinical-nav-link.active {
+        color: var(--chrome-bright, #FFFFFF);
+        background: var(--chrome-08, rgba(205, 203, 202, 0.08));
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+    }
+
+    .clinical-nav-link.active::after {
+        content: '';
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--crimson, #D41514);
+    }
+
+    /* Actions / Status Right Rail */
+    .clinical-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+
+    /* Live IST Clock */
+    .clinical-ist-clock {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--chrome-muted, #8C8A89);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.75rem;
+        background: var(--obsidian-surface, #161616);
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        border-radius: var(--radius-pill);
+        user-select: none;
+    }
+
+    .clinical-ist-pulse {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--crimson, #D41514);
+        box-shadow: 0 0 6px var(--crimson, #D41514);
+    }
+
+    /* Command Palette Trigger */
+    .clinical-cmd-k-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: var(--chrome-04, rgba(205, 203, 202, 0.04));
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        color: var(--chrome-muted, #8C8A89);
+        padding: 0.45rem 0.85rem;
+        border-radius: var(--radius-pill);
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all var(--transition-fast, 150ms ease);
+    }
+
+    .clinical-cmd-k-btn:hover {
+        border-color: var(--chrome-24, rgba(205, 203, 202, 0.24));
+        color: var(--chrome-bright, #FFFFFF);
+        background: var(--chrome-08, rgba(205, 203, 202, 0.08));
+    }
+
+    .clinical-kbd-pill {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        background: var(--obsidian, #080808);
+        border: 1px solid var(--chrome-24, rgba(205, 203, 202, 0.24));
+        color: var(--chrome, #CDCBCA);
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+        line-height: 1;
+    }
+
+    /* Mobile Hamburger Trigger */
+    .clinical-mobile-trigger {
+        display: none;
+        background: transparent;
+        border: 1px solid var(--chrome-12);
+        color: var(--chrome);
+        padding: 0.5rem;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+    }
+
+    /* --------------------------------------------------------------------------
+       2. COMMAND PALETTE MODAL (HTML DIALOG)
+       -------------------------------------------------------------------------- */
+    dialog#clinical-command-palette {
+        background: transparent;
+        border: none;
+        max-width: 640px;
+        width: 90%;
+        margin: auto;
+        padding: 0;
+        color: inherit;
+        overflow: visible;
+        z-index: 10000;
+    }
+
+    dialog#clinical-command-palette::backdrop {
+        background: rgba(8, 8, 8, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    .palette-container {
+        background: var(--obsidian-surface, #161616);
+        border: 1px solid var(--chrome-24, rgba(205, 203, 202, 0.24));
+        border-radius: var(--radius-xl, 24px);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--chrome-12);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .palette-search-box {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+    }
+
+    .palette-search-icon {
+        color: var(--chrome-muted);
+        flex-shrink: 0;
+    }
+
+    .palette-search-input {
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--chrome-bright, #FFFFFF);
+        font-size: 1.1rem;
+        width: 100%;
+        font-family: var(--font-sans);
+    }
+
+    .palette-search-input::placeholder {
+        color: var(--chrome-subtle, #5C5B5A);
+    }
+
+    .palette-results {
+        max-height: 380px;
+        overflow-y: auto;
+        padding: 0.75rem 0.5rem;
+    }
+
+    .palette-group-title {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--chrome-subtle, #5C5B5A);
+        padding: 0.5rem 1rem 0.25rem;
+    }
+
+    .palette-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md, 14px);
+        color: var(--chrome, #CDCBCA);
+        text-decoration: none;
+        cursor: pointer;
+        transition: background var(--transition-fast, 150ms ease);
+    }
+
+    .palette-item:hover,
+    .palette-item.selected {
+        background: var(--chrome-08, rgba(205, 203, 202, 0.08));
+        color: var(--chrome-bright, #FFFFFF);
+    }
+
+    .palette-item.selected {
+        border-left: 3px solid var(--crimson, #D41514);
+    }
+
+    .palette-item-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .palette-item-badge {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        color: var(--chrome-muted);
+        background: var(--obsidian);
+        border: 1px solid var(--chrome-12);
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+    }
+
+    .palette-footer {
+        padding: 0.75rem 1.5rem;
+        background: var(--obsidian, #080808);
+        border-top: 1px solid var(--chrome-12);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--chrome-muted);
+    }
+
+    .palette-shortcuts {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. FOOTER & CLINICAL DISCLAIMER
+       -------------------------------------------------------------------------- */
+    .clinical-footer {
+        background: var(--obsidian, #080808);
+        border-top: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        padding: clamp(3rem, 6vw, 5rem) 0 2rem;
+        margin-top: auto;
+    }
+
+    .clinical-disclaimer-card {
+        background: var(--obsidian-surface, #161616);
+        border: 1px solid var(--chrome-12);
+        border-left: 4px solid var(--crimson, #D41514);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 3rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .clinical-disclaimer-icon {
+        color: var(--crimson);
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .clinical-disclaimer-text {
+        font-size: 0.825rem;
+        color: var(--chrome-muted);
+        line-height: 1.5;
+    }
+
+    .clinical-disclaimer-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--chrome-bright);
+        margin-bottom: 0.25rem;
+    }
+}

@@ -307,30 +307,30 @@
                 align-items: center !important;
                 gap: 10px !important;
                 padding: 11px 20px !important;
-                background: #1E2717 !important;
-                color: #FAF8F3 !important;
-                border: 1px solid rgba(255, 255, 255, 0.16) !important;
+                background: #080808 !important;
+                color: #CDCBCA !important;
+                border: 1px solid rgba(205, 203, 202, 0.24) !important;
                 border-radius: 9999px !important;
                 font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif !important;
                 font-size: 13.5px !important;
                 font-weight: 600 !important;
                 cursor: pointer !important;
-                box-shadow: 0 10px 30px rgba(30, 39, 23, 0.28) !important;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
                 transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
                 user-select: none !important;
             }
             .mn-ai-fab:hover {
                 transform: translateY(-2px) scale(1.02) !important;
-                background: #25331C !important;
-                border-color: rgba(255, 255, 255, 0.3) !important;
-                box-shadow: 0 14px 38px rgba(30, 39, 23, 0.38) !important;
+                background: #121212 !important;
+                border-color: #D41514 !important;
+                box-shadow: 0 14px 38px rgba(212, 21, 20, 0.35) !important;
             }
             .mn-ai-fab-dot {
                 width: 8px;
                 height: 8px;
                 border-radius: 50%;
-                background: #4E633F;
-                box-shadow: 0 0 6px rgba(78, 99, 63, 0.6);
+                background: #D41514;
+                box-shadow: 0 0 8px rgba(212, 21, 20, 0.65);
                 animation: mnPulse 2s infinite ease-in-out;
             }
             @keyframes mnPulse {
@@ -347,12 +347,12 @@
                 max-width: calc(100vw - 32px) !important;
                 height: 680px !important;
                 max-height: calc(100vh - 110px) !important;
-                background: #FAF8F3 !important;
-                border: 1px solid rgba(30, 39, 23, 0.12) !important;
+                background: #080808 !important;
+                border: 1px solid rgba(205, 203, 202, 0.16) !important;
                 border-radius: 20px !important;
                 display: flex !important;
                 flex-direction: column !important;
-                box-shadow: 0 24px 60px rgba(30, 39, 23, 0.18), 0 4px 16px rgba(30, 39, 23, 0.08) !important;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 24px rgba(212, 21, 20, 0.1) !important;
                 z-index: 2147483641 !important;
                 overflow: hidden !important;
                 font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif !important;
@@ -378,8 +378,8 @@
                 align-items: center;
                 justify-content: space-between;
                 padding: 14px 18px;
-                background: #1E2717;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                background: #121212;
+                border-bottom: 1px solid rgba(205, 203, 202, 0.12);
                 flex-shrink: 0;
             }
             .mn-ai-header-left {
@@ -390,7 +390,7 @@
             .mn-ai-icon-btn {
                 background: rgba(255, 255, 255, 0.06);
                 border: 1px solid rgba(255, 255, 255, 0.12);
-                color: #FAF8F3;
+                color: #FFFFFF;
                 width: 32px;
                 height: 32px;
                 border-radius: 9999px;
@@ -414,7 +414,7 @@
             .mn-ai-title {
                 font-size: 13.5px;
                 font-weight: 700;
-                color: #FAF8F3;
+                color: #FFFFFF;
                 letter-spacing: -0.01em;
             }
             .mn-ai-badge {
@@ -422,7 +422,7 @@
                 align-items: center;
                 gap: 5px;
                 font-size: 11px;
-                color: #E8DEC0;
+                color: #8C8A89;
                 font-family: inherit;
                 letter-spacing: 0.02em;
             }
@@ -430,8 +430,8 @@
                 width: 6px;
                 height: 6px;
                 border-radius: 50%;
-                background: #4E633F;
-                box-shadow: 0 0 6px rgba(78, 99, 63, 0.8);
+                background: #D41514;
+                box-shadow: 0 0 6px rgba(212, 21, 20, 0.8);
             }
             .mn-ai-header-right {
                 display: flex;
@@ -445,7 +445,7 @@
                 display: flex;
                 overflow: hidden;
                 position: relative;
-                background: #FAF8F3;
+                background: #080808;
             }
 
             /* History Sidebar Drawer */
@@ -455,8 +455,8 @@
                 left: 0;
                 width: 260px;
                 height: 100%;
-                background: #EFECE3;
-                border-right: 1px solid rgba(30, 39, 23, 0.1);
+                background: #121212;
+                border-right: 1px solid rgba(205, 203, 202, 0.12);
                 z-index: 10;
                 transform: translateX(-100%);
                 transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
@@ -468,7 +468,7 @@
             }
             .mn-ai-sidebar-header {
                 padding: 12px;
-                border-bottom: 1px solid rgba(30, 39, 23, 0.08);
+                border-bottom: 1px solid rgba(205, 203, 202, 0.12);
             }
             .mn-ai-newchat-btn {
                 width: 100%;
@@ -477,9 +477,9 @@
                 justify-content: center;
                 gap: 8px;
                 padding: 9px 14px;
-                background: #1E2717;
-                border: 1px solid #1E2717;
-                color: #FAF8F3;
+                background: #D41514;
+                border: 1px solid #D41514;
+                color: #FFFFFF;
                 border-radius: 9999px;
                 font-size: 13px;
                 font-weight: 600;
@@ -487,8 +487,8 @@
                 transition: all 0.2s ease;
             }
             .mn-ai-newchat-btn:hover {
-                background: #25331C;
-                box-shadow: 0 2px 8px rgba(30, 39, 23, 0.2);
+                background: #161616;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
             }
             .mn-ai-session-list {
                 flex: 1;
@@ -504,22 +504,22 @@
                 justify-content: space-between;
                 padding: 9px 12px;
                 border-radius: 8px;
-                color: #565C50;
+                color: #8C8A89;
                 font-size: 12.5px;
                 cursor: pointer;
                 transition: all 0.18s ease;
                 border: 1px solid transparent;
             }
             .mn-ai-session-item:hover {
-                background: rgba(30, 39, 23, 0.05);
-                color: #1E2717;
+                background: rgba(205, 203, 202, 0.06);
+                color: #CDCBCA;
             }
             .mn-ai-session-item.active {
-                background: #FFFFFF;
-                color: #1E2717;
+                background: rgba(205, 203, 202, 0.12);
+                color: #FFFFFF;
                 font-weight: 600;
-                border-color: rgba(30, 39, 23, 0.12);
-                box-shadow: 0 1px 4px rgba(30, 39, 23, 0.04);
+                border-color: rgba(212, 21, 20, 0.4);
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
             }
             .mn-ai-session-title {
                 white-space: nowrap;
@@ -531,7 +531,7 @@
                 opacity: 0;
                 background: transparent;
                 border: none;
-                color: #7E8576;
+                color: #8C8A89;
                 cursor: pointer;
                 padding: 2px 4px;
                 font-size: 12px;
@@ -541,7 +541,7 @@
                 opacity: 1;
             }
             .mn-ai-session-del:hover {
-                color: #DC2626;
+                color: #D41514;
             }
 
             /* Messages Thread */
@@ -553,7 +553,7 @@
                 padding: 16px;
                 gap: 16px;
                 scroll-behavior: smooth;
-                background: #FAF8F3;
+                background: #080808;
             }
 
             /* Welcome Screen / Empty State */
@@ -569,16 +569,16 @@
                 width: 48px;
                 height: 48px;
                 border-radius: 12px;
-                background: #EFECE3;
-                border: 1px solid rgba(30, 39, 23, 0.15);
+                background: #121212;
+                border: 1px solid rgba(205, 203, 202, 0.16);
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 margin-bottom: 14px;
-                box-shadow: 0 2px 8px rgba(30, 39, 23, 0.08);
+                box-shadow: 0 2px 8px rgba(205, 203, 202, 0.08);
             }
             .mn-ai-welcome-h3 {
-                color: #1E2717;
+                color: #CDCBCA;
                 font-size: 17px;
                 font-weight: 700;
                 margin: 0 0 6px 0;
@@ -586,7 +586,7 @@
                 font-style: italic;
             }
             .mn-ai-welcome-p {
-                color: #565C50;
+                color: #8C8A89;
                 font-size: 13px;
                 line-height: 1.5;
                 max-width: 320px;
@@ -601,8 +601,8 @@
             }
             .mn-ai-chip {
                 background: #FFFFFF;
-                border: 1px solid rgba(30, 39, 23, 0.12);
-                color: #1E2717;
+                border: 1px solid rgba(205, 203, 202, 0.16);
+                color: #CDCBCA;
                 border-radius: 9999px;
                 padding: 6px 14px;
                 font-size: 12px;
@@ -611,11 +611,11 @@
                 user-select: none;
             }
             .mn-ai-chip:hover {
-                border-color: #1E2717;
-                background: #1E2717;
-                color: #FAF8F3;
+                border-color: #CDCBCA;
+                background: #121212;
+                color: #FFFFFF;
                 transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(30, 39, 23, 0.15);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
             }
 
             /* Message Bubbles */
@@ -638,27 +638,27 @@
             }
 
             .mn-ai-bubble-user {
-                background: #1E2717;
-                border: 1px solid #1E2717;
-                color: #FAF8F3;
+                background: #D41514;
+                border: 1px solid #D41514;
+                color: #FFFFFF;
                 border-radius: 16px 16px 4px 16px;
                 padding: 10px 15px;
                 font-size: 13.5px;
                 line-height: 1.5;
                 word-break: break-word;
-                box-shadow: 0 2px 8px rgba(30, 39, 23, 0.15);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
             }
 
             .mn-ai-bubble-assistant {
                 background: #FFFFFF;
-                border: 1px solid rgba(30, 39, 23, 0.1);
-                color: #1E2717;
+                border: 1px solid rgba(205, 203, 202, 0.12);
+                color: #CDCBCA;
                 border-radius: 4px 16px 16px 16px;
                 padding: 14px 16px;
                 font-size: 13.5px;
                 line-height: 1.6;
                 word-break: break-word;
-                box-shadow: 0 2px 10px rgba(30, 39, 23, 0.04);
+                box-shadow: 0 2px 10px rgba(205, 203, 202, 0.04);
                 position: relative;
             }
 
@@ -667,7 +667,7 @@
                 display: inline-block;
                 width: 7px;
                 height: 14px;
-                background: #1E2717;
+                background: #121212;
                 margin-left: 4px;
                 vertical-align: middle;
                 animation: mnBlink 0.8s infinite;
@@ -680,32 +680,32 @@
             /* Message Markdown Elements */
             .mn-ai-p { margin: 0 0 10px 0; }
             .mn-ai-p:last-child { margin-bottom: 0; }
-            .mn-ai-h3 { font-size: 15px; color: #1E2717; margin: 12px 0 6px 0; font-weight: 700; }
-            .mn-ai-h4 { font-size: 14px; color: #2E3A24; margin: 10px 0 4px 0; font-weight: 600; }
-            .mn-ai-h5 { font-size: 13px; color: #1E2717; margin: 8px 0 4px 0; font-weight: 600; }
-            .mn-ai-hr { border: none; border-top: 1px solid rgba(30, 39, 23, 0.1); margin: 12px 0; }
+            .mn-ai-h3 { font-size: 15px; color: #CDCBCA; margin: 12px 0 6px 0; font-weight: 700; }
+            .mn-ai-h4 { font-size: 14px; color: #CDCBCA; margin: 10px 0 4px 0; font-weight: 600; }
+            .mn-ai-h5 { font-size: 13px; color: #CDCBCA; margin: 8px 0 4px 0; font-weight: 600; }
+            .mn-ai-hr { border: none; border-top: 1px solid rgba(205, 203, 202, 0.12); margin: 12px 0; }
             .mn-ai-ul, .mn-ai-ol { margin: 6px 0 10px 20px; padding: 0; }
-            .mn-ai-li, .mn-ai-oli { margin-bottom: 4px; line-height: 1.5; color: #1E2717; }
+            .mn-ai-li, .mn-ai-oli { margin-bottom: 4px; line-height: 1.5; color: #CDCBCA; }
             .mn-ai-inline-code {
-                background: #EFECE3;
-                color: #1E2717;
+                background: #121212;
+                color: #CDCBCA;
                 padding: 2px 5px;
                 border-radius: 4px;
                 font-family: ui-monospace, Menlo, Consolas, monospace;
                 font-size: 12px;
             }
             .mn-ai-link {
-                color: #2E3A24;
+                color: #CDCBCA;
                 text-decoration: underline;
                 font-weight: 600;
                 transition: color 0.15s ease;
             }
-            .mn-ai-link:hover { color: #1E2717; }
+            .mn-ai-link:hover { color: #CDCBCA; }
 
             /* Code Block */
             .mn-ai-codeblock {
-                background: #1E2717;
-                border: 1px solid rgba(30, 39, 23, 0.2);
+                background: #121212;
+                border: 1px solid rgba(0, 0, 0, 0.4);
                 border-radius: 8px;
                 overflow: hidden;
                 margin: 10px 0;
@@ -715,8 +715,8 @@
                 align-items: center;
                 justify-content: space-between;
                 padding: 5px 12px;
-                background: #25331C;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                background: #161616;
+                border-bottom: 1px solid rgba(205, 203, 202, 0.12);
             }
             .mn-ai-codelang {
                 font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -735,7 +735,7 @@
                 cursor: pointer;
                 transition: color 0.15s ease;
             }
-            .mn-ai-copycode-btn:hover { color: #FAF8F3; }
+            .mn-ai-copycode-btn:hover { color: #FFFFFF; }
             .mn-ai-copycode-btn.copied { color: #86EFAC; }
             .mn-ai-codeblock pre {
                 margin: 0;
@@ -744,7 +744,7 @@
                 font-family: ui-monospace, Menlo, Consolas, monospace;
                 font-size: 12px;
                 line-height: 1.5;
-                color: #FAF8F3;
+                color: #FFFFFF;
             }
 
             /* Tables */
@@ -759,19 +759,19 @@
                 text-align: left;
             }
             .mn-ai-table th {
-                background: #EFECE3;
-                color: #1E2717;
+                background: #121212;
+                color: #CDCBCA;
                 padding: 8px 10px;
-                border: 1px solid rgba(30, 39, 23, 0.1);
+                border: 1px solid rgba(205, 203, 202, 0.12);
                 font-weight: 600;
             }
             .mn-ai-table td {
                 padding: 8px 10px;
-                border: 1px solid rgba(30, 39, 23, 0.08);
-                color: #1E2717;
+                border: 1px solid rgba(205, 203, 202, 0.08);
+                color: #CDCBCA;
             }
             .mn-ai-table tr:nth-child(even) {
-                background: rgba(30, 39, 23, 0.02);
+                background: rgba(205, 203, 202, 0.03);
             }
 
             /* Message Footer Actions (Copy, Retry, Timestamp) */
@@ -786,7 +786,7 @@
             .mn-ai-action-btn {
                 background: transparent;
                 border: none;
-                color: #7E8576;
+                color: #8C8A89;
                 font-size: 11.5px;
                 cursor: pointer;
                 display: inline-flex;
@@ -797,14 +797,14 @@
                 border-radius: 4px;
             }
             .mn-ai-action-btn:hover {
-                color: #1E2717;
+                color: #CDCBCA;
             }
             .mn-ai-action-btn.copied {
                 color: #16A34A;
             }
             .mn-ai-time {
                 font-size: 11px;
-                color: #A3A89D;
+                color: #8C8A89;
                 font-family: ui-monospace, Menlo, Consolas, monospace;
             }
 
@@ -816,9 +816,9 @@
                 margin-top: 10px;
             }
             .mn-ai-route-btn {
-                background: #EFECE3;
-                border: 1px solid rgba(30, 39, 23, 0.15);
-                color: #1E2717;
+                background: #121212;
+                border: 1px solid rgba(205, 203, 202, 0.16);
+                color: #CDCBCA;
                 font-size: 12px;
                 font-weight: 600;
                 padding: 5px 12px;
@@ -830,9 +830,9 @@
                 gap: 5px;
             }
             .mn-ai-route-btn:hover {
-                background: #1E2717;
-                color: #FAF8F3;
-                box-shadow: 0 2px 6px rgba(30, 39, 23, 0.15);
+                background: #121212;
+                color: #FFFFFF;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
             }
 
             /* Typing Indicator Dots */
@@ -846,7 +846,7 @@
                 width: 6px;
                 height: 6px;
                 border-radius: 50%;
-                background: #1E2717;
+                background: #121212;
                 animation: mnTypingDot 1.4s infinite ease-in-out;
             }
             .mn-ai-typing-dot:nth-child(2) { animation-delay: 0.2s; }
@@ -859,8 +859,8 @@
             /* Input Zone */
             .mn-ai-input-zone {
                 padding: 12px 16px 14px 16px;
-                background: #FAF8F3;
-                border-top: 1px solid rgba(30, 39, 23, 0.08);
+                background: #080808;
+                border-top: 1px solid rgba(205, 203, 202, 0.12);
                 display: flex;
                 flex-direction: column;
                 gap: 8px;
@@ -871,21 +871,21 @@
                 align-items: flex-end;
                 gap: 8px;
                 background: #FFFFFF;
-                border: 1px solid rgba(30, 39, 23, 0.15);
+                border: 1px solid rgba(205, 203, 202, 0.16);
                 border-radius: 14px;
                 padding: 8px 12px;
                 transition: border-color 0.2s ease, box-shadow 0.2s ease;
             }
             .mn-ai-input-wrap:focus-within {
-                border-color: #1E2717;
-                box-shadow: 0 0 0 3px rgba(30, 39, 23, 0.08);
+                border-color: #CDCBCA;
+                box-shadow: 0 0 0 3px rgba(205, 203, 202, 0.08);
             }
             .mn-ai-textarea {
                 flex: 1;
                 background: transparent;
                 border: none;
                 outline: none;
-                color: #1E2717;
+                color: #CDCBCA;
                 font-family: inherit;
                 font-size: 13.5px;
                 line-height: 1.45;
@@ -895,15 +895,15 @@
                 padding: 0;
             }
             .mn-ai-textarea::placeholder {
-                color: #7E8576;
+                color: #8C8A89;
             }
             .mn-ai-send-btn {
                 width: 32px;
                 height: 32px;
                 border-radius: 9999px;
                 border: none;
-                background: #1E2717;
-                color: #FAF8F3;
+                background: #D41514;
+                color: #FFFFFF;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -912,20 +912,20 @@
                 flex-shrink: 0;
             }
             .mn-ai-send-btn:disabled {
-                background: rgba(30, 39, 23, 0.12);
-                color: #A3A89D;
+                background: rgba(205, 203, 202, 0.12);
+                color: #8C8A89;
                 cursor: not-allowed;
             }
             .mn-ai-send-btn:not(:disabled):hover {
-                background: #25331C;
+                background: #161616;
                 transform: scale(1.05);
             }
 
             /* Stop Button */
             .mn-ai-stop-btn {
-                background: rgba(220, 38, 38, 0.1);
-                border: 1px solid rgba(220, 38, 38, 0.3);
-                color: #DC2626;
+                background: rgba(212, 21, 20, 0.15);
+                border: 1px solid #D41514;
+                color: #D41514;
                 font-size: 12px;
                 font-weight: 600;
                 padding: 5px 12px;
@@ -938,14 +938,14 @@
                 transition: all 0.2s ease;
             }
             .mn-ai-stop-btn:hover {
-                background: #DC2626;
+                background: #D41514;
                 color: #FFFFFF;
                 box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
             }
 
             .mn-ai-footer-note {
                 font-size: 10.5px;
-                color: #7E8576;
+                color: #8C8A89;
                 text-align: center;
                 line-height: 1.3;
             }
@@ -1057,7 +1057,7 @@
             </div>
 
             <!-- Stop Generation Overlay (if streaming) -->
-            <div id="mnAiStopContainer" style="display: none; padding: 6px 0; background: #0D0E15; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+            <div id="mnAiStopContainer" style="display: none; padding: 6px 0; background: #080808; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05);">
                 <button type="button" class="mn-ai-stop-btn" id="mnAiStopBtn">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                         <rect x="4" y="4" width="16" height="16" rx="2"></rect>
@@ -1185,8 +1185,8 @@
                             dom.statusBadge.title = 'Active Clinical AI Model: ' + data.model;
                             const pulse = dom.statusBadge.querySelector('.mn-ai-badge-pulse');
                             if (pulse) {
-                                pulse.style.background = '#00D9E8';
-                                pulse.style.boxShadow = '0 0 6px #00D9E8';
+                                pulse.style.background = '#D41514';
+                                pulse.style.boxShadow = '0 0 6px #D41514';
                             }
                         }
                     } else {
@@ -1277,7 +1277,7 @@
         welcome.className = 'mn-ai-welcome';
         welcome.innerHTML = `
             <div class="mn-ai-welcome-logo">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00D9E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D41514" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <path d="M8 12h8"></path>
                     <path d="M12 8v8"></path>

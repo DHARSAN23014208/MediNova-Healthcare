@@ -12,40 +12,40 @@
   --mn-font-display: var(--font-sans);
 
   /* Core Palette (Dark / Default) */
-  --bg-main: #08090C;                  /* Jet Black: primary background */
-  --bg-surface: #111218;               /* Elevated surfaces */
-  --bg-surface-elevated: #171821;      /* Secondary surfaces */
-  --bg-glass: rgba(17, 18, 24, 0.88);
-  --border-glass: #292A35;             /* Subtle thin borders */
-  --border-glass-hover: rgba(120, 86, 201, 0.35);
+  --bg-main: var(--obsidian, #080808);
+  --bg-surface: var(--obsidian-lift, #121212);
+  --bg-surface-elevated: var(--obsidian-surface, #161616);
+  --bg-glass: var(--obsidian-glass, rgba(8, 8, 8, 0.88));
+  --border-glass: var(--chrome-12, rgba(205, 203, 202, 0.12));
+  --border-glass-hover: var(--crimson-border, rgba(212, 21, 20, 0.4));
 
-  --mn-bg: #08090C;
-  --mn-surface: #111218;
-  --mn-surface-hover: #171821;
-  --mn-bg-elevated: #171821;
-  --mn-border: #292A35;
-  --mn-line: #292A35;
-  --mn-line-strong: rgba(120, 86, 201, 0.3);
+  --mn-bg: var(--obsidian, #080808);
+  --mn-surface: var(--obsidian-lift, #121212);
+  --mn-surface-hover: var(--obsidian-surface, #161616);
+  --mn-bg-elevated: var(--obsidian-surface, #161616);
+  --mn-border: var(--chrome-12, rgba(205, 203, 202, 0.12));
+  --mn-line: var(--chrome-12, rgba(205, 203, 202, 0.12));
+  --mn-line-strong: var(--crimson-border, rgba(212, 21, 20, 0.35));
 
   /* Primary Brand & Accents */
-  --primary: #7856C9;                  /* Royal Amethyst: primary brand color */
-  --primary-light: #9B7AE0;
-  --primary-dark: #6342B5;
-  --secondary: #7856C9;
-  --accent: #00D9E8;                   /* Electric Cyan: highlights, focus states */
-  --mn-brand: #7856C9;
-  --mn-accent: #00D9E8;
-  --mn-accent-ink: #08090C;
-  --mn-accent-soft: rgba(0, 217, 232, 0.08);
-  --mn-amethyst-soft: rgba(120, 86, 201, 0.12);
+  --primary: var(--crimson, #D41514);
+  --primary-light: var(--crimson-hover, #E81A19);
+  --primary-dark: var(--crimson-active, #B51110);
+  --secondary: var(--chrome, #CDCBCA);
+  --accent: var(--crimson, #D41514);
+  --mn-brand: var(--crimson, #D41514);
+  --mn-accent: var(--crimson, #D41514);
+  --mn-accent-ink: #FFFFFF;
+  --mn-accent-soft: var(--crimson-subtle, rgba(212, 21, 20, 0.1));
+  --mn-amethyst-soft: rgba(205, 203, 202, 0.08);
 
   /* Text Hierarchy */
-  --text: #F2F1F7;                     /* Primary text */
-  --text-heading: #F2F1F7;
-  --text-muted: #AAAAB8;               /* Secondary text */
-  --text-subtle: #777987;              /* Muted text */
-  --mn-text: #F2F1F7;
-  --mn-text-soft: #AAAAB8;
+  --text: var(--chrome, #CDCBCA);
+  --text-heading: var(--chrome-bright, #FFFFFF);
+  --text-muted: var(--chrome-muted, #8C8A89);
+  --text-subtle: var(--chrome-subtle, #5C5B5A);
+  --mn-text: var(--chrome, #CDCBCA);
+  --mn-text-soft: var(--chrome-muted, #8C8A89);
   --mn-text-muted: #AAAAB8;
   --mn-text-subtle: #777987;
   --mn-muted: #777987;
@@ -76,8 +76,8 @@
   --protocol-item-bullet: #00D9E8;
 
   /* Gradients & Shadows */
-  --brand-gradient: linear-gradient(135deg, #7856C9 0%, #00D9E8 100%);
-  --heading-gradient: linear-gradient(135deg, #F2F1F7 40%, #B8A5E8 100%);
+  --brand-gradient: linear-gradient(135deg, var(--crimson, #D41514) 0%, var(--crimson-hover, #E81A19) 100%);
+  --heading-gradient: linear-gradient(135deg, #FFFFFF 40%, var(--chrome, #CDCBCA) 100%);
   --card-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
   --mn-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
   --shadow-glow: 0 8px 24px -4px rgba(120, 86, 201, 0.18);

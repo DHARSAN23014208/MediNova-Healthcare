@@ -1,0 +1,363 @@
+/* ==========================================================================
+   MEDINOVA CLINICAL OS - COMPONENTS STYLESHEET
+   Layer: components
+   ========================================================================== */
+
+@layer components {
+    /* --------------------------------------------------------------------------
+       1. CLINICAL CARDS
+       -------------------------------------------------------------------------- */
+    .clinical-card {
+        background: var(--obsidian-lift, #121212);
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        border-radius: var(--radius-xl, 24px);
+        padding: clamp(1.25rem, 2.5vw, 2rem);
+        position: relative;
+        transition: border-color var(--transition-fast, 150ms ease), 
+                    transform var(--transition-fast, 150ms ease),
+                    box-shadow var(--transition-fast, 150ms ease);
+    }
+
+    .clinical-card-surface {
+        background: var(--obsidian-surface, #161616);
+    }
+
+    .clinical-card-glass {
+        background: rgba(18, 18, 18, 0.75);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    .clinical-card-interactive:hover {
+        border-color: var(--chrome-24, rgba(205, 203, 202, 0.24));
+        transform: translateY(-2px);
+    }
+
+    .clinical-card-active,
+    .clinical-card-interactive:focus-within {
+        border-color: var(--crimson, #D41514);
+        box-shadow: 0 0 0 1px var(--crimson, #D41514), 0 8px 30px rgba(212, 21, 20, 0.12);
+    }
+
+    /* --------------------------------------------------------------------------
+       2. CLINICAL BUTTONS
+       -------------------------------------------------------------------------- */
+    .clinical-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        font-family: var(--font-sans);
+        font-size: 0.925rem;
+        font-weight: 500;
+        padding: 0.75rem 1.4rem;
+        border-radius: var(--radius-pill, 9999px);
+        border: 1px solid transparent;
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all var(--transition-fast, 150ms ease);
+        user-select: none;
+    }
+
+    .clinical-btn-primary {
+        background: var(--crimson, #D41514);
+        color: #FFFFFF;
+        box-shadow: 0 2px 12px rgba(212, 21, 20, 0.3);
+    }
+
+    .clinical-btn-primary:hover {
+        background: var(--crimson-hover, #E81A19);
+        color: #FFFFFF;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 20px rgba(212, 21, 20, 0.45);
+    }
+
+    .clinical-btn-primary:active {
+        background: var(--crimson-active, #B51110);
+        transform: translateY(0);
+    }
+
+    .clinical-btn-secondary {
+        background: var(--chrome-04, rgba(205, 203, 202, 0.04));
+        color: var(--chrome, #CDCBCA);
+        border: 1px solid var(--chrome-24, rgba(205, 203, 202, 0.24));
+    }
+
+    .clinical-btn-secondary:hover {
+        background: var(--chrome-08, rgba(205, 203, 202, 0.08));
+        color: var(--chrome-bright, #FFFFFF);
+        border-color: var(--chrome-60, rgba(205, 203, 202, 0.60));
+    }
+
+    .clinical-btn-ghost {
+        background: transparent;
+        color: var(--chrome-muted, #8C8A89);
+    }
+
+    .clinical-btn-ghost:hover {
+        color: var(--chrome-bright, #FFFFFF);
+        background: var(--chrome-04, rgba(205, 203, 202, 0.04));
+    }
+
+    .clinical-btn-sm {
+        font-size: 0.8rem;
+        padding: 0.45rem 0.9rem;
+    }
+
+    .clinical-btn-lg {
+        font-size: 1.05rem;
+        padding: 0.95rem 1.85rem;
+    }
+
+    .clinical-btn-icon {
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. FORM INPUTS & CONTROLS
+       -------------------------------------------------------------------------- */
+    .clinical-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .clinical-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--chrome, #CDCBCA);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .clinical-label-unit {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--chrome-muted, #8C8A89);
+    }
+
+    .clinical-input,
+    .clinical-select,
+    .clinical-textarea {
+        background: var(--obsidian, #080808);
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        color: var(--chrome-bright, #FFFFFF);
+        border-radius: var(--radius-md, 14px);
+        padding: 0.75rem 1rem;
+        font-size: 0.925rem;
+        transition: border-color var(--transition-fast, 150ms ease),
+                    box-shadow var(--transition-fast, 150ms ease);
+        width: 100%;
+    }
+
+    .clinical-input:focus,
+    .clinical-select:focus,
+    .clinical-textarea:focus {
+        border-color: var(--crimson, #D41514);
+        box-shadow: 0 0 0 2px rgba(212, 21, 20, 0.25);
+        outline: none;
+    }
+
+    .clinical-input::placeholder,
+    .clinical-textarea::placeholder {
+        color: var(--chrome-subtle, #5C5B5A);
+    }
+
+    .clinical-hint {
+        font-size: 0.75rem;
+        color: var(--chrome-muted, #8C8A89);
+    }
+
+    .clinical-error-msg {
+        font-size: 0.75rem;
+        color: #EF4444;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    /* --------------------------------------------------------------------------
+       4. CLINICAL RISK BADGES (ACCESSIBLE: COLOR + ICON + TEXT)
+       -------------------------------------------------------------------------- */
+    .clinical-risk-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: var(--radius-pill, 9999px);
+        font-family: var(--font-mono, monospace);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        line-height: 1;
+    }
+
+    .clinical-risk-low {
+        background: rgba(16, 185, 129, 0.12);
+        color: #10B981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .clinical-risk-elevated {
+        background: rgba(245, 158, 11, 0.12);
+        color: #F59E0B;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .clinical-risk-high {
+        background: rgba(239, 68, 68, 0.14);
+        color: #EF4444;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .clinical-risk-neutral {
+        background: var(--chrome-08, rgba(205, 203, 202, 0.08));
+        color: var(--chrome, #CDCBCA);
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+    }
+
+    /* --------------------------------------------------------------------------
+       5. METRIC TILES & CHIPS
+       -------------------------------------------------------------------------- */
+    .clinical-stat-tile {
+        background: var(--obsidian-surface, #161616);
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        border-radius: var(--radius-lg, 20px);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .clinical-stat-label {
+        font-size: 0.75rem;
+        font-family: var(--font-mono);
+        color: var(--chrome-muted, #8C8A89);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .clinical-stat-value {
+        font-family: var(--font-display);
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: var(--chrome-bright, #FFFFFF);
+    }
+
+    /* --------------------------------------------------------------------------
+       6. SKELETONS & LOADERS
+       -------------------------------------------------------------------------- */
+    .clinical-skeleton {
+        background: linear-gradient(
+            90deg,
+            var(--chrome-04) 25%,
+            var(--chrome-08) 50%,
+            var(--chrome-04) 75%
+        );
+        background-size: 200% 100%;
+        animation: clinical-shimmer 1.8s infinite ease-in-out;
+        border-radius: var(--radius-sm, 8px);
+    }
+
+    @keyframes clinical-shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    /* --------------------------------------------------------------------------
+       7. TOAST NOTIFICATIONS
+       -------------------------------------------------------------------------- */
+    #clinical-toast-container {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        pointer-events: none;
+        max-width: 380px;
+        width: 100%;
+    }
+
+    .clinical-toast {
+        background: var(--obsidian-surface, #161616);
+        border: 1px solid var(--chrome-24, rgba(205, 203, 202, 0.24));
+        color: var(--chrome-bright, #FFFFFF);
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-md, 14px);
+        font-size: 0.875rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        animation: toast-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .clinical-toast-crimson {
+        border-left: 4px solid var(--crimson, #D41514);
+    }
+
+    @keyframes toast-slide-in {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* --------------------------------------------------------------------------
+       8. PRINT STYLESHEET (CLINICAL RESULT DOSSIER)
+       -------------------------------------------------------------------------- */
+    @media print {
+        .clinical-nav-header,
+        .clinical-mobile-bottom-bar,
+        .clinical-btn,
+        .skip-link,
+        #nav-cmd-k-trigger,
+        #clinical-toast-container,
+        .scanner-panel-wrapper,
+        form {
+            display: none !important;
+        }
+
+        body {
+            background: #FFFFFF !important;
+            color: #000000 !important;
+            font-size: 11pt !important;
+        }
+
+        .clinical-card, 
+        .clinical-stat-tile,
+        .clinical-result-dossier {
+            background: #FFFFFF !important;
+            border: 1px solid #CCCCCC !important;
+            color: #000000 !important;
+            box-shadow: none !important;
+            page-break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: #000000 !important;
+        }
+
+        .clinical-disclaimer-card {
+            background: #F9F9F9 !important;
+            border: 1px solid #CCCCCC !important;
+            border-left: 4px solid #000000 !important;
+            color: #222222 !important;
+            display: block !important;
+            page-break-inside: avoid;
+        }
+    }
+
+}

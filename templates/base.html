@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
+    <meta name="description" content="MediNova Clinical OS — Advanced AI-native Clinical Decision Support System. Multi-modal risk assessment across 9 specialized diagnostic engines.">
+    <meta name="theme-color" content="#080808">
+
+    <title>{% block title %}MediNova Clinical OS{% endblock %}</title>
+
+    <!-- Design System Typography & Modular CSS Architecture -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=11.0">
+
+    {% block head %}{% endblock %}
+</head>
+<body class="clinical-os-shell {% block page_class %}{% endblock %}">
+    <!-- Accessible Skip Link -->
+    <a href="#main-content" class="skip-link">Skip to clinical content</a>
+
+    <!-- Global Clinical OS Top Navigation -->
+    <header class="clinical-nav-header" role="banner">
+        <div class="clinical-nav-container">
+            <!-- Brand Logo -->
+            <a href="{{ url_for('home') }}" class="clinical-brand" aria-label="MediNova Clinical OS Home">
+                <span class="clinical-brand-dot" aria-hidden="true"></span>
+                <span>MediNova</span>
+                <span class="clinical-brand-version">OS v5.0</span>
+            </a>
+
+            <!-- Desktop Links -->
+            <nav class="clinical-nav-links" role="navigation" aria-label="Main Navigation">
+                <a href="{{ url_for('home') }}" class="clinical-nav-link {% if request.endpoint == 'home' %}active{% endif %}">Overview</a>
+                <a href="{{ url_for('features') }}" class="clinical-nav-link {% if request.endpoint == 'features' %}active{% endif %}">Capabilities</a>
+                <a href="{{ url_for('scan_report_workstation') }}" class="clinical-nav-link {% if request.endpoint == 'scan_report_workstation' %}active{% endif %}">Scanner</a>
+                <a href="{{ url_for('contact') }}" class="clinical-nav-link {% if request.endpoint in ['contact', 'hospitals'] %}active{% endif %}">Care Network</a>
+                <a href="{{ url_for('appointments') }}" class="clinical-nav-link {% if request.endpoint == 'appointments' %}active{% endif %}">Appointments</a>
+            </nav>
+
+            <!-- Actions & Status Rail -->
+            <div class="clinical-nav-actions">
+                <!-- Command Palette Trigger -->
+                <button type="button" class="clinical-cmd-k-btn" id="nav-cmd-k-trigger" aria-label="Open Command Palette (Ctrl+K)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>Search</span>
+                    <kbd class="clinical-kbd-pill">&#8984;K</kbd>
+                </button>
+
+                <!-- Live IST Clock -->
+                <div class="clinical-ist-clock" id="clinical-live-clock" title="Indian Standard Time (UTC+05:30)">
+                    <span class="clinical-ist-pulse" aria-hidden="true"></span>
+                    <span id="clinical-clock-val">IST --:--:--</span>
+                </div>
+
+                <!-- Auth State -->
+                {% if session and session.get('user') %}
+                <a href="{{ url_for('dashboard') }}" class="clinical-btn clinical-btn-secondary clinical-btn-sm" style="padding: 0.35rem 0.85rem;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>Console</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth_login') }}" class="clinical-btn clinical-btn-primary clinical-btn-sm" style="padding: 0.35rem 0.85rem;">
+                    <span>Sign In</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="main-content" class="clinical-main-content" role="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Persistent Global Footer -->
+    <footer class="clinical-footer" role="contentinfo">
+        <div class="clinical-container">
+            <!-- Medical Disclaimer Card -->
+            <div class="clinical-disclaimer-card" role="note" aria-label="Medical Disclaimer">
+                <div class="clinical-disclaimer-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="clinical-disclaimer-text">
+                    <div class="clinical-disclaimer-title">Clinical Decision Support Notice & Emergency Protocol</div>
+                    <p style="margin: 0; color: var(--chrome-muted); font-size: 0.8rem; line-height: 1.5;">
+                        MediNova Clinical OS is an investigational clinical decision-support framework intended for certified medical practitioners and supervised clinical intake triage. Risk probabilities reflect empirical model decision fractions and must not supersede independent clinical judgment or laboratory confirmation. In an acute medical emergency, immediately contact emergency services (India: <strong>112 / 102</strong>, USA: <strong>911</strong>, UK: <strong>999</strong>).
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--chrome-12);">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span style="font-family: var(--font-display); font-weight: 700; color: var(--chrome-bright);">MediNova Clinical OS</span>
+                    <span style="font-size: 0.8rem; color: var(--chrome-muted);">&copy; 2026 MediNova Healthcare Systems. ISO/IEC 42001 & AAMI EC57 Aligned.</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1.5rem; font-size: 0.825rem;">
+                    <a href="{{ url_for('verify_report_page') }}" style="color: var(--chrome-muted);">Verify Report</a>
+                    <a href="{{ url_for('contact') }}" style="color: var(--chrome-muted);">Care Network</a>
+                    <a href="{{ url_for('developer_patient_records') }}" style="color: var(--chrome-subtle);">Operations</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar (< 768px) -->
+    <nav class="clinical-mobile-bottom-bar" aria-label="Mobile Navigation">
+        <a href="{{ url_for('home') }}" class="clinical-mobile-bar-item {% if request.endpoint == 'home' %}active{% endif %}">
+            <span class="clinical-mobile-bar-icon" aria-hidden="true">&#9670;</span>
+            <span>Home</span>
+        </a>
+        <button type="button" class="clinical-mobile-bar-item" id="mobile-cmd-k-trigger" style="background: none; border: none; cursor: pointer;">
+            <span class="clinical-mobile-bar-icon" aria-hidden="true">&#9776;</span>
+            <span>Engines</span>
+        </button>
+        <a href="{{ url_for('scan_report_workstation') }}" class="clinical-mobile-bar-item {% if request.endpoint == 'scan_report_workstation' %}active{% endif %}">
+            <span class="clinical-mobile-bar-icon" aria-hidden="true">&#9638;</span>
+            <span>Scan</span>
+        </a>
+        <a href="{{ url_for('contact') }}" class="clinical-mobile-bar-item {% if request.endpoint in ['contact', 'hospitals'] %}active{% endif %}">
+            <span class="clinical-mobile-bar-icon" aria-hidden="true">&#9672;</span>
+            <span>Hospitals</span>
+        </a>
+        <a href="{{ url_for('dashboard') if session and session.get('user') else url_for('auth_login') }}" class="clinical-mobile-bar-item {% if request.endpoint in ['dashboard', 'auth_login'] %}active{% endif %}">
+            <span class="clinical-mobile-bar-icon" aria-hidden="true">&#9679;</span>
+            <span>{{ 'Console' if session and session.get('user') else 'Sign In' }}</span>
+        </a>
+    </nav>
+
+    <!-- Accessible Command Palette Dialog (Ctrl+K / Cmd+K) -->
+    <dialog id="clinical-command-palette" aria-label="Clinical Quick Navigation">
+        <div class="palette-container">
+            <div class="palette-search-box">
+                <svg class="palette-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="palette-search-input" class="palette-search-input" placeholder="Type a disease, module, or tool name..." autocomplete="off">
+                <button type="button" id="palette-close-btn" class="clinical-btn clinical-btn-ghost clinical-btn-sm" style="padding: 0.25rem 0.5rem;" aria-label="Close dialog">&times;</button>
+            </div>
+            <div class="palette-results" id="palette-results-list" role="listbox">
+                <!-- Group 1: 9 Clinical AI Engines -->
+                <div class="palette-group-title">9 Production Diagnostic Engines</div>
+                <a href="{{ url_for('heart') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        <span>Cardiovascular Disease Engine</span>
+                    </div>
+                    <span class="palette-item-badge">Cardiology</span>
+                </a>
+                <a href="{{ url_for('diabetes') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                        <span>Diabetes Mellitus (HbA1c/Metabolic)</span>
+                    </div>
+                    <span class="palette-item-badge">Endocrinology</span>
+                </a>
+                <a href="{{ url_for('kidney') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 0-10 10c0 5.52 4.48 10 10 10s10-4.48 10-10"/></svg>
+                        <span>Chronic Kidney Disease (CKD)</span>
+                    </div>
+                    <span class="palette-item-badge">Nephrology</span>
+                </a>
+                <a href="{{ url_for('liver') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/></svg>
+                        <span>Hepatic Assessment (Liver Enzymes)</span>
+                    </div>
+                    <span class="palette-item-badge">Hepatology</span>
+                </a>
+                <a href="{{ url_for('breast_cancer') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21a9 9 0 0 0 9-9 9 9 0 0 0-9-9 9 9 0 0 0-9 9 9 9 0 0 0 9 9z"/></svg>
+                        <span>Breast Oncology Morphometry</span>
+                    </div>
+                    <span class="palette-item-badge">Oncology</span>
+                </a>
+                <a href="{{ url_for('thyroid') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M5 9h14"/></svg>
+                        <span>Thyroid Dysfunction (TSH / Biosignal)</span>
+                    </div>
+                    <span class="palette-item-badge">Endocrinology</span>
+                </a>
+                <a href="{{ url_for('malaria') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>Malaria Smear Microscopy CNN</span>
+                    </div>
+                    <span class="palette-item-badge">Microbiology</span>
+                </a>
+                <a href="{{ url_for('pneumonia') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Pneumonia Chest Radiography CNN</span>
+                    </div>
+                    <span class="palette-item-badge">Pulmonology</span>
+                </a>
+                <a href="{{ url_for('arrhythmia') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        <span>12-Lead ECG Arrhythmia Classifier</span>
+                    </div>
+                    <span class="palette-item-badge">Electrophysiology</span>
+                </a>
+
+                <!-- Group 2: Workstation & Care Network -->
+                <div class="palette-group-title">Workstation & Hospital Network</div>
+                <a href="{{ url_for('scan_report_workstation') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Multi-Modal OCR Pathology Report Scanner</span>
+                    </div>
+                    <span class="palette-item-badge">Workstation</span>
+                </a>
+                <a href="{{ url_for('contact') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>Apex Care Network & Hospital Referral Finder</span>
+                    </div>
+                    <span class="palette-item-badge">Directory</span>
+                </a>
+                <a href="{{ url_for('appointments') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Appointment Scheduling & Lookup</span>
+                    </div>
+                    <span class="palette-item-badge">Patient Care</span>
+                </a>
+                <a href="{{ url_for('verify_report_page') }}" class="palette-item" role="option">
+                    <div class="palette-item-left">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span>Cryptographic Report Authenticator</span>
+                    </div>
+                    <span class="palette-item-badge">Audit</span>
+                </a>
+            </div>
+            <div class="palette-footer">
+                <div class="palette-shortcuts">
+                    <span><kbd class="clinical-kbd-pill">&uarr;</kbd> <kbd class="clinical-kbd-pill">&darr;</kbd> to navigate</span>
+                    <span><kbd class="clinical-kbd-pill">&crarr;</kbd> to select</span>
+                    <span><kbd class="clinical-kbd-pill">ESC</kbd> to close</span>
+                </div>
+                <span>9 Engines Active</span>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Global Toast Notifications Container -->
+    <div id="clinical-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Foundational Scripts: Clock, Command Palette & UI Bus -->
+    <script>
+        (function() {
+            // Live IST Clock
+            function updateClock() {
+                var el = document.getElementById('clinical-clock-val');
+                if (!el) return;
+                var now = new Date();
+                var istOffset = 5.5 * 60 * 60 * 1000;
+                var utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+                var istDate = new Date(utc + istOffset);
+                var hrs = String(istDate.getHours()).padStart(2, '0');
+                var mins = String(istDate.getMinutes()).padStart(2, '0');
+                var secs = String(istDate.getSeconds()).padStart(2, '0');
+                el.textContent = 'IST ' + hrs + ':' + mins + ':' + secs;
+            }
+            setInterval(updateClock, 1000);
+            updateClock();
+
+            // Command Palette Controller
+            var palette = document.getElementById('clinical-command-palette');
+            var openTriggers = [
+                document.getElementById('nav-cmd-k-trigger'),
+                document.getElementById('mobile-cmd-k-trigger')
+            ];
+            var closeBtn = document.getElementById('palette-close-btn');
+            var searchInput = document.getElementById('palette-search-input');
+            var resultsList = document.getElementById('palette-results-list');
+
+            function openPalette() {
+                if (palette && typeof palette.showModal === 'function') {
+                    palette.showModal();
+                    if (searchInput) {
+                        searchInput.value = '';
+                        filterResults('');
+                        searchInput.focus();
+                    }
+                }
+            }
+
+            function closePalette() {
+                if (palette && typeof palette.close === 'function') {
+                    palette.close();
+                }
+            }
+
+            openTriggers.forEach(function(btn) {
+                if (btn) btn.addEventListener('click', openPalette);
+            });
+
+            if (closeBtn) closeBtn.addEventListener('click', closePalette);
+
+            if (palette) {
+                palette.addEventListener('click', function(e) {
+                    if (e.target === palette) closePalette();
+                });
+            }
+
+            // Keyboard Shortcut: Cmd+K / Ctrl+K
+            window.addEventListener('keydown', function(e) {
+                if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+                    e.preventDefault();
+                    if (palette && palette.open) {
+                        closePalette();
+                    } else {
+                        openPalette();
+                    }
+                }
+            });
+
+            // Filter Command Palette Items
+            function filterResults(q) {
+                q = (q || '').toLowerCase().trim();
+                var items = resultsList ? resultsList.querySelectorAll('.palette-item') : [];
+                var groups = resultsList ? resultsList.querySelectorAll('.palette-group-title') : [];
+
+                items.forEach(function(item) {
+                    var text = item.textContent.toLowerCase();
+                    if (!q || text.indexOf(q) !== -1) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+
+                groups.forEach(function(grp) {
+                    grp.style.display = q ? 'none' : 'block';
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    filterResults(e.target.value);
+                });
+            }
+
+            // Global Toast Helper
+            window.clinicalToast = function(message, type) {
+                var container = document.getElementById('clinical-toast-container');
+                if (!container) return;
+                var toast = document.createElement('div');
+                toast.className = 'clinical-toast ' + (type === 'crimson' || type === 'error' ? 'clinical-toast-crimson' : '');
+                toast.setAttribute('role', 'alert');
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(function() {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                    toast.style.transition = 'all 0.25s ease';
+                    setTimeout(function() {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 250);
+                }, 4000);
+            };
+        })();
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -14,7 +14,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cardiovascular Diagnostic - MediNova AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
@@ -117,20 +118,20 @@
 
         #heartForm select option,
         .form-card .clinical-3col-grid select option {
-            background-color: #ffffff !important;
-            color: #ffffff !important;
+            background-color: #121212 !important;
+            color: #CDCBCA !important;
             padding: 8px 12px !important;
         }
 
-        /* Clean cyan/blue focus ring */
+        /* BioGen Laser Crimson focus ring */
         #heartForm input:focus,
         #heartForm select:focus,
         .form-card .clinical-3col-grid input:focus,
         .form-card .clinical-3col-grid select:focus {
             outline: none !important;
-            border-color: #00F0FF !important;
-            box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15) !important;
-            background-color: #18181e !important;
+            border-color: var(--crimson, #D41514) !important;
+            box-shadow: 0 0 0 3px rgba(212, 21, 20, 0.25) !important;
+            background-color: #080808 !important;
         }
 
         /* Input placeholders */
@@ -307,7 +308,7 @@
                 <div class="risk-meter-wrapper">
                     <div class="risk-meter-header">
                         <span>Cardiovascular Risk Severity Meter</span>
-                        <span><strong>{{ 'HIGH RISK (88%)' if is_positive else 'OPTIMAL (12%)' }}</strong></span>
+                        <span><strong>{{ 'HIGH RISK' if is_positive else 'OPTIMAL' }}</strong></span>
                     </div>
                     <div class="risk-meter-track">
                         <div class="risk-meter-fill {{ 'danger' if is_positive else 'safe' }}"></div>

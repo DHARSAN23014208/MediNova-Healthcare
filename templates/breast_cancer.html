@@ -14,7 +14,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Breast Oncology Screening - MediNova AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
@@ -117,7 +118,7 @@
                 <div class="risk-meter-wrapper">
                     <div class="risk-meter-header">
                         <span>Malignancy Severity Probability</span>
-                        <span><strong>{{ 'CRITICAL RISK / MALIGNANT (95%)' if is_positive else 'BENIGN / LOW CONCERN (5%)' }}</strong></span>
+                        <span><strong>{{ 'CRITICAL RISK / MALIGNANT' if is_positive else 'BENIGN / LOW CONCERN' }}</strong></span>
                     </div>
                     <div class="risk-meter-track">
                         <div class="risk-meter-fill {{ 'danger' if is_positive else 'safe' }}"></div>
@@ -344,7 +345,7 @@
             {% if patient_summary %}
             <div class="patient-data-table-wrapper">
                 <h3 style="font-size: 1.2rem; color: var(--text); margin-bottom: 0.5rem;">Submitted Cellular Morphometric Metrics</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">The following nuclear characteristics were analyzed by the 95% accuracy model:</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">The following nuclear characteristics were analyzed by the Wisconsin Diagnostic Breast Cancer (WDBC) morphometry classifier:</p>
                 <table class="patient-data-table">
                     <thead>
                         <tr>

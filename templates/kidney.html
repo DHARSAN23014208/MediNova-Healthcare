@@ -14,7 +14,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kidney Disease Diagnostic - MediNova AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
@@ -117,7 +118,7 @@
                 <div class="risk-meter-wrapper">
                     <div class="risk-meter-header">
                         <span>Renal Risk Severity Meter</span>
-                        <span><strong>{{ 'HIGH RISK (98%)' if is_positive else 'OPTIMAL (4%)' }}</strong></span>
+                        <span><strong>{{ 'HIGH RISK' if is_positive else 'OPTIMAL' }}</strong></span>
                     </div>
                     <div class="risk-meter-track">
                         <div class="risk-meter-fill {{ 'danger' if is_positive else 'safe' }}"></div>
@@ -344,7 +345,7 @@
             {% if patient_summary %}
             <div class="patient-data-table-wrapper">
                 <h3 style="font-size: 1.2rem; color: var(--text); margin-bottom: 0.5rem;">Submitted Patient Renal Panel</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">The following clinical biomarkers were evaluated by the 98% accuracy Random Forest model:</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">The following clinical biomarkers were evaluated by the multivariate renal biomarker classification model:</p>
                 <table class="patient-data-table">
                     <thead>
                         <tr>

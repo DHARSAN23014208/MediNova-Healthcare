@@ -370,8 +370,8 @@
         image: '/static/images/stillroom_telehealth_consult.webp'
       },
       {
-        title: 'Zero-Retention Quarantine Architecture',
-        desc: 'All patient health information (PHI) is processed in isolated volatile memory and discarded immediately following inference. Verified by SHA-256 cryptographic attestation.',
+        title: '30-Minute Ephemeral Quarantine Architecture',
+        desc: 'Patient uploads undergo automated 30-minute TTL pruning in private storage, with inference verified by SHA-256 cryptographic attestation.',
         link: '/verify-report',
         linkText: 'Verify Cryptographic Integrity',
         image: '/static/images/stillroom_consultation_room.webp'
@@ -427,8 +427,8 @@
 
   // 1. Live Chennai / IST Clock (ticking every second)
   function initBiogenLiveClock() {
-    const clockEl = document.getElementById('biogenClockText');
-    if (!clockEl) return;
+    const clockEls = [document.getElementById('biogenClockText'), document.getElementById('clinical-clock')].filter(Boolean);
+    if (!clockEls.length) return;
 
     function updateTime() {
       try {
@@ -440,7 +440,7 @@
           second: '2-digit',
           hour12: true
         }).format(now);
-        clockEl.textContent = `${istTime} IST`;
+        clockEls.forEach(el => el.textContent = `${istTime} IST`);
       } catch (e) {
         const d = new Date();
         const utc = d.getTime() + (d.getTimezoneOffset() * 60000);
@@ -450,7 +450,7 @@
         const s = String(ist.getSeconds()).padStart(2, '0');
         const ampm = h >= 12 ? 'PM' : 'AM';
         h = h % 12 || 12;
-        clockEl.textContent = `${String(h).padStart(2, '0')}:${m}:${s} ${ampm} IST`;
+        clockEls.forEach(el => el.textContent = `${String(h).padStart(2, '0')}:${m}:${s} ${ampm} IST`);
       }
     }
     updateTime();
@@ -608,12 +608,66 @@
     });
   }
 
+  // 6. BioGen Cycling Logo (Navbar & Footer, interval ~0.55s)
+  function initBiogenCyclingLogo() {
+    const navA = document.getElementById('logoVariantA');
+    const navB = document.getElementById('logoVariantB');
+    const footA = document.getElementById('footerLogoVariantA');
+    const footB = document.getElementById('footerLogoVariantB');
+    if (!navA && !footA) return;
+
+    let showA = true;
+    setInterval(() => {
+      showA = !showA;
+      if (navA && navB) {
+        navA.classList.toggle('is-active', showA);
+        navB.classList.toggle('is-active', !showA);
+      }
+      if (footA && footB) {
+        footA.classList.toggle('is-active', showA);
+        footB.classList.toggle('is-active', !showA);
+      }
+    }, 550);
+  }
+
+  // 7. BioGen Vertical Science Tabs (Section H)
+  function initBiogenVerticalTabs() {
+    const vtabBtns = document.querySelectorAll('.biogen-vtab-btn');
+    if (!vtabBtns.length) return;
+
+    vtabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-vtab');
+        vtabBtns.forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+
+        const panels = document.querySelectorAll('.biogen-vtab-panel');
+        panels.forEach((p) => {
+          p.classList.remove('is-active');
+          p.style.display = 'none';
+        });
+
+        const targetPanel = document.getElementById(targetId);
+        if (targetPanel) {
+          targetPanel.style.display = 'grid';
+          setTimeout(() => targetPanel.classList.add('is-active'), 20);
+        }
+      });
+    });
+  }
+
   // Initialize all BioGen functions
   function initAllBiogen() {
     initBiogenLiveClock();
     initBiogenCursor();
     initBiogenCounters();
     initBiogenTabs();
+    initBiogenVerticalTabs();
+    initBiogenCyclingLogo();
     initBiogenFaq();
   }
 

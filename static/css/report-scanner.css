@@ -26,37 +26,37 @@
     --med-amber: #f59e0b;
     --med-rose: #f43f5e;
 
-    /* Theme Tokens (Dark Mode Default) */
-    --scanner-bg: #111218;
-    --scanner-surface: #171821;
-    --scanner-border: #292A35;
-    --scanner-border-strong: rgba(120, 86, 201, 0.45);
-    --scanner-text: #F2F1F7;
-    --scanner-text-muted: #AAAAB8;
-    --scanner-text-subtle: #777987;
-    --scanner-card-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5);
-    --scanner-glow-top: linear-gradient(90deg, transparent, rgba(120, 86, 201, 0.6), rgba(0, 217, 232, 0.4), transparent);
-    --input-bg: #111218;
-    --input-border: #292A35;
-    --input-focus-border: #00D9E8;
-    --input-focus-ring: rgba(0, 217, 232, 0.18);
+    /* Theme Tokens (BioGen Obsidian / Chrome / Crimson) */
+    --scanner-bg: var(--obsidian, #080808);
+    --scanner-surface: var(--obsidian-lift, #121212);
+    --scanner-border: var(--chrome-12, rgba(205, 203, 202, 0.12));
+    --scanner-border-strong: var(--crimson-border, rgba(212, 21, 20, 0.4));
+    --scanner-text: var(--chrome, #CDCBCA);
+    --scanner-text-muted: var(--chrome-muted, #8C8A89);
+    --scanner-text-subtle: var(--chrome-subtle, #5C5B5A);
+    --scanner-card-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.85);
+    --scanner-glow-top: linear-gradient(90deg, transparent, rgba(212, 21, 20, 0.6), rgba(205, 203, 202, 0.3), transparent);
+    --input-bg: var(--obsidian-lift, #121212);
+    --input-border: var(--chrome-12, rgba(205, 203, 202, 0.12));
+    --input-focus-border: var(--crimson, #D41514);
+    --input-focus-ring: rgba(212, 21, 20, 0.25);
 }
 
-/* Light Mode Overrides */
+/* Light Theme disabled - Dark Mode Only */
 [data-theme="light"] {
-    --scanner-bg: #FFFFFF;
-    --scanner-surface: #F0F1F6;
-    --scanner-border: #E2E3EB;
-    --scanner-border-strong: rgba(107, 71, 192, 0.35);
-    --scanner-text: #0D0E15;
-    --scanner-text-muted: #4A4B59;
-    --scanner-text-subtle: #767784;
-    --scanner-card-shadow: 0 12px 35px -8px rgba(13, 14, 21, 0.08);
-    --scanner-glow-top: linear-gradient(90deg, transparent, rgba(107, 71, 192, 0.4), rgba(0, 155, 176, 0.3), transparent);
-    --input-bg: #FFFFFF;
-    --input-border: #E2E3EB;
-    --input-focus-border: #6B47C0;
-    --input-focus-ring: rgba(107, 71, 192, 0.15);
+    --scanner-bg: var(--obsidian, #080808);
+    --scanner-surface: var(--obsidian-lift, #121212);
+    --scanner-border: var(--chrome-12, rgba(205, 203, 202, 0.12));
+    --scanner-border-strong: var(--crimson-border, rgba(212, 21, 20, 0.4));
+    --scanner-text: var(--chrome, #CDCBCA);
+    --scanner-text-muted: var(--chrome-muted, #8C8A89);
+    --scanner-text-subtle: var(--chrome-subtle, #5C5B5A);
+    --scanner-card-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.85);
+    --scanner-glow-top: linear-gradient(90deg, transparent, rgba(212, 21, 20, 0.6), rgba(205, 203, 202, 0.3), transparent);
+    --input-bg: var(--obsidian-lift, #121212);
+    --input-border: var(--chrome-12, rgba(205, 203, 202, 0.12));
+    --input-focus-border: var(--crimson, #D41514);
+    --input-focus-ring: rgba(212, 21, 20, 0.25);
 }
 
 /* ==============================================================================

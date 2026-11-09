@@ -6,14 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
     <title>Universal Medical Report Scanner — MediNova Clinical Workstation</title>
     
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=6.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
-            <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
+    <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
-
-    <!-- Stillroom Design System Stylesheets -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
 <style>
     /* ========================================================================= */
@@ -46,13 +51,13 @@
         align-items: center;
         gap: 0.5rem;
         padding: 0.35rem 0.9rem;
-        background: rgba(107, 71, 192, 0.15);
-        border: 1px solid rgba(107, 71, 192, 0.35);
+        background: rgba(212, 21, 20, 0.12);
+        border: 1px solid rgba(212, 21, 20, 0.35);
         border-radius: 9999px;
         font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.08em;
-        color: #a78bfa;
+        color: var(--crimson, #D41514);
         text-transform: uppercase;
         margin-bottom: 1rem;
     }
@@ -96,11 +101,11 @@
         left: 0;
         right: 0;
         height: 2px;
-        background: linear-gradient(90deg, #6B47C0, #00D9E8);
+        background: linear-gradient(90deg, var(--crimson), var(--crimson-hover));
     }
 
     .dropzone-area {
-        border: 2px dashed rgba(107, 71, 192, 0.4);
+        border: 2px dashed var(--chrome-24, rgba(205, 203, 202, 0.24));
         border-radius: 1rem;
         padding: 3.5rem 2rem;
         text-align: center;
@@ -110,7 +115,7 @@
     }
 
     .dropzone-area:hover, .dropzone-area.dragover {
-        border-color: #00D9E8;
+        border-color: var(--crimson);
         background: rgba(0, 217, 232, 0.04);
         box-shadow: 0 0 30px rgba(0, 217, 232, 0.12);
     }
@@ -119,7 +124,7 @@
         width: 64px;
         height: 64px;
         margin: 0 auto 1.25rem auto;
-        color: #00D9E8;
+        color: var(--crimson);
         background: rgba(0, 217, 232, 0.1);
         border-radius: 1rem;
         display: flex;
@@ -146,7 +151,7 @@
         align-items: center;
         gap: 0.5rem;
         padding: 0.65rem 1.5rem;
-        background: linear-gradient(135deg, #6B47C0, #4c2889);
+        background: linear-gradient(135deg, var(--crimson), var(--crimson-active));
         border: 1px solid rgba(167, 139, 250, 0.3);
         color: var(--color-text);
         border-radius: 0.75rem;
@@ -157,7 +162,7 @@
     }
 
     .btn-browse:hover {
-        box-shadow: 0 0 20px rgba(107, 71, 192, 0.5);
+        box-shadow: 0 0 20px rgba(212, 21, 20, 0.4);
         transform: translateY(-1px);
     }
 
@@ -187,7 +192,7 @@
     .sample-pill:hover {
         background: rgba(0, 217, 232, 0.1);
         border-color: rgba(0, 217, 232, 0.4);
-        color: #00D9E8;
+        color: var(--crimson);
     }
 
     /* Results Section */
@@ -335,7 +340,7 @@
 
     .routing-card-modality {
         font-size: 0.78rem;
-        color: #00D9E8;
+        color: var(--crimson);
         text-transform: uppercase;
         letter-spacing: 0.05em;
         font-weight: 600;
@@ -345,11 +350,11 @@
     .confidence-meter {
         font-size: 0.82rem;
         font-weight: 700;
-        color: #a78bfa;
+        color: var(--crimson, #D41514);
         padding: 0.25rem 0.6rem;
-        background: rgba(107, 71, 192, 0.15);
+        background: rgba(212, 21, 20, 0.12);
         border-radius: 0.5rem;
-        border: 1px solid rgba(107, 71, 192, 0.3);
+        border: 1px solid rgba(212, 21, 20, 0.3);
     }
 
     .btn-launch-module {
@@ -360,7 +365,7 @@
         width: 100%;
         margin-top: 1.25rem;
         padding: 0.75rem 1rem;
-        background: linear-gradient(135deg, #00D9E8, #0284c7);
+        background: linear-gradient(135deg, var(--crimson), var(--crimson-hover));
         color: #000000;
         font-weight: 700;
         font-size: 0.88rem;
@@ -376,8 +381,8 @@
 
     /* Multi-disease Alert Banner */
     .comorbidity-alert {
-        background: rgba(107, 71, 192, 0.12);
-        border: 1px solid rgba(107, 71, 192, 0.4);
+        background: rgba(212, 21, 20, 0.08);
+        border: 1px solid rgba(212, 21, 20, 0.35);
         border-radius: 1rem;
         padding: 1.25rem 1.5rem;
         margin-bottom: 2rem;
@@ -434,7 +439,7 @@
 
         <!-- Processing Loader -->
         <div id="processingIndicator" style="display: none; text-align: center; padding: 3rem 0;">
-            <div style="display: inline-block; width: 48px; height: 48px; border: 3px solid rgba(0, 217, 232, 0.2); border-top-color: #00D9E8; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+            <div style="display: inline-block; width: 48px; height: 48px; border: 3px solid rgba(0, 217, 232, 0.2); border-top-color: var(--crimson); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
             <p style="margin-top: 1rem; color: #cbd5e1; font-weight: 600;">Analyzing Document Layout & Normalizing Biomarkers...</p>
         </div>
 
@@ -444,7 +449,7 @@
             <div class="meta-status-bar">
                 <div class="meta-badge">
                     <span style="color: #64748b;">Document Classification:</span>
-                    <strong id="resDocType" style="color: #00D9E8;">Blood Test Report</strong>
+                    <strong id="resDocType" style="color: var(--crimson);">Blood Test Report</strong>
                 </div>
                 <div class="meta-badge">
                     <span style="color: #64748b;">Extraction Confidence:</span>
@@ -452,13 +457,13 @@
                 </div>
                 <div class="meta-badge">
                     <span style="color: #64748b;">Extraction Engine:</span>
-                    <span id="resEngine" style="color: #a78bfa;">Local Layout Engine</span>
+                    <span id="resEngine" style="color: var(--crimson, #D41514);">Local Layout Engine</span>
                 </div>
             </div>
 
             <!-- Comorbidity Notice -->
             <div id="comorbidityBanner" class="comorbidity-alert" style="display: none;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D41514" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 <div>
                     <strong style="color: var(--color-text); display: block; margin-bottom: 0.25rem;">Multi-System Comorbidity Indicators Detected</strong>
                     <p id="comorbidityText" style="color: #cbd5e1; font-size: 0.88rem; line-height: 1.5; margin: 0;"></p>
@@ -607,7 +612,7 @@
 
                 tr.innerHTML = `
                     <td><strong>${escapeHtml(b.name)}</strong></td>
-                    <td><span style="color: #00D9E8; font-weight: 700;">${b.value}</span> <span style="font-size: 0.8rem; color: #94a3b8;">${escapeHtml(b.unit)}</span></td>
+                    <td><span style="color: var(--crimson); font-weight: 700;">${b.value}</span> <span style="font-size: 0.8rem; color: #94a3b8;">${escapeHtml(b.unit)}</span></td>
                     <td><span style="color: #cbd5e1;">${b.original_value} ${escapeHtml(b.original_unit)}</span></td>
                     <td><span class="flag-badge ${flagClass}">${escapeHtml(b.flag)}</span></td>
                     <td><span style="font-size: 0.82rem; color: #94a3b8;">${escapeHtml(b.reference_range)}</span></td>
@@ -648,7 +653,7 @@
                         Matched Biomarkers: <strong>${(m.matched_biomarkers || []).join(', ') || 'Modality'}</strong>
                     </div>
                     ${missingHtml}
-                    ${m.clinical_note ? `<div style="font-size: 0.78rem; color: #a78bfa; margin-top: 0.5rem;">${escapeHtml(m.clinical_note)}</div>` : ''}
+                    ${m.clinical_note ? `<div style="font-size: 0.78rem; color: var(--crimson, #D41514); margin-top: 0.5rem;">${escapeHtml(m.clinical_note)}</div>` : ''}
                     <a href="${escapeHtml(m.endpoint)}" class="btn-launch-module">
                         Launch Diagnostic Module
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>

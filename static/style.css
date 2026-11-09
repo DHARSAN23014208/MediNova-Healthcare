@@ -13,18 +13,18 @@
 
 :root,
 [data-theme="dark"] {
-    --bg-main: #08090C;                  /* Jet Black: primary background */
-    --bg-surface: #111218;               /* Elevated surfaces */
-    --bg-surface-elevated: #171821;      /* Secondary surfaces */
-    --bg-glass: rgba(17, 18, 24, 0.88);
-    --border-glass: #292A35;             /* Subtle thin borders */
-    --border-glass-hover: rgba(120, 86, 201, 0.35);
+    --bg-main: var(--obsidian, #080808);
+    --bg-surface: var(--obsidian-lift, #121212);
+    --bg-surface-elevated: var(--obsidian-surface, #161616);
+    --bg-glass: var(--obsidian-glass, rgba(8, 8, 8, 0.88));
+    --border-glass: var(--chrome-12, rgba(205, 203, 202, 0.12));
+    --border-glass-hover: var(--crimson-border, rgba(212, 21, 20, 0.4));
 
-    --primary: #7856C9;                  /* Royal Amethyst: primary brand color */
-    --primary-light: #9B7AE0;
-    --primary-dark: #6342B5;
-    --secondary: #7856C9;
-    --accent: #00D9E8;                   /* Electric Cyan: highlights, focus states */
+    --primary: var(--crimson, #D41514);
+    --primary-light: var(--crimson-hover, #E81A19);
+    --primary-dark: var(--crimson-active, #B51110);
+    --secondary: var(--chrome, #CDCBCA);
+    --accent: var(--crimson, #D41514);
 
     --success: #10B981;                  /* Emerald Green (Healthy/Negative) */
     --success-bg: rgba(16, 185, 129, 0.08);

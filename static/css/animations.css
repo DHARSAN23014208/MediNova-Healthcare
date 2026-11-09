@@ -1,0 +1,95 @@
+/* ==========================================================================
+   MEDINOVA CLINICAL OS - ANIMATIONS & MOTION TOKENS
+   Layer: utilities
+   ========================================================================== */
+
+@layer utilities {
+    /* --------------------------------------------------------------------------
+       1. KEYFRAMES
+       -------------------------------------------------------------------------- */
+    @keyframes pulse-crimson {
+        0%, 100% {
+            opacity: 1;
+            box-shadow: 0 0 6px var(--crimson, #D41514);
+        }
+        50% {
+            opacity: 0.45;
+            box-shadow: 0 0 16px var(--crimson, #D41514);
+        }
+    }
+
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes scan-beam {
+        0% {
+            top: 0%;
+            opacity: 0.8;
+        }
+        50% {
+            opacity: 1;
+        }
+        100% {
+            top: 100%;
+            opacity: 0.2;
+        }
+    }
+
+    @keyframes orbit-cw {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbit-counter {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(-360deg); }
+    }
+
+    /* --------------------------------------------------------------------------
+       2. SIGNATURE UTILITY CLASSES
+       -------------------------------------------------------------------------- */
+    .animate-fade-in {
+        animation: fade-in-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-pulse-crimson {
+        animation: pulse-crimson 2s infinite ease-in-out;
+    }
+
+    .clinical-scan-beam-overlay {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+        box-shadow: 0 0 12px var(--crimson);
+        animation: scan-beam 2.8s infinite linear;
+        pointer-events: none;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. PREFERS-REDUCED-MOTION (ACCESSIBILITY WCAG 2.2)
+       -------------------------------------------------------------------------- */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        .clinical-scan-beam-overlay,
+        .animate-pulse-crimson,
+        .clinical-brand-dot {
+            animation: none !important;
+        }
+    }
+}

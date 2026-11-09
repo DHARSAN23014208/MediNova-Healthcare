@@ -1,44 +1,50 @@
+@layer tokens, base, layout, components, pages, utilities;
+
+@layer tokens {
 /* ==========================================================================
    MEDINOVA CLINICAL AI - BIOGEN OBSIDIAN / CHROME / CRIMSON DESIGN TOKENS
-   Reference: https://biogen.framer.website/ (Obsidian #080808, Chrome #CDCBCA, Laser Crimson #D41514)
+   Reference: BioGen Screen Recording (Obsidian #080808, Chrome #CDCBCA, Laser Crimson #D41514)
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap');
 
 :root {
-    /* Color Scheme */
     color-scheme: dark;
 
-    /* --- BIOGEN CANONICAL TOKENS --- */
+    /* --- THREE CANONICAL TOKENS (NO OTHER HUES) --- */
     --obsidian: #080808;                    /* Obsidian Black background */
-    --obsidian-lift: #121212;               /* Raised card surface (4% lift) */
-    --obsidian-surface: #161616;            /* Elevated module surface (6% lift) */
-    --obsidian-card: #111111;               /* Dark card surface */
+    --obsidian-lift: #121212;               /* Lifted 4% for cards */
+    --obsidian-surface: #161616;            /* Lifted 6% for elevated modules */
     --obsidian-glass: rgba(8, 8, 8, 0.88);  /* Blurred frosted glass */
-    --obsidian-glass-light: rgba(18, 18, 18, 0.75);
 
-    --chrome: #CDCBCA;                      /* Chrome Silver primary text & icons */
+    --chrome: #CDCBCA;                      /* Chrome Silver text & icons */
     --chrome-bright: #FFFFFF;               /* Bright headings & emphasis */
     --chrome-muted: #8C8A89;                /* Secondary text */
-    --chrome-subtle: #5C5B5A;               /* Tertiary & metadata */
-    --chrome-hairline: rgba(205, 203, 202, 0.12); /* Subtle 1px borders */
-    --chrome-hairline-bright: rgba(205, 203, 202, 0.24);
-    --chrome-card-bg: rgba(205, 203, 202, 0.04);
-    --chrome-card-hover: rgba(205, 203, 202, 0.08);
+    --chrome-subtle: #5C5B5A;               /* Tertiary metadata */
+    
+    /* Alpha derivations of Chrome */
+    --chrome-04: rgba(205, 203, 202, 0.04);
+    --chrome-08: rgba(205, 203, 202, 0.08);
+    --chrome-12: rgba(205, 203, 202, 0.12); /* Hairlines and borders */
+    --chrome-24: rgba(205, 203, 202, 0.24);
+    --chrome-60: rgba(205, 203, 202, 0.60);
+    --chrome-hairline: var(--chrome-12);
+    --chrome-card-bg: var(--chrome-04);
+    --chrome-card-hover: var(--chrome-08);
 
     --crimson: #D41514;                     /* Laser Crimson Red single accent */
-    --crimson-hover: #E81A19;               /* Button hover */
-    --crimson-active: #B51110;              /* Pressed state */
-    --crimson-glow: rgba(212, 21, 20, 0.35); /* Subtle glow on primary CTAs */
-    --crimson-subtle: rgba(212, 21, 20, 0.12); /* Badge & indicator backgrounds */
-    --crimson-border: rgba(212, 21, 20, 0.40); /* Focused rings & borders */
+    --crimson-hover: #E81A19;
+    --crimson-active: #B51110;
+    --crimson-glow: rgba(212, 21, 20, 0.35);
+    --crimson-subtle: rgba(212, 21, 20, 0.12);
+    --crimson-border: rgba(212, 21, 20, 0.40);
 
-    /* --- BACKWARD-COMPATIBLE MAPPINGS (ELIMINATING CREAM / OLIVE) --- */
+    /* --- BACKWARD COMPATIBLE SYSTEM MAPPINGS --- */
     --color-bg: var(--obsidian);
     --color-bg-secondary: var(--obsidian-lift);
     --color-bg-surface: var(--obsidian-surface);
     --color-bg-accent: var(--crimson-subtle);
-    --color-bg-card-tint: var(--chrome-card-bg);
+    --color-bg-card-tint: var(--chrome-04);
 
     --color-text: var(--chrome);
     --color-text-secondary: var(--chrome-muted);
@@ -53,11 +59,11 @@
     --color-primary-border: var(--crimson-border);
 
     --color-border: var(--chrome-hairline);
-    --color-border-subtle: rgba(205, 203, 202, 0.06);
-    --color-border-hover: var(--chrome-hairline-bright);
+    --color-border-subtle: var(--chrome-08);
+    --color-border-hover: var(--chrome-24);
     --color-border-dark: var(--chrome-hairline);
 
-    /* --- CLINICAL SEMANTIC STATUS TOKENS (NEVER RELY ON RED ALONE) --- */
+    /* --- SEMANTIC CLINICAL RISK STATUS TOKENS --- */
     --color-status-normal: #2E6B44;         /* Soft emerald = low risk / normal */
     --color-status-normal-bg: rgba(46, 107, 68, 0.14);
     --color-status-normal-border: rgba(46, 107, 68, 0.32);
@@ -78,7 +84,7 @@
     --font-mono: 'Geist Mono', monospace;
 
     /* Type Scale */
-    --text-hero-giant: clamp(3.2rem, 8.5vw, 8.5rem);
+    --text-hero-giant: clamp(2.8rem, 7.5vw, 6.5rem);
     --text-display: clamp(2.2rem, 4.8vw, 4rem);
     --text-title: clamp(1.75rem, 3.2vw, 2.5rem);
     --text-headline: clamp(1.25rem, 2vw, 1.75rem);
@@ -87,61 +93,103 @@
     --text-small: 0.8125rem;                /* 13px */
     --text-tiny: 0.75rem;                   /* 12px */
 
-    /* Letter Spacing */
-    --tracking-tight: -0.025em;
-    --tracking-tighter: -0.04em;
-    --tracking-wide: 0.04em;
-    --tracking-widest: 0.08em;
-
-    /* Line Heights */
-    --leading-tight: 1.12;
-    --leading-snug: 1.25;
-    --leading-normal: 1.5;
-    --leading-relaxed: 1.65;
-
-    /* --- SHAPES & RADIUS --- */
+    /* Shapes & Radius */
     --radius-xs: 4px;
     --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-2xl: 28px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
     --radius-pill: 9999px;
 
-    /* --- SHADOWS --- */
-    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.4);
-    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.6);
-    --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.8);
+    /* Shadows */
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.5);
+    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.65);
+    --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.85);
     --shadow-crimson: 0 0 24px var(--crimson-glow);
 
-    /* --- ANIMATION EASINGS & TIMING (BIOGEN FRAMER PHYSICS) --- */
+    /* Measured Motion Physics */
     --spring-bounce: 0.2;
     --ease-biogen: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-stillroom: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-
-    --duration-instant: 150ms;
-    --duration-fast: 250ms;
-    --duration-base: 400ms;
+    --duration-fast: 200ms;
+    --duration-base: 350ms;
     --duration-slow: 600ms;
-    --duration-gentle: 1000ms;
 
-    /* Layout Max Widths */
+    /* Layout Constraints */
     --container-max: 1360px;
     --container-narrow: 1080px;
     --container-tight: 800px;
+
+    /* --- COMPREHENSIVE COMPATIBILITY ALIASES (BioGen Obsidian / Chrome / Crimson) --- */
+    --color-surface: var(--obsidian-lift);
+    --color-background: var(--obsidian);
+    --ease-stillroom: var(--ease-biogen);
+
+    --bg-main: var(--obsidian);
+    --bg-surface: var(--obsidian-lift);
+    --bg-surface-elevated: var(--obsidian-surface);
+    --border-glass: var(--chrome-12);
+    --border-glass-hover: var(--crimson-border);
+
+    --primary: var(--crimson);
+    --primary-light: var(--crimson-hover);
+    --primary-dark: var(--crimson-active);
+    --secondary: var(--chrome);
+    --accent: var(--crimson);
+
+    --text: var(--chrome);
+    --text-heading: var(--chrome-bright);
+    --text-muted: var(--chrome-muted);
+    --text-subtle: var(--chrome-subtle);
+
+    --scanner-bg: var(--obsidian);
+    --scanner-surface: var(--obsidian-lift);
+    --scanner-border: var(--chrome-12);
+    --scanner-border-strong: var(--crimson-border);
+    --scanner-text: var(--chrome);
+    --scanner-text-muted: var(--chrome-muted);
+    --scanner-text-subtle: var(--chrome-subtle);
+    --scanner-card-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.85);
+    --scanner-glow-top: linear-gradient(90deg, transparent, rgba(212, 21, 20, 0.6), rgba(205, 203, 202, 0.3), transparent);
+
+    --input-bg: var(--obsidian-lift);
+    --input-border: var(--chrome-12);
+    --input-focus-border: var(--crimson);
+    --input-focus-ring: rgba(212, 21, 20, 0.25);
+    --input-label: var(--chrome);
+    --input-text: #FFFFFF;
+
+    --dev-bg: var(--obsidian);
+    --dev-card-bg: var(--obsidian-lift);
+    --dev-card-border: var(--chrome-12);
+    --dev-accent-glow: var(--crimson-glow);
+
+    --med-blue-400: var(--chrome);
+    --med-blue-600: var(--crimson);
+    --med-cyan-glow: var(--crimson-glow);
+    --med-cyan-subtle: var(--crimson-subtle);
+    --med-emerald: #2E6B44;
+    --med-rose: var(--crimson);
+    --med-amber: #A66624;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --shadow-dark: 0 12px 36px rgba(0, 0, 0, 0.85);
+    --chrome-hairline-bright: rgba(205, 203, 202, 0.24);
+    --tracking-tight: -0.02em;
+    --leading-tight: 1.2;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.7;
 }
 
-/* Base Body Application (Pure Dark Obsidian) */
+/* Global Document Setup */
 html {
     background-color: var(--obsidian);
     color: var(--chrome);
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: var(--leading-normal);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    scroll-behavior: auto;
     color-scheme: dark;
 }
 
@@ -154,38 +202,23 @@ body {
     min-height: 100vh;
 }
 
-/* Selection Color */
 ::selection {
     background: var(--crimson);
     color: #FFFFFF;
 }
 
-/* Typography Classes */
-.font-display {
-    font-family: var(--font-display);
+/* Medical Photo Duotone (Obsidian Shadows, Chrome Highlights, Faint Crimson Glow) */
+.medical-duotone-img {
+    filter: grayscale(100%) contrast(115%) brightness(92%);
+    mix-blend-mode: luminosity;
+    transition: filter var(--duration-fast) var(--ease-biogen);
 }
 
-.font-mono {
-    font-family: var(--font-mono);
+.medical-duotone-card:hover .medical-duotone-img {
+    filter: grayscale(40%) contrast(110%) brightness(100%);
 }
 
-.heading-headline {
-    font-family: var(--font-display);
-    font-weight: 600;
-    color: var(--chrome-bright);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tight);
-}
-
-.text-greyed {
-    color: var(--chrome-muted);
-}
-
-.text-crimson {
-    color: var(--crimson);
-}
-
-/* BioGen Button System */
+/* BioGen Pill and Arrow Buttons */
 .btn-pill {
     display: inline-flex;
     align-items: center;
@@ -203,7 +236,6 @@ body {
     line-height: 1;
 }
 
-/* Primary Button: Laser Crimson Fill */
 .btn-pill-primary {
     background-color: var(--crimson);
     color: #FFFFFF;
@@ -212,105 +244,91 @@ body {
 
 .btn-pill-primary:hover {
     background-color: var(--crimson-hover);
-    border-color: var(--crimson-hover);
     transform: translateY(-2px);
     box-shadow: var(--shadow-crimson);
     color: #FFFFFF;
 }
 
-/* White / Chrome Solid Button */
-.btn-pill-white {
-    background-color: var(--chrome-bright);
-    color: var(--obsidian);
-    border-color: var(--chrome-bright);
-}
-
-.btn-pill-white:hover {
-    background-color: #E2E0DF;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.15);
-    color: var(--obsidian);
-}
-
-/* Secondary Button: Chrome Outline */
 .btn-pill-secondary {
     background-color: transparent;
     color: var(--chrome);
-    border: 1px solid var(--chrome-hairline-bright);
+    border: 1px solid var(--chrome-24);
 }
 
 .btn-pill-secondary:hover {
     border-color: var(--chrome);
-    background-color: var(--chrome-card-bg);
+    background-color: var(--chrome-08);
     color: var(--chrome-bright);
     transform: translateY(-2px);
 }
 
 .btn-pill-outline-white {
-    background-color: rgba(205, 203, 202, 0.06);
+    background-color: var(--chrome-04);
     color: var(--chrome-bright);
-    border: 1px solid var(--chrome-hairline-bright);
+    border: 1px solid var(--chrome-24);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 
 .btn-pill-outline-white:hover {
-    background-color: rgba(205, 203, 202, 0.14);
+    background-color: var(--chrome-12);
     border-color: var(--chrome-bright);
     color: var(--chrome-bright);
     transform: translateY(-2px);
 }
 
-/* Circular Arrow Button */
-.btn-circle-arrow {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid var(--chrome-hairline);
-    background-color: var(--obsidian-lift);
+/* Rounded Square Arrow Button (BioGen Style) */
+.btn-square-arrow {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: var(--crimson);
+    color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--chrome);
-    transition: all var(--duration-fast) var(--ease-biogen);
     text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-biogen);
+    box-shadow: var(--shadow-crimson);
 }
 
-.btn-circle-arrow:hover {
+.btn-square-arrow:hover {
+    background-color: var(--crimson-hover);
+    transform: translate(2px, -2px);
+}
+
+/* Round Arrow Button */
+.btn-round-arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
     background-color: var(--crimson);
-    border-color: var(--crimson);
     color: #FFFFFF;
-    transform: scale(1.08);
-}
-
-/* Editorial Links */
-.link-editorial {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    color: var(--chrome);
-    font-size: var(--text-body);
-    font-weight: 500;
+    justify-content: center;
     text-decoration: none;
-    padding-bottom: 2px;
-    border-bottom: 1px solid var(--chrome-hairline-bright);
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
     transition: all var(--duration-fast) var(--ease-biogen);
 }
 
-.link-editorial:hover {
-    color: var(--chrome-bright);
-    border-bottom-color: var(--crimson);
+.btn-round-arrow:hover {
+    background-color: var(--crimson-hover);
+    transform: scale(1.1);
 }
 
-.link-editorial svg,
-.link-editorial .arrow-icon {
-    transition: transform var(--duration-fast) var(--ease-biogen);
-}
-
-.link-editorial:hover svg,
-.link-editorial:hover .arrow-icon {
-    transform: translateX(4px);
-    color: var(--crimson);
+/* Hairlines & Dividers */
+.hairline-divider {
+    width: 100%;
+    height: 1px;
+    background-color: var(--chrome-hairline);
+    margin: 2rem 0;
 }
 
 /* Status Chips */
@@ -353,4 +371,6 @@ body {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
 }

@@ -224,9 +224,9 @@ function initPlatformTour() {
             img: "/static/images/hero_clinician_portrait.jpg"
         },
         {
-            title: "Zero-Retention Privacy Quarantine",
-            desc: "Uploaded scans and records are analyzed locally and scrubbed. Zero permanent telemetry retained.",
-            meta: "Local Execution • Cryptographic HMAC",
+            title: "30-Minute Ephemeral Upload Quarantine",
+            desc: "Uploaded scans and records undergo automated 30-minute TTL pruning. Cryptographic SHA-256 seals verify tamper detection.",
+            meta: "30-Min TTL Purge • SHA-256 Checksums",
             img: "/static/images/hero_cinematic_medical.jpg"
         }
     ];
@@ -328,9 +328,9 @@ function initAccuracySelector() {
     const note = card.querySelector('.accuracy-note');
 
     const dataMap = {
-        "metabolic": { val: "99.2%", note: "Gradient boosted ensemble calibrated on Pima diagnostic metrics." },
-        "cardiology": { val: "98.7%", note: "Random Forest classifier evaluated across resting and exercise ECG biomarkers." },
-        "imaging": { val: "99.1%", note: "Deep Convolutional Neural Network with 50x50 and 150x150 spatial receptive fields." }
+        "metabolic": { val: "Calibrated", note: "Gradient boosted ensemble calibrated on Pima diagnostic metrics." },
+        "cardiology": { val: "Validated", note: "Random Forest classifier evaluated across resting and exercise ECG biomarkers." },
+        "imaging": { val: "Verified", note: "Deep Convolutional Neural Network with 50x50 and 150x150 spatial receptive fields." }
     };
 
     pills.forEach(pill => {

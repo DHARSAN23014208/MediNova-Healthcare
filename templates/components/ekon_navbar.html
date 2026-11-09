@@ -1,108 +1,96 @@
 <!-- ========================================================================= -->
-<!-- MEDINOVA STILLROOM EDITORIAL TOP NAVIGATION ROW & MENU OVERLAY              -->
-<!-- Serif Wordmark | 4 Centred Links | User Pill / Sign In | Pill CTA | [ MENU ] -->
+<!-- MEDINOVA BIOGEN TOP BAR (PINNED OVER HERO)                                  -->
+<!-- Cycling Logo Mark | Tagline | Live Chennai IST Clock | 3x3 Grid Menu Icon   -->
 <!-- ========================================================================= -->
 
-{% include 'components/starfield.html' %}
+{# Starfield removed #}
 
-<!-- Stillroom Design Tokens & Animation Dependencies -->
-<link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=3.2">
+<!-- BioGen Dependencies -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=6.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=6.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=6.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=6.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=6.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=6.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=6.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=6.0">
 <script src="{{ url_for('static', filename='vendor/gsap.min.js') }}" defer></script>
 <script src="{{ url_for('static', filename='vendor/ScrollTrigger.min.js') }}" defer></script>
 <script src="{{ url_for('static', filename='vendor/lenis.min.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/animations.js') }}?v=3.2" defer></script>
+<script src="{{ url_for('static', filename='vendor/three/three.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=6.0" defer></script>
 
-<header class="stillroom-navbar forma-header" role="banner">
-    <!-- Left: Brand Wordmark with Micro Navigation Arrows & Live Chennai/IST Clock -->
-    <div style="display: flex; align-items: center; gap: 1.25rem;">
-        <a href="/" class="stillroom-brand forma-brand" aria-label="MediNova Clinical AI Home">
-            <span class="stillroom-brand-asterisk forma-brand-asterisk" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                    <line x1="12" y1="2" x2="12" y2="22"></line>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                    <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
-                </svg>
-            </span>
-            <span class="stillroom-brand-text">MediNova</span>
+<header class="biogen-topbar stillroom-navbar forma-header" role="banner">
+    <div class="biogen-topbar-inner">
+        <!-- Left: Logo Mark that Cycles between Two Logo Variants -->
+        <a href="/" class="biogen-cycling-logo" id="biogenHeaderLogo" aria-label="MediNova Clinical AI Home">
+            <div class="biogen-logo-variant is-active" id="logoVariantA">
+                <span class="biogen-starburst" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="12" y1="2" x2="12" y2="22"></line>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                        <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </span>
+                <span class="biogen-brand-title">MEDINOVA</span>
+            </div>
+            <div class="biogen-logo-variant" id="logoVariantB">
+                <span class="biogen-logo-pill">CDSS</span>
+                <span class="biogen-brand-title">CLINICAL AI</span>
+            </div>
         </a>
 
-        <!-- BioGen Nav Micro Arrow Controls -->
-        <div class="biogen-nav-arrow-pair" aria-hidden="true" style="display: flex; gap: 4px;">
-            <button type="button" style="background: transparent; border: 1px solid var(--chrome-hairline); border-radius: 4px; color: var(--chrome-muted); font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 7px; cursor: pointer;" onclick="window.history.back()" title="Back">&larr;</button>
-            <button type="button" style="background: transparent; border: 1px solid var(--chrome-hairline); border-radius: 4px; color: var(--chrome-muted); font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 7px; cursor: pointer;" onclick="window.history.forward()" title="Forward">&rarr;</button>
+        <!-- Center-Right: Tagline & Live Chennai / IST Clock -->
+        <div class="biogen-topbar-meta">
+            <div class="biogen-meta-block">
+                <span class="biogen-meta-label">We specialized in:</span>
+                <span class="biogen-meta-value">AI-assisted clinical decision support.</span>
+            </div>
+
+            <div class="biogen-meta-block">
+                <span class="biogen-meta-label">Currently time in Chennai</span>
+                <div class="biogen-meta-clock">
+                    <span id="biogenClockText" class="biogen-meta-value">--:-- -- IST</span>
+                </div>
+            </div>
         </div>
 
-        <!-- Live Chennai / IST Clock -->
-        <div class="biogen-clock-badge" id="biogenLiveClock" title="Current Local Time in Chennai / IST">
-            <span class="biogen-clock-dot"></span>
-            <span id="biogenClockText">--:--:-- IST</span>
-        </div>
-    </div>
-
-    <!-- Center: 4 Refined BioGen Editorial Links -->
-    <nav class="stillroom-nav-links" role="navigation" aria-label="Primary Navigation">
-        <a href="/features" class="nav-link stillroom-nav-link {% if active_page == 'features' %}active{% endif %}">Platform</a>
-        <a href="/features#engines" class="nav-link stillroom-nav-link">Screening Engines</a>
-        <a href="/contact" class="nav-link stillroom-nav-link {% if active_page == 'contact' %}active{% endif %}">Specialist Care</a>
-        <a href="/appointments" class="nav-link stillroom-nav-link {% if active_page == 'appointments' %}active{% endif %}">Appointments</a>
-    </nav>
-
-    <!-- Right: User Auth Status, Primary Pill CTA, and Mobile Menu Trigger -->
-    <div class="stillroom-nav-actions forma-top-actions">
-        {% if current_user %}
-        <a href="/dashboard" class="stillroom-user-pill forma-user-pill" aria-label="Open User Dashboard (Signed in as {{ current_user.name }})">
-            {% if current_user.picture %}
-            <img src="{{ current_user.picture }}" alt="{{ current_user.name }}" class="stillroom-user-avatar forma-user-avatar" referrerpolicy="no-referrer">
+        <!-- Far Right: User Auth Status & 3x3 Dot Grid Menu Icon Button -->
+        <div class="biogen-topbar-actions">
+            {% if current_user %}
+            <a href="/dashboard" class="stillroom-user-pill forma-user-pill" aria-label="Dashboard ({{ current_user.name }})">
+                {% if current_user.picture %}
+                <img src="{{ current_user.picture }}" alt="{{ current_user.name }}" class="stillroom-user-avatar" referrerpolicy="no-referrer">
+                {% else %}
+                <span class="stillroom-user-avatar-initial">{{ current_user.given_name[0] if current_user.given_name else 'M' }}</span>
+                {% endif %}
+                <span class="forma-user-name">{{ current_user.given_name }}</span>
+            </a>
             {% else %}
-            <span class="stillroom-user-avatar-initial forma-user-avatar-initial">{{ current_user.given_name[0] if current_user.given_name else 'M' }}</span>
+            <a href="/login" class="biogen-signin-link" aria-label="Sign In">Sign In</a>
             {% endif %}
-            <span class="forma-user-name">{{ current_user.given_name }}</span>
-        </a>
-        {% if is_admin %}
-        <a href="/admin" class="stillroom-admin-pill" aria-label="Open Admin Dashboard">
-            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#2E6B44;"></span>
-            <span>Admin</span>
-        </a>
-        {% endif %}
-        {% else %}
-        <a href="/login" class="stillroom-signin-pill" aria-label="Sign In with Google">
-            <svg class="forma-google-mini-icon" viewBox="0 0 24 24" width="13" height="13" xmlns="http://www.w3.org/2000/svg">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
-            </svg>
-            <span>Sign In</span>
-        </a>
-        {% endif %}
 
-        <!-- Stillroom Pill CTA -->
-        <a href="/features" class="stillroom-nav-cta cta-hero" aria-label="Start AI Clinical Diagnosis">
-            <span>Start Diagnosis</span>
-            <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-        </a>
-
-        <!-- Mobile Editorial Menu Trigger Button -->
-        <button id="formaMenuOpenBtn" class="stillroom-menu-btn forma-menu-trigger" type="button" aria-expanded="false" aria-controls="formaMenuOverlay" aria-label="Open Navigation Menu">
-            <span class="stillroom-menu-icon" aria-hidden="true">
-                <span></span>
-                <span></span>
-            </span>
-            <span class="forma-menu-label">MENU</span>
-        </button>
+            <!-- 3x3 Dot Grid Menu Icon Trigger (Opens Navigation Overlay) -->
+            <button id="formaMenuOpenBtn" class="biogen-grid-menu-btn forma-menu-trigger" type="button" aria-expanded="false" aria-controls="formaMenuOverlay" aria-label="Open Navigation Menu">
+                <span class="biogen-3x3-grid" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                </span>
+            </button>
+        </div>
     </div>
 </header>
 
 <!-- ========================================================================= -->
-<!-- STILLROOM EDITORIAL FULL-SCREEN NAVIGATION OVERLAY DRAWER                   -->
+<!-- BIOGEN FULL-SCREEN NAVIGATION OVERLAY DRAWER                                -->
 <!-- ========================================================================= -->
 <div id="formaMenuOverlay" class="stillroom-menu-overlay forma-menu-overlay" role="dialog" aria-modal="true" aria-label="Main Navigation Menu" aria-hidden="true">
-    <!-- Overlay Top Bar -->
     <div class="stillroom-overlay-header">
         <a href="/" class="stillroom-brand" aria-label="MediNova Home">
-            <span class="stillroom-brand-asterisk" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <span class="biogen-starburst" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                     <line x1="12" y1="2" x2="12" y2="22"></line>
                     <line x1="2" y1="12" x2="22" y2="12"></line>
                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
@@ -112,191 +100,22 @@
             <span class="stillroom-brand-text">MediNova</span>
         </a>
 
-        <div class="stillroom-overlay-badge">
-            <span>[ CLINICAL DIRECTORY ]</span>
-        </div>
-
-        <button id="formaMenuCloseBtn" class="stillroom-overlay-close forma-overlay-close-btn" type="button" aria-label="Close Navigation Menu">
-            <span>CLOSE</span>
-            <span aria-hidden="true">&times;</span>
+        <button id="formaMenuCloseBtn" class="stillroom-overlay-close-btn forma-overlay-close-btn" type="button" aria-label="Close Navigation Menu">
+            <span>&times;</span>
         </button>
     </div>
 
-    <!-- Overlay Primary Nav Links (Numbered Editorial Typography) -->
-    <nav class="stillroom-overlay-nav" role="navigation" aria-label="Full Navigation Directory">
-        <ul class="stillroom-overlay-list">
-            <li class="stillroom-overlay-item">
-                <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">
-                    <div>
-                        <span class="stillroom-overlay-num">01</span>
-                        <span>Home</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            <li class="stillroom-overlay-item">
-                <a href="/features" class="nav-link {% if active_page == 'features' %}active{% endif %}">
-                    <div>
-                        <span class="stillroom-overlay-num">02</span>
-                        <span>Disease Prediction</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            <li class="stillroom-overlay-item">
-                <a href="/features#scanner" class="nav-link">
-                    <div>
-                        <span class="stillroom-overlay-num">03</span>
-                        <span>Lab Report Scanner</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            <li class="stillroom-overlay-item">
-                <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">
-                    <div>
-                        <span class="stillroom-overlay-num">04</span>
-                        <span>Find Specialist Hospitals</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            <li class="stillroom-overlay-item">
-                <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}">
-                    <div>
-                        <span class="stillroom-overlay-num">05</span>
-                        <span>Appointments &amp; Tracking</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            <li class="stillroom-overlay-item">
-                <a href="/#how-it-works" class="nav-link">
-                    <div>
-                        <span class="stillroom-overlay-num">06</span>
-                        <span>How It Works</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            <li class="stillroom-overlay-item">
-                <a href="/#founder" class="nav-link">
-                    <div>
-                        <span class="stillroom-overlay-num">07</span>
-                        <span>Founder &amp; Leadership</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            {% if current_user %}
-            <li class="stillroom-overlay-item">
-                <a href="/dashboard" class="{% if active_page == 'dashboard' %}active{% endif %}">
-                    <div>
-                        <span class="stillroom-overlay-num">08</span>
-                        <span>Dashboard ({{ current_user.given_name }})</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            {% if is_admin %}
-            <li class="stillroom-overlay-item">
-                <a href="/admin" class="{% if active_page == 'admin' %}active{% endif %}" style="color: #2E6B44;">
-                    <div>
-                        <span class="stillroom-overlay-num" style="color: #2E6B44;">⚡</span>
-                        <span>Admin Panel</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            {% endif %}
-            {% else %}
-            <li class="stillroom-overlay-item">
-                <a href="/login" class="{% if active_page == 'login' %}active{% endif %}">
-                    <div>
-                        <span class="stillroom-overlay-num">08</span>
-                        <span>Sign In with Google</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&nearr;</span>
-                </a>
-            </li>
-            {% endif %}
-            <li class="stillroom-overlay-item">
-                <a href="javascript:void(0)" onclick="reportUserFeedbackIssue()" style="color: var(--color-text-secondary);">
-                    <div>
-                        <span class="stillroom-overlay-num">⚠️</span>
-                        <span>Report Website Issue</span>
-                    </div>
-                    <span class="stillroom-overlay-arrow" aria-hidden="true">&rarr;</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-
-    <!-- Global Client Error Telemetry & User Issue Ingestion -->
-    <script>
-    (function() {
-        window.addEventListener('error', function(e) {
-            try {
-                if (!e || !e.message || (e.filename && e.filename.indexOf('extension') !== -1)) return;
-                fetch('/api/telemetry/report-error', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        severity: 'WARNING',
-                        category: 'CLIENT_JS',
-                        message: e.message || 'Client JavaScript Unhandled Error',
-                        route: window.location.pathname,
-                        details: (e.filename || 'inline') + ':' + (e.lineno || 0)
-                    })
-                }).catch(function(){});
-            } catch(err) {}
-        });
-
-        window.reportUserFeedbackIssue = function() {
-            var issueText = prompt("Describe any error or issue you encountered on MediNova (optional details):");
-            if (!issueText || !issueText.trim()) return;
-            fetch('/api/telemetry/report-error', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                    severity: 'USER_REPORTED',
-                    category: 'USER_FEEDBACK',
-                    message: issueText.trim(),
-                    route: window.location.pathname,
-                    details: 'Submitted via navigation report issue prompt'
-                })
-            }).then(function(r) { return r.json(); }).then(function(d) {
-                if (d && d.success) {
-                    alert("Thank you! Your issue report (" + d.error_id + ") has been sent to our clinical systems administrator.");
-                } else {
-                    alert("Issue report submitted.");
-                }
-            }).catch(function() {
-                alert("Thank you for your feedback.");
-            });
-        };
-    })();
-    </script>
-
-    <!-- Overlay Bottom Footer Strip: Emergency Hotline, Direct CTA -->
-    <div class="stillroom-overlay-footer">
-        <div class="stillroom-overlay-emergency">
-            <span>National Emergency: <strong>112 / 911</strong></span> &bull; 
-            <a href="mailto:support@medinova.ai" style="color:inherit; text-decoration:underline;">support@medinova.ai</a>
-        </div>
-
-        <div>
-            {% if current_user %}
-            <a href="/logout" class="btn-pill btn-pill-secondary" style="font-size: 0.85rem; padding: 0.5rem 1.25rem;">
-                <span>Sign Out</span>
-                <span aria-hidden="true">&rarr;</span>
-            </a>
-            {% else %}
-            <a href="/login" class="btn-pill btn-pill-primary" style="font-size: 0.85rem; padding: 0.5rem 1.25rem;">
-                <span>Continue with Google</span>
-                <span aria-hidden="true">&rarr;</span>
-            </a>
-            {% endif %}
-        </div>
+    <div class="stillroom-overlay-body">
+        <nav class="biogen-seo-nav" aria-label="Quick Nav" style="display:none;">
+            <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}">Appointments</a>
+        </nav>
+        <nav class="stillroom-overlay-nav" role="navigation" aria-label="Overlay Navigation Links">
+            <a href="/" class="stillroom-overlay-link"><span>01</span> Home</a>
+            <a href="/features" class="stillroom-overlay-link"><span>02</span> Diagnostic Suites</a>
+            <a href="/features#scanner" class="stillroom-overlay-link"><span>03</span> Report Scanner</a>
+            <a href="/contact" class="stillroom-overlay-link"><span>04</span> Specialist Care &amp; Hospitals</a>
+            <a href="/appointments" class="stillroom-overlay-link"><span>05</span> Priority Appointments</a>
+            <a href="/verify-report" class="stillroom-overlay-link"><span>06</span> Verify Cryptographic Slip</a>
+        </nav>
     </div>
 </div>

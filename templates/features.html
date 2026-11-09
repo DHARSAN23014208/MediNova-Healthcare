@@ -1,693 +1,427 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diagnostic Catalog &mdash; MediNova Clinical AI</title>
-    <meta name="description" content="AI Clinical Diagnostic Workstation: Evidence-based clinical screening modules spanning biochemical vitals, ECG biosignal telemetry, and deep vision neural networks.">
+{% block title %}Diagnostic Catalog & Clinical Capabilities — MediNova Clinical OS{% endblock %}
 
-        <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
+{% block head %}
+<style>
+/* --------------------------------------------------------------------------
+   FEATURES CATALOG STYLING
+   -------------------------------------------------------------------------- */
+.features-hero-section {
+    padding: clamp(3rem, 5vw, 4.5rem) 0 2rem;
+    position: relative;
+}
 
-    <!-- Design System Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=2.0">
+/* Category Filter Bar */
+.catalog-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--chrome-12);
+}
 
-    <style>
-        .catalog-hero-wrap {
-            padding-top: calc(80px + 3.5rem);
-            padding-bottom: 3rem;
-            background-color: var(--color-bg);
-        }
+.catalog-filter-btn {
+    background: var(--obsidian-surface);
+    border: 1px solid var(--chrome-12);
+    color: var(--chrome-muted);
+    font-family: var(--font-sans);
+    font-size: 0.825rem;
+    font-weight: 500;
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
 
-        .catalog-container {
-            max-width: var(--container-max);
-            margin: 0 auto;
-            padding: 0 2rem;
-            box-sizing: border-box;
-        }
+.catalog-filter-btn:hover {
+    color: var(--chrome-bright);
+    border-color: var(--chrome-24);
+    background: var(--chrome-04);
+}
 
-        .catalog-search-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--color-bg-surface);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-pill);
-            padding: 10px 22px;
-            max-width: 620px;
-            margin: 2rem 0 1.75rem 0;
-            box-shadow: var(--shadow-soft);
-            transition: all var(--duration-fast) var(--ease-stillroom);
-        }
+.catalog-filter-btn.active {
+    background: var(--crimson);
+    color: #FFFFFF;
+    border-color: var(--crimson);
+    box-shadow: 0 2px 10px rgba(212, 21, 20, 0.3);
+}
 
-        .catalog-search-bar:focus-within {
-            border-color: var(--color-primary);
-            box-shadow: 0 4px 18px rgba(46, 58, 36, 0.12);
-        }
+/* Search Input */
+.catalog-search-wrap {
+    position: relative;
+    max-width: 420px;
+    width: 100%;
+    margin-bottom: 2rem;
+}
 
-        .catalog-search-input {
-            width: 100%;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: var(--color-text);
-            font-family: var(--font-sans);
-            font-size: 0.95rem;
-        }
+.catalog-search-input {
+    width: 100%;
+    background: var(--obsidian-surface);
+    border: 1px solid var(--chrome-12);
+    border-radius: var(--radius-pill);
+    padding: 0.75rem 1.25rem 0.75rem 2.75rem;
+    color: var(--chrome-bright);
+    font-size: 0.9rem;
+    outline: none;
+    transition: all var(--transition-fast);
+}
 
-        .catalog-search-input::placeholder {
-            color: var(--color-text-muted);
-        }
+.catalog-search-input:focus {
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 2px rgba(212, 21, 20, 0.25);
+}
 
-        /* Filter Pills Bar */
-        .filter-pill-bar {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 2.75rem;
-        }
+.catalog-search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--chrome-muted);
+    pointer-events: none;
+}
+</style>
+{% endblock %}
 
-        .filter-pill {
-            background-color: var(--color-bg-surface);
-            border: 1px solid var(--color-border);
-            color: var(--color-text-secondary);
-            font-family: var(--font-sans);
-            font-size: 0.85rem;
-            font-weight: 500;
-            padding: 0.45rem 1.15rem;
-            border-radius: var(--radius-pill);
-            cursor: pointer;
-            transition: all var(--duration-fast) var(--ease-stillroom);
-        }
-
-        .filter-pill:hover {
-            border-color: var(--color-text);
-            color: var(--color-text);
-        }
-
-        .filter-pill.active {
-            background-color: var(--color-primary);
-            border-color: var(--color-primary);
-            color: #FFFFFF;
-        }
-
-        /* 4-Column Module Grid */
-        .catalog-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1.75rem;
-            margin-bottom: 4rem;
-        }
-
-        .ekon-module-card {
-            background-color: var(--color-bg-surface);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-xl);
-            padding: 1.75rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform var(--duration-fast) var(--ease-stillroom),
-                        box-shadow var(--duration-fast) var(--ease-stillroom),
-                        border-color var(--duration-fast) var(--ease-stillroom);
-            box-sizing: border-box;
-        }
-
-        .ekon-module-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--color-primary);
-            box-shadow: var(--shadow-card);
-        }
-
-        .catalog-card-icon {
-            width: 64px;
-            height: 64px;
-            border-radius: var(--radius-md);
-            overflow: hidden;
-            border: 1px solid var(--color-border);
-            margin: 1rem 0 1.25rem 0;
-        }
-
-        .catalog-card-icon img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .catalog-card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-        }
-
-        .catalog-card-index {
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            color: var(--color-text-muted);
-            text-transform: uppercase;
-        }
-
-        .catalog-card-title {
-            font-family: var(--font-sans);
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--color-text);
-            margin: 0 0 0.5rem 0;
-            line-height: var(--leading-tight);
-        }
-
-        .catalog-card-desc {
-            font-size: 0.85rem;
-            color: var(--color-text-secondary);
-            line-height: var(--leading-normal);
-            margin: 0 0 1.5rem 0;
-        }
-
-        /* Research Modal */
-        .clinical-modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(28, 35, 23, 0.65);
-            backdrop-filter: blur(10px);
-            z-index: 3000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
-
-        .clinical-modal-card {
-            background-color: var(--color-bg);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-2xl);
-            max-width: 580px;
-            width: 100%;
-            padding: 2.25rem;
-            box-shadow: var(--shadow-dark);
-            box-sizing: border-box;
-        }
-
-        @media (max-width: 1200px) {
-            .catalog-grid { grid-template-columns: repeat(3, 1fr); }
-        }
-
-        @media (max-width: 860px) {
-            .catalog-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-
-        @media (max-width: 560px) {
-            .catalog-grid { grid-template-columns: 1fr; }
-            .catalog-hero-wrap { padding-top: calc(70px + 2rem); }
-        }
-    </style>
-</head>
-
-<body class="catalog-page">
-    <!-- Reusable Stillroom Navbar -->
-    {% set active_page = 'features' %}
-    {% include 'components/ekon_navbar.html' %}
-
-    <!-- HERO HEADER -->
-    <main class="catalog-hero-wrap" role="main">
-        <div class="catalog-container">
-            <span class="stillroom-eyebrow">( Diagnostic Workstation )</span>
-
-            <h1 class="stillroom-section-title" style="font-size: clamp(2.2rem, 4.5vw, 3.8rem); margin-bottom: 1rem;">
-                Select the <em>right screening engine.</em>
-            </h1>
-
-            <p style="font-size: 1.05rem; color: var(--color-text-secondary); line-height: var(--leading-relaxed); max-width: 720px; margin: 0 0 1.5rem 0;">
-                Evidence-based diagnostic modules evaluating biochemical vitals, high-frequency ECG biosignal telemetry, and deep vision neural networks with calibrated confidence bounds.
+{% block content %}
+<div class="features-hero-section">
+    <div class="clinical-container">
+        <!-- Eyebrow & Title -->
+        <div class="clinical-section-header">
+            <div class="clinical-section-eyebrow">Diagnostic Catalog</div>
+            <h1>Clinical AI Capability Matrix</h1>
+            <p style="color: var(--chrome-muted); max-width: 720px; margin-top: 0.75rem; font-size: 1.1rem; line-height: 1.6;">
+                Explore all 9 active production engines and 4 research preview classifiers. Filter by anatomical specialty, physiological modality, or search by biomarker parameters.
             </p>
-
-            <!-- Search Bar with Instant Filtering -->
-            <div class="catalog-search-bar">
-                <span style="font-size: 1rem; color: var(--color-text-muted);" aria-hidden="true">🔍</span>
-                <input type="text" id="diagSearchInput" class="catalog-search-input" placeholder="Search by condition, biomarker, or organ (e.g., thyroid, ecg, kidney, glucose)..." onkeyup="filterDiagnostics()" aria-label="Search Diagnostic Engines">
-            </div>
-
-            <!-- Filter Pills Bar -->
-            <div class="filter-pill-bar">
-                <button class="filter-pill active" onclick="setCategory('all', this)">All Screening Modules (9)</button>
-                <button class="filter-pill" onclick="setCategory('metabolic', this)">Biochemical &amp; Labs (4)</button>
-                <button class="filter-pill" onclick="setCategory('vital', this)">Cardiovascular &amp; Signals (2)</button>
-                <button class="filter-pill" onclick="setCategory('imaging', this)">Deep Learning Vision (3)</button>
-                <button class="filter-pill" onclick="setCategory('roadmap', this)">Research Roadmap (4 Gated)</button>
-            </div>
-
-            <!-- 4-Column Module Grid -->
-            <div class="catalog-grid" id="diagGrid">
-                <!-- 1. Heart Disease -->
-                <div class="ekon-module-card" data-category="vital" data-tags="heart cardiovascular bp blood pressure cholesterol ecg ekg cardiac">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">01 // CARDIOLOGY</span>
-                            <span class="status-chip status-chip-normal">13 Vitals</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/heart.jpg') }}" alt="Cardiovascular Disease Icon">
-                        </div>
-                        <h3 class="catalog-card-title">Heart Disease</h3>
-                        <p class="catalog-card-desc">
-                            Cardiovascular risk and ischemia prediction analyzing resting blood pressure, serum cholesterol, exercise ST depression, and fluoroscopy vessels.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Random Forest &bull; <strong>Latency:</strong> &lt; 50ms
-                        </div>
-                        <a href="/heart" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Heart Diagnostic</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 2. Diabetes Risk -->
-                <div class="ekon-module-card" data-category="metabolic" data-tags="diabetes glucose sugar hba1c metabolic insulin bmi hypertension">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">02 // ENDOCRINE</span>
-                            <span class="status-chip status-chip-normal">8 Metabolic</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/diabetes.jpg') }}" alt="Diabetes Mellitus Icon">
-                        </div>
-                        <h3 class="catalog-card-title">Diabetes Mellitus</h3>
-                        <p class="catalog-card-desc">
-                            Screen for adult Type 2 diabetes and dysglycemia via glycosylated hemoglobin (HbA1c), fasting glucose, body mass index, and blood pressure.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Gradient Boosted &bull; <strong>Latency:</strong> &lt; 50ms
-                        </div>
-                        <a href="/diabetes" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Diabetes Diagnostic</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 3. Chronic Kidney Disease -->
-                <div class="ekon-module-card" data-category="metabolic" data-tags="kidney renal creatinine urea albumin urine gfr ckd">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">03 // NEPHROLOGY</span>
-                            <span class="status-chip status-chip-normal">24 Biomarkers</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/kidney.jpg') }}" alt="Chronic Kidney Disease Icon">
-                        </div>
-                        <h3 class="catalog-card-title">Chronic Kidney Disease</h3>
-                        <p class="catalog-card-desc">
-                            Comprehensive renal panel evaluating urinary albumin, specific gravity, serum creatinine, blood urea nitrogen, and electrolyte balance.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Ensemble Classifier &bull; <strong>Latency:</strong> &lt; 50ms
-                        </div>
-                        <a href="/kidney" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Kidney Panel</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 4. Hepatic Disorders -->
-                <div class="ekon-module-card" data-category="metabolic" data-tags="liver hepatic bilirubin sgpt sgot alt ast enzymes cirrhosis hepatitis">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">04 // HEPATOLOGY</span>
-                            <span class="status-chip status-chip-normal">10 Enzymes</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/liver.jpg') }}" alt="Hepatic Disorders Icon">
-                        </div>
-                        <h3 class="catalog-card-title">Hepatic Disorders</h3>
-                        <p class="catalog-card-desc">
-                            Liver function panel screening total bilirubin, transaminases (ALT/AST), alkaline phosphatase, serum albumin, and albumin-globulin ratio.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Random Forest &bull; <strong>Latency:</strong> &lt; 50ms
-                        </div>
-                        <a href="/liver" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Liver Panel</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 5. Breast Cancer FNA -->
-                <div class="ekon-module-card" data-category="imaging" data-tags="breast cancer fna oncology biopsy tumor lump radius texture">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">05 // ONCOLOGY</span>
-                            <span class="status-chip status-chip-normal">30 Nuclear</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/breast_cancer.jpg') }}" alt="Breast Oncology FNA Icon">
-                        </div>
-                        <h3 class="catalog-card-title">Breast Cancer FNA</h3>
-                        <p class="catalog-card-desc">
-                            Cellular morphometric nuclear analysis distinguishing benign tissue architectures from malignant neoplasms with calibrated probability bounds.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Random Forest &bull; <strong>Latency:</strong> &lt; 50ms
-                        </div>
-                        <a href="/breast_cancer" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Oncology Panel</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 6. Thyroid Dysfunction -->
-                <div class="ekon-module-card" data-category="metabolic" data-tags="thyroid tsh t3 t4 endocrine metabolism goiter hyperthyroid hypothyroid">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">06 // ENDOCRINE</span>
-                            <span class="status-chip status-chip-normal">15 Markers</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/thyroid.jpg') }}" alt="Thyroid Dysfunction Icon">
-                        </div>
-                        <h3 class="catalog-card-title">Thyroid Dysfunction</h3>
-                        <p class="catalog-card-desc">
-                            Multi-class endocrine classifier stratifying hyperthyroid, hypothyroid, and euthyroid metabolic states via serum thyrotropin panels.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Random Forest &bull; <strong>Latency:</strong> &lt; 50ms
-                        </div>
-                        <a href="/thyroid" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Thyroid Panel</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 7. Pneumonia Radiography -->
-                <div class="ekon-module-card" data-category="imaging" data-tags="pneumonia cxr x-ray lung radiography chest infection infiltrates">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">07 // RADIOLOGY</span>
-                            <span class="status-chip status-chip-normal">Deep Vision</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/pneumonia.jpg') }}" alt="Pneumonia CXR Icon">
-                        </div>
-                        <h3 class="catalog-card-title">Pneumonia CXR</h3>
-                        <p class="catalog-card-desc">
-                            Convolutional Neural Network classifying anterior-posterior chest radiographs for focal consolidations, interstitial opacities, and viral infiltrates.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Vision CNN &bull; <strong>Lazy Loading:</strong> Active
-                        </div>
-                        <a href="/pneumonia" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Chest Radiography</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 8. Malaria Microscopy -->
-                <div class="ekon-module-card" data-category="imaging" data-tags="malaria smear blood microscopy parasite plasmodium falciparum infection">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">08 // PARASITOLOGY</span>
-                            <span class="status-chip status-chip-normal">50x50 CNN</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/malaria.jpg') }}" alt="Malaria Microscopy Icon">
-                        </div>
-                        <h3 class="catalog-card-title">Malaria Microscopy</h3>
-                        <p class="catalog-card-desc">
-                            Deep vision network scanning Giemsa-stained thin blood smears for intracellular Plasmodium falciparum trophozoites with calibrated probability.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Vision CNN &bull; <strong>Lazy Loading:</strong> Active
-                        </div>
-                        <a href="/malaria" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Malaria Smear</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 9. Cardiac Arrhythmia Telemetry -->
-                <div class="ekon-module-card" data-category="vital" data-tags="arrhythmia ecg ekg pan-tompkins pvc rhythm telemetry biosignal">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">09 // BIOSIGNAL</span>
-                            <span class="status-chip status-chip-normal">360Hz Sampling</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <img src="{{ url_for('static', filename='images/disease_icons/arrhythmia.jpg') }}" alt="ECG Arrhythmia Icon">
-                        </div>
-                        <h3 class="catalog-card-title">ECG Arrhythmia</h3>
-                        <p class="catalog-card-desc">
-                            Digital biosignal Pan-Tompkins QRS detection and morphological beat classifier for Premature Ventricular Contractions (PVCs) from Lead MLII.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Model:</strong> Biosignal Feature Ensemble &bull; <strong>Sampling:</strong> 360 Hz
-                        </div>
-                        <a href="/arrhythmia" class="btn-pill btn-pill-primary" style="width: 100%; justify-content: center; box-sizing: border-box;">
-                            <span>Launch Arrhythmia Telemetry</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 10. Diabetic Retinopathy (Roadmap) -->
-                <div class="ekon-module-card" data-category="roadmap" data-tags="retinopathy diabetic eye retina fundus roadmap" style="border: 1px dashed var(--color-border); opacity: 0.9;">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">[ ROADMAP ]</span>
-                            <span class="status-chip status-chip-elevated">Research Protocol</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <span style="font-size: 2.2rem; display: flex; align-items: center; justify-content: center; height: 100%;">👁️</span>
-                        </div>
-                        <h3 class="catalog-card-title">Diabetic Retinopathy</h3>
-                        <p class="catalog-card-desc">
-                            Color fundus photography evaluation for microaneurysms, hemorrhages, and retinal vascular leakage.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Status:</strong> Governed Research &bull; Active Inference Gated
-                        </div>
-                        <button type="button" class="btn-pill btn-pill-secondary" style="width: 100%; justify-content: center; font-size: 0.85rem;" onclick="openResearchModal('Diabetic Retinopathy', 'EfficientNet-B0 Color Fundus Classifier', 'EyePACS / MESSIDOR-2 Multi-Center Retinal Database', 'Active patient inference is restricted under MediNova ISO/IEC 42001 governance until patient-level eye leakage verification, 5-stage ICDR classification auditing, and multi-center clinician-in-the-loop studies are certified.')">
-                            <span>View Research Protocol &bull;</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 11. Cutaneous Melanoma (Roadmap) -->
-                <div class="ekon-module-card" data-category="roadmap" data-tags="melanoma skin lesion dermoscopy cancer roadmap" style="border: 1px dashed var(--color-border); opacity: 0.9;">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">[ ROADMAP ]</span>
-                            <span class="status-chip status-chip-elevated">Research Protocol</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <span style="font-size: 2.2rem; display: flex; align-items: center; justify-content: center; height: 100%;">🔎</span>
-                        </div>
-                        <h3 class="catalog-card-title">Cutaneous Melanoma</h3>
-                        <p class="catalog-card-desc">
-                            Dermoscopic lesion assessment analyzing border irregularity, color variegation, and melanocytic triage.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Status:</strong> Governed Research &bull; Active Inference Gated
-                        </div>
-                        <button type="button" class="btn-pill btn-pill-secondary" style="width: 100%; justify-content: center; font-size: 0.85rem;" onclick="openResearchModal('Cutaneous Melanoma', 'DenseNet-121 Dermoscopy Classifier', 'ISIC Archive Multi-Year Dataset', 'Active patient inference is restricted under MediNova ISO/IEC 42001 governance until biopsy-verified ground-truth pairing, Fitzpatrick skin phototype fairness assessment, and artifact removal pipelines (surgical markers, gel bubbles) are certified.')">
-                            <span>View Research Protocol &bull;</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 12. Pulmonary Tuberculosis (Roadmap) -->
-                <div class="ekon-module-card" data-category="roadmap" data-tags="tuberculosis tb chest cavitary cxr roadmap" style="border: 1px dashed var(--color-border); opacity: 0.9;">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">[ ROADMAP ]</span>
-                            <span class="status-chip status-chip-elevated">Research Protocol</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <span style="font-size: 2.2rem; display: flex; align-items: center; justify-content: center; height: 100%;">🫁</span>
-                        </div>
-                        <h3 class="catalog-card-title">Pulmonary Tuberculosis</h3>
-                        <p class="catalog-card-desc">
-                            Cavitary pulmonary lesion and apical infiltration screening distinguishing active TB from acute pneumonia.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Status:</strong> Governed Research &bull; Active Inference Gated
-                        </div>
-                        <button type="button" class="btn-pill btn-pill-secondary" style="width: 100%; justify-content: center; font-size: 0.85rem;" onclick="openResearchModal('Pulmonary Tuberculosis', 'Dual-Branch Chest Radiograph CNN', 'Shenzhen No. 3 Hospital & Montgomery County Datasets', 'Active patient inference is restricted under MediNova ISO/IEC 42001 governance until microbiological (sputum smear/culture/GeneXpert) pairing, cavitation feature attribution, and acute pneumonia differential validation are certified.')">
-                            <span>View Research Protocol &bull;</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 13. Hematologic Anemia (Roadmap) -->
-                <div class="ekon-module-card" data-category="roadmap" data-tags="anemia cbc blood hemoglobin rdw roadmap" style="border: 1px dashed var(--color-border); opacity: 0.9;">
-                    <div>
-                        <div class="catalog-card-top">
-                            <span class="catalog-card-index">[ ROADMAP ]</span>
-                            <span class="status-chip status-chip-elevated">Research Protocol</span>
-                        </div>
-                        <div class="catalog-card-icon">
-                            <span style="font-size: 2.2rem; display: flex; align-items: center; justify-content: center; height: 100%;">🩸</span>
-                        </div>
-                        <h3 class="catalog-card-title">Hematologic Anemia</h3>
-                        <p class="catalog-card-desc">
-                            Complete blood count (CBC) hematological panel evaluating hemoglobin, red blood cells, MCV, MCH, and RDW.
-                        </p>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                            <strong>Status:</strong> Governed Research &bull; Active Inference Gated
-                        </div>
-                        <button type="button" class="btn-pill btn-pill-secondary" style="width: 100%; justify-content: center; font-size: 0.85rem;" onclick="openResearchModal('Hematologic Anemia', 'XGBoost Complete Blood Count Classifier', 'CDC NHANES CBC Panel & MIMIC-IV Clinical Cohorts', 'Active patient inference is restricted under MediNova ISO/IEC 42001 governance until WHO age- and sex-stratified hemoglobin threshold alignment and microcytic vs. macrocytic differential subtyping benchmarks are certified.')">
-                            <span>View Research Protocol &bull;</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- LAB REPORT SCANNER EMBEDDED UNDER #scanner -->
-            <div id="scanner" style="margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--color-border);">
-                <div style="text-align: center; margin-bottom: 2.5rem;">
-                    <span class="stillroom-eyebrow">( Automated Pathology Intake )</span>
-                    <h2 class="stillroom-section-title">
-                        Multi-Modal <em>Lab Report Scanner.</em>
-                    </h2>
-                    <p style="font-size: 1rem; color: var(--color-text-secondary); max-width: 600px; margin: 0.75rem auto 0;">
-                        Upload pathology panels to auto-extract biomarkers, normalize units, and pre-fill clinical forms.
-                    </p>
-                </div>
-                {% set scanner_module = 'diabetes' %}
-                {% include 'components/scanner_panel.html' %}
-            </div>
         </div>
-    </main>
 
-    <!-- Reusable Stillroom Editorial Footer -->
-    {% include 'components/ekon_footer.html' %}
+        <!-- Real-Time Search Bar -->
+        <div class="catalog-search-wrap">
+            <svg class="catalog-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="catalog-search" class="catalog-search-input" placeholder="Search by disease, biomarker, or modality..." autocomplete="off">
+        </div>
 
-    <!-- Filter & Search JavaScript -->
-    <script>
-        var currentCategory = 'all';
+        <!-- Category Filters -->
+        <div class="catalog-filter-bar" role="tablist" aria-label="Body System Filters">
+            <button type="button" class="catalog-filter-btn active" data-category="all">All Modules (13)</button>
+            <button type="button" class="catalog-filter-btn" data-category="cardio">Cardiovascular</button>
+            <button type="button" class="catalog-filter-btn" data-category="metabolic">Metabolic & Endocrine</button>
+            <button type="button" class="catalog-filter-btn" data-category="renal-hepatic">Renal & Hepatic</button>
+            <button type="button" class="catalog-filter-btn" data-category="oncology">Oncology</button>
+            <button type="button" class="catalog-filter-btn" data-category="pulmonary">Pulmonary & Infectious</button>
+            <button type="button" class="catalog-filter-btn" data-category="preview">Research Previews</button>
+        </div>
 
-        function setCategory(cat, btn) {
-            currentCategory = cat;
-            var pills = document.querySelectorAll('.filter-pill');
-            pills.forEach(function(p) { p.classList.remove('active'); });
-            if (btn) btn.classList.add('active');
-            filterDiagnostics();
-        }
-
-        function filterDiagnostics() {
-            var search = (document.getElementById('diagSearchInput').value || '').toLowerCase().trim();
-            var cards = document.querySelectorAll('#diagGrid .ekon-module-card');
-
-            cards.forEach(function(card) {
-                var cat = card.getAttribute('data-category');
-                var tags = (card.getAttribute('data-tags') || '').toLowerCase();
-                var text = card.innerText.toLowerCase();
-
-                var matchesCat = (currentCategory === 'all') || (cat === currentCategory);
-                var matchesSearch = !search || tags.indexOf(search) !== -1 || text.indexOf(search) !== -1;
-
-                if (matchesCat && matchesSearch) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        }
-    </script>
-
-    <!-- Core Scripts -->
-    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=3.5" defer></script>
-    <script src="{{ url_for('static', filename='chatbot.js') }}?v=4" defer></script>
-    <script src="{{ url_for('static', filename='js/report-scanner.js') }}?v=2" defer></script>
-
-    <!-- Governed Clinical Research Protocol Modal Dialog -->
-    <div id="researchProtocolModal" class="clinical-modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modalConditionTitle">
-        <div class="clinical-modal-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
-                <div>
-                    <span class="status-chip status-chip-elevated" style="margin-bottom: 0.5rem;">ISO/IEC 42001 &bull; RESEARCH GOVERNANCE</span>
-                    <h3 id="modalConditionTitle" style="font-family: var(--font-sans); font-size: 1.35rem; font-weight: 600; color: var(--color-text); margin: 0;"></h3>
-                </div>
-                <button type="button" class="btn-circle-arrow" onclick="closeResearchModal()" aria-label="Close dialog" style="font-size: 1.25rem;">&times;</button>
+        <!-- Catalog Grid -->
+        <div class="clinical-bento-grid" id="catalog-grid">
+            <!-- 1. Heart Disease -->
+            <div class="col-span-4 catalog-item" data-category="cardio" data-keywords="heart cardiovascular coronary artery blood pressure cholesterol ecg st depression">
+                <a href="{{ url_for('heart') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Cardiology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Cardiovascular Disease</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Coronary artery disease risk classification evaluating 13 clinical vitals including systolic BP, serum cholesterol, resting EKG, and exercise-induced angina.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Tabular &bull; RandomForest</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
             </div>
-            <div>
-                <div style="background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 1.25rem;">
-                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); margin-bottom: 5px;">Target Architecture &amp; Cohort:</div>
-                    <div id="modalArchitectureText" style="font-size: 0.92rem; font-weight: 500; color: var(--color-text); line-height: 1.4;"></div>
-                </div>
-                <p id="modalGovernanceText" style="font-size: 0.9rem; line-height: 1.62; color: var(--color-text-secondary); margin-bottom: 1.5rem;"></p>
-                <div style="background: var(--color-status-elevated-bg); border: 1px solid var(--color-status-elevated-border); border-radius: var(--radius-md); padding: 14px 18px; font-size: 0.84rem; color: var(--color-text); line-height: 1.5; margin-bottom: 1.75rem;">
-                    <strong style="color: var(--color-status-elevated);">Clinical Safety Policy:</strong> To ensure diagnostic integrity, MediNova strictly gates automated predictions on exploratory models until multi-center clinical trials, ground-truth pairing, and regulatory certifications are achieved.
-                </div>
+
+            <!-- 2. Arrhythmia ECG -->
+            <div class="col-span-4 catalog-item" data-category="cardio" data-keywords="arrhythmia ecg ekg lead biosignal rhythm sinus ectopy supraventricular ventricular">
+                <a href="{{ url_for('arrhythmia') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Electrophysiology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">ECG Arrhythmia Biosignal</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            AAMI EC57 compliant 1D convolutional neural network screening rhythm irregularities across Normal Sinus Rhythm, Supraventricular, and Ventricular ectopy.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">1D Biosignal &bull; 1D-CNN</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
             </div>
-            <div style="display: flex; justify-content: flex-end;">
-                <button type="button" class="btn-pill btn-pill-primary" style="padding: 0.65rem 1.6rem; font-size: 0.88rem;" onclick="closeResearchModal()">Understood</button>
+
+            <!-- 3. Diabetes -->
+            <div class="col-span-4 catalog-item" data-category="metabolic" data-keywords="diabetes glucose hba1c insulin metabolic bmi blood sugar endocrine">
+                <a href="{{ url_for('diabetes') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Endocrinology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Diabetes Mellitus</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Glycemic control assessment analyzing plasma glucose concentration, 2-hour serum insulin, BMI, and clinical family pedigree history.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Tabular &bull; RandomForest</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 4. Thyroid -->
+            <div class="col-span-4 catalog-item" data-category="metabolic" data-keywords="thyroid tsh t3 t4 goiter endocrine hypothyroid hyperthyroid thyroxine">
+                <a href="{{ url_for('thyroid') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Endocrinology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Thyroid Dysfunction</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Diagnostic screening identifying euthyroid, hypothyroid, and hyperthyroid states from serum TSH, TT4, T3 resin uptake, and clinical endocrine signs.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Tabular &bull; RandomForest</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 5. Chronic Kidney Disease -->
+            <div class="col-span-4 catalog-item" data-category="renal-hepatic" data-keywords="kidney ckd creatinine urea albumin egfr nephrology renal bun specific gravity">
+                <a href="{{ url_for('kidney') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Nephrology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Chronic Kidney Disease</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Renal pathology assessment synthesizing 24 laboratory parameters including serum creatinine, blood urea, albuminuria, and urine specific gravity.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Tabular &bull; RandomForest</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 6. Liver Disease -->
+            <div class="col-span-4 catalog-item" data-category="renal-hepatic" data-keywords="liver hepatic bilirubin alt ast sgot sgpt alkaline phosphatase albumin hepatology">
+                <a href="{{ url_for('liver') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Hepatology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Hepatic Assessment</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Hepatocellular damage evaluation analyzing total/direct bilirubin, transaminases (ALT/AST), alkaline phosphatase, and total serum proteins.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Tabular &bull; RandomForest</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 7. Breast Cancer -->
+            <div class="col-span-4 catalog-item" data-category="oncology" data-keywords="breast cancer fna oncology tumor malignant benign morphometry nuclei texture perimeter">
+                <a href="{{ url_for('breast_cancer') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Oncology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Breast Oncology Morphometry</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Fine Needle Aspirate (FNA) diagnostic cytology evaluating nuclear perimeter, compactness, concave points, smoothness, and symmetry.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Tabular &bull; RandomForest</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 8. Pneumonia Chest X-Ray -->
+            <div class="col-span-4 catalog-item" data-category="pulmonary" data-keywords="pneumonia chest xray radiography lung pulmonary cnn vision infiltrate consolidation">
+                <a href="{{ url_for('pneumonia') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Pulmonology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Pneumonia Chest Radiography</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Deep 2D convolutional neural network screening chest radiographs for opacification, consolidation, and infectious pneumonia signatures.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">2D Vision CNN &bull; 58MB</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 9. Malaria Smear Microscopy -->
+            <div class="col-span-4 catalog-item" data-category="pulmonary" data-keywords="malaria smear blood cell microscopy parasite plasmodium giemsa cnn vision">
+                <a href="{{ url_for('malaria') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-low">Microbiology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">PRODUCTION</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Malaria Smear Microscopy</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Automated cell segmentation and parasitemia detection from digitized Giemsa-stained thin blood film microscopy images.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">2D Vision CNN &bull; 3.5MB</span>
+                        <span style="color: var(--crimson); font-weight: 600;">Launch &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 10. Diabetic Retinopathy (Research Preview) -->
+            <div class="col-span-4 catalog-item" data-category="preview" data-keywords="retinopathy diabetic fundus eye retina vision preview">
+                <a href="{{ url_for('roadmap_gated_modules', module_name='diabetic_retinopathy') }}" class="clinical-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; opacity: 0.85;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-neutral">Ophthalmology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--chrome-muted); border: 1px solid var(--chrome-12); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">RESEARCH PREVIEW</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Diabetic Retinopathy</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Digital fundus photography screening for microaneurysms, hemorrhages, and macular edema. Gated in clinical validation pipeline.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Fundus CNN &bull; In Silico</span>
+                        <span style="color: var(--chrome-muted);">Roadmap &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 11. Melanoma (Research Preview) -->
+            <div class="col-span-4 catalog-item" data-category="preview" data-keywords="melanoma skin lesion dermoscopy dermatology preview">
+                <a href="{{ url_for('roadmap_gated_modules', module_name='melanoma') }}" class="clinical-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; opacity: 0.85;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-neutral">Dermatology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--chrome-muted); border: 1px solid var(--chrome-12); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">RESEARCH PREVIEW</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Melanoma Dermoscopy</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Dermoscopic pigmented skin lesion risk grading based on asymmetric borders, color variation, and lesion diameter.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Dermoscopy CNN &bull; In Silico</span>
+                        <span style="color: var(--chrome-muted);">Roadmap &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 12. Tuberculosis (Research Preview) -->
+            <div class="col-span-4 catalog-item" data-category="preview" data-keywords="tuberculosis tb chest xray pulmonary infectious preview">
+                <a href="{{ url_for('roadmap_gated_modules', module_name='tuberculosis') }}" class="clinical-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; opacity: 0.85;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-neutral">Pulmonology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--chrome-muted); border: 1px solid var(--chrome-12); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">RESEARCH PREVIEW</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Tuberculosis Screening</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Deep pulmonary screening for cavitation, apical fibrosis, and nodular opacities characteristic of pulmonary tuberculosis.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Radiography CNN &bull; In Silico</span>
+                        <span style="color: var(--chrome-muted);">Roadmap &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 13. Anemia (Research Preview) -->
+            <div class="col-span-4 catalog-item" data-category="preview" data-keywords="anemia hemoglobin rbc ferritin iron hematology preview">
+                <a href="{{ url_for('roadmap_gated_modules', module_name='anemia') }}" class="clinical-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; opacity: 0.85;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="clinical-risk-badge clinical-risk-neutral">Hematology</span>
+                            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--chrome-muted); border: 1px solid var(--chrome-12); padding: 0.15rem 0.5rem; border-radius: var(--radius-pill);">RESEARCH PREVIEW</span>
+                        </div>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Anemia Panel</h3>
+                        <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5; margin-bottom: 1rem;">
+                            Complete blood count hematology profiling distinguishing microcytic, normocytic, and macrocytic anemia subtypes.
+                        </p>
+                    </div>
+                    <div style="padding-top: 1rem; border-top: 1px solid var(--chrome-12); display: flex; justify-content: space-between; align-items: center; font-size: 0.775rem;">
+                        <span style="font-family: var(--font-mono); color: var(--chrome-subtle);">Tabular &bull; In Silico</span>
+                        <span style="color: var(--chrome-muted);">Roadmap &rarr;</span>
+                    </div>
+                </a>
             </div>
         </div>
     </div>
+</div>
+{% endblock %}
 
-    <script>
-        function openResearchModal(title, arch, cohort, governance) {
-            var modal = document.getElementById('researchProtocolModal');
-            if (!modal) return;
-            document.getElementById('modalConditionTitle').textContent = title + ' // Research Protocol';
-            document.getElementById('modalArchitectureText').textContent = arch + ' (' + cohort + ')';
-            document.getElementById('modalGovernanceText').textContent = governance;
-            modal.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        }
-        function closeResearchModal() {
-            var modal = document.getElementById('researchProtocolModal');
-            if (!modal) return;
-            modal.style.display = 'none';
-            document.body.style.overflow = '';
-        }
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeResearchModal();
-        });
-        document.addEventListener('click', function(e) {
-            var modal = document.getElementById('researchProtocolModal');
-            if (modal && e.target === modal) closeResearchModal();
-        });
-    </script>
-</body>
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var filterBtns = document.querySelectorAll('.catalog-filter-btn');
+        var searchInput = document.getElementById('catalog-search');
+        var items = document.querySelectorAll('.catalog-item');
 
-</html>
+        var currentCategory = 'all';
+        var currentSearch = '';
+
+        function applyFilters() {
+            var q = currentSearch.toLowerCase().trim();
+            items.forEach(function(item) {
+                var cat = item.getAttribute('data-category');
+                var keywords = (item.getAttribute('data-keywords') || '') + ' ' + item.textContent.toLowerCase();
+
+                var matchesCat = (currentCategory === 'all') || (cat === currentCategory);
+                var matchesSearch = !q || (keywords.indexOf(q) !== -1);
+
+                if (matchesCat && matchesSearch) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        filterBtns.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                filterBtns.forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                currentCategory = btn.getAttribute('data-category');
+                applyFilters();
+            });
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                currentSearch = e.target.value;
+                applyFilters();
+            });
+        }
+    });
+</script>
+{% endblock %}

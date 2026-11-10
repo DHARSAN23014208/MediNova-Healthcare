@@ -13,10 +13,10 @@
         left: 0;
         right: 0;
         height: var(--nav-height, 72px);
-        background: rgba(8, 8, 8, 0.85);
+        background: rgba(17, 21, 29, 0.82);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
-        border-bottom: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        border-bottom: 1px solid rgba(205, 203, 202, 0.14);
         z-index: 1000;
         display: flex;
         align-items: center;
@@ -95,17 +95,19 @@
     }
 
     .clinical-nav-link.active {
-        color: var(--chrome-bright, #FFFFFF);
-        background: var(--chrome-08, rgba(205, 203, 202, 0.08));
-        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        color: var(--soft-white, #FFFFFF);
+        background: rgba(22, 76, 255, 0.16);
+        border: 1px solid var(--electric-blue-border, rgba(22, 76, 255, 0.45));
+        box-shadow: 0 0 16px var(--electric-blue-subtle);
     }
 
     .clinical-nav-link.active::after {
         content: '';
-        width: 4px;
-        height: 4px;
+        width: 5px;
+        height: 5px;
         border-radius: 50%;
-        background: var(--crimson, #D41514);
+        background: var(--electric-blue, #164CFF);
+        box-shadow: 0 0 6px var(--electric-blue);
     }
 
     /* Actions / Status Right Rail */

@@ -11,52 +11,92 @@
 :root {
     color-scheme: dark;
 
-    /* --- THREE CANONICAL TOKENS (NO OTHER HUES) --- */
-    --obsidian: #080808;                    /* Obsidian Black background */
-    --obsidian-lift: #121212;               /* Lifted 4% for cards */
-    --obsidian-surface: #161616;            /* Lifted 6% for elevated modules */
-    --obsidian-glass: rgba(8, 8, 8, 0.88);  /* Blurred frosted glass */
+    /* ==========================================================================
+       MEDINOVA — IMMERSIVE CLINICAL INTELLIGENCE DESIGN TOKENS
+       Cinematic Glassmorphism: Obsidian #080B10, Deep Charcoal #11151D, Glass Surface #191F2A,
+       Electric Blue #164CFF (Primary Interface Accent), Laser Crimson #D41514 (Medical Highlights),
+       Chrome Silver #CDCBCA, Muted Silver #9299A7, Soft White #F4F5F7
+       ========================================================================== */
 
-    --chrome: #CDCBCA;                      /* Chrome Silver text & icons */
-    --chrome-bright: #FFFFFF;               /* Bright headings & emphasis */
-    --chrome-muted: #8C8A89;                /* Secondary text */
-    --chrome-subtle: #5C5B5A;               /* Tertiary metadata */
-    
-    /* Alpha derivations of Chrome */
+    /* Core Palette Tokens */
+    --obsidian: #080B10;
+    --deep-charcoal: #11151D;
+    --glass-surface: #191F2A;
+    --glass-surface-translucent: rgba(25, 31, 42, 0.72);
+    --glass-surface-lift: rgba(25, 31, 42, 0.88);
+    --glass-surface-card: rgba(25, 31, 42, 0.62);
+
+    --electric-blue: #164CFF;
+    --electric-blue-hover: #2B5DFF;
+    --electric-blue-active: #0D3ED9;
+    --electric-blue-glow: rgba(22, 76, 255, 0.38);
+    --electric-blue-subtle: rgba(22, 76, 255, 0.14);
+    --electric-blue-border: rgba(22, 76, 255, 0.45);
+
+    --laser-crimson: #D41514;
+    --laser-crimson-hover: #E81A19;
+    --laser-crimson-active: #B51110;
+    --laser-crimson-glow: rgba(212, 21, 20, 0.38);
+    --laser-crimson-subtle: rgba(212, 21, 20, 0.14);
+    --laser-crimson-border: rgba(212, 21, 20, 0.45);
+
+    --chrome-silver: #CDCBCA;
+    --muted-silver: #9299A7;
+    --soft-white: #F4F5F7;
+
+    /* Aliases for Existing Components */
+    --obsidian-lift: var(--deep-charcoal);
+    --obsidian-surface: var(--glass-surface);
+    --obsidian-glass: var(--glass-surface-translucent);
+
+    --chrome: var(--chrome-silver);
+    --chrome-bright: var(--soft-white);
+    --chrome-muted: var(--muted-silver);
+    --chrome-subtle: rgba(146, 153, 167, 0.7);
+
+    /* Alpha derivations of Chrome & Glass */
     --chrome-04: rgba(205, 203, 202, 0.04);
     --chrome-08: rgba(205, 203, 202, 0.08);
-    --chrome-12: rgba(205, 203, 202, 0.12); /* Hairlines and borders */
+    --chrome-12: rgba(205, 203, 202, 0.12);
     --chrome-24: rgba(205, 203, 202, 0.24);
     --chrome-60: rgba(205, 203, 202, 0.60);
-    --chrome-hairline: var(--chrome-12);
-    --chrome-card-bg: var(--chrome-04);
-    --chrome-card-hover: var(--chrome-08);
+    --chrome-hairline: rgba(205, 203, 202, 0.14);
+    --chrome-card-bg: var(--glass-surface-card);
+    --chrome-card-hover: var(--glass-surface-translucent);
 
-    --crimson: #D41514;                     /* Laser Crimson Red single accent */
-    --crimson-hover: #E81A19;
-    --crimson-active: #B51110;
-    --crimson-glow: rgba(212, 21, 20, 0.35);
-    --crimson-subtle: rgba(212, 21, 20, 0.12);
-    --crimson-border: rgba(212, 21, 20, 0.40);
+    --crimson: var(--laser-crimson);
+    --crimson-hover: var(--laser-crimson-hover);
+    --crimson-active: var(--laser-crimson-active);
+    --crimson-glow: var(--laser-crimson-glow);
+    --crimson-subtle: var(--laser-crimson-subtle);
+    --crimson-border: var(--laser-crimson-border);
+
+    /* Glassmorphism Specs */
+    --glass-blur: blur(16px);
+    --glass-blur-heavy: blur(24px);
+    --glass-border: 1px solid var(--chrome-hairline);
+    --glass-border-active: 1px solid var(--electric-blue-border);
+    --glass-border-alert: 1px solid var(--laser-crimson-border);
+    --glass-reflection: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 100%);
 
     /* --- BACKWARD COMPATIBLE SYSTEM MAPPINGS --- */
     --color-bg: var(--obsidian);
-    --color-bg-secondary: var(--obsidian-lift);
-    --color-bg-surface: var(--obsidian-surface);
-    --color-bg-accent: var(--crimson-subtle);
-    --color-bg-card-tint: var(--chrome-04);
+    --color-bg-secondary: var(--deep-charcoal);
+    --color-bg-surface: var(--glass-surface-card);
+    --color-bg-accent: var(--electric-blue-subtle);
+    --color-bg-card-tint: var(--glass-surface-card);
 
-    --color-text: var(--chrome);
-    --color-text-secondary: var(--chrome-muted);
+    --color-text: var(--chrome-silver);
+    --color-text-secondary: var(--muted-silver);
     --color-text-muted: var(--chrome-subtle);
-    --color-text-light: #FFFFFF;
-    --color-text-light-muted: rgba(255, 255, 255, 0.72);
+    --color-text-light: var(--soft-white);
+    --color-text-light-muted: rgba(244, 245, 247, 0.75);
 
-    --color-primary: var(--crimson);
-    --color-primary-hover: var(--crimson-hover);
+    --color-primary: var(--electric-blue);
+    --color-primary-hover: var(--electric-blue-hover);
     --color-primary-dark: var(--obsidian);
-    --color-primary-surface: var(--obsidian-surface);
-    --color-primary-border: var(--crimson-border);
+    --color-primary-surface: var(--glass-surface);
+    --color-primary-border: var(--electric-blue-border);
 
     --color-border: var(--chrome-hairline);
     --color-border-subtle: var(--chrome-08);

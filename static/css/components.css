@@ -5,38 +5,46 @@
 
 @layer components {
     /* --------------------------------------------------------------------------
-       1. CLINICAL CARDS
+       1. CLINICAL CARDS & GLASSMORPHIC SURFACES
        -------------------------------------------------------------------------- */
     .clinical-card {
-        background: var(--obsidian-lift, #121212);
-        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
+        background: var(--glass-surface-card, rgba(25, 31, 42, 0.65));
+        background-image: var(--glass-reflection);
+        border: 1px solid var(--chrome-hairline, rgba(205, 203, 202, 0.14));
         border-radius: var(--radius-xl, 24px);
         padding: clamp(1.25rem, 2.5vw, 2rem);
         position: relative;
+        backdrop-filter: var(--glass-blur, blur(16px));
+        -webkit-backdrop-filter: var(--glass-blur, blur(16px));
+        box-shadow: var(--shadow-card, 0 8px 32px rgba(0, 0, 0, 0.65));
         transition: border-color var(--transition-fast, 150ms ease), 
                     transform var(--transition-fast, 150ms ease),
                     box-shadow var(--transition-fast, 150ms ease);
     }
 
     .clinical-card-surface {
-        background: var(--obsidian-surface, #161616);
+        background: var(--glass-surface-lift, rgba(25, 31, 42, 0.88));
+        backdrop-filter: var(--glass-blur-heavy, blur(24px));
+        -webkit-backdrop-filter: var(--glass-blur-heavy, blur(24px));
     }
 
     .clinical-card-glass {
-        background: rgba(18, 18, 18, 0.75);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        background: var(--glass-surface-card, rgba(25, 31, 42, 0.62));
+        backdrop-filter: var(--glass-blur, blur(16px));
+        -webkit-backdrop-filter: var(--glass-blur, blur(16px));
+        border: 1px solid var(--chrome-12, rgba(205, 203, 202, 0.12));
     }
 
     .clinical-card-interactive:hover {
-        border-color: var(--chrome-24, rgba(205, 203, 202, 0.24));
+        border-color: var(--electric-blue-border, rgba(22, 76, 255, 0.45));
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 20px var(--electric-blue-subtle);
         transform: translateY(-2px);
     }
 
     .clinical-card-active,
     .clinical-card-interactive:focus-within {
-        border-color: var(--crimson, #D41514);
-        box-shadow: 0 0 0 1px var(--crimson, #D41514), 0 8px 30px rgba(212, 21, 20, 0.12);
+        border-color: var(--electric-blue, #164CFF);
+        box-shadow: 0 0 0 1px var(--electric-blue, #164CFF), 0 8px 32px var(--electric-blue-glow);
     }
 
     /* --------------------------------------------------------------------------
@@ -61,43 +69,61 @@
     }
 
     .clinical-btn-primary {
-        background: var(--crimson, #D41514);
+        background: var(--electric-blue, #164CFF);
         color: #FFFFFF;
-        box-shadow: 0 2px 12px rgba(212, 21, 20, 0.3);
+        box-shadow: 0 4px 16px var(--electric-blue-glow);
+        border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .clinical-btn-primary:hover {
-        background: var(--crimson-hover, #E81A19);
+        background: var(--electric-blue-hover, #2B5DFF);
         color: #FFFFFF;
         transform: translateY(-1px);
-        box-shadow: 0 4px 20px rgba(212, 21, 20, 0.45);
+        box-shadow: 0 6px 24px var(--electric-blue-glow);
     }
 
     .clinical-btn-primary:active {
-        background: var(--crimson-active, #B51110);
+        background: var(--electric-blue-active, #0D3ED9);
         transform: translateY(0);
     }
 
+    .clinical-btn-accent,
+    .clinical-btn-crimson {
+        background: var(--laser-crimson, #D41514);
+        color: #FFFFFF;
+        box-shadow: 0 4px 16px var(--laser-crimson-glow);
+    }
+
+    .clinical-btn-accent:hover,
+    .clinical-btn-crimson:hover {
+        background: var(--laser-crimson-hover, #E81A19);
+        box-shadow: 0 6px 24px var(--laser-crimson-glow);
+        transform: translateY(-1px);
+    }
+
     .clinical-btn-secondary {
-        background: var(--chrome-04, rgba(205, 203, 202, 0.04));
-        color: var(--chrome, #CDCBCA);
-        border: 1px solid var(--chrome-24, rgba(205, 203, 202, 0.24));
+        background: rgba(25, 31, 42, 0.65);
+        color: var(--chrome-silver, #CDCBCA);
+        border: 1px solid var(--chrome-hairline, rgba(205, 203, 202, 0.14));
+        backdrop-filter: blur(12px);
     }
 
     .clinical-btn-secondary:hover {
-        background: var(--chrome-08, rgba(205, 203, 202, 0.08));
-        color: var(--chrome-bright, #FFFFFF);
-        border-color: var(--chrome-60, rgba(205, 203, 202, 0.60));
+        background: rgba(35, 43, 58, 0.85);
+        color: var(--soft-white, #F4F5F7);
+        border-color: var(--electric-blue-border);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
 
     .clinical-btn-ghost {
         background: transparent;
-        color: var(--chrome-muted, #8C8A89);
+        color: var(--muted-silver, #9299A7);
     }
 
     .clinical-btn-ghost:hover {
-        color: var(--chrome-bright, #FFFFFF);
+        color: var(--soft-white, #F4F5F7);
         background: var(--chrome-04, rgba(205, 203, 202, 0.04));
+    }
     }
 
     .clinical-btn-sm {
@@ -315,7 +341,232 @@
     }
 
     /* --------------------------------------------------------------------------
-       8. PRINT STYLESHEET (CLINICAL RESULT DOSSIER)
+       8. FLOATING GLASS WORKSPACE & ANATOMICAL VISUALIZATION COMPONENTS
+       (MEDINOVA — IMMERSIVE CLINICAL INTELLIGENCE)
+       -------------------------------------------------------------------------- */
+    .floating-glass-workspace {
+        background: rgba(17, 21, 29, 0.82);
+        background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(205, 203, 202, 0.16);
+        border-radius: 28px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 48px rgba(22, 76, 255, 0.08);
+        padding: clamp(1.5rem, 3vw, 2.5rem);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .floating-glass-card {
+        background: rgba(25, 31, 42, 0.65);
+        background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(205, 203, 202, 0.12);
+        border-radius: 18px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+        transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .floating-glass-card:hover {
+        border-color: var(--electric-blue-border);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px var(--electric-blue-subtle);
+        transform: translateY(-2px);
+    }
+
+    .floating-glass-card-active {
+        border-color: var(--electric-blue, #164CFF);
+        box-shadow: 0 0 0 1px var(--electric-blue), 0 12px 32px var(--electric-blue-glow);
+    }
+
+    /* Anatomical 3D Interactive Stage */
+    .anatomical-stage {
+        position: relative;
+        width: 100%;
+        min-height: 420px;
+        border-radius: 24px;
+        background: radial-gradient(circle at center, rgba(22, 76, 255, 0.12) 0%, rgba(25, 31, 42, 0.5) 50%, rgba(8, 11, 16, 0.8) 100%);
+        border: 1px solid rgba(205, 203, 202, 0.12);
+        box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .anatomical-canvas {
+        width: 100% !important;
+        height: 100% !important;
+        display: block;
+        cursor: grab;
+    }
+
+    .anatomical-canvas:active {
+        cursor: grabbing;
+    }
+
+    /* Radar Grid Overlay */
+    .anatomical-grid-overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: 
+            radial-gradient(circle at center, transparent 40%, rgba(8, 11, 16, 0.6) 95%),
+            linear-gradient(rgba(205, 203, 202, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(205, 203, 202, 0.03) 1px, transparent 1px);
+        background-size: 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* Concentric Pulse Rings */
+    .anatomical-pulse-ring {
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(22, 76, 255, 0.18);
+        pointer-events: none;
+        animation: pulse-ring-expand 4s infinite linear;
+    }
+
+    .anatomical-pulse-ring:nth-child(2) {
+        width: 440px;
+        height: 440px;
+        animation-delay: 2s;
+        border-color: rgba(212, 21, 20, 0.12);
+    }
+
+    @keyframes pulse-ring-expand {
+        0% { transform: scale(0.85); opacity: 0.8; }
+        50% { transform: scale(1.05); opacity: 0.3; }
+        100% { transform: scale(0.85); opacity: 0.8; }
+    }
+
+    /* Floating ECG Waveform Card */
+    .ecg-waveform-card {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        z-index: 10;
+        background: rgba(17, 21, 29, 0.82);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(205, 203, 202, 0.14);
+        border-radius: 16px;
+        padding: 0.85rem 1.15rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 170px;
+        pointer-events: auto;
+    }
+
+    .ecg-waveform-svg {
+        width: 100%;
+        height: 36px;
+        stroke: var(--electric-blue, #164CFF);
+        stroke-width: 2;
+        fill: none;
+        filter: drop-shadow(0 0 6px var(--electric-blue-glow));
+    }
+
+    /* Interactive Callout Markers on Anatomical Visual */
+    .anatomical-callout-node {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        border: 2px solid var(--laser-crimson, #D41514);
+        box-shadow: 0 0 10px var(--laser-crimson-glow);
+        cursor: pointer;
+        z-index: 5;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .anatomical-callout-node:hover {
+        transform: scale(1.4);
+        box-shadow: 0 0 16px var(--laser-crimson);
+    }
+
+    .anatomical-callout-label {
+        position: absolute;
+        left: 18px;
+        top: -6px;
+        background: rgba(17, 21, 29, 0.88);
+        border: 1px solid rgba(205, 203, 202, 0.16);
+        color: var(--chrome-silver, #CDCBCA);
+        font-family: var(--font-mono);
+        font-size: 0.725rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    /* Organ Selector Tab Rail */
+    .organ-selector-rail {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        padding: 0.5rem 0;
+        scrollbar-width: thin;
+    }
+
+    .organ-selector-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(25, 31, 42, 0.65);
+        border: 1px solid rgba(205, 203, 202, 0.12);
+        border-radius: 16px;
+        padding: 0.85rem 1rem;
+        min-width: 90px;
+        cursor: pointer;
+        text-decoration: none;
+        color: var(--chrome-silver);
+        transition: all 0.2s ease;
+    }
+
+    .organ-selector-item:hover {
+        background: rgba(35, 43, 58, 0.85);
+        border-color: var(--electric-blue-border);
+        color: var(--soft-white);
+        transform: translateY(-2px);
+    }
+
+    .organ-selector-item.active {
+        background: rgba(22, 76, 255, 0.15);
+        border-color: var(--electric-blue);
+        color: var(--soft-white);
+        box-shadow: 0 0 16px var(--electric-blue-subtle);
+    }
+
+    .organ-selector-icon {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
+    }
+
+    @media (max-width: 768px) {
+        .anatomical-stage {
+            min-height: 320px;
+            border-radius: 18px;
+        }
+        .floating-glass-workspace {
+            padding: 1rem;
+            border-radius: 20px;
+        }
+        .organ-selector-rail {
+            gap: 0.5rem;
+            padding: 0.5rem 0.25rem;
+        }
+    }
+
+    /* --------------------------------------------------------------------------
+       9. PRINT STYLESHEET (CLINICAL RESULT DOSSIER)
        -------------------------------------------------------------------------- */
     @media print {
         .clinical-nav-header,

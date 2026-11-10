@@ -15,21 +15,20 @@ The visual language is grounded in:
 
 All color tokens are organized under CSS `@layer tokens` in `static/css/tokens.css`.
 
-### 2.1 Core Palette
+### 2.1 Core Palette (Immersive Clinical Intelligence)
 
 | Token | Hex / Value | Semantic Role |
 |---|---|---|
-| `--obsidian` | `#080808` | Primary clinical canvas background |
-| `--obsidian-lift` | `#121212` | Elevated surface (cards, dialogs, drawers) |
-| `--obsidian-surface` | `#181818` | Interactive cards, input backgrounds |
-| `--obsidian-highlight` | `#222222` | Hovered items, table headers, elevated wells |
-| `--chrome` | `#CDCBCA` | Primary body typography, high-contrast labels |
-| `--chrome-bright` | `#FFFFFF` | Headlines, primary metrics, active states |
-| `--chrome-dim` | `rgba(205, 203, 202, 0.7)` | Secondary metadata, helper text, units |
-| `--chrome-muted` | `rgba(205, 203, 202, 0.4)` | Disabled text, subtle borders |
-| `--crimson` | `#D41514` | Primary brand accent, primary buttons, focal points |
-| `--crimson-glow` | `rgba(212, 21, 20, 0.25)` | Focus-visible rings, laser pulse effects |
-| `--crimson-subtle` | `rgba(212, 21, 20, 0.12)` | Subtle alert backings, active nav badges |
+| `--obsidian` | `#080B10` | Primary clinical canvas background |
+| `--deep-charcoal` | `#11151D` | Elevated surfaces and panels |
+| `--glass-surface` | `#191F2A` | Translucent glass panels (`rgba(25, 31, 42, 0.72)`) |
+| `--electric-blue` | `#164CFF` | Primary interface accent, interactive controls, active pills |
+| `--electric-blue-subtle` | `rgba(22, 76, 255, 0.15)` | Active glow, hover tints, selection rings |
+| `--laser-crimson` | `#D41514` | Medical highlights, anatomical visualization, alerts |
+| `--laser-crimson-subtle` | `rgba(212, 21, 20, 0.15)` | Anatomical glow, focal risk pulses |
+| `--chrome-silver` | `#CDCBCA` | Typography, borders, icons, secondary labels |
+| `--muted-silver` | `#9299A7` | Helper text, secondary units, inactive states |
+| `--soft-white` | `#F4F5F7` | Headlines, primary data values, key metrics |
 
 ### 2.2 Semantic Clinical Status Tokens (WCAG 2.2 AA)
 
@@ -122,3 +121,36 @@ Stylesheets are structured into cascading `@layer` tiers to guarantee strict pre
 In accordance with clinical safety guidelines:
 - Every page includes a persistent regulatory banner: *"MediNova is an AI Decision-Support System intended for clinical triage assistance. Outputs do not constitute autonomous medical diagnoses and must be reviewed by a licensed medical practitioner."*
 - Unverified marketing statistics ("99.4%", "< 50ms", "100% Zero-Retention", and fabricated model accuracy percentages) are strictly forbidden and eliminated from the platform.
+
+---
+
+## 8. 3D Anatomical Engine & Floating Glass Architecture
+
+### 8.1 Procedural 3D Anatomical Visualizer (`static/js/anatomy-3d.js`)
+- Reusable WebGL Three.js procedural organ visualization system with ACESFilmic tone mapping.
+- 4-point studio lighting: Electric Blue key (`#164CFF`), Laser Crimson fill (`#D41514`), Chrome rim (`#CDCBCA`), and internal glow.
+- Pointer and touch drag rotation, wheel zoom, auto-rotation with smooth damping.
+- `IntersectionObserver` auto-pauses WebGL render loops when out of view (conserving 512MB RAM budget on Render).
+- `prefers-reduced-motion` renders high-precision static visual angles without rotational loops.
+
+### 8.2 Organ Visual Mapping
+1. **Heart (`/heart`):** Ventricles, aortic arch with 3 brachiocephalic branches, vena cava, pulmonary trunk, coronary arteries, cardiac double-pulse rhythm.
+2. **Thyroid (`/thyroid`):** Translucent cartilage trachea cylinder with rings, right and left thyroid lobes, central isthmus, thyroid arteries.
+3. **Liver (`/liver`):** Asymmetric hepatic wedge, right and left lobes, falciform ligament, inferior gallbladder, portal vein.
+4. **Kidneys (`/kidney`):** Bilateral renal cortex, renal artery (Crimson), renal vein (Blue), descending ureters, adrenal gland caps.
+5. **Pancreas / Diabetes (`/diabetes`):** C-loop duodenal curve, pancreatic duct of Wirsung, glowing endocrine Islets of Langerhans beta-cell clusters.
+6. **Lungs / Pneumonia (`/pneumonia`):** Trachea and carina bifurcation, right 3 lobes, left 2 lobes with cardiac notch, focal Laser Crimson infiltrate highlight.
+7. **Cellular / Breast Cancer (`/breast_cancer`):** Mammary lobular architecture, lactiferous ductal tree, microcalcification focal lesion, axillary lymph chain.
+8. **Erythrocyte / Malaria (`/malaria`):** Biconcave red blood cell with central pallor indentation, intracellular Plasmodium ring trophozoite with chromatin dot.
+9. **Arrhythmia (`/arrhythmia`):** 3D heart with animated 3D ECG ribbon orbit and cardiac conduction nodes (SA and AV nodes).
+10. **Retinopathy (`/retinopathy`):** 3D eye globe with transparent cornea dome, iris, pupil, and optic nerve.
+
+### 8.3 Live ECG Waveform Monitor (`static/js/ecg-widget.js`)
+- Canvas-based real-time clinical ECG waveform renderer.
+- Anatomically grounded P-wave, QRS-complex depolarization spike, and T-wave repolarization.
+- Electric Blue waveform trajectory with leading glowing cursor and synchronized BPM readout.
+
+### 8.4 Floating Glass Workspace Layout
+- Desktop: 40% 3D anatomical visualization stage (`.clinical-anatomy-column` sticky) + 60% clinical form/information panel (`.clinical-form-column`).
+- Mobile: 100% stacked responsive layout with zero horizontal overflow (`scrollWidth <= window.innerWidth`).
+- Dashboard (`/dashboard`): Floating glass application container inspired by medical glassmorphism references, including left circular navigation rail, central interactive anatomical stage, right clinical telemetry & schedule cards, and bottom organ selector rail.

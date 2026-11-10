@@ -369,6 +369,11 @@
         })();
     </script>
 
+    <!-- Core 3D Anatomical & Telemetry Scripts -->
+    <script src="{{ url_for('static', filename='vendor/three/three.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/anatomy-3d.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ecg-widget.js') }}"></script>
+
     {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -290,6 +290,15 @@
         <!-- ================================================================= -->
         <!-- IMAGE UPLOAD FORM & DEMO SAMPLES                                  -->
         <!-- ================================================================= -->
+        <div class="clinical-diagnostic-layout no-print">
+    {% set anatomy_organ = 'malaria' %}
+    {% set anatomy_title = '3D Erythrocyte Parasitology' %}
+    {% set anatomy_specialty = 'Hematology' %}
+    {% set anatomy_show_ecg = false %}
+    {% set anatomy_standards = 'WHO Malaria Microscopy Quality' %}
+    {% include 'components/anatomy_panel.html' %}
+
+    <div class="clinical-form-column">
         <div class="form-card no-print" style="max-width: 750px; margin: 0 auto 4rem;">
             <!-- One-Click Sample Data Bar -->
             <div class="sample-bar">
@@ -333,6 +342,8 @@
                 </div>
             </form>
         </div>
+    </div>
+</div>
     </div>
 
     <!-- Client-side script for Image Preview & Print Timestamp -->

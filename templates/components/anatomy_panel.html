@@ -1,0 +1,40 @@
+<!-- ========================================================================= -->
+<!-- MEDINOVA — 3D ANATOMICAL VISUALIZATION STAGE COMPONENT (40% VIEWPORT)     -->
+<!-- ========================================================================= -->
+<div class="clinical-anatomy-column no-print">
+    <div class="floating-glass-card" style="padding: 1.25rem; position: sticky; top: calc(var(--nav-height, 72px) + 20px);">
+        <!-- Panel Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+            <span style="font-weight: 600; color: var(--soft-white, #F4F5F7); font-size: 0.95rem; display: flex; align-items: center; gap: 0.45rem;">
+                <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--electric-blue, #164CFF); box-shadow: 0 0 8px var(--electric-blue);"></span>
+                {{ anatomy_title or '3D Anatomical Telemetry' }}
+            </span>
+            <span class="clinical-risk-badge clinical-risk-low" style="font-size: 0.7rem;">{{ anatomy_specialty or 'Validated Model' }}</span>
+        </div>
+
+        <!-- 3D Three.js Interactive Stage -->
+        <div class="anatomical-stage" data-anatomy-organ="{{ anatomy_organ or 'heart' }}" id="{{ anatomy_organ or 'heart' }}-anatomy-stage" style="min-height: 400px;">
+            <div class="anatomical-pulse-ring"></div>
+            <div class="anatomical-pulse-ring"></div>
+
+            {% if anatomy_show_ecg %}
+            <!-- Floating Live ECG Telemetry Card -->
+            <div class="ecg-waveform-card">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                    <span style="font-size: 0.725rem; color: var(--muted-silver); font-family: var(--font-mono); text-transform: uppercase;">{{ anatomy_vitals_label or 'Heart Rate' }}</span>
+                    <span style="font-size: 0.7rem; color: var(--electric-blue); font-weight: 600; background: var(--electric-blue-subtle); padding: 0.1rem 0.4rem; border-radius: 4px;">{{ anatomy_vitals_badge or 'SINUS 72 BPM' }}</span>
+                </div>
+                <div style="height: 34px; width: 160px;">
+                    <canvas class="ecg-live-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Callout Guidance & Standards Footer -->
+        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid rgba(205, 203, 202, 0.1); display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted-silver);">
+            <span>Drag to rotate • Scroll to zoom</span>
+            <span style="color: var(--electric-blue); font-family: var(--font-mono);">{{ anatomy_standards or 'Clinical OS v5.0' }}</span>
+        </div>
+    </div>
+</div>

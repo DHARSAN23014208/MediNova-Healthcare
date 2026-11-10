@@ -1,7 +1,7 @@
 /**
- * MediNova Clinical AI - BioGen 3D Hero Experience
- * Procedural Glass Capsule, Split Double Helix, Torus Ring & Pie Segments
- * Palette: Chrome Silver (#CDCBCA), Laser Crimson (#D41514), Obsidian (#080808)
+ * MEDINOVA — IMMERSIVE CLINICAL INTELLIGENCE
+ * Hero 3D Experience: Interactive Anatomical Heart & Glassmorphic Orbit
+ * Palette: Obsidian (#080B10), Electric Blue (#164CFF), Laser Crimson (#D41514), Chrome Silver (#CDCBCA)
  */
 (function () {
   'use strict';
@@ -16,8 +16,8 @@
   const width = canvas.clientWidth || canvas.parentElement.clientWidth || 900;
   const height = canvas.clientHeight || canvas.parentElement.clientHeight || 700;
 
-  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-  camera.position.set(0, 0, 9.2);
+  const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+  camera.position.set(0, 0, 8.5);
 
   let renderer;
   try {
@@ -34,227 +34,180 @@
 
   renderer.setSize(width, height, false);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
 
-  // Lighting
-  const ambientLight = new THREE.AmbientLight(0xcdcbca, 0.85);
+  // 4-Point Medical Studio Lighting
+  const ambientLight = new THREE.AmbientLight(0x192233, 0.9);
   scene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+  // Key Light: Electric Blue
+  const keyLight = new THREE.DirectionalLight(0x164CFF, 2.2);
   keyLight.position.set(-6, 7, 7);
   scene.add(keyLight);
 
-  // Laser Crimson Rim Light
-  const crimsonRim = new THREE.DirectionalLight(0xd41514, 3.2);
-  crimsonRim.position.set(7, -5, -4);
-  scene.add(crimsonRim);
+  // Fill Light: Laser Crimson
+  const crimsonFill = new THREE.DirectionalLight(0xD41514, 2.0);
+  crimsonFill.position.set(7, -4, 4);
+  scene.add(crimsonFill);
 
-  const crimsonCorePoint = new THREE.PointLight(0xd41514, 1.8, 10);
-  crimsonCorePoint.position.set(0, 0, 0);
-  scene.add(crimsonCorePoint);
+  // Rim Light: Pure Chrome White
+  const rimLight = new THREE.DirectionalLight(0xFFFFFF, 2.4);
+  rimLight.position.set(0, 8, -6);
+  scene.add(rimLight);
 
-  // Materials
-  const glassMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xcdcbca,
-    metalness: 0.1,
-    roughness: 0.12,
-    transmission: 0.85,
-    thickness: 0.75,
-    transparent: true,
-    opacity: 0.9,
-    reflectivity: 0.85,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.1
-  });
-
-  const chromeRingMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xcdcbca,
-    metalness: 0.7,
-    roughness: 0.22,
-    clearcoat: 0.9,
-    clearcoatRoughness: 0.15
-  });
-
-  const crimsonEmissiveMaterial = new THREE.MeshStandardMaterial({
-    color: 0xd41514,
-    emissive: 0xd41514,
-    emissiveIntensity: 0.85,
-    roughness: 0.35
-  });
-
-  const pearlMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    metalness: 0.75,
-    roughness: 0.15
-  });
+  // Internal Core Glow Point
+  const coreGlow = new THREE.PointLight(0x164CFF, 1.8, 12);
+  coreGlow.position.set(0, 0, 1);
+  scene.add(coreGlow);
 
   // Master Composition Group
   const masterGroup = new THREE.Group();
   scene.add(masterGroup);
 
-  // 1. Double Helix DNA (Inside the Capsule)
-  const helixGroup = new THREE.Group();
-  const rungsCount = 18;
-  const helixHeight = 3.2;
-  const helixRadius = 0.42;
-  const helixTurns = 2.0;
+  // --------------------------------------------------------------------------
+  // 1. 3D ANATOMICAL HEART (VENTRICLES, AORTA, SVC, PULMONARY TRUNK, CORONARIES)
+  // --------------------------------------------------------------------------
+  const heartGroup = new THREE.Group();
 
-  class HelixCurve extends THREE.Curve {
-    constructor(phase = 0) {
-      super();
-      this.phase = phase;
+  // Ventricles Myocardium Geometry
+  const ventGeo = new THREE.SphereGeometry(1.65, 32, 28);
+  const pos = ventGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    if (y < 0) {
+      x *= 0.65;
+      z *= 0.72;
+      x += (y * 0.2); // anatomical apex tilt
     }
-    getPoint(t) {
-      const angle = t * Math.PI * 2 * helixTurns + this.phase;
-      const x = Math.cos(angle) * helixRadius;
-      const z = Math.sin(angle) * helixRadius;
-      const y = (t - 0.5) * helixHeight;
-      return new THREE.Vector3(x, y, z);
+    if (z > 0 && Math.abs(x) < 0.4) {
+      z *= 0.93; // anterior interventricular sulcus
     }
+    pos.setXYZ(i, x, y, z);
   }
+  ventGeo.computeVertexNormals();
 
-  const strandGeo1 = new THREE.TubeGeometry(new HelixCurve(0), 64, 0.045, 12, false);
-  const strandGeo2 = new THREE.TubeGeometry(new HelixCurve(Math.PI), 64, 0.045, 12, false);
-  const strandMesh1 = new THREE.Mesh(strandGeo1, glassMaterial);
-  const strandMesh2 = new THREE.Mesh(strandGeo2, glassMaterial);
-  helixGroup.add(strandMesh1);
-  helixGroup.add(strandMesh2);
-
-  // Rungs
-  for (let i = 0; i < rungsCount; i++) {
-    const t = i / (rungsCount - 1);
-    const p1 = new HelixCurve(0).getPoint(t);
-    const p2 = new HelixCurve(Math.PI).getPoint(t);
-    const dist = p1.distanceTo(p2);
-
-    const rungGeo = new THREE.CylinderGeometry(0.03, 0.03, dist, 8);
-    const rungMesh = new THREE.Mesh(rungGeo, crimsonEmissiveMaterial);
-
-    const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
-    rungMesh.position.copy(mid);
-    rungMesh.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      new THREE.Vector3().subVectors(p2, p1).normalize()
-    );
-    helixGroup.add(rungMesh);
-  }
-  masterGroup.add(helixGroup);
-
-  // 2. Glass Capsule Halves
-  const capsuleGroup = new THREE.Group();
-  const capRadius = 0.78;
-  const capHeight = 1.25;
-
-  function createCapsuleHalf(isTop) {
-    const half = new THREE.Group();
-    const cylGeo = new THREE.CylinderGeometry(capRadius, capRadius, capHeight, 32, 1, true);
-    const cylMesh = new THREE.Mesh(cylGeo, glassMaterial);
-
-    const domeGeo = new THREE.SphereGeometry(
-      capRadius,
-      32,
-      16,
-      0,
-      Math.PI * 2,
-      isTop ? 0 : Math.PI / 2,
-      Math.PI / 2
-    );
-    const domeMesh = new THREE.Mesh(domeGeo, glassMaterial);
-    domeMesh.position.y = isTop ? capHeight / 2 : -capHeight / 2;
-
-    half.add(cylMesh);
-    half.add(domeMesh);
-    return half;
-  }
-
-  const capsuleTop = createCapsuleHalf(true);
-  const capsuleBottom = createCapsuleHalf(false);
-  capsuleGroup.add(capsuleTop);
-  capsuleGroup.add(capsuleBottom);
-  masterGroup.add(capsuleGroup);
-
-  // 3. Thick Torus Ring Behind Capsule
-  const ringGeo = new THREE.TorusGeometry(2.35, 0.36, 24, 64);
-  const ringMesh = new THREE.Mesh(ringGeo, chromeRingMaterial);
-  ringMesh.rotation.x = Math.PI * 0.15;
-  masterGroup.add(ringMesh);
-
-  // 4. Four Pie-Wedge Segments
-  const wedgeGroup = new THREE.Group();
-  const wedgeCount = 4;
-  const innerR = 1.05;
-  const outerR = 2.15;
-
-  for (let w = 0; w < wedgeCount; w++) {
-    const shape = new THREE.Shape();
-    const startAngle = (w * Math.PI) / 2 + 0.12;
-    const endAngle = ((w + 1) * Math.PI) / 2 - 0.12;
-
-    shape.absarc(0, 0, outerR, startAngle, endAngle, false);
-    shape.absarc(0, 0, innerR, endAngle, startAngle, true);
-    shape.closePath();
-
-    const extrudeSettings = { depth: 0.32, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04 };
-    const wedgeGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-    wedgeGeo.center();
-    const wedgeMesh = new THREE.Mesh(wedgeGeo, glassMaterial);
-    wedgeMesh.position.z = -0.15;
-    wedgeGroup.add(wedgeMesh);
-  }
-  masterGroup.add(wedgeGroup);
-
-  // 5. Glossy Pearl Spheres
-  const spheresGroup = new THREE.Group();
-  const spherePositions = [
-    [-2.2, 1.35, 0.75, 0.22],
-    [2.35, -1.15, 0.65, 0.24],
-    [-0.95, -2.1, 1.05, 0.18],
-    [1.75, 2.05, -0.45, 0.2]
-  ];
-
-  spherePositions.forEach(([x, y, z, r]) => {
-    const sGeo = new THREE.SphereGeometry(r, 24, 24);
-    const sMesh = new THREE.Mesh(sGeo, pearlMaterial);
-    sMesh.position.set(x, y, z);
-    spheresGroup.add(sMesh);
+  const ventMat = new THREE.MeshPhysicalMaterial({
+    color: 0xBD1818,
+    roughness: 0.32,
+    metalness: 0.12,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.25,
+    transmission: 0.08
   });
-  masterGroup.add(spheresGroup);
+  const ventricles = new THREE.Mesh(ventGeo, ventMat);
+  ventricles.position.set(0, -0.3, 0);
+  heartGroup.add(ventricles);
 
-  // Position master group right-center matching BioGen hero
-  masterGroup.position.set(1.4, 0.15, 0);
+  // Aorta Arch (Curved vascular pipe)
+  const aortaCurve = new THREE.CubicBezierCurve3(
+    new THREE.Vector3(0.1, 0.7, 0.1),
+    new THREE.Vector3(0.2, 2.4, 0.4),
+    new THREE.Vector3(-1.1, 2.5, -0.3),
+    new THREE.Vector3(-1.2, 0.9, -0.7)
+  );
+  const aortaGeo = new THREE.TubeGeometry(aortaCurve, 32, 0.42, 16, false);
+  const aortaMat = new THREE.MeshStandardMaterial({
+    color: 0xE62626,
+    roughness: 0.28,
+    metalness: 0.2
+  });
+  const aorta = new THREE.Mesh(aortaGeo, aortaMat);
+  heartGroup.add(aorta);
 
-  // GSAP Choreography (Intro Transition: 0.0s -> 1.2s)
-  if (window.gsap && !reduceMotion) {
-    // Initial states before reveal
-    masterGroup.scale.set(0.72, 0.72, 0.72);
-    masterGroup.rotation.z = 0;
-    capsuleTop.position.y = 0.7;
-    capsuleBottom.position.y = -0.7;
-    wedgeGroup.position.z = -3.5;
-    wedgeGroup.scale.set(0.6, 0.6, 0.6);
-    ringMesh.scale.set(0.75, 0.75, 0.75);
+  // 3 Brachiocephalic arterial branches
+  const branches = [
+    { pos: new THREE.Vector3(-0.1, 2.2, 0.2), rot: 0.2 },
+    { pos: new THREE.Vector3(-0.4, 2.3, 0.0), rot: 0.1 },
+    { pos: new THREE.Vector3(-0.7, 2.2, -0.2), rot: -0.1 }
+  ];
+  branches.forEach(b => {
+    const bGeo = new THREE.CylinderGeometry(0.1, 0.12, 0.75, 12);
+    const bMesh = new THREE.Mesh(bGeo, aortaMat);
+    bMesh.position.copy(b.pos);
+    bMesh.rotation.z = b.rot;
+    heartGroup.add(bMesh);
+  });
 
-    const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+  // Superior Vena Cava (Venous Blue)
+  const svcCurve = new THREE.LineCurve3(
+    new THREE.Vector3(1.15, 0.3, 0.3),
+    new THREE.Vector3(1.15, 2.1, 0.1)
+  );
+  const svcGeo = new THREE.TubeGeometry(svcCurve, 16, 0.36, 14, false);
+  const svcMat = new THREE.MeshStandardMaterial({
+    color: 0x1A47B8,
+    roughness: 0.35,
+    metalness: 0.25
+  });
+  const svc = new THREE.Mesh(svcGeo, svcMat);
+  heartGroup.add(svc);
 
-    // Step 1: Upright capsule appears with stroke
-    tl.to(masterGroup.scale, { x: 1, y: 1, z: 1, duration: 0.4 }, 0)
-      // Step 2: Capsule tilts to diagonal and split apart
-      .to(masterGroup.rotation, { z: 0.48, duration: 0.45, ease: 'power2.inOut' }, 0.35)
-      .to(capsuleTop.position, { y: 1.65, duration: 0.45, ease: 'power2.out' }, 0.35)
-      .to(capsuleBottom.position, { y: -1.65, duration: 0.45, ease: 'power2.out' }, 0.35)
-      // Step 3: Wedges and ring fly in to assembled composition
-      .to(wedgeGroup.position, { z: 0, duration: 0.5, ease: 'back.out(1.4)' }, 0.65)
-      .to(wedgeGroup.scale, { x: 1, y: 1, z: 1, duration: 0.5 }, 0.65)
-      .to(ringMesh.scale, { x: 1, y: 1, z: 1, duration: 0.5 }, 0.7);
-  } else {
-    // Static assembled state for reduced-motion
-    masterGroup.scale.set(1, 1, 1);
-    masterGroup.rotation.z = 0.48;
-    capsuleTop.position.y = 1.65;
-    capsuleBottom.position.y = -1.65;
-    wedgeGroup.position.z = 0;
-  }
+  // Pulmonary Trunk (Crossing in front)
+  const ptCurve = new THREE.CubicBezierCurve3(
+    new THREE.Vector3(-0.35, 0.5, 0.8),
+    new THREE.Vector3(-0.25, 1.3, 0.7),
+    new THREE.Vector3(0.5, 1.5, 0.2),
+    new THREE.Vector3(1.2, 1.4, -0.3)
+  );
+  const ptGeo = new THREE.TubeGeometry(ptCurve, 24, 0.38, 14, false);
+  const ptMat = new THREE.MeshStandardMaterial({
+    color: 0x2A5EB8,
+    roughness: 0.32,
+    metalness: 0.2
+  });
+  const pt = new THREE.Mesh(ptGeo, ptMat);
+  heartGroup.add(pt);
 
-  // Render & Idle Animation Loop
+  // Coronary Arteries (Glowing laser filaments)
+  const caPoints = [
+    new THREE.Vector3(0.1, 0.9, 1.35),
+    new THREE.Vector3(0.0, 0.3, 1.55),
+    new THREE.Vector3(-0.2, -0.3, 1.45),
+    new THREE.Vector3(-0.4, -0.9, 1.15),
+    new THREE.Vector3(-0.3, -1.4, 0.75)
+  ];
+  const caCurve = new THREE.CatmullRomCurve3(caPoints);
+  const caGeo = new THREE.TubeGeometry(caCurve, 32, 0.05, 8, false);
+  const caMat = new THREE.MeshBasicMaterial({ color: 0xD41514 });
+  heartGroup.add(new THREE.Mesh(caGeo, caMat));
+
+  masterGroup.add(heartGroup);
+
+  // --------------------------------------------------------------------------
+  // 2. CONCENTRIC GLASS ORBITAL RADAR RINGS
+  // --------------------------------------------------------------------------
+  const ringGroup = new THREE.Group();
+
+  const glassRingMat = new THREE.MeshPhysicalMaterial({
+    color: 0xCDCBCA,
+    metalness: 0.1,
+    roughness: 0.1,
+    transmission: 0.85,
+    transparent: true,
+    opacity: 0.75,
+    clearcoat: 1.0
+  });
+
+  const outerRingGeo = new THREE.TorusGeometry(2.7, 0.04, 16, 96);
+  const outerRing = new THREE.Mesh(outerRingGeo, glassRingMat);
+  outerRing.rotation.x = Math.PI * 0.35;
+  ringGroup.add(outerRing);
+
+  const innerRingGeo = new THREE.TorusGeometry(2.0, 0.03, 16, 80);
+  const innerRingMat = new THREE.MeshBasicMaterial({ color: 0x164CFF, transparent: true, opacity: 0.6 });
+  const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
+  innerRing.rotation.x = Math.PI * -0.25;
+  ringGroup.add(innerRing);
+
+  masterGroup.add(ringGroup);
+
+  // Position master group right-center
+  masterGroup.position.set(1.1, 0.1, 0);
+
+  // Render & Animation Loop
   let isVisible = true;
   let reqId = null;
   const clock = new THREE.Clock();
@@ -263,11 +216,24 @@
     if (!isVisible) return;
     reqId = requestAnimationFrame(animate);
 
+    const delta = clock.getDelta();
+    const elapsed = clock.getElapsedTime();
+
     if (!reduceMotion) {
-      const time = clock.getElapsedTime();
-      masterGroup.rotation.y += 0.0035;
-      masterGroup.position.y = 0.15 + Math.sin(time * 0.8) * 0.07;
-      helixGroup.rotation.y += 0.006;
+      // Slow elegant orbit
+      masterGroup.rotation.y += 0.004;
+      masterGroup.position.y = 0.1 + Math.sin(elapsed * 0.8) * 0.06;
+      ringGroup.rotation.z += 0.002;
+
+      // Cardiac double pulse (lup-dup rhythm at 72 bpm)
+      const cycle = (elapsed * (72 / 60) * Math.PI * 2) % (Math.PI * 2);
+      let scale = 1.0;
+      if (cycle < 0.4) {
+        scale = 1.0 + Math.sin(cycle / 0.4 * Math.PI) * 0.045;
+      } else if (cycle > 0.6 && cycle < 1.0) {
+        scale = 1.0 + Math.sin((cycle - 0.6) / 0.4 * Math.PI) * 0.025;
+      }
+      heartGroup.scale.set(scale, scale, scale);
     }
 
     renderer.render(scene, camera);

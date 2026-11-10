@@ -422,6 +422,15 @@
             </div>
         </div>
     
+        <div class="clinical-diagnostic-layout no-print">
+    {% set anatomy_organ = 'breast_cancer' %}
+    {% set anatomy_title = '3D Cellular Ductal Model' %}
+    {% set anatomy_specialty = 'Oncology' %}
+    {% set anatomy_show_ecg = false %}
+    {% set anatomy_standards = 'NCCN / CAP Pathology Standards' %}
+    {% include 'components/anatomy_panel.html' %}
+
+    <div class="clinical-form-column">
         <div class="form-card rounded-2xl no-print">
             <div class="form-header-row">
                 <div>
@@ -486,6 +495,8 @@
                 </div>
             </form>
         </div>
+    </div>
+</div>
     </div>
 
     <!-- Client-side script for One-Click Sample Filling & Print Timestamp -->

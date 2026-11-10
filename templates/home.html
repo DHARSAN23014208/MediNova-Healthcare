@@ -330,28 +330,61 @@
         </div>
     </div>
 
-    <!-- Three.js 3D Capsule Behind Watermark -->
+    <!-- Three.js 3D Anatomical Heart & Floating Glass Cards -->
     <div class="clinical-hero-3d-wrap" id="biogenHero3dWrap" aria-hidden="true">
         <canvas id="biogenHeroCanvas"></canvas>
+
+        <!-- Floating Glass ECG Card (Reference Image Composition) -->
+        <div class="ecg-waveform-card" style="position: absolute; bottom: 25px; left: 10px; pointer-events: auto;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.2rem;">
+                <span style="font-size: 0.75rem; color: var(--muted-silver); font-family: var(--font-mono); text-transform: uppercase;">Heart Rate</span>
+                <span style="font-size: 0.7rem; color: var(--electric-blue); font-weight: 600; background: var(--electric-blue-subtle); padding: 0.1rem 0.4rem; border-radius: 4px;">SINUS 72 BPM</span>
+            </div>
+            <div style="height: 38px; width: 180px; position: relative;">
+                <canvas class="ecg-live-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
+            </div>
+        </div>
+
+        <!-- Floating Glass Overview Card (Reference Image Composition) -->
+        <div class="floating-glass-card" style="position: absolute; top: 20px; right: 10px; width: 220px; padding: 1rem; pointer-events: auto; font-size: 0.8rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem;">
+                <span style="font-weight: 600; color: var(--soft-white); font-size: 0.85rem;">Cardiac Telemetry</span>
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--electric-blue); box-shadow: 0 0 8px var(--electric-blue);"></span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; color: var(--chrome-silver);">
+                    <span>Blood Status:</span>
+                    <strong style="color: var(--soft-white);">116 / 70</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; color: var(--chrome-silver);">
+                    <span>SpO2 Index:</span>
+                    <strong style="color: var(--electric-blue);">99% Normal</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; color: var(--chrome-silver);">
+                    <span>Cardiac Output:</span>
+                    <strong style="color: var(--soft-white);">5.2 L/min</strong>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="clinical-container">
         <div class="clinical-hero-content">
-            <div class="clinical-section-eyebrow">Clinical Decision-Support OS v5.0</div>
+            <div class="clinical-section-eyebrow" style="color: var(--electric-blue);"><span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--electric-blue); margin-right: 6px;"></span>Clinical Decision-Support OS v5.0</div>
             <h1 class="clinical-hero-headline">
                 Intelligence for Better<br>
-                <span style="color: var(--crimson);">Clinical Decisions.</span>
+                <span style="color: var(--laser-crimson);">Clinical Decisions.</span>
             </h1>
             <p class="clinical-hero-subtitle">
-                An AI-native diagnostic operating system integrating 9 specialized clinical risk engines, multi-modal lab pathology scanning, and automated referral care networking.
+                An intelligent clinical workspace bringing AI-assisted health assessment, medical report analysis and specialist discovery together.
             </p>
             <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 2.5rem;">
                 <a href="#diagnostic-bento" class="clinical-btn clinical-btn-primary clinical-btn-lg">
                     <span>Explore Diagnostics</span>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                 </a>
-                <a href="{{ url_for('scan_report_workstation') }}" class="clinical-btn clinical-btn-secondary clinical-btn-lg">
-                    <span>Explore MediNova</span>
+                <a href="{{ url_for('features') }}" class="clinical-btn clinical-btn-secondary clinical-btn-lg">
+                    <span>Discover MediNova</span>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
                 </a>
             </div>

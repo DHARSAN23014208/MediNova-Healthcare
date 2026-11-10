@@ -418,6 +418,15 @@
             </div>
         </div>
 
+        <div class="clinical-diagnostic-layout no-print">
+    {% set anatomy_organ = 'diabetes' %}
+    {% set anatomy_title = '3D Pancreas & Endocrine Islets' %}
+    {% set anatomy_specialty = 'Endocrinology' %}
+    {% set anatomy_show_ecg = false %}
+    {% set anatomy_standards = 'ADA 2024 Standards of Care' %}
+    {% include 'components/anatomy_panel.html' %}
+
+    <div class="clinical-form-column">
         <div class="form-card rounded-2xl no-print">
             <div class="form-header-row">
                 <div>
@@ -565,6 +574,8 @@
                 </div>
             </form>
         </div>
+    </div>
+</div>
     </div>
 
     <!-- Client-side script for One-Click Sample Filling & Print Timestamp -->

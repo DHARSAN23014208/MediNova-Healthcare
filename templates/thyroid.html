@@ -347,6 +347,15 @@
         <!-- ================================================================= -->
         <!-- PATIENT CLINICAL VITALS FORM                                      -->
         <!-- ================================================================= -->
+        <div class="clinical-diagnostic-layout no-print">
+    {% set anatomy_organ = 'thyroid' %}
+    {% set anatomy_title = '3D Thyroid Gland & Trachea' %}
+    {% set anatomy_specialty = 'Endocrinology' %}
+    {% set anatomy_show_ecg = false %}
+    {% set anatomy_standards = 'ATA 2024 Clinical Guidelines' %}
+    {% include 'components/anatomy_panel.html' %}
+
+    <div class="clinical-form-column">
         <div class="form-card rounded-2xl no-print" style="margin-top: 2rem;">
             <div class="form-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <div>
@@ -454,6 +463,8 @@
                 </div>
             </form>
         </div>
+    </div>
+</div>
     </div>
 
     <!-- Footer -->

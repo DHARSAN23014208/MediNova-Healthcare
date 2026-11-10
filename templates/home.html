@@ -262,36 +262,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="diab-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#00D9E8"/>
-                <stop offset="100%" stop-color="#00FFA3"/>
-            </linearGradient>
-            <radialGradient id="diab-rad" cx="50%" cy="55%" r="48%">
-                <stop offset="0%" stop-color="#00D9E8" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#00D9E8" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="diab-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#00D9E8" flood-opacity="0.6"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(0,217,232,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#diab-rad)"/>
-        <!-- Metabolic Blood Drop -->
-        <path d="M60 22 C60 22 84 54 84 72 C84 85.2 73.2 96 60 96 C46.8 96 36 85.2 36 72 C36 54 60 22 60 22 Z" fill="url(#diab-grad)" fill-opacity="0.12" stroke="url(#diab-grad)" stroke-width="2.5" filter="url(#diab-glow)"/>
-        <!-- Hexagonal Glucose Ring -->
-        <polygon points="60,46 72,53 72,67 60,74 48,67 48,53" fill="none" stroke="#00FFA3" stroke-width="1.8" stroke-linejoin="round"/>
-        <!-- Inner glucose nodes -->
-        <circle cx="60" cy="60" r="3.5" fill="#FFFFFF"/>
-        <!-- Glycemic Wave Line -->
-        <path d="M42 78 L52 78 L56 71 L60 84 L64 78 L78 78" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Outer orbital nodes -->
-        <circle cx="60" cy="46" r="2.2" fill="#00D9E8"/>
-        <circle cx="72" cy="67" r="2.2" fill="#00D9E8"/>
-        <circle cx="48" cy="67" r="2.2" fill="#00D9E8"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="diabetes" id="home-3d-diabetes" aria-label="Interactive 3D Diabetes Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -327,33 +300,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="heart-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FF3B5C"/>
-                <stop offset="100%" stop-color="#FF758F"/>
-            </linearGradient>
-            <radialGradient id="heart-rad" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="#FF3B5C" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#FF3B5C" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="heart-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#FF3B5C" flood-opacity="0.6"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(255,59,92,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#heart-rad)"/>
-        <!-- Aorta branch pipes -->
-        <path d="M53 28 V19 C53 17 55 15 57 15 H59 C61 15 63 17 63 19 V28" stroke="url(#heart-grad)" stroke-width="2" stroke-linecap="round"/>
-        <path d="M63 26 V18 C63 16 65 14 67 14 H69 C71 14 73 16 73 18 V29" stroke="url(#heart-grad)" stroke-width="1.75" stroke-linecap="round" opacity="0.75"/>
-        <!-- Anatomical Cardiac Silhouette -->
-        <path d="M60 94 C34 76 22 61 22 44 C22 29.5 33.5 22 46.5 22 C53 22 57.5 25 60 28.5 C62.5 25 67 22 73.5 22 C86.5 22 98 29.5 98 44 C98 61 86 76 60 94 Z" fill="url(#heart-grad)" fill-opacity="0.12" stroke="url(#heart-grad)" stroke-width="2.5" filter="url(#heart-glow)" stroke-linejoin="round"/>
-        <!-- Illuminated Systolic ECG Line cutting across -->
-        <path d="M24 54 H42 L47 40 L53 72 L60 32 L66 64 L71 54 H96" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Sinus rhythm peak node -->
-        <circle cx="60" cy="32" r="2.8" fill="#FF3B5C" stroke="#FFFFFF" stroke-width="1.5"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="heart" id="home-3d-heart" aria-label="Interactive 3D Heart Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -389,33 +338,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="kidney-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#F59E0B"/>
-                <stop offset="100%" stop-color="#FCD34D"/>
-            </linearGradient>
-            <radialGradient id="kidney-rad" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="kidney-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#F59E0B" flood-opacity="0.55"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(245,158,11,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#kidney-rad)"/>
-        <!-- Renal Silhouette -->
-        <path d="M42 26 C26 36 22 56 26 76 C30 92 48 98 62 95 C78 92 90 78 90 58 C90 38 76 36 70 44 C64 52 54 52 50 40 C48 32 50 26 42 26 Z" fill="url(#kidney-grad)" fill-opacity="0.12" stroke="url(#kidney-grad)" stroke-width="2.5" filter="url(#kidney-glow)"/>
-        <!-- Glomerulus Filtration Loops -->
-        <path d="M46 54 C46 44 60 44 60 54 C60 64 74 64 74 54" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" fill="none"/>
-        <circle cx="53" cy="49" r="3" fill="#FFFFFF"/>
-        <circle cx="67" cy="59" r="3" fill="#FFFFFF"/>
-        <!-- Nephron Tubule vectors -->
-        <path d="M42 68 C48 76 60 76 68 70" stroke="url(#kidney-grad)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3"/>
-        <circle cx="62" cy="95" r="2.2" fill="#FCD34D"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="kidney" id="home-3d-kidney" aria-label="Interactive 3D Kidney Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -451,34 +376,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="liver-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#10B981"/>
-                <stop offset="100%" stop-color="#34D399"/>
-            </linearGradient>
-            <radialGradient id="liver-rad" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="liver-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#10B981" flood-opacity="0.55"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(16,185,129,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#liver-rad)"/>
-        <!-- Hepatic Organ Anatomical Silhouette -->
-        <path d="M26 44 C26 32 40 26 62 26 C86 26 96 36 96 52 C96 68 84 82 62 86 C40 89 26 76 26 44 Z" fill="url(#liver-grad)" fill-opacity="0.12" stroke="url(#liver-grad)" stroke-width="2.5" filter="url(#liver-glow)"/>
-        <!-- Hepatic Vein & Biliary Ducts Tree -->
-        <path d="M58 86 C58 70 54 58 44 48" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-        <path d="M55 64 C64 56 76 52 84 48" stroke="#34D399" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M48 54 C42 46 36 44 32 44" stroke="#34D399" stroke-width="1.5" stroke-linecap="round"/>
-        <!-- Hepatic Lobule Enzymatic Hexagon Nodes -->
-        <polygon points="68,36 74,40 74,47 68,51 62,47 62,40" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
-        <circle cx="68" cy="43.5" r="2.2" fill="#10B981"/>
-        <circle cx="44" cy="48" r="2.5" fill="#FFFFFF"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="liver" id="home-3d-liver" aria-label="Interactive 3D Liver Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -514,38 +414,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="bc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#EC4899"/>
-                <stop offset="100%" stop-color="#F472B6"/>
-            </linearGradient>
-            <radialGradient id="bc-rad" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="#EC4899" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#EC4899" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="bc-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#EC4899" flood-opacity="0.6"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(236,72,153,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#bc-rad)"/>
-        <!-- Biopsy Targeting Reticle Crosshair -->
-        <circle cx="60" cy="60" r="38" stroke="url(#bc-grad)" stroke-width="1.5" stroke-dasharray="5 3"/>
-        <line x1="60" y1="14" x2="60" y2="28" stroke="url(#bc-grad)" stroke-width="2" stroke-linecap="round"/>
-        <line x1="60" y1="92" x2="60" y2="106" stroke="url(#bc-grad)" stroke-width="2" stroke-linecap="round"/>
-        <line x1="14" y1="60" x2="28" y2="60" stroke="url(#bc-grad)" stroke-width="2" stroke-linecap="round"/>
-        <line x1="92" y1="60" x2="106" y2="60" stroke="url(#bc-grad)" stroke-width="2" stroke-linecap="round"/>
-        <!-- Cytologic Cellular Morphometry Contour -->
-        <path d="M60 38 C74 38 82 46 82 58 C82 72 70 82 54 82 C40 82 36 70 36 58 C36 44 46 38 60 38 Z" fill="url(#bc-grad)" fill-opacity="0.12" stroke="url(#bc-grad)" stroke-width="2.5" filter="url(#bc-glow)"/>
-        <!-- High-density Nuclear Chromatin Core -->
-        <ellipse cx="58" cy="59" rx="12" ry="10" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
-        <circle cx="58" cy="59" r="4.5" fill="#F472B6"/>
-        <!-- Fine Needle Aspiration Vector -->
-        <line x1="84" y1="36" x2="68" y2="52" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-        <circle cx="84" cy="36" r="2.5" fill="#EC4899"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="breast_cancer" id="home-3d-breast_cancer" aria-label="Interactive 3D Breast Cancer Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -581,34 +452,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="mal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#8B5CF6"/>
-                <stop offset="100%" stop-color="#C084FC"/>
-            </linearGradient>
-            <radialGradient id="mal-rad" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="mal-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#8B5CF6" flood-opacity="0.6"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(139,92,246,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#mal-rad)"/>
-        <!-- Erythrocyte Red Blood Cell Silhouette -->
-        <circle cx="60" cy="60" r="36" fill="url(#mal-grad)" fill-opacity="0.12" stroke="url(#mal-grad)" stroke-width="2.5" filter="url(#mal-glow)"/>
-        <!-- Inner Biconcave Ring -->
-        <circle cx="60" cy="60" r="26" stroke="#A78BFA" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <!-- Plasmodium Falciparum Ring Trophozoite -->
-        <ellipse cx="54" cy="54" rx="14" ry="12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-dasharray="60" stroke-dashoffset="10"/>
-        <!-- Chromatin Dot (Giemsa Stained Intracellular Parasite) -->
-        <circle cx="64" cy="46" r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.5"/>
-        <circle cx="44" cy="58" r="2" fill="#C084FC"/>
-        <circle cx="58" cy="64" r="2" fill="#C084FC"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="malaria" id="home-3d-malaria" aria-label="Interactive 3D Malaria Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -644,36 +490,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="pneu-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38BDF8"/>
-                <stop offset="100%" stop-color="#818CF8"/>
-            </linearGradient>
-            <radialGradient id="pneu-rad" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="pneu-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#38BDF8" flood-opacity="0.6"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(56,189,248,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#pneu-rad)"/>
-        <!-- Trachea and Bronchial Tree -->
-        <line x1="60" y1="20" x2="60" y2="44" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M60 44 L48 56 M60 44 L72 56" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-        <!-- Left & Right Pulmonary Lung Cavities -->
-        <path d="M34 38 C44 34 52 42 52 66 C52 82 44 88 32 84 C22 80 20 56 24 44 Z" fill="url(#pneu-grad)" fill-opacity="0.12" stroke="url(#pneu-grad)" stroke-width="2.2" filter="url(#pneu-glow)"/>
-        <path d="M86 38 C76 34 68 42 68 66 C68 82 76 88 88 84 C98 80 100 56 96 44 Z" fill="url(#pneu-grad)" fill-opacity="0.12" stroke="url(#pneu-grad)" stroke-width="2.2" filter="url(#pneu-glow)"/>
-        <!-- Alveolar Consolidation Infiltration Glow (Right Lower Lobe Opacity) -->
-        <circle cx="82" cy="68" r="9" fill="#38BDF8" fill-opacity="0.35" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="2 2"/>
-        <circle cx="82" cy="68" r="3.5" fill="#FFFFFF"/>
-        <!-- Thoracic rib guide lines -->
-        <path d="M26 52 C32 50 42 53 48 58" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M28 66 C34 64 42 67 48 72" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="pneumonia" id="home-3d-pneumonia" aria-label="Interactive 3D Pneumonia Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -709,35 +528,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="thy-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#F97316"/>
-                <stop offset="100%" stop-color="#FB923C"/>
-            </linearGradient>
-            <radialGradient id="thy-rad" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="#F97316" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="thy-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#F97316" flood-opacity="0.6"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(249,115,22,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#thy-rad)"/>
-        <!-- Trachea Central Guide -->
-        <line x1="60" y1="22" x2="60" y2="98" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <!-- Endocrine Butterfly Thyroid Gland -->
-        <path d="M60 52 C54 52 46 42 36 34 C26 26 22 36 24 54 C26 72 36 84 48 76 C54 72 56 60 60 60 C64 60 66 72 72 76 C84 84 94 72 96 54 C98 36 94 26 84 34 C74 42 66 52 60 52 Z" fill="url(#thy-grad)" fill-opacity="0.12" stroke="url(#thy-grad)" stroke-width="2.5" filter="url(#thy-glow)"/>
-        <!-- Isthmus Central Nexus -->
-        <circle cx="60" cy="56" r="3.5" fill="#FFFFFF"/>
-        <!-- Hormonal Feedback Loops (TSH / T3 / T4) -->
-        <circle cx="36" cy="54" r="5" fill="none" stroke="#FED7AA" stroke-width="1.5"/>
-        <circle cx="36" cy="54" r="2" fill="#FFFFFF"/>
-        <circle cx="84" cy="54" r="5" fill="none" stroke="#FED7AA" stroke-width="1.5"/>
-        <circle cx="84" cy="54" r="2" fill="#FFFFFF"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="thyroid" id="home-3d-thyroid" aria-label="Interactive 3D Thyroid Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -773,32 +566,9 @@
                         <div class="forma-stack-card-visual">
                             <div class="forma-visual-glow"></div>
                             <div class="forma-visual-mesh"></div>
-                            <div class="forma-visual-emblem-wrap">
-                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
-        <defs>
-            <linearGradient id="arr-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#06B6D4"/>
-                <stop offset="100%" stop-color="#22D3EE"/>
-            </linearGradient>
-            <radialGradient id="arr-rad" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="arr-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#06B6D4" flood-opacity="0.65"/>
-            </filter>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="rgba(6,182,212,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <circle cx="60" cy="60" r="42" fill="url(#arr-rad)"/>
-        <!-- Telemetry Oscilloscope Grid Lines -->
-        <path d="M20 40 H100 M20 60 H100 M20 80 H100 M40 20 V100 M60 20 V100 M80 20 V100" stroke="rgba(6,182,212,0.12)" stroke-width="1"/>
-        <!-- Lead-II ECG Waveform with Pan-Tompkins QRS Complex -->
-        <path d="M16 60 H34 C36 60 38 53 40 53 C42 53 44 60 46 60 H50 L53 66 L58 22 L63 92 L67 60 H71 C73 60 75 51 79 51 C83 51 85 60 87 60 H104" stroke="url(#arr-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#arr-glow)"/>
-        <!-- R-Peak Telemetry Calibration Marker -->
-        <circle cx="58" cy="22" r="3.5" fill="#FFFFFF" stroke="#06B6D4" stroke-width="1.5"/>
-        <circle cx="63" cy="92" r="2.5" fill="#22D3EE"/>
-        <path d="M52 22 H64" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
-    </svg>
+                            <div class="forma-stack-3d-stage" data-anatomy-organ="arrhythmia" id="home-3d-arrhythmia" aria-label="Interactive 3D Arrhythmia Telemetry">
+                                <div class="anatomical-pulse-ring"></div>
+                                <div class="anatomical-pulse-ring"></div>
                             </div>
                             <div class="forma-visual-telemetry">
                                 <span class="forma-visual-pulse-dot"></span>
@@ -1313,6 +1083,9 @@
         </div>
     </footer>
 
+    <!-- 3D Anatomical Organ Visualization Engine -->
+    <script src="{{ url_for('static', filename='vendor/three/three.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/anatomy-3d.js') }}?v=3.0" defer></script>
     <!-- Scripts -->
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=3.1" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=4" defer></script>

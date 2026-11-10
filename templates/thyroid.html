@@ -16,7 +16,10 @@
     <title>Thyroid Dysfunction Screening - MediNova AI</title>
     <meta name="description" content="Clinical machine learning preliminary screening for thyroid-stimulating hormone (TSH) and thyroxine imbalances.">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=11.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
@@ -348,6 +351,17 @@
         <!-- ================================================================= -->
         <!-- PATIENT CLINICAL VITALS FORM                                      -->
         <!-- ================================================================= -->
+        <div class="clinical-diagnostic-layout no-print">
+    {% set anatomy_organ = 'thyroid' %}
+    {% set anatomy_title = '3D Thyroid Gland & Trachea' %}
+    {% set anatomy_specialty = 'Endocrinology' %}
+    {% set anatomy_show_ecg = false %}
+    {% set anatomy_vitals_label = 'TSH Level' %}
+    {% set anatomy_vitals_badge = 'OPTIMAL 1.85 mIU/L' %}
+    {% set anatomy_standards = 'ATA 2024 Clinical Guidelines' %}
+    {% include 'components/anatomy_panel.html' %}
+
+    <div class="clinical-form-column">
         <div class="form-card rounded-2xl no-print" style="margin-top: 2rem;">
             <div class="form-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <div>
@@ -456,6 +470,8 @@
             </form>
         </div>
     </div>
+</div>
+    </div>
 
     <!-- Footer -->
     {% include 'components/ekon_footer.html' %}
@@ -497,5 +513,9 @@
     <script src="{{ url_for('static', filename='js/report-scanner.js') }}?v=1.0"></script>
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=4" defer></script>
+    <!-- 3D Anatomical Organ Visualization Engine -->
+    <script src="{{ url_for('static', filename='vendor/three/three.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/anatomy-3d.js') }}?v=3.0" defer></script>
+    <script src="{{ url_for('static', filename='js/ecg-widget.js') }}?v=2.0" defer></script>
 </body>
 </html>

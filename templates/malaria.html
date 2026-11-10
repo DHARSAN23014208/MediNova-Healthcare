@@ -15,7 +15,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Malaria Detection - MediNova AI</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=11.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
@@ -286,6 +289,17 @@
         <!-- ================================================================= -->
         <!-- IMAGE UPLOAD FORM & DEMO SAMPLES                                  -->
         <!-- ================================================================= -->
+        <div class="clinical-diagnostic-layout no-print">
+    {% set anatomy_organ = 'malaria' %}
+    {% set anatomy_title = '3D Erythrocyte Parasitic Model' %}
+    {% set anatomy_specialty = 'Parasitology Smear' %}
+    {% set anatomy_show_ecg = false %}
+    {% set anatomy_vitals_label = 'Blood Smear' %}
+    {% set anatomy_vitals_badge = 'CELLULAR INTEGRITY' %}
+    {% set anatomy_standards = 'WHO Microscopy Benchmarked' %}
+    {% include 'components/anatomy_panel.html' %}
+
+    <div class="clinical-form-column">
         <div class="form-card no-print" style="max-width: 750px; margin: 0 auto 4rem;">
             <!-- One-Click Sample Data Bar -->
             <div class="sample-bar">
@@ -308,6 +322,8 @@
                         </button>
                     </form>
                 </div>
+    </div>
+</div>
             </div>
 
             <h2 style="font-size: 1.4rem; margin-bottom: 1.5rem; text-align: center; color: var(--text);">Upload Blood Smear Image</h2>
@@ -356,6 +372,10 @@
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=3"></script>
     <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>
     <script src="{{ url_for('static', filename='js/report-scanner.js') }}?v=1.0"></script>
+    <!-- 3D Anatomical Organ Visualization Engine -->
+    <script src="{{ url_for('static', filename='vendor/three/three.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/anatomy-3d.js') }}?v=3.0" defer></script>
+    <script src="{{ url_for('static', filename='js/ecg-widget.js') }}?v=2.0" defer></script>
 </body>
 
 </html>

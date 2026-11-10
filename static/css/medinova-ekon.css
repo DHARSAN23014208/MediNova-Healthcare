@@ -2374,7 +2374,7 @@ body.forma-body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   overflow: hidden;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2432,6 +2432,45 @@ body.forma-body {
 .forma-stack-card:hover .forma-emblem-svg {
   transform: scale(1.08) rotate(1.5deg);
   filter: drop-shadow(0 0 24px var(--card-accent, rgba(0, 217, 232, 0.6)));
+}
+
+/* 3D Anatomical Stage embedded inside Forma Stack Cards */
+.forma-stack-3d-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.forma-stack-3d-stage:active {
+  cursor: grabbing;
+}
+
+.forma-stack-3d-stage .anatomical-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.forma-stack-3d-stage .anatomical-grid-overlay {
+  display: none !important;
+}
+
+.forma-stack-3d-stage .anatomical-pulse-ring {
+  border-color: var(--card-accent, rgba(22, 76, 255, 0.25)) !important;
+  opacity: 0.35;
+}
+
+.forma-stack-card-visual .forma-visual-telemetry {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+  margin-top: auto;
+  margin-bottom: 1.25rem;
 }
 
 .forma-visual-telemetry {
@@ -2498,6 +2537,10 @@ body.forma-body {
 @media (max-width: 640px) {
   .forma-stack-wrapper {
     gap: 2.75rem;
+  }
+  .forma-stack-card-visual {
+    min-height: 280px;
+    width: 100%;
   }
   .forma-stack-card {
     top: calc(68px + (var(--card-index, 0) * 3px));

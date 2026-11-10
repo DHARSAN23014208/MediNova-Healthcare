@@ -50,7 +50,7 @@
             this.container = container;
             this.organType = (options.organ || container.dataset.anatomyOrgan || 'heart').toLowerCase();
             this.interactive = options.interactive !== false;
-            this.showCallouts = options.showCallouts !== false;
+            this.showCallouts = options.showCallouts !== false && !container.classList.contains('forma-stack-3d-stage');
             this.pulseRate = options.pulseRate || 72;
             this.isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1332,6 +1332,9 @@
             if (this.observer) {
                 this.observer.disconnect();
             }
+            if (this.resizeObserver) {
+                this.resizeObserver.disconnect();
+            }
             window.removeEventListener('resize', this.resizeHandler);
             if (this.renderer) {
                 this.renderer.dispose();
@@ -1365,4 +1368,5 @@
     } else {
         initAllAnatomicalViewers();
     }
+    window.addEventListener('load', initAllAnatomicalViewers);
 })();

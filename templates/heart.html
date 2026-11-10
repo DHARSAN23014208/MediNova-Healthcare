@@ -14,19 +14,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cardiovascular Diagnostic - MediNova AI</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
-            <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
-
-    <!-- Stillroom Design System Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
-<style>
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
         /* =====================================================================
            Top-Left Back Button Spacing & Viewport Clearance
            ===================================================================== */
@@ -118,20 +112,20 @@
 
         #heartForm select option,
         .form-card .clinical-3col-grid select option {
-            background-color: #121212 !important;
-            color: #CDCBCA !important;
+            background-color: #ffffff !important;
+            color: #ffffff !important;
             padding: 8px 12px !important;
         }
 
-        /* BioGen Laser Crimson focus ring */
+        /* Clean cyan/blue focus ring */
         #heartForm input:focus,
         #heartForm select:focus,
         .form-card .clinical-3col-grid input:focus,
         .form-card .clinical-3col-grid select:focus {
             outline: none !important;
-            border-color: var(--crimson, #D41514) !important;
-            box-shadow: 0 0 0 3px rgba(212, 21, 20, 0.25) !important;
-            background-color: #080808 !important;
+            border-color: #00F0FF !important;
+            box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15) !important;
+            background-color: #18181e !important;
         }
 
         /* Input placeholders */
@@ -220,7 +214,12 @@
 
 <body>
     <div class="mn-progress" data-scroll-progress></div>
-    
+    <!-- Ambient Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+    <div class="bg-grid"></div>
 
     <!-- Navigation -->
     {% set active_page = 'features' %}
@@ -245,12 +244,9 @@
             </div>
         </div>
 
-                <div class="form-header-area no-print" style="display: flex; align-items: center; gap: 1.25rem;">
-            <img src="{{ url_for('static', filename='images/disease_icons/heart.png') }}" alt="Cardiovascular Risk Screening" style="width: 56px; height: 56px; border-radius: 14px; object-fit: contain; background: rgba(30, 39, 23, 0.05); border: 1px solid rgba(30, 39, 23, 0.12); padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); flex-shrink: 0;">
-            <div>
-                <h1 style="margin: 0 0 0.25rem 0;">Cardiovascular Risk Screening</h1>
-                <p class="section-subtitle" style="margin: 0;">Multi-parametric machine learning analysis of cardiac biomarkers, ischemic patterns, and hemodynamic stress.</p>
-            </div>
+        <div class="form-header-area no-print">
+            <h1>Cardiovascular Risk Screening</h1>
+            <p class="section-subtitle">Multi-parametric machine learning analysis of cardiac biomarkers, ischemic patterns, and hemodynamic stress.</p>
         </div>
 
         {% if error %}
@@ -603,17 +599,6 @@
         <!-- ================================================================= -->
         <!-- PATIENT CLINICAL VITALS FORM (ENTERPRISE 3-COL GRID)              -->
         <!-- ================================================================= -->
-        <div class="clinical-diagnostic-layout no-print">
-    {% set anatomy_organ = 'heart' %}
-    {% set anatomy_title = '3D Cardiovascular Model' %}
-    {% set anatomy_specialty = 'Cardiology' %}
-    {% set anatomy_show_ecg = true %}
-    {% set anatomy_vitals_label = 'Heart Rate' %}
-    {% set anatomy_vitals_badge = 'SINUS 72 BPM' %}
-    {% set anatomy_standards = 'AAMI EC57 Aligned' %}
-    {% include 'components/anatomy_panel.html' %}
-
-    <div class="clinical-form-column">
         <div class="form-card rounded-2xl no-print">
             <div class="form-header-row">
                 <div>
@@ -827,8 +812,6 @@
             </form>
         </div>
     </div>
-</div>
-    </div>
 
     <!-- Client-side script for One-Click Sample Filling, Print Timestamp & Multilingual Patient Summary -->
     <script>
@@ -1028,9 +1011,6 @@
             }
         });
     </script>
-    <!-- Reusable Stillroom Editorial Footer -->
-    {% include 'components/ekon_footer.html' %}
-
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=3"></script>
     <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>

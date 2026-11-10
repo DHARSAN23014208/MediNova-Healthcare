@@ -14,23 +14,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Malaria Detection - MediNova AI</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
-            <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
-
-    <!-- Stillroom Design System Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
     <div class="mn-progress" data-scroll-progress></div>
-    
+    <!-- Ambient Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+    <div class="bg-grid"></div>
 
     <!-- Navigation -->
     {% set active_page = 'features' %}
@@ -55,12 +54,9 @@
             </div>
         </div>
 
-                <div class="form-header-area no-print" style="display: flex; align-items: center; gap: 1.25rem;">
-            <img src="{{ url_for('static', filename='images/disease_icons/anemia.png') }}" alt="Malaria Parasite Vision Detection" style="width: 56px; height: 56px; border-radius: 14px; object-fit: contain; background: rgba(30, 39, 23, 0.05); border: 1px solid rgba(30, 39, 23, 0.12); padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); flex-shrink: 0;">
-            <div>
-                <h1 style="margin: 0 0 0.25rem 0;">Malaria Parasite Vision Detection</h1>
-                <p class="section-subtitle" style="margin: 0;">Deep Convolutional Neural Network (CNN) scanning Giemsa-stained thin blood smear microscopic images for Plasmodium parasites.</p>
-            </div>
+        <div class="form-header-area no-print">
+            <h1>Malaria Parasite Vision Detection</h1>
+            <p class="section-subtitle">Deep Convolutional Neural Network (CNN) scanning Giemsa-stained thin blood smear microscopic images for Plasmodium parasites.</p>
         </div>
 
         {% if error %}
@@ -290,15 +286,6 @@
         <!-- ================================================================= -->
         <!-- IMAGE UPLOAD FORM & DEMO SAMPLES                                  -->
         <!-- ================================================================= -->
-        <div class="clinical-diagnostic-layout no-print">
-    {% set anatomy_organ = 'malaria' %}
-    {% set anatomy_title = '3D Erythrocyte Parasitology' %}
-    {% set anatomy_specialty = 'Hematology' %}
-    {% set anatomy_show_ecg = false %}
-    {% set anatomy_standards = 'WHO Malaria Microscopy Quality' %}
-    {% include 'components/anatomy_panel.html' %}
-
-    <div class="clinical-form-column">
         <div class="form-card no-print" style="max-width: 750px; margin: 0 auto 4rem;">
             <!-- One-Click Sample Data Bar -->
             <div class="sample-bar">
@@ -343,8 +330,6 @@
             </form>
         </div>
     </div>
-</div>
-    </div>
 
     <!-- Client-side script for Image Preview & Print Timestamp -->
     <script>
@@ -367,9 +352,6 @@
             }
         }
     </script>
-    <!-- Reusable Stillroom Editorial Footer -->
-    {% include 'components/ekon_footer.html' %}
-
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=3"></script>
     <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>

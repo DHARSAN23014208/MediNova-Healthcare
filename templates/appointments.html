@@ -8,138 +8,122 @@
     <title>Priority Specialist Appointments &amp; Live Tracking — MediNova Clinical AI</title>
     <meta name="description" content="Schedule priority outpatient consultations with accredited clinical departments or track your existing appointment status in real time.">
 
-    <!-- Design System Typography & Stillroom Tokens -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,300..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
+    <script>
+        (function() {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            try { localStorage.removeItem('medinova_theme'); } catch (e) {}
+        })();
+    </script>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=10.0">
+    <!-- Typography -->
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.0">
 
     <style>
-        body.appointments-page {
-            background-color: var(--color-background);
-            color: var(--color-text);
-            font-family: var(--font-sans);
-            min-height: 100vh;
-        }
-
         .appointments-hero-section {
-            padding-top: calc(88px + 2.5rem);
-            padding-bottom: 4.5rem;
+            padding-top: calc(90px + 3rem);
+            padding-bottom: 3.5rem;
             position: relative;
         }
 
-        .stillroom-page-eyebrow {
+        .forma-page-tag {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            font-family: var(--font-sans);
+            gap: 8px;
+            font-family: var(--font-mono);
             font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            color: var(--color-text-secondary);
-            padding: 0.35rem 0.9rem;
-            border-radius: var(--radius-pill);
-            background: var(--chrome-8, rgba(205, 203, 202, 0.08));
-            border: 1px solid var(--color-border);
+            color: var(--text-muted);
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
             margin-bottom: 1.25rem;
         }
 
-        .stillroom-page-eyebrow::before {
+        .forma-page-tag::before {
             content: '';
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: var(--color-status-normal);
+            background: #10b981;
         }
 
-        .stillroom-apt-title {
-            font-family: var(--font-sans);
-            font-size: clamp(2.4rem, 4.5vw, 3.8rem);
-            font-weight: 500;
+        .forma-hero-title {
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 700;
+            color: var(--text-heading);
             letter-spacing: -0.03em;
-            line-height: 1.1;
-            color: var(--color-text);
+            line-height: 1.08;
             margin: 0 0 1rem 0;
         }
 
-        .stillroom-apt-title em {
-            font-family: var(--font-serif-italic);
-            font-style: italic;
-            font-weight: 400;
-            color: var(--color-primary);
-        }
-
-        .stillroom-apt-sub {
-            font-size: clamp(1rem, 1.4vw, 1.15rem);
-            color: var(--color-text-secondary);
+        .forma-hero-sub {
+            font-size: clamp(1rem, 1.8vw, 1.15rem);
+            color: var(--text-muted);
             line-height: 1.6;
-            max-width: 720px;
+            max-width: 760px;
             margin: 0 0 2rem 0;
         }
 
         /* Tabs Navigation Bar */
         .forma-tabs-dock {
             display: inline-flex;
-            gap: 0.4rem;
-            background: var(--obsidian-lift);
-            padding: 0.4rem;
-            border-radius: var(--radius-pill);
-            border: 1px solid var(--color-border);
-            margin-bottom: 2.5rem;
-            box-shadow: var(--shadow-sm);
+            gap: 6px;
+            background: var(--bg-surface-elevated);
+            padding: 5px;
+            border-radius: 10px;
+            border: 1px solid var(--border-glass);
+            margin-bottom: 2.25rem;
         }
 
         .forma-tab-btn {
             background: transparent;
             border: none;
-            padding: 0.6rem 1.4rem;
-            border-radius: var(--radius-pill);
-            font-family: var(--font-sans);
+            padding: 9px 20px;
+            border-radius: 7px;
             font-size: 0.88rem;
             font-weight: 500;
-            color: var(--color-text-secondary);
+            color: var(--text-muted);
             cursor: pointer;
-            transition: all var(--duration-fast) var(--ease-stillroom);
+            transition: all 0.15s ease;
             display: inline-flex;
             align-items: center;
             gap: 8px;
         }
 
         .forma-tab-btn:hover {
-            color: var(--color-text);
+            color: var(--text-heading);
         }
 
         .forma-tab-btn.is-active {
-            background: var(--color-primary);
-            color: #FFFFFF;
+            background: var(--bg-surface);
+            color: var(--text-heading);
             font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
         }
 
         /* Elevated Card */
         .forma-elevated-card {
-            background: var(--obsidian-lift);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-xl);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
             padding: clamp(1.75rem, 4vw, 3rem);
-            box-shadow: var(--shadow-card);
+            box-shadow: var(--card-shadow);
             margin-bottom: 3rem;
         }
 
         /* Selected Hospital Callout Card */
         .selected-hospital-panel {
-            background: var(--color-surface);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-lg);
-            padding: 1.75rem;
+            background: var(--bg-surface-elevated);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 12px;
+            padding: 1.5rem;
             margin-bottom: 2.5rem;
             display: flex;
             justify-content: space-between;
@@ -152,27 +136,27 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-family: var(--font-sans);
+            font-family: var(--font-mono);
             font-size: 0.72rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            padding: 0.25rem 0.6rem;
-            border-radius: var(--radius-pill);
-            background: rgba(46, 125, 50, 0.08);
-            color: var(--color-status-normal);
-            border: 1px solid rgba(46, 125, 50, 0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
             margin-bottom: 6px;
         }
 
         /* Hospital Required Missing State Card */
         .missing-hospital-notice {
-            background: var(--obsidian-lift);
-            border: 2px dashed var(--color-border);
-            border-radius: var(--radius-xl);
-            padding: 4rem 2rem;
+            background: var(--bg-surface-elevated);
+            border: 1px dashed var(--border-glass);
+            border-radius: 14px;
+            padding: 3.5rem 2rem;
             text-align: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
         }
 
         /* Form Steps */
@@ -180,18 +164,19 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
             padding-bottom: 0.75rem;
-            border-bottom: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--border-glass);
         }
 
         .flow-step-badge {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: var(--color-primary);
-            color: #FFFFFF;
-            font-family: var(--font-sans);
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            color: var(--text-heading);
+            font-family: var(--font-mono);
             font-size: 0.75rem;
             font-weight: 700;
             display: flex;
@@ -201,10 +186,9 @@
 
         .flow-step-title {
             margin: 0;
-            font-family: var(--font-serif);
-            font-size: 1.25rem;
+            font-size: 1.05rem;
             font-weight: 600;
-            color: var(--color-text);
+            color: var(--text-heading);
         }
 
         .form-grid-2 {
@@ -226,36 +210,76 @@
 
         .med-form-group label {
             display: block;
-            font-family: var(--font-sans);
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--color-text);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-muted);
             margin-bottom: 0.45rem;
+            letter-spacing: 0.02em;
         }
 
         .med-form-group input,
         .med-form-group select,
         .med-form-group textarea {
             width: 100%;
-            padding: 0.8rem 1.15rem;
-            background: var(--color-surface);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-md);
-            color: var(--color-text);
-            font-family: var(--font-sans);
-            font-size: 0.92rem;
+            padding: 0.8rem 1rem;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9375rem;
             box-sizing: border-box;
-            transition: all var(--duration-fast) var(--ease-stillroom);
-            outline: none;
+            transition: all 0.15s ease;
         }
 
         .med-form-group input:focus,
         .med-form-group select:focus,
         .med-form-group textarea:focus {
-            background: var(--obsidian) !important;
-            border-color: var(--crimson) !important;
-            box-shadow: 0 0 0 3px rgba(212, 21, 20, 0.25) !important;
-            color: #FFFFFF !important;
+            outline: none;
+            border-color: var(--text-heading);
+            background: var(--bg-surface);
+        }
+
+        /* Buttons */
+        .btn-forma-primary {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border: 1px solid var(--btn-primary-border);
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-forma-primary:hover {
+            background: var(--btn-primary-hover-bg);
+            transform: translateY(-1px);
+        }
+
+        .btn-forma-secondary {
+            background: var(--bg-surface-elevated);
+            color: var(--text);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 9px 18px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-forma-secondary:hover {
+            border-color: var(--text-muted);
         }
 
         /* Timeline Stepper for Live Tracking */
@@ -263,7 +287,7 @@
             display: flex;
             justify-content: space-between;
             position: relative;
-            margin: 2.5rem 0;
+            margin: 2rem 0;
             padding: 0 1rem;
         }
 
@@ -274,7 +298,7 @@
             left: 2.5rem;
             right: 2.5rem;
             height: 2px;
-            background: var(--color-border);
+            background: var(--border-glass);
             z-index: 1;
         }
 
@@ -286,43 +310,42 @@
         }
 
         .timeline-dot {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
-            background: var(--color-surface);
-            border: 2px solid var(--color-border);
+            background: var(--bg-surface-elevated);
+            border: 2px solid var(--border-glass);
             margin: 0 auto 8px auto;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--color-text-secondary);
-            transition: all var(--duration-fast) var(--ease-stillroom);
+            color: var(--text-muted);
+            transition: all 0.2s ease;
         }
 
         .timeline-step.is-done .timeline-dot {
-            background: var(--color-status-normal);
-            border-color: var(--color-status-normal);
-            color: #FFFFFF;
+            background: #10b981;
+            border-color: #10b981;
+            color: #ffffff;
         }
 
         .timeline-step.is-active .timeline-dot {
-            background: var(--color-primary);
-            border-color: var(--color-primary);
-            color: #FFFFFF;
-            box-shadow: 0 0 0 4px rgba(212, 21, 20, 0.25);
+            background: var(--primary);
+            border-color: var(--primary-light);
+            color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(120, 86, 201, 0.25);
         }
 
         .timeline-title {
-            font-size: 0.82rem;
+            font-size: 0.8125rem;
             font-weight: 600;
-            color: var(--color-text-secondary);
+            color: var(--text-muted);
         }
 
         .timeline-step.is-done .timeline-title,
         .timeline-step.is-active .timeline-title {
-            color: var(--color-text);
+            color: var(--text-heading);
         }
 
         /* Modal Backdrop */
@@ -333,9 +356,8 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(8, 8, 8, 0.85);
+            background: rgba(0, 0, 0, 0.7);
             backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
             z-index: 2000;
             align-items: center;
             justify-content: center;
@@ -347,16 +369,16 @@
         }
 
         .forma-modal-card {
-            background: var(--obsidian-lift);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-xl);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
             max-width: 620px;
             width: 100%;
             padding: 2.25rem;
             max-height: 90vh;
             overflow-y: auto;
             position: relative;
-            box-shadow: var(--shadow-card);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
         }
     </style>
 </head>
@@ -369,34 +391,34 @@
     {% include 'components/ekon_navbar.html' %}
 
     <main class="appointments-hero-section">
-        <div class="stillroom-container">
+        <div class="container" style="max-width: 1100px;">
             
             <!-- Category Tag -->
-            <div class="stillroom-page-eyebrow">
-                <span>[03] &bull; Priority Outpatient Coordination</span>
+            <div class="forma-page-tag mn-reveal">
+                <span>[03] &bull; PRIORITY OUTPATIENT COORDINATION</span>
             </div>
 
             <!-- Page Title -->
-            <div>
-                <h1 class="stillroom-apt-title">
+            <div class="mn-reveal mn-delay-1">
+                <h1 class="forma-hero-title">
                     Specialist Consultation.<br>
-                    <em>Priority Clinical Booking.</em>
+                    <span style="color: var(--text-muted);">Priority Clinical Booking.</span>
                 </h1>
-                <p class="stillroom-apt-sub">
+                <p class="forma-hero-sub">
                     Submit priority consultation requests to accredited clinical departments matching your screening results, or monitor live hospital confirmation using your reference ID.
                 </p>
             </div>
 
             <!-- Emergency Safety Notice Callout -->
-            <div style="background: rgba(184, 80, 66, 0.04); border: 1px solid rgba(184, 80, 66, 0.3); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: flex-start; gap: 14px;">
+            <div class="mn-reveal mn-delay-1" style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: flex-start; gap: 14px;">
                 <span style="font-size: 1.5rem; line-height: 1;" aria-hidden="true">🚑</span>
-                <div style="font-size: 0.88rem; line-height: 1.5; color: var(--color-text);">
-                    <strong style="color: var(--color-status-high);">Emergency Notice:</strong> For acute symptoms such as crushing chest pain, respiratory distress, acute stroke indicators, or loss of consciousness, do not submit an outpatient booking. Call emergency services immediately: <a href="tel:112" style="color: var(--color-status-high); font-weight: bold; text-decoration: underline;">112</a> / <a href="tel:911" style="color: var(--color-status-high); font-weight: bold; text-decoration: underline;">911</a>.
+                <div style="font-size: 0.88rem; line-height: 1.5; color: var(--text);">
+                    <strong style="color: #ef4444;">Emergency Notice:</strong> For acute symptoms such as crushing chest pain, respiratory distress, acute stroke indicators, or loss of consciousness, do not submit an outpatient booking. Call emergency services immediately: <a href="tel:112" style="color: #ffffff; font-weight: bold; text-decoration: underline;">112</a> / <a href="tel:911" style="color: #ffffff; font-weight: bold; text-decoration: underline;">911</a>.
                 </div>
             </div>
 
             <!-- Two-Mode Switcher Tabs Dock -->
-            <div class="forma-tabs-dock" role="tablist" aria-label="Appointment Actions">
+            <div class="forma-tabs-dock mn-reveal mn-delay-2" role="tablist" aria-label="Appointment Actions">
                 <button id="tabBtnBook" class="forma-tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panelBooking" onclick="switchAppointmentTab('booking')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     <span>Request Priority Consultation</span>
@@ -415,10 +437,10 @@
                 <!-- STATE A: HOSPITAL IS SELECTED (Visible when hospital data is present) -->
                 <div id="selectedHospitalSection" class="forma-elevated-card" style="display: none;">
                     <div style="margin-bottom: 1.5rem;">
-                        <h2 style="font-family: var(--font-serif); font-size: 1.75rem; color: var(--color-text); margin-bottom: 0.4rem;">
+                        <h2 style="font-size: 1.5rem; color: var(--text-heading); margin-bottom: 0.4rem;">
                             Priority Consultation Request Form
                         </h2>
-                        <p style="color: var(--color-text-secondary); font-size: 0.88rem; margin: 0;">
+                        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
                             Fill in your clinical details to request a consultation. The initial status will be recorded as <em>"Awaiting Hospital Confirmation"</em> until verified by the hospital care coordinator.
                         </p>
                     </div>
@@ -427,20 +449,20 @@
                     <div class="selected-hospital-panel">
                         <div>
                             <span class="hosp-meta-badge">✓ Preferred Healthcare Facility</span>
-                            <h3 id="displayHospName" style="font-family: var(--font-serif); font-size: 1.45rem; font-weight: 600; color: var(--color-text); margin: 4px 0 6px 0;">
+                            <h3 id="displayHospName" style="font-size: 1.35rem; font-weight: 600; color: var(--text-heading); margin: 2px 0 6px 0;">
                                 {{ selected_hospital.name if selected_hospital else (prefill_hospital or '') }}
                             </h3>
-                            <p id="displayHospAddress" style="font-size: 0.88rem; color: var(--color-text-secondary); margin: 0 0 4px 0;">
+                            <p id="displayHospAddress" style="font-size: 0.88rem; color: var(--text-muted); margin: 0 0 4px 0;">
                                 {{ selected_hospital.address if selected_hospital else (prefill_address or '') }}
                             </p>
-                            <div style="font-size: 0.82rem; color: var(--color-text-secondary); display: flex; gap: 12px; flex-wrap: wrap;">
+                            <div style="font-size: 0.82rem; color: var(--text-subtle); display: flex; gap: 12px; flex-wrap: wrap;">
                                 <span id="displayHospSpecialty">Specialty: {{ selected_hospital.primary_specialty if selected_hospital else 'Clinical Department' }}</span>
                                 <span id="displayUserOrigin">Search Location: {{ prefill_location or 'Provided' }}</span>
                             </div>
                         </div>
 
                         <div>
-                            <a id="btnChangeHospital" href="/contact?condition={{ prefill_condition }}&location={{ prefill_location }}" class="btn-pill btn-pill-outline">
+                            <a id="btnChangeHospital" href="/contact?condition={{ prefill_condition }}&location={{ prefill_location }}" class="btn-forma-secondary">
                                 <span>↺ Change Hospital</span>
                             </a>
                         </div>
@@ -462,19 +484,19 @@
 
                         <div class="form-grid-2">
                             <div class="med-form-group">
-                                <label for="patientName">Full Legal Name <span style="color: var(--color-status-high);">*</span></label>
+                                <label for="patientName">Full Legal Name <span style="color: var(--danger);">*</span></label>
                                 <input type="text" id="patientName" name="patient_name" placeholder="e.g. Eleanor Vance" required autocomplete="name">
                             </div>
 
                             <div class="med-form-group">
-                                <label for="patientPhone">Contact Phone Number <span style="color: var(--color-status-high);">*</span></label>
+                                <label for="patientPhone">Contact Phone Number <span style="color: var(--danger);">*</span></label>
                                 <input type="tel" id="patientPhone" name="phone" placeholder="e.g. +91 98765 43210" required autocomplete="tel">
                             </div>
                         </div>
 
                         <div class="form-grid-2">
                             <div class="med-form-group">
-                                <label for="patientEmail">Email Address (for calendar slips &amp; alerts) <span style="color: var(--color-status-high);">*</span></label>
+                                <label for="patientEmail">Email Address (for calendar slips &amp; alerts) <span style="color: var(--danger);">*</span></label>
                                 <input type="email" id="patientEmail" name="email" placeholder="e.g. patient@example.com" required autocomplete="email">
                             </div>
 
@@ -500,7 +522,7 @@
 
                         <div class="form-grid-2">
                             <div class="med-form-group">
-                                <label for="conditionId">Clinical Condition Tested <span style="color: var(--color-status-high);">*</span></label>
+                                <label for="conditionId">Clinical Condition Tested <span style="color: var(--danger);">*</span></label>
                                 <select id="conditionId" name="condition_id" required>
                                     <option value="heart" {% if prefill_condition == 'heart' %}selected{% endif %}>Cardiovascular / Heart Disease</option>
                                     <option value="diabetes" {% if prefill_condition == 'diabetes' %}selected{% endif %}>Diabetes Mellitus &amp; Glycemic Panel</option>
@@ -516,7 +538,7 @@
                             </div>
 
                             <div class="med-form-group">
-                                <label for="consultationMode">Consultation Format <span style="color: var(--color-status-high);">*</span></label>
+                                <label for="consultationMode">Consultation Format <span style="color: var(--danger);">*</span></label>
                                 <select id="consultationMode" name="consultation_mode" required>
                                     <option value="in_person" selected>🏥 In-Person Clinical Visit</option>
                                     <option value="telemedicine">💻 Telemedicine Video Consultation</option>
@@ -527,7 +549,7 @@
                         <div class="med-form-group">
                             <label for="clinicalNotes">Clinical Symptoms / Brief Reason for Outpatient Consultation</label>
                             <textarea id="clinicalNotes" name="clinical_notes" rows="2" placeholder="Describe symptoms duration, relevant medical history, or questions for the attending physician...">{{ prefill_result }}</textarea>
-                            <small style="color: var(--color-text-secondary); font-size: 0.78rem; display: block; margin-top: 4px;">
+                            <small style="color: var(--text-subtle); font-size: 0.78rem; display: block; margin-top: 4px;">
                                 🔒 Data Minimization: Clinical notes are transmitted securely to the clinic care coordinator with your informed consent.
                             </small>
                         </div>
@@ -540,12 +562,12 @@
 
                         <div class="form-grid-2">
                             <div class="med-form-group">
-                                <label for="preferredDate">Requested Appointment Date <span style="color: var(--color-status-high);">*</span></label>
+                                <label for="preferredDate">Requested Appointment Date <span style="color: var(--danger);">*</span></label>
                                 <input type="date" id="preferredDate" name="preferred_date" required>
                             </div>
 
                             <div class="med-form-group">
-                                <label for="preferredTimeSlot">Preferred Session Slot <span style="color: var(--color-status-high);">*</span></label>
+                                <label for="preferredTimeSlot">Preferred Session Slot <span style="color: var(--danger);">*</span></label>
                                 <select id="preferredTimeSlot" name="preferred_time_slot" required>
                                     <option value="Morning (09:00 - 12:00)" selected>Morning (09:00 - 12:00)</option>
                                     <option value="Afternoon (13:00 - 16:00)">Afternoon (13:00 - 16:00)</option>
@@ -555,29 +577,29 @@
                         </div>
 
                         <!-- Scheduling Status Disclaimer -->
-                        <div style="background: rgba(232, 222, 192, 0.4); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 14px 16px; margin: 1.5rem 0;">
+                        <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 14px 16px; margin: 1.5rem 0;">
                             <div style="display: flex; gap: 10px; align-items: flex-start;">
                                 <span style="font-size: 1.2rem; line-height: 1;">⚠️</span>
-                                <div style="font-size: 0.85rem; color: var(--color-text); line-height: 1.5;">
-                                    <strong style="color: var(--color-primary);">Scheduling Status Notice: Requested Slot vs Confirmed Appointment</strong><br>
+                                <div style="font-size: 0.85rem; color: var(--text); line-height: 1.5;">
+                                    <strong style="color: #f59e0b;">Scheduling Status Notice: Requested Slot vs Confirmed Appointment</strong><br>
                                     The preferred date and time selected above represents your scheduling request. Appointments are confirmed upon hospital administration review and physician schedule alignment. Initial status will be recorded as <em>"Awaiting Hospital Confirmation"</em>.
                                 </div>
                             </div>
                         </div>
 
                         <!-- Step 4: Consent & Submission -->
-                        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 2rem;">
+                        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 8px; padding: 14px 16px; margin-bottom: 2rem;">
                             <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
                                 <input type="checkbox" id="consentCheckbox" required style="width: 18px; height: 18px; margin-top: 2px;">
-                                <span style="font-size: 0.85rem; color: var(--color-text-secondary); line-height: 1.5;">
+                                <span style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
                                     I consent to MediNova securely transmitting my consultation request and screening parameters to the selected healthcare facility. I acknowledge this is an outpatient coordination request and not a replacement for emergency intervention.
                                 </span>
                             </label>
                         </div>
 
                         <div style="text-align: right;">
-                            <button type="submit" id="btnSubmitAppointment" class="btn-pill btn-pill-primary" style="padding: 0.85rem 2rem; font-size: 0.95rem;">
-                                <span id="btnSubmitText">Request Priority Appointment &rarr;</span>
+                            <button type="submit" id="btnSubmitAppointment" class="btn-forma-primary" style="padding: 12px 28px; font-size: 0.95rem;">
+                                <span id="btnSubmitText">Request Priority Appointment →</span>
                             </button>
                         </div>
                     </form>
@@ -586,18 +608,16 @@
                 <!-- STATE B: HOSPITAL IS MISSING (Prompt user to select a hospital first) -->
                 <div id="missingHospitalSection" class="missing-hospital-notice" style="display: none;">
                     <div style="font-size: 3rem; margin-bottom: 1rem;">🏥</div>
-                    <div class="stillroom-page-eyebrow" style="margin-bottom: 1rem;">
-                        <span>Hospital Selection Required</span>
-                    </div>
-                    <h2 style="font-family: var(--font-serif); font-size: 2rem; font-weight: 500; color: var(--color-text); margin: 0 0 0.5rem 0;">
+                    <span class="forma-page-tag" style="margin-bottom: 1rem;">[HOSPITAL SELECTION REQUIRED]</span>
+                    <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--text-heading); margin: 0 0 0.5rem 0;">
                         Hospital Selection Required
                     </h2>
-                    <p style="font-size: 0.95rem; color: var(--color-text-secondary); max-width: 600px; margin: 0 auto 2rem auto; line-height: 1.6;">
+                    <p style="font-size: 0.95rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem auto; line-height: 1.6;">
                         To schedule a priority specialist consultation, please first select a verified healthcare facility or apex medical centre from our accredited network.
                     </p>
-                    <a href="/contact" class="btn-pill btn-pill-primary" style="font-size: 0.95rem; padding: 0.85rem 2rem;">
+                    <a href="/contact" class="btn-forma-primary" style="font-size: 1rem; padding: 12px 28px;">
                         <span>Find Specialist Hospitals</span>
-                        <span aria-hidden="true">&rarr;</span>
+                        <span aria-hidden="true">→</span>
                     </a>
                 </div>
 
@@ -609,25 +629,25 @@
             <div id="panelTracking" class="appointments-panel" role="tabpanel" aria-labelledby="tabBtnTrack" style="display: none;">
                 <div class="forma-elevated-card">
                     <div style="margin-bottom: 2rem;">
-                        <h2 style="font-family: var(--font-serif); font-size: 1.75rem; color: var(--color-text); margin-bottom: 0.4rem;">
+                        <h2 style="font-size: 1.5rem; color: var(--text-heading); margin-bottom: 0.4rem;">
                             Live Appointment Status &amp; Digital Slip
                         </h2>
-                        <p style="color: var(--color-text-secondary); font-size: 0.88rem; margin: 0;">
+                        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
                             Track live hospital confirmation status, export calendar invites (.ics), or manage consultation requests using your reference ID.
                         </p>
                     </div>
 
                     <!-- Search Lookup Form -->
                     <form onsubmit="handleTrackingLookup(event)" style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem;">
-                        <input type="text" id="trackRefId" placeholder="Reference ID (e.g. APT-2026-AB12CD)" required style="flex: 1; min-width: 240px; padding: 0.8rem 1.25rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-pill); color: var(--color-text); font-family: var(--font-mono); font-size: 0.92rem;" value="{{ tracking_ref }}">
-                        <input type="text" id="trackContact" placeholder="Patient Email or Phone Number" required style="flex: 1; min-width: 240px; padding: 0.8rem 1.25rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-pill); color: var(--color-text); font-size: 0.92rem;">
-                        <button type="submit" id="btnTrackLookup" class="btn-pill btn-pill-primary" style="padding: 0.8rem 1.75rem;">
-                            <span>Track Status &rarr;</span>
+                        <input type="text" id="trackRefId" placeholder="Reference ID (e.g. APT-2026-AB12CD)" required style="flex: 1; min-width: 240px; padding: 0.8rem 1rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 8px; color: var(--text); font-family: var(--font-mono); font-size: 0.95rem;" value="{{ tracking_ref }}">
+                        <input type="text" id="trackContact" placeholder="Patient Email or Phone Number" required style="flex: 1; min-width: 240px; padding: 0.8rem 1rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 8px; color: var(--text); font-size: 0.95rem;">
+                        <button type="submit" id="btnTrackLookup" class="btn-forma-primary" style="padding: 0.8rem 1.75rem;">
+                            <span>Track Status →</span>
                         </button>
                     </form>
 
                     <!-- Tracking Result Container -->
-                    <div id="trackingResultPanel" style="display: none; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 2rem;">
+                    <div id="trackingResultPanel" style="display: none; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 14px; padding: 2rem;">
                         <!-- Dynamically filled by JavaScript -->
                     </div>
                 </div>
@@ -639,12 +659,12 @@
     <!-- Confirmation Receipt Modal -->
     <div id="appointmentReceiptModal" class="forma-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="forma-modal-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem; margin-bottom: 1.5rem;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 1.25rem;">🩺</span>
-                    <h3 id="modalTitle" style="font-family: var(--font-serif); color: var(--color-text); font-size: 1.35rem; margin: 0;">Consultation Request Submitted</h3>
+                    <h3 id="modalTitle" style="color: var(--text-heading); font-size: 1.25rem; margin: 0;">Consultation Request Submitted</h3>
                 </div>
-                <button type="button" onclick="closeReceiptModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--color-text-secondary); cursor: pointer; padding: 4px;">&times;</button>
+                <button type="button" onclick="closeReceiptModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; padding: 4px;">&times;</button>
             </div>
 
             <div id="receiptModalContent">
@@ -822,7 +842,7 @@
             const panel = document.getElementById('trackingResultPanel');
 
             panel.style.display = 'block';
-            panel.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--color-text-secondary);">Fetching live appointment record...</div>';
+            panel.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-muted);">Fetching live appointment record...</div>';
 
             try {
                 const resp = await fetch('/api/appointments/lookup', {
@@ -836,14 +856,14 @@
                     renderTrackingDetails(data.appointment, data.google_calendar_url, data.ics_url);
                 } else {
                     panel.innerHTML = `
-                        <div style="text-align:center; padding:1.5rem; color:var(--color-status-high);">
+                        <div style="text-align:center; padding:1.5rem; color:#ef4444;">
                             <strong>Lookup Failed</strong>
-                            <p style="font-size:0.88rem; color:var(--color-text-secondary); margin-top:4px;">${escapeHtml(data.message || 'No appointment found matching this Reference ID and Contact.')}</p>
+                            <p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(data.message || 'No appointment found matching this Reference ID and Contact.')}</p>
                         </div>
                     `;
                 }
             } catch (e) {
-                panel.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--color-status-high);">Network connection error.</div>';
+                panel.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#ef4444;">Network connection error.</div>';
             }
         }
 
@@ -858,18 +878,18 @@
             let step2Class = isConfirmed || isCompleted ? 'is-done' : (isAwaiting ? 'is-active' : '');
             let step3Class = isCompleted ? 'is-done' : (isConfirmed ? 'is-active' : '');
 
-            let statusBadgeColor = 'var(--color-status-elevated)';
-            if (isConfirmed) statusBadgeColor = 'var(--color-status-normal)';
-            if (isCompleted) statusBadgeColor = 'var(--color-primary)';
-            if (isCancelled) statusBadgeColor = 'var(--color-status-high)';
+            let statusBadgeColor = '#f59e0b';
+            if (isConfirmed) statusBadgeColor = '#10b981';
+            if (isCompleted) statusBadgeColor = '#3b82f6';
+            if (isCancelled) statusBadgeColor = '#ef4444';
 
             panel.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:1.5rem;">
                     <div>
-                        <div style="font-size:0.75rem; text-transform:uppercase; color:var(--color-text-secondary); letter-spacing:0.04em;">Appointment Record</div>
-                        <h3 style="font-family:var(--font-mono); font-size:1.4rem; color:var(--color-text); margin:2px 0 0 0;">${apt.reference_id}</h3>
+                        <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-subtle); font-family:var(--font-mono);">Appointment Record</div>
+                        <h3 style="font-family:var(--font-mono); font-size:1.4rem; color:var(--text-heading); margin:2px 0 0 0;">${apt.reference_id}</h3>
                     </div>
-                    <span style="background:rgba(205,203,202,0.08); color:${statusBadgeColor}; border:1px solid var(--color-border); padding:6px 14px; border-radius:var(--radius-pill); font-size:0.82rem; font-weight:600;">
+                    <span style="background:${statusBadgeColor}20; color:${statusBadgeColor}; border:1px solid ${statusBadgeColor}40; padding:6px 14px; border-radius:999px; font-size:0.82rem; font-weight:600;">
                         ${apt.status}
                     </span>
                 </div>
@@ -890,7 +910,7 @@
                     </div>
                 </div>
 
-                <div style="background:var(--obsidian-surface); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem; font-size:0.9rem; line-height:1.6;">
+                <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; font-size:0.9rem; line-height:1.6;">
                     <div><strong>Patient:</strong> ${escapeHtml(apt.patient_name)}</div>
                     <div><strong>Hospital:</strong> ${escapeHtml(apt.hospital_name)}</div>
                     <div><strong>Address:</strong> ${escapeHtml(apt.hospital_address)}</div>
@@ -900,10 +920,10 @@
                 </div>
 
                 <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
-                    ${gcalUrl ? `<a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-outline" style="font-size:0.85rem;">📅 Google Calendar</a>` : ''}
-                    ${icsUrl ? `<a href="${icsUrl}" class="btn-pill btn-pill-outline" style="font-size:0.85rem;">📥 Download .ics</a>` : ''}
-                    <button type="button" onclick="window.print()" class="btn-pill btn-pill-outline" style="font-size:0.85rem;">🖨️ Print Slip</button>
-                    ${!isCompleted && !isCancelled ? `<button type="button" onclick="cancelAppointmentPrompt('${apt.reference_id}')" class="btn-pill btn-pill-outline" style="border-color:rgba(184,80,66,0.4); color:var(--color-status-high); font-size:0.85rem;">Cancel Consultation</button>` : ''}
+                    ${gcalUrl ? `<a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="btn-forma-secondary" style="font-size:0.85rem;">📅 Google Calendar</a>` : ''}
+                    ${icsUrl ? `<a href="${icsUrl}" class="btn-forma-secondary" style="font-size:0.85rem;">📥 Download .ics</a>` : ''}
+                    <button type="button" onclick="window.print()" class="btn-forma-secondary" style="font-size:0.85rem;">🖨️ Print Slip</button>
+                    ${!isCompleted && !isCancelled ? `<button type="button" onclick="cancelAppointmentPrompt('${apt.reference_id}')" class="btn-forma-secondary" style="border-color:rgba(239,68,68,0.4); color:#ef4444; font-size:0.85rem;">Cancel Consultation</button>` : ''}
                 </div>
             `;
         }
@@ -935,17 +955,17 @@
             content.innerHTML = `
                 <div style="text-align:center; padding-bottom:1.5rem;">
                     <div style="font-size:2.5rem; margin-bottom:0.5rem;">✅</div>
-                    <h4 style="font-family:var(--font-serif); color:var(--color-text); font-size:1.35rem; margin-bottom:0.25rem;">Consultation Request Submitted</h4>
-                    <p style="color:var(--color-text-secondary); font-size:0.88rem; margin:0;">Save your reference ID to track hospital review and confirmation.</p>
+                    <h4 style="color:var(--text-heading); font-size:1.25rem; margin-bottom:0.25rem;">Consultation Request Submitted</h4>
+                    <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">Save your reference ID to track hospital review and confirmation.</p>
                 </div>
 
-                <div style="background:var(--color-surface); border:1px dashed var(--color-border); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
-                    <div style="font-size:0.75rem; color:var(--color-text-secondary); text-transform:uppercase;">Cryptographic Reference ID</div>
-                    <div style="font-family:var(--font-mono); font-size:1.6rem; font-weight:700; color:var(--color-primary); letter-spacing:0.06em; margin:0.35rem 0;">${apt.reference_id}</div>
-                    <div style="font-size:0.8rem; color:var(--color-text-secondary);">Initial Status: <em>Awaiting Hospital Confirmation</em></div>
+                <div style="background:var(--bg-surface-elevated); border:1px dashed var(--border-glass); border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
+                    <div style="font-size:0.75rem; color:var(--text-subtle); text-transform:uppercase;">Cryptographic Reference ID</div>
+                    <div style="font-family:var(--font-mono); font-size:1.6rem; font-weight:700; color:var(--primary-light); letter-spacing:0.06em; margin:0.35rem 0;">${apt.reference_id}</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Initial Status: <em>Awaiting Hospital Confirmation</em></div>
                 </div>
 
-                <div style="font-size:0.88rem; line-height:1.6; color:var(--color-text); margin-bottom:1.75rem;">
+                <div style="font-size:0.88rem; line-height:1.6; color:var(--text); margin-bottom:1.75rem;">
                     <div><strong>Patient:</strong> ${escapeHtml(apt.patient_name)}</div>
                     <div><strong>Facility:</strong> ${escapeHtml(apt.hospital_name)}</div>
                     <div><strong>Requested Date:</strong> ${apt.preferred_date} (${apt.preferred_time_slot})</div>
@@ -953,10 +973,10 @@
                 </div>
 
                 <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-                    ${gcalUrl ? `<a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-outline" style="font-size:0.85rem;">Add to Google Calendar</a>` : ''}
-                    ${icsUrl ? `<a href="${icsUrl}" class="btn-pill btn-pill-outline" style="font-size:0.85rem;">Download .ics Slip</a>` : ''}
-                    <button type="button" onclick="window.print()" class="btn-pill btn-pill-outline" style="font-size:0.85rem;">Print Slip</button>
-                    <button type="button" onclick="closeReceiptModal()" class="btn-pill btn-pill-primary" style="font-size:0.85rem;">Done</button>
+                    ${gcalUrl ? `<a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="btn-forma-secondary" style="font-size:0.85rem;">Add to Google Calendar</a>` : ''}
+                    ${icsUrl ? `<a href="${icsUrl}" class="btn-forma-secondary" style="font-size:0.85rem;">Download .ics Slip</a>` : ''}
+                    <button type="button" onclick="window.print()" class="btn-forma-secondary" style="font-size:0.85rem;">Print Slip</button>
+                    <button type="button" onclick="closeReceiptModal()" class="btn-forma-primary" style="font-size:0.85rem;">Done</button>
                 </div>
             `;
 

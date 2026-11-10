@@ -15,18 +15,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ECG Arrhythmia Biosignal Screening - MediNova AI</title>
     <meta name="description" content="Computerized biosignal analysis of single-lead ECG telemetry for premature ventricular contractions and arrhythmia screening.">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=1.0">
 
-            <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
-
-    <!-- Stillroom Design System Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
-<style>
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
         .ecg-canvas-container {
             position: relative;
             background: #050b14;
@@ -88,7 +82,12 @@
 
 <body>
     <div class="mn-progress" data-scroll-progress></div>
-    
+    <!-- Ambient Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+    <div class="bg-grid"></div>
 
     <!-- Navigation -->
     {% set active_page = 'features' %}
@@ -113,12 +112,14 @@
             </div>
         </div>
 
-                <div class="form-header-area no-print" style="display: flex; align-items: center; gap: 1.25rem;">
-            <img src="{{ url_for('static', filename='images/disease_icons/arrhythmia.png') }}" alt="ECG Arrhythmia Biosignal Screening" style="width: 56px; height: 56px; border-radius: 14px; object-fit: contain; background: rgba(30, 39, 23, 0.05); border: 1px solid rgba(30, 39, 23, 0.12); padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); flex-shrink: 0;">
-            <div>
-                <h1 style="margin: 0 0 0.25rem 0;">ECG Arrhythmia Biosignal Screening</h1>
-                <p class="section-subtitle" style="margin: 0;">Real-time digital signal processing pipeline for single-lead ECG telemetry. Evaluates QRS morphology, premature ventricular complexes (PVC), R-R interval coupling, and autonomic heart rate variability (HRV).</p>
+        <div class="form-header-area no-print">
+            <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.35); padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 0.8rem; font-size: 0.8rem; font-weight: 600; color: #06b6d4;">
+                <span>📈 Modality: Biosignal Telemetry (ECG Waveform)</span>
+                <span>•</span>
+                <span>Pan-Tompkins QRS & Morphological Feature Ensemble</span>
             </div>
+            <h1>ECG Arrhythmia Biosignal Screening</h1>
+            <p class="section-subtitle">Real-time digital signal processing pipeline for single-lead ECG telemetry. Evaluates QRS morphology, premature ventricular complexes (PVC), R-R interval coupling, and autonomic heart rate variability (HRV).</p>
         </div>
 
         {% if error %}
@@ -311,15 +312,6 @@
         <!-- ================================================================= -->
         <!-- ECG SIGNAL INPUT FORM & PRE-WARMED BENCHMARKS                    -->
         <!-- ================================================================= -->
-        <div class="clinical-diagnostic-layout no-print">
-    {% set anatomy_organ = 'arrhythmia' %}
-    {% set anatomy_title = '3D Electrophysiological Heart' %}
-    {% set anatomy_specialty = 'Electrophysiology' %}
-    {% set anatomy_show_ecg = true %}
-    {% set anatomy_standards = 'AAMI EC57 / PhysioNet Standards' %}
-    {% include 'components/anatomy_panel.html' %}
-
-    <div class="clinical-form-column">
         <div class="form-card rounded-2xl no-print" style="margin-top: 2rem;">
             <div class="form-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <div>
@@ -394,8 +386,6 @@
                 </div>
             </form>
         </div>
-    </div>
-</div>
     </div>
 
     <!-- Footer -->

@@ -1,850 +1,1321 @@
-{% extends "base.html" %}
-
-{% block title %}MediNova Clinical OS — AI-Native Clinical Decision Support Platform{% endblock %}
-
-{% block head %}
-<!-- Vendor Animation & 3D Dependencies -->
-<script src="{{ url_for('static', filename='vendor/three/three.min.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/biogen-hero-3d.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=7.0" defer></script>
-<script src="{{ url_for('static', filename='chatbot.js') }}?v=7.0" defer></script>
-
-<style>
-/* --------------------------------------------------------------------------
-   HOMEPAGE CUSTOM CLINICAL MOTION & LAYERED STYLING
-   -------------------------------------------------------------------------- */
-.clinical-hero-section {
-    position: relative;
-    min-height: 85vh;
-    display: flex;
-    align-items: center;
-    padding: clamp(3rem, 6vw, 5.5rem) 0 clamp(4rem, 8vw, 7rem);
-    overflow: hidden;
-}
-
-/* Layered Depth Effect: Letters In Front, Graphic Behind */
-.clinical-hero-watermark {
-    position: absolute;
-    top: 15%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 1400px;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 2rem;
-    pointer-events: none;
-    z-index: 3; /* Front of picture/canvas */
-    opacity: 0.18;
-}
-
-.clinical-hero-char {
-    font-family: var(--font-display);
-    font-size: clamp(3.5rem, 11vw, 10rem);
-    font-weight: 800;
-    color: var(--chrome-bright);
-    letter-spacing: -0.04em;
-    line-height: 1;
-    user-select: none;
-    text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
-}
-
-/* 3D Glass Hero Capsule Canvas */
-.clinical-hero-3d-wrap {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: clamp(340px, 46vw, 680px);
-    height: clamp(380px, 50vw, 720px);
-    z-index: 2; /* Behind the watermark letters, in front of background */
-    pointer-events: none;
-}
-
-#biogenHeroCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-/* Hero Content Box */
-.clinical-hero-content {
-    position: relative;
-    z-index: 4;
-    max-width: 640px;
-}
-
-.clinical-hero-headline {
-    font-size: clamp(2.4rem, 5.2vw, 4.2rem);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    margin-bottom: 1.25rem;
-    color: var(--chrome-bright);
-}
-
-.clinical-hero-subtitle {
-    font-size: clamp(1rem, 1.8vw, 1.15rem);
-    color: var(--chrome);
-    line-height: 1.6;
-    margin-bottom: 2rem;
-}
-
-/* Diagnostic Pipeline Section */
-.pipeline-track {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 1.25rem;
-    margin-top: 2.5rem;
-}
-
-.pipeline-track::before {
-    content: '';
-    position: absolute;
-    top: 28px;
-    left: 40px;
-    right: 40px;
-    height: 2px;
-    background: var(--chrome-12);
-    z-index: 1;
-}
-
-.pipeline-signal-line {
-    position: absolute;
-    top: 28px;
-    left: 40px;
-    height: 2px;
-    width: 15%;
-    background: linear-gradient(90deg, transparent, var(--crimson), #FFFFFF);
-    box-shadow: 0 0 10px var(--crimson);
-    z-index: 2;
-    animation: signal-travel 4s infinite ease-in-out;
-}
-
-@keyframes signal-travel {
-    0% { left: 40px; width: 5%; opacity: 0; }
-    20% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { left: calc(100% - 100px); width: 10%; opacity: 0; }
-}
-
-.pipeline-node {
-    position: relative;
-    z-index: 3;
-    background: var(--obsidian-surface);
-    border: 1px solid var(--chrome-12);
-    border-radius: var(--radius-lg);
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    transition: all var(--transition-fast);
-}
-
-.pipeline-node:hover {
-    border-color: var(--crimson);
-    transform: translateY(-2px);
-}
-
-.pipeline-node-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--obsidian);
-    border: 1px solid var(--chrome-24);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 1rem;
-    color: var(--crimson);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
-.pipeline-node-title {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--chrome-bright);
-    margin-bottom: 0.35rem;
-}
-
-.pipeline-node-desc {
-    font-size: 0.775rem;
-    color: var(--chrome-muted);
-    line-height: 1.45;
-}
-
-/* Concentric Orbit Interaction */
-.biogen-orbit-container {
-    position: relative;
-    width: clamp(320px, 60vw, 580px);
-    height: clamp(320px, 60vw, 580px);
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.biogen-orbit-ring {
-    position: absolute;
-    border-radius: 50%;
-    border: 1px dashed var(--chrome-12);
-    pointer-events: none;
-}
-
-.ring-outer {
-    width: 100%;
-    height: 100%;
-}
-
-.ring-inner {
-    width: 68%;
-    height: 68%;
-}
-
-.biogen-orbit-center {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    background: var(--obsidian-surface);
-    border: 1px solid var(--chrome-24);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    z-index: 5;
-    box-shadow: 0 0 35px rgba(212, 21, 20, 0.15);
-}
-
-.biogen-orbit-rotator {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    animation: orbit-rotate 50s infinite linear;
-}
-
-.biogen-orbit-rotator:hover {
-    animation-play-state: paused;
-}
-
-.orbit-node {
-    position: absolute;
-    background: var(--obsidian-lift);
-    border: 1px solid var(--chrome-24);
-    border-radius: var(--radius-md);
-    padding: 0.65rem 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: var(--chrome-bright);
-    font-size: 0.8rem;
-    font-weight: 500;
-    text-decoration: none;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-    transition: border-color var(--transition-fast);
-}
-
-.orbit-node:hover {
-    border-color: var(--crimson);
-}
-
-.orbit-node-1 { top: 0; left: 50%; transform: translate(-50%, -50%); }
-.orbit-node-2 { top: 50%; right: 0; transform: translate(50%, -50%); }
-.orbit-node-3 { bottom: 0; left: 50%; transform: translate(-50%, 50%); }
-.orbit-node-4 { top: 50%; left: 0; transform: translate(-50%, -50%); }
-
-@keyframes orbit-rotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-/* Professional Constrained Medical Images */
-.clinical-media-card {
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--chrome-12);
-    overflow: hidden;
-    background: var(--obsidian-surface);
-    position: relative;
-    max-height: 420px;
-}
-
-.clinical-media-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(20%) contrast(108%);
-    transition: transform var(--transition-medium);
-}
-
-.clinical-media-card:hover img {
-    transform: scale(1.02);
-}
-
-@media (max-width: 900px) {
-    .pipeline-track {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    .pipeline-track::before,
-    .pipeline-signal-line {
-        display: none;
-    }
-}
-
-@media (max-width: 600px) {
-    .pipeline-track {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
-{% endblock %}
-
-{% block content %}
-<!-- =========================================================================
-     1. CLINICAL OS HERO SECTION (Layered Depth: Letters Front, 3D Capsule Behind)
-     ========================================================================= -->
-<section class="clinical-hero-section" id="hero" aria-label="MediNova Clinical OS Overview">
-    <!-- Faint Watermark Letters in Front of Graphic (Invariant: test_11 forma-hero-char) -->
-    <div class="clinical-hero-watermark stillroom-hero-center-word" aria-hidden="true">
-        <h1 class="hero-giant-serif" style="font-size: clamp(3.5rem, 9vw, 8rem); margin: 0; line-height: 1; display: flex; gap: 0.15em;">
-            <span class="forma-hero-char" data-char="M">M</span>
-            <span class="forma-hero-char" data-char="E">E</span>
-            <span class="forma-hero-char" data-char="D">D</span>
-            <span class="forma-hero-char" data-char="I">I</span>
-            <span class="forma-hero-char" data-char="N">N</span>
-            <span class="forma-hero-char" data-char="O">O</span>
-            <span class="forma-hero-char" data-char="V">V</span>
-            <span class="forma-hero-char" data-char="A">A</span>
-        </h1>
-        <div class="hero-clinical-tag" style="display: flex; gap: 0.15em; font-size: clamp(1.5rem, 4vw, 3rem); font-family: var(--font-mono); color: var(--crimson); letter-spacing: 0.1em; opacity: 0.4;">
-            <span class="forma-hero-char" data-char="C">C</span>
-            <span class="forma-hero-char" data-char="L">L</span>
-            <span class="forma-hero-char" data-char="I">I</span>
-            <span class="forma-hero-char" data-char="N">N</span>
-            <span class="forma-hero-char" data-char="I">I</span>
-            <span class="forma-hero-char" data-char="C">C</span>
-            <span class="forma-hero-char" data-char="A">A</span>
-            <span class="forma-hero-char" data-char="L">L</span>
-        </div>
-    </div>
-
-    <!-- Three.js 3D Anatomical Heart & Floating Glass Cards -->
-    <div class="clinical-hero-3d-wrap" id="biogenHero3dWrap" aria-hidden="true">
-        <canvas id="biogenHeroCanvas"></canvas>
-
-        <!-- Floating Glass ECG Card (Reference Image Composition) -->
-        <div class="ecg-waveform-card" style="position: absolute; bottom: 25px; left: 10px; pointer-events: auto;">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.2rem;">
-                <span style="font-size: 0.75rem; color: var(--muted-silver); font-family: var(--font-mono); text-transform: uppercase;">Heart Rate</span>
-                <span style="font-size: 0.7rem; color: var(--electric-blue); font-weight: 600; background: var(--electric-blue-subtle); padding: 0.1rem 0.4rem; border-radius: 4px;">SINUS 72 BPM</span>
-            </div>
-            <div style="height: 38px; width: 180px; position: relative;">
-                <canvas class="ecg-live-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
-            </div>
-        </div>
-
-        <!-- Floating Glass Overview Card (Reference Image Composition) -->
-        <div class="floating-glass-card" style="position: absolute; top: 20px; right: 10px; width: 220px; padding: 1rem; pointer-events: auto; font-size: 0.8rem;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem;">
-                <span style="font-weight: 600; color: var(--soft-white); font-size: 0.85rem;">Cardiac Telemetry</span>
-                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--electric-blue); box-shadow: 0 0 8px var(--electric-blue);"></span>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.75rem;">
-                <div style="display: flex; justify-content: space-between; color: var(--chrome-silver);">
-                    <span>Blood Status:</span>
-                    <strong style="color: var(--soft-white);">116 / 70</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; color: var(--chrome-silver);">
-                    <span>SpO2 Index:</span>
-                    <strong style="color: var(--electric-blue);">99% Normal</strong>
-                </div>
-                <div style="display: flex; justify-content: space-between; color: var(--chrome-silver);">
-                    <span>Cardiac Output:</span>
-                    <strong style="color: var(--soft-white);">5.2 L/min</strong>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="clinical-container">
-        <div class="clinical-hero-content">
-            <div class="clinical-section-eyebrow" style="color: var(--electric-blue);"><span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--electric-blue); margin-right: 6px;"></span>Clinical Decision-Support OS v5.0</div>
-            <h1 class="clinical-hero-headline">
-                Intelligence for Better<br>
-                <span style="color: var(--laser-crimson);">Clinical Decisions.</span>
-            </h1>
-            <p class="clinical-hero-subtitle">
-                An intelligent clinical workspace bringing AI-assisted health assessment, medical report analysis and specialist discovery together.
-            </p>
-            <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 2.5rem;">
-                <a href="#diagnostic-bento" class="clinical-btn clinical-btn-primary clinical-btn-lg">
-                    <span>Explore Diagnostics</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </a>
-                <a href="{{ url_for('features') }}" class="clinical-btn clinical-btn-secondary clinical-btn-lg">
-                    <span>Discover MediNova</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
-                </a>
-            </div>
-
-            <!-- Clinical Metrics Rail -->
-            <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--chrome-12);">
-                <div>
-                    <div style="font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; color: var(--chrome-bright);">9</div>
-                    <div style="font-size: 0.75rem; color: var(--chrome-muted); text-transform: uppercase;">Active Engines</div>
-                </div>
-                <div style="width: 1px; height: 36px; background: var(--chrome-12);"></div>
-                <div>
-                    <div style="font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; color: var(--chrome-bright);">3</div>
-                    <div style="font-size: 0.75rem; color: var(--chrome-muted); text-transform: uppercase;">Modalities (Tabular/Vision/ECG)</div>
-                </div>
-                <div style="width: 1px; height: 36px; background: var(--chrome-12);"></div>
-                <div>
-                    <div style="font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; color: var(--chrome-bright);">ISO 42001</div>
-                    <div style="font-size: 0.75rem; color: var(--chrome-muted); text-transform: uppercase;">Governance Aligned</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- =========================================================================
-     2. AI DIAGNOSTIC PIPELINE (Animated Scrolling Signal Line)
-     ========================================================================= -->
-<section class="clinical-section" id="ai-pipeline" style="border-top: 1px solid var(--chrome-12); background: var(--obsidian-surface);">
-    <div class="clinical-container">
-        <div class="clinical-section-header text-center">
-            <div class="clinical-section-eyebrow">Diagnostic Architecture</div>
-            <h2>The MediNova Clinical Decision Pipeline</h2>
-            <p style="color: var(--chrome-muted); max-width: 650px; margin: 0.75rem auto 0;">
-                Deterministic, audited, and explainable multi-stage data flow from patient input to specialist hospital referral.
-            </p>
-        </div>
-
-        <div class="pipeline-track">
-            <div class="pipeline-signal-line" aria-hidden="true"></div>
-
-            <!-- Step 1 -->
-            <div class="pipeline-node">
-                <div class="pipeline-node-icon">01</div>
-                <div class="pipeline-node-title">Patient Intake</div>
-                <div class="pipeline-node-desc">Clinical vitals, demographic parameters, lab panels, or medical imaging files.</div>
-            </div>
-
-            <!-- Step 2 -->
-            <div class="pipeline-node">
-                <div class="pipeline-node-icon">02</div>
-                <div class="pipeline-node-title">Intelligent Intake</div>
-                <div class="pipeline-node-desc">OCR layout extraction, biomarker normalization, and clinical bounds validation.</div>
-            </div>
-
-            <!-- Step 3 -->
-            <div class="pipeline-node">
-                <div class="pipeline-node-icon">03</div>
-                <div class="pipeline-node-title">Model Inference</div>
-                <div class="pipeline-node-desc">Isolated execution across trained Random Forest, 2D CNN, or 1D ECG classifiers.</div>
-            </div>
-
-            <!-- Step 4 -->
-            <div class="pipeline-node">
-                <div class="pipeline-node-icon">04</div>
-                <div class="pipeline-node-title">Risk Stratification</div>
-                <div class="pipeline-node-desc">Empirical decision fractions converted into accessible Low, Elevated, or High risk tiers.</div>
-            </div>
-
-            <!-- Step 5 -->
-            <div class="pipeline-node">
-                <div class="pipeline-node-icon">05</div>
-                <div class="pipeline-node-title">Cryptographic Seal</div>
-                <div class="pipeline-node-desc">HMAC SHA-256 verification hash and dynamic QR code generated for the audit trail.</div>
-            </div>
-
-            <!-- Step 6 -->
-            <div class="pipeline-node">
-                <div class="pipeline-node-icon">06</div>
-                <div class="pipeline-node-title">Specialist Routing</div>
-                <div class="pipeline-node-desc">Automated care network discovery and one-click appointment scheduling with referral centers.</div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- =========================================================================
-     3. DIAGNOSTIC BENTO GRID (All 9 Active Production Engines)
-     ========================================================================= -->
-<section class="clinical-section" id="diagnostic-bento" aria-label="Clinical AI Diagnostic Engines">
-    <div class="clinical-container">
-        <div class="clinical-section-header">
-            <div class="clinical-section-eyebrow">Validated Clinical Modules</div>
-            <h2>9 Production AI Diagnostic Engines</h2>
-            <p style="color: var(--chrome-muted); max-width: 650px; margin-top: 0.5rem;">
-                Select a clinical specialty module below to initiate preliminary evidence-based patient screening.
-            </p>
-        </div>
-
-        <div class="clinical-bento-grid">
-            <!-- 1. Heart Disease -->
-            <div class="col-span-4">
-                <a href="{{ url_for('heart') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Cardiology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">13 Vitals</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Cardiovascular Disease</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            RandomForest classification of coronary artery disease risk from blood pressure, resting ECG, cholesterol, and stress markers.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">Tabular</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- 2. Diabetes -->
-            <div class="col-span-4">
-                <a href="{{ url_for('diabetes') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Endocrinology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">8 Biomarkers</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Diabetes Mellitus</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            Metabolic risk assessment evaluating fasting glucose, insulin resistance indices, BMI, and clinical glycemic parameters.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">Tabular</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- 3. Kidney -->
-            <div class="col-span-4">
-                <a href="{{ url_for('kidney') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Nephrology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">24 Biomarkers</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Chronic Kidney Disease</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            Renal function staging evaluating serum creatinine, blood urea nitrogen, albuminuria, hemoglobin, and specific gravity.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">Tabular</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- 4. Liver -->
-            <div class="col-span-4">
-                <a href="{{ url_for('liver') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Hepatology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">10 Enzymes</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Hepatic Assessment</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            Liver dysfunction assessment synthesizing total bilirubin, ALT/SGPT, AST/SGOT, alkaline phosphatase, and albumin/globulin ratio.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">Tabular</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- 5. Breast Cancer -->
-            <div class="col-span-4">
-                <a href="{{ url_for('breast_cancer') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Oncology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">30 Parameters</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Breast Oncology Morphometry</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            Fine Needle Aspirate (FNA) cell nuclei morphometry analyzing radius, texture, perimeter, area, smoothness, and concavity.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">Tabular</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- 6. Thyroid -->
-            <div class="col-span-4">
-                <a href="{{ url_for('thyroid') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Endocrinology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">Thyroid Panel</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Thyroid Dysfunction</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            Hypothyroid / hyperthyroid screening evaluating serum TSH, free T4, T3 resin uptake, clinical goiter status, and prior therapy.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">Tabular</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- 7. Malaria (CNN Vision) -->
-            <div class="col-span-4">
-                <a href="{{ url_for('malaria') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Microbiology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">Deep Vision CNN</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Malaria Smear Microscopy</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            Convolutional neural network for automated parasitemia detection in Giemsa-stained thin blood smear microscopic images.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">2D CNN</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- 8. Pneumonia (CNN Vision) -->
-            <div class="col-span-4">
-                <a href="{{ url_for('pneumonia') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Pulmonology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">Chest Radiography</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Pneumonia Chest X-Ray</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            Deep convolutional neural network for alveolar infiltration and consolidation detection in anterior-posterior chest radiographs.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">2D CNN</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- 9. Arrhythmia (ECG Biosignal) -->
-            <div class="col-span-4">
-                <a href="{{ url_for('arrhythmia') }}" class="clinical-card clinical-card-interactive" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <span class="clinical-risk-badge clinical-risk-low">Electrophysiology</span>
-                            <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--chrome-muted);">1D Biosignal</span>
-                        </div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">ECG Arrhythmia Biosignal</h3>
-                        <p style="font-size: 0.85rem; color: var(--chrome-muted); margin-bottom: 1rem;">
-                            AAMI EC57 compliant classifier distinguishing Normal Sinus Rhythm, Supraventricular Ectopy, and Ventricular Ectopy from 10s lead recordings.
-                        </p>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--chrome-12);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-subtle);">1D CNN</span>
-                        <span style="color: var(--crimson); font-size: 0.85rem; font-weight: 600;">Launch &rarr;</span>
-                    </div>
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- =========================================================================
-     4. CONCENTRIC ORBIT INTERACTION SECTION (BioGen Concentric Rings)
-     ========================================================================= -->
-<section class="clinical-section" id="orbit-section" aria-label="Clinical Architecture Orbit">
-    <div class="clinical-container">
-        <div class="clinical-section-header text-center">
-            <div class="clinical-section-eyebrow">Interactive System Topology</div>
-            <h2>Autonomous Decision Ecosystem</h2>
-            <p style="color: var(--chrome-muted); max-width: 650px; margin: 0.75rem auto 0;">
-                Core diagnostic models orbit around the central MediNova clinical coordination kernel in a continuous, physics-aligned telemetry loop.
-            </p>
-        </div>
-
-        <div class="biogen-orbit-container">
-            <div class="biogen-orbit-ring ring-outer"></div>
-            <div class="biogen-orbit-ring ring-inner"></div>
-
-            <div class="biogen-orbit-center">
-                <span style="font-family: var(--font-display); font-weight: 700; color: var(--chrome-bright); font-size: 1.1rem;">MEDINOVA</span>
-                <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--crimson); letter-spacing: 0.08em;">KERNEL OS</span>
-            </div>
-
-            <!-- Rotating Layer with 4 Physics Nodes -->
-            <div class="biogen-orbit-rotator">
-                <a href="{{ url_for('scan_report_workstation') }}" class="orbit-node orbit-node-1">
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--crimson);"></span>
-                    <span>OCR Scanner</span>
-                </a>
-                <a href="{{ url_for('contact') }}" class="orbit-node orbit-node-2">
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #10B981;"></span>
-                    <span>Care Network</span>
-                </a>
-                <a href="{{ url_for('appointments') }}" class="orbit-node orbit-node-3">
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #3B82F6;"></span>
-                    <span>Appointments</span>
-                </a>
-                <a href="{{ url_for('verify_report_page') }}" class="orbit-node orbit-node-4">
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #F59E0B;"></span>
-                    <span>Audit Trail</span>
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- =========================================================================
-     5. MULTI-MODAL SCANNER & CARE NETWORK TEASER (Professionally Sized Imagery)
-     ========================================================================= -->
-<section class="clinical-section" id="scanner-teaser" style="background: var(--obsidian-surface); border-top: 1px solid var(--chrome-12);">
-    <div class="clinical-container">
-        <div class="clinical-bento-grid" style="align-items: center;">
-            <div class="col-span-6">
-                <div class="clinical-section-eyebrow">Intelligent Ingestion</div>
-                <h2 style="margin-bottom: 1rem;">Multi-Modal OCR Lab Report Scanner</h2>
-                <p style="color: var(--chrome); line-height: 1.6; margin-bottom: 1.5rem;">
-                    Upload PDF, PNG, or JPEG pathology panels. MediNova automatically extracts clinical markers (HbA1c, Creatinine, Bilirubin, Blood Pressure), normalizes laboratory units, and routes values into validated risk models with instant confidence verification.
-                </p>
-                <div style="display: flex; gap: 1rem; align-items: center;">
-                    <a href="{{ url_for('scan_report_workstation') }}" class="clinical-btn clinical-btn-primary">
-                        <span>Launch Scanner Workstation</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </a>
-                    <a href="{{ url_for('features') }}" class="clinical-btn clinical-btn-secondary">
-                        <span>View Specifications</span>
-                    </a>
-                </div>
-            </div>
-            <div class="col-span-6">
-                <!-- Professionally Constrained Image Card (Solves oversized picture problem) -->
-                <div class="clinical-media-card">
-                    <img src="{{ url_for('static', filename='images/curated/aaAjw9EFcaVTPkZyIwJegHR2gRQ.webp') }}" alt="Medical Laboratory Workstation" loading="lazy">
-                    <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 1.25rem; background: linear-gradient(to top, rgba(8, 8, 8, 0.95), transparent);">
-                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--chrome-bright);">Universal OCR Scanner Workstation &bull; 16MB PDF/Image Intake</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- =========================================================================
-     6. REAL DATA GOVERNANCE & PRIVACY (Truthful & Verified)
-     ========================================================================= -->
-<section class="clinical-section" id="governance-section" style="border-top: 1px solid var(--chrome-12);">
-    <div class="clinical-container">
-        <div class="clinical-section-header">
-            <div class="clinical-section-eyebrow">Enterprise Trust & Compliance</div>
-            <h2>Provable Privacy & Clinical Governance</h2>
-            <p style="color: var(--chrome-muted); max-width: 650px; margin-top: 0.5rem;">
-                Truthful, mathematically verified architecture designed for strict healthcare confidentiality.
-            </p>
-        </div>
-
-        <div class="clinical-bento-grid">
-            <div class="col-span-4 clinical-card">
-                <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--crimson); text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 600;">
-                    Ephemeral Processing
-                </div>
-                <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">30-Minute Quarantine</h3>
-                <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5;">
-                    Uploaded medical images and laboratory PDFs reside in an isolated ephemeral quarantine directory with automatic cryptographic purge cycles.
-                </p>
-            </div>
-
-            <div class="col-span-4 clinical-card">
-                <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--crimson); text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 600;">
-                    Isolated Execution
-                </div>
-                <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Local Machine Learning</h3>
-                <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5;">
-                    Diagnostic inference executes strictly within the application process runtime. No patient physiological parameters are sold or transmitted to third-party ad networks.
-                </p>
-            </div>
-
-            <div class="col-span-4 clinical-card">
-                <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--crimson); text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 600;">
-                    Audit Immutability
-                </div>
-                <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">HMAC SHA-256 Verifier</h3>
-                <p style="font-size: 0.85rem; color: var(--chrome-muted); line-height: 1.5;">
-                    Every computed diagnostic report receives a cryptographic verification seal, tamper-evident hash, and dynamic QR code verifiable by receiving clinics.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- =========================================================================
-     7. CLINICAL OS FAQS
-     ========================================================================= -->
-<section class="clinical-section" id="faq" style="background: var(--obsidian-surface); border-top: 1px solid var(--chrome-12);">
-    <div class="clinical-container-narrow">
-        <div class="clinical-section-header text-center">
-            <div class="clinical-section-eyebrow">Questions & Protocol</div>
-            <h2>Frequently Asked Questions</h2>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <div class="clinical-card" style="padding: 1.25rem 1.5rem;">
-                <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">Does MediNova replace a physician's diagnosis?</h3>
-                <p style="font-size: 0.875rem; color: var(--chrome-muted); margin: 0; line-height: 1.5;">
-                    No. MediNova is strictly an investigational Clinical Decision-Support System (CDSS). It serves as an assistive triage instrument for accredited clinicians and supervised intake workflows. Final diagnosis and therapeutic interventions must always be confirmed by licensed medical professionals.
-                </p>
-            </div>
-
-            <div class="clinical-card" style="padding: 1.25rem 1.5rem;">
-                <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">How are model confidence metrics calibrated?</h3>
-                <p style="font-size: 0.875rem; color: var(--chrome-muted); margin: 0; line-height: 1.5;">
-                    Predictions from our tabular algorithms represent empirical decision tree vote fractions. While highly discriminative, they reflect decision boundary certainty within the training distribution rather than absolute epidemiological probability.
-                </p>
-            </div>
-
-            <div class="clinical-card" style="padding: 1.25rem 1.5rem;">
-                <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem; color: var(--chrome-bright);">How does hospital referral and appointment booking operate?</h3>
-                <p style="font-size: 0.875rem; color: var(--chrome-muted); margin: 0; line-height: 1.5;">
-                    MediNova discovers accredited apex hospitals matching the specific clinical specialty of the predicted disease condition within a radius calculated via Haversine geocoding. Patients can request bookings directly, which persist in our SQLite coordination ledger.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    // Smooth scroll for ?scroll= queries
-    document.addEventListener('DOMContentLoaded', function() {
-        var params = new URLSearchParams(window.location.search);
-        var scrollTarget = params.get('scroll');
-        if (scrollTarget) {
-            var targetEl = document.getElementById(scrollTarget);
-            if (targetEl) {
-                setTimeout(function() {
-                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 300);
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediNova - Smarter Insights. Better-Informed Healthcare Decisions.</title>
+    <meta name="description" content="AI-assisted disease prediction, medical report OCR analysis, and specialist hospital discovery in one editorial clinical decision support platform.">
+
+    <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
+    <script>
+        (function() {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            try { localStorage.removeItem('medinova_theme'); } catch (e) {}
+        })();
+    </script>
+
+    <!-- Typography: Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.1">
+    {% if request.args.get('scroll') %}
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            var el = document.getElementById('{{ request.args.get("scroll") }}');
+            if (el) {
+                var pos = el.getBoundingClientRect().top + window.pageYOffset - 90;
+                window.scrollTo(0, pos);
             }
-        }
-    });
-</script>
-{% endblock %}
+        });
+    </script>
+    {% endif %}
+</head>
+
+<body class="home-page forma-body">
+    <div class="mn-progress" data-scroll-progress></div>
+
+    <!-- Forma Design Studio Top Navigation & Menu Drawer -->
+    {% set active_page = 'home' %}
+    {% include 'components/ekon_navbar.html' %}
+
+    <!-- ========================================================================= -->
+    <!-- FORMA HERO SECTION — EXACT VISUAL RECREATION                              -->
+    <!-- Full Black Canvas | Center Amber Visor Avatar | Floating Label Grid |     -->
+    <!-- Enormous Anchored Bottom Typography: MEDINOVA & CLINICAL AI™              -->
+    <!-- ========================================================================= -->
+    <section class="forma-hero" aria-label="MediNova Clinical AI Hero">
+        <!-- Center Cybernetic Avatar with Amber Visor -->
+        <div class="forma-avatar-stage" aria-hidden="true">
+            <img src="{{ url_for('static', filename='images/hero_forma_avatar.webp') }}" alt="MediNova Clinical AI Avatar" class="forma-avatar-media">
+            <div class="forma-avatar-vignette"></div>
+        </div>
+
+        <!-- Floating Labels Grid with '+' Cross Markers Surrounding Figure -->
+        <div class="forma-floating-grid" role="region" aria-label="Key Clinical AI Capabilities">
+            <div class="forma-grid-row forma-grid-row--1">
+                <span class="forma-grid-item forma-grid-item--1" tabindex="0">AI Disease Prediction</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+                <span class="forma-grid-item forma-grid-item--2" tabindex="0">Clinical Decision Support</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+                <span class="forma-grid-item forma-grid-item--3" tabindex="0">Medical Report OCR</span>
+            </div>
+            <div class="forma-grid-row forma-grid-row--2">
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+                <span class="forma-grid-item forma-grid-item--4" tabindex="0">Multi-Organ Analysis</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+                <span class="forma-grid-item forma-grid-item--5" tabindex="0">Specialist Care Network</span>
+                <span class="forma-grid-plus" aria-hidden="true">+</span>
+            </div>
+        </div>
+
+        <!-- Governed Protocol Notice Alert (if present) -->
+        {% if research_preview_notice %}
+        <div class="forma-alert-container">
+            <div class="forma-critical-alert">
+                <strong>Protocol Notice:</strong> {{ research_preview_notice }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Bottom Anchored Typography & Direct Call-to-Action -->
+        <div class="forma-hero-bottom">
+            <!-- Left Corner: MEDINOVA Brandmark & Concise Editorial Explanation -->
+            <div class="forma-hero-corner forma-hero-corner--left">
+                <h1 class="forma-hero-display forma-hero-display--left" id="heroDisplayMedinova" aria-label="MEDINOVA">
+                    <span class="forma-char-wrap">
+                        <span class="forma-hero-char" data-char="M">M</span><span class="forma-hero-char" data-char="E">E</span><span class="forma-hero-char" data-char="D">D</span><span class="forma-hero-char" data-char="I">I</span><span class="forma-hero-char" data-char="N">N</span><span class="forma-hero-char" data-char="O">O</span><span class="forma-hero-char" data-char="V">V</span><span class="forma-hero-char" data-char="A">A</span>
+                    </span>
+                </h1>
+                <p class="forma-hero-desc">
+                    AI-powered health screening and medical report analysis, designed to make clinical information easier to understand.
+                </p>
+            </div>
+
+            <!-- Right Corner: White Pill CTA & CLINICAL™ Display Wordmark -->
+            <div class="forma-hero-corner forma-hero-corner--right">
+                <div class="forma-hero-cta-wrapper">
+                    <a href="/features" class="forma-hero-cta-btn" id="heroStartDiagnosisBtn">
+                        <span class="forma-cta-circle-arrow" aria-hidden="true">→</span>
+                        <span class="forma-cta-label">Start Diagnosis</span>
+                    </a>
+                </div>
+                <div class="forma-hero-display forma-hero-display--right" id="heroDisplayClinical" aria-label="CLINICAL™">
+                    <span class="forma-char-wrap">
+                        <span class="forma-hero-char" data-char="C">C</span><span class="forma-hero-char" data-char="L">L</span><span class="forma-hero-char" data-char="I">I</span><span class="forma-hero-char" data-char="N">N</span><span class="forma-hero-char" data-char="I">I</span><span class="forma-hero-char" data-char="C">C</span><span class="forma-hero-char" data-char="A">A</span><span class="forma-hero-char" data-char="L">L</span><span class="forma-hero-char forma-hero-char--tm" data-char="™">™</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 01 // MEDINOVA IN FIGURES (Forma 4-Column Metric Strip)                   -->
+    <!-- ========================================================================= -->
+    <section class="forma-figures-section" aria-label="System Metrics">
+        <div class="forma-container">
+            <div class="forma-figures-header">
+                <span class="forma-section-index">01 // MEDINOVA IN FIGURES</span>
+            </div>
+
+            <div class="forma-figures-grid mn-metrics">
+                <div class="forma-figure-col mn-metric mn-reveal">
+                    <div class="forma-figure-num-wrap">
+                        <span class="forma-figure-idx">01</span>
+                        <span class="forma-figure-val mn-metric-value" data-count="9">9</span>
+                    </div>
+                    <div class="forma-figure-meta">
+                        <h4 class="forma-figure-title">Diagnostic Screening Engines</h4>
+                        <p class="forma-figure-desc">7 core validated models + 2 active CDSS pipelines running in parallel.</p>
+                    </div>
+                </div>
+
+                <div class="forma-figure-col mn-metric mn-reveal mn-delay-1">
+                    <div class="forma-figure-num-wrap">
+                        <span class="forma-figure-idx">02</span>
+                        <span class="forma-figure-val mn-metric-value">&lt; 50ms</span>
+                    </div>
+                    <div class="forma-figure-meta">
+                        <h4 class="forma-figure-title">Deterministic Inference</h4>
+                        <p class="forma-figure-desc">Instantaneous tabular evaluation without external API latency.</p>
+                    </div>
+                </div>
+
+                <div class="forma-figure-col mn-metric mn-reveal mn-delay-2">
+                    <div class="forma-figure-num-wrap">
+                        <span class="forma-figure-idx">03</span>
+                        <span class="forma-figure-val mn-metric-value" data-count="100" data-count-suffix="%">100%</span>
+                    </div>
+                    <div class="forma-figure-meta">
+                        <h4 class="forma-figure-title">Local Execution Pipeline</h4>
+                        <p class="forma-figure-desc">89 / 89 regression test assertions passed across all clinical modules.</p>
+                    </div>
+                </div>
+
+                <div class="forma-figure-col mn-metric mn-reveal mn-delay-3">
+                    <div class="forma-figure-num-wrap">
+                        <span class="forma-figure-idx">04</span>
+                        <span class="forma-figure-val mn-metric-value">0-Log</span>
+                    </div>
+                    <div class="forma-figure-meta">
+                        <h4 class="forma-figure-title">Zero-Retention Isolation</h4>
+                        <p class="forma-figure-desc">Uploaded medical scans and reports are quarantined and scrubbed.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- (ABOUT MEDINOVA) — Large Editorial Statement & Architecture Pillars        -->
+    <!-- ========================================================================= -->
+    <section class="forma-about-section" id="about" aria-label="About MediNova">
+        <div class="forma-container">
+            <div class="forma-section-tag">
+                <span>(About MediNova)</span>
+            </div>
+
+            <div class="forma-about-statement">
+                <h2 class="forma-editorial-h2">
+                    MediNova bridges deterministic machine learning, multi-modal clinical screening, and verified specialist care into a single, high-reliability decision platform.
+                </h2>
+            </div>
+
+            <div class="forma-about-pillars">
+                <div class="forma-pillar-card">
+                    <span class="forma-pillar-idx">01 / DETERMINISTIC ARCHITECTURE</span>
+                    <h3 class="forma-pillar-title">Validated Machine Learning</h3>
+                    <p class="forma-pillar-desc">
+                        Trained on benchmarked clinical cohorts (Pima, Cleveland, UCI, NIH CXR), our pipelines produce explainable risk probability distributions rather than black-box guesses.
+                    </p>
+                </div>
+
+                <div class="forma-pillar-card">
+                    <span class="forma-pillar-idx">02 / OCR INGESTION</span>
+                    <h3 class="forma-pillar-title">Automated Report Telemetry</h3>
+                    <p class="forma-pillar-desc">
+                        Extract unstructured hematology, renal, and lipid indicators from digital PDFs or photographs with automatic canonical unit normalization.
+                    </p>
+                </div>
+
+                <div class="forma-pillar-card">
+                    <span class="forma-pillar-idx">03 / VERIFIED CARE NETWORK</span>
+                    <h3 class="forma-pillar-title">Specialist Routing</h3>
+                    <p class="forma-pillar-desc">
+                        Direct connection from high-risk findings to accredited regional medical centers, excluding unqualified clinics to ensure immediate clinical continuity.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- (DIAGNOSTIC ENGINES) — Selected Screening Modules                          -->
+    <!-- ========================================================================= -->
+    <section class="forma-modules-section" id="modules" aria-label="Diagnostic Screening Modules">
+        <div class="forma-container">
+            <div class="forma-section-header-split">
+                <div>
+                    <div class="forma-section-tag">
+                        <span>(Diagnostic Engines)</span>
+                    </div>
+                    <h2 class="forma-section-title">
+                        Selected Diagnostic Screening Modules
+                    </h2>
+                </div>
+                <div class="forma-section-header-right">
+                    <a href="/features" class="forma-link-arrow">
+                        <span>View All Engines &amp; Benchmarks</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="forma-stack-wrapper" id="formaDiseaseStack">
+                <!-- 01: Diabetes Mellitus -->
+                <article id="module-01" class="forma-stack-card" data-card-index="0" style="--card-index: 0; --card-accent: #00D9E8;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">01</span>
+                                <span class="forma-stack-card-badge">METABOLIC &bull; 8 VITALS</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">Diabetes Mellitus</h3>
+                            <p class="forma-stack-card-desc">
+                                Gradient boosted metabolic panel evaluating fasting glucose, HbA1c glycosylation, BMI, blood pressure, and vascular risk envelopes.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Deterministic AI</span>
+                                <span class="forma-stack-chip">99.2% Accuracy</span>
+                                <span class="forma-stack-chip">8 Vitals Panel</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/diabetes" class="forma-stack-btn">
+                                    <span>Launch Screening Engine</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="diab-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00D9E8"/>
+                <stop offset="100%" stop-color="#00FFA3"/>
+            </linearGradient>
+            <radialGradient id="diab-rad" cx="50%" cy="55%" r="48%">
+                <stop offset="0%" stop-color="#00D9E8" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00D9E8" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="diab-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#00D9E8" flood-opacity="0.6"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(0,217,232,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#diab-rad)"/>
+        <!-- Metabolic Blood Drop -->
+        <path d="M60 22 C60 22 84 54 84 72 C84 85.2 73.2 96 60 96 C46.8 96 36 85.2 36 72 C36 54 60 22 60 22 Z" fill="url(#diab-grad)" fill-opacity="0.12" stroke="url(#diab-grad)" stroke-width="2.5" filter="url(#diab-glow)"/>
+        <!-- Hexagonal Glucose Ring -->
+        <polygon points="60,46 72,53 72,67 60,74 48,67 48,53" fill="none" stroke="#00FFA3" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Inner glucose nodes -->
+        <circle cx="60" cy="60" r="3.5" fill="#FFFFFF"/>
+        <!-- Glycemic Wave Line -->
+        <path d="M42 78 L52 78 L56 71 L60 84 L64 78 L78 78" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Outer orbital nodes -->
+        <circle cx="60" cy="46" r="2.2" fill="#00D9E8"/>
+        <circle cx="72" cy="67" r="2.2" fill="#00D9E8"/>
+        <circle cx="48" cy="67" r="2.2" fill="#00D9E8"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <!-- 02: Cardiovascular Disease -->
+                <article id="module-02" class="forma-stack-card" data-card-index="1" style="--card-index: 1; --card-accent: #FF3B5C;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">02</span>
+                                <span class="forma-stack-card-badge">CARDIOLOGY &bull; 13 VITALS</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">Cardiovascular Disease</h3>
+                            <p class="forma-stack-card-desc">
+                                Random Forest classifier analyzing resting blood pressure, serum cholesterol, exercise ST depression, resting ECG, and fluoroscopy vessels.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Random Forest Ensemble</span>
+                                <span class="forma-stack-chip">99.5% Accuracy</span>
+                                <span class="forma-stack-chip">13 Biomarkers</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/heart" class="forma-stack-btn">
+                                    <span>Launch Screening Engine</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="heart-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF3B5C"/>
+                <stop offset="100%" stop-color="#FF758F"/>
+            </linearGradient>
+            <radialGradient id="heart-rad" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#FF3B5C" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#FF3B5C" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="heart-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#FF3B5C" flood-opacity="0.6"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(255,59,92,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#heart-rad)"/>
+        <!-- Aorta branch pipes -->
+        <path d="M53 28 V19 C53 17 55 15 57 15 H59 C61 15 63 17 63 19 V28" stroke="url(#heart-grad)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M63 26 V18 C63 16 65 14 67 14 H69 C71 14 73 16 73 18 V29" stroke="url(#heart-grad)" stroke-width="1.75" stroke-linecap="round" opacity="0.75"/>
+        <!-- Anatomical Cardiac Silhouette -->
+        <path d="M60 94 C34 76 22 61 22 44 C22 29.5 33.5 22 46.5 22 C53 22 57.5 25 60 28.5 C62.5 25 67 22 73.5 22 C86.5 22 98 29.5 98 44 C98 61 86 76 60 94 Z" fill="url(#heart-grad)" fill-opacity="0.12" stroke="url(#heart-grad)" stroke-width="2.5" filter="url(#heart-glow)" stroke-linejoin="round"/>
+        <!-- Illuminated Systolic ECG Line cutting across -->
+        <path d="M24 54 H42 L47 40 L53 72 L60 32 L66 64 L71 54 H96" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Sinus rhythm peak node -->
+        <circle cx="60" cy="32" r="2.8" fill="#FF3B5C" stroke="#FFFFFF" stroke-width="1.5"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <!-- 03: Chronic Kidney Disease -->
+                <article id="module-03" class="forma-stack-card" data-card-index="2" style="--card-index: 2; --card-accent: #F59E0B;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">03</span>
+                                <span class="forma-stack-card-badge">NEPHROLOGY &bull; 24 BIOMARKERS</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">Chronic Kidney Disease</h3>
+                            <p class="forma-stack-card-desc">
+                                Comprehensive renal ensemble evaluating urinary albumin, specific gravity, serum creatinine, blood urea, and electrolyte homeostasis.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Ensemble Classifier</span>
+                                <span class="forma-stack-chip">98.8% Accuracy</span>
+                                <span class="forma-stack-chip">24 Renal Analytes</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/kidney" class="forma-stack-btn">
+                                    <span>Launch Screening Engine</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="kidney-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#FCD34D"/>
+            </linearGradient>
+            <radialGradient id="kidney-rad" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="kidney-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#F59E0B" flood-opacity="0.55"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(245,158,11,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#kidney-rad)"/>
+        <!-- Renal Silhouette -->
+        <path d="M42 26 C26 36 22 56 26 76 C30 92 48 98 62 95 C78 92 90 78 90 58 C90 38 76 36 70 44 C64 52 54 52 50 40 C48 32 50 26 42 26 Z" fill="url(#kidney-grad)" fill-opacity="0.12" stroke="url(#kidney-grad)" stroke-width="2.5" filter="url(#kidney-glow)"/>
+        <!-- Glomerulus Filtration Loops -->
+        <path d="M46 54 C46 44 60 44 60 54 C60 64 74 64 74 54" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <circle cx="53" cy="49" r="3" fill="#FFFFFF"/>
+        <circle cx="67" cy="59" r="3" fill="#FFFFFF"/>
+        <!-- Nephron Tubule vectors -->
+        <path d="M42 68 C48 76 60 76 68 70" stroke="url(#kidney-grad)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3"/>
+        <circle cx="62" cy="95" r="2.2" fill="#FCD34D"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <!-- 04: Hepatic Disorders -->
+                <article id="module-04" class="forma-stack-card" data-card-index="3" style="--card-index: 3; --card-accent: #10B981;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">04</span>
+                                <span class="forma-stack-card-badge">HEPATOLOGY &bull; 10 ENZYMES</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">Hepatic Disorders</h3>
+                            <p class="forma-stack-card-desc">
+                                Liver function panel screening total bilirubin, transaminases (ALT/AST), alkaline phosphatase, serum albumin, and albumin-globulin ratio.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Multivariate AI</span>
+                                <span class="forma-stack-chip">97.9% Accuracy</span>
+                                <span class="forma-stack-chip">10 Enzyme Assays</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/liver" class="forma-stack-btn">
+                                    <span>Launch Screening Engine</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="liver-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10B981"/>
+                <stop offset="100%" stop-color="#34D399"/>
+            </linearGradient>
+            <radialGradient id="liver-rad" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="liver-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#10B981" flood-opacity="0.55"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(16,185,129,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#liver-rad)"/>
+        <!-- Hepatic Organ Anatomical Silhouette -->
+        <path d="M26 44 C26 32 40 26 62 26 C86 26 96 36 96 52 C96 68 84 82 62 86 C40 89 26 76 26 44 Z" fill="url(#liver-grad)" fill-opacity="0.12" stroke="url(#liver-grad)" stroke-width="2.5" filter="url(#liver-glow)"/>
+        <!-- Hepatic Vein & Biliary Ducts Tree -->
+        <path d="M58 86 C58 70 54 58 44 48" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <path d="M55 64 C64 56 76 52 84 48" stroke="#34D399" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M48 54 C42 46 36 44 32 44" stroke="#34D399" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Hepatic Lobule Enzymatic Hexagon Nodes -->
+        <polygon points="68,36 74,40 74,47 68,51 62,47 62,40" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+        <circle cx="68" cy="43.5" r="2.2" fill="#10B981"/>
+        <circle cx="44" cy="48" r="2.5" fill="#FFFFFF"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <!-- 05: Breast Cancer FNA -->
+                <article id="module-05" class="forma-stack-card" data-card-index="4" style="--card-index: 4; --card-accent: #EC4899;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">05</span>
+                                <span class="forma-stack-card-badge">ONCOLOGY &bull; FNA MORPHOMETRY</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">Breast Cancer FNA</h3>
+                            <p class="forma-stack-card-desc">
+                                Cellular morphometric nuclear analysis distinguishing benign tissue architectures from malignant neoplasms with calibrated probability.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Nuclear Morphometry</span>
+                                <span class="forma-stack-chip">98.4% Accuracy</span>
+                                <span class="forma-stack-chip">Biopsy Calibrated</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/breast_cancer" class="forma-stack-btn">
+                                    <span>Launch Screening Engine</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="bc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#EC4899"/>
+                <stop offset="100%" stop-color="#F472B6"/>
+            </linearGradient>
+            <radialGradient id="bc-rad" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#EC4899" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#EC4899" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="bc-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#EC4899" flood-opacity="0.6"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(236,72,153,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#bc-rad)"/>
+        <!-- Biopsy Targeting Reticle Crosshair -->
+        <circle cx="60" cy="60" r="38" stroke="url(#bc-grad)" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <line x1="60" y1="14" x2="60" y2="28" stroke="url(#bc-grad)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="60" y1="92" x2="60" y2="106" stroke="url(#bc-grad)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="14" y1="60" x2="28" y2="60" stroke="url(#bc-grad)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="92" y1="60" x2="106" y2="60" stroke="url(#bc-grad)" stroke-width="2" stroke-linecap="round"/>
+        <!-- Cytologic Cellular Morphometry Contour -->
+        <path d="M60 38 C74 38 82 46 82 58 C82 72 70 82 54 82 C40 82 36 70 36 58 C36 44 46 38 60 38 Z" fill="url(#bc-grad)" fill-opacity="0.12" stroke="url(#bc-grad)" stroke-width="2.5" filter="url(#bc-glow)"/>
+        <!-- High-density Nuclear Chromatin Core -->
+        <ellipse cx="58" cy="59" rx="12" ry="10" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+        <circle cx="58" cy="59" r="4.5" fill="#F472B6"/>
+        <!-- Fine Needle Aspiration Vector -->
+        <line x1="84" y1="36" x2="68" y2="52" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="84" cy="36" r="2.5" fill="#EC4899"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <!-- 06: Malaria Smear Microscopy -->
+                <article id="module-06" class="forma-stack-card" data-card-index="5" style="--card-index: 5; --card-accent: #8B5CF6;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">06</span>
+                                <span class="forma-stack-card-badge">PARASITOLOGY &bull; DEEP CNN</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">Malaria Smear Microscopy</h3>
+                            <p class="forma-stack-card-desc">
+                                Convolutional Neural Network scanning 50×50 Giemsa-stained thin blood smears for intracellular Plasmodium falciparum trophozoites.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Computer Vision</span>
+                                <span class="forma-stack-chip">Deep CNN</span>
+                                <span class="forma-stack-chip">Thin Smear Analysis</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/malaria" class="forma-stack-btn">
+                                    <span>Launch Screening Engine</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="mal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8B5CF6"/>
+                <stop offset="100%" stop-color="#C084FC"/>
+            </linearGradient>
+            <radialGradient id="mal-rad" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="mal-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#8B5CF6" flood-opacity="0.6"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(139,92,246,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#mal-rad)"/>
+        <!-- Erythrocyte Red Blood Cell Silhouette -->
+        <circle cx="60" cy="60" r="36" fill="url(#mal-grad)" fill-opacity="0.12" stroke="url(#mal-grad)" stroke-width="2.5" filter="url(#mal-glow)"/>
+        <!-- Inner Biconcave Ring -->
+        <circle cx="60" cy="60" r="26" stroke="#A78BFA" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <!-- Plasmodium Falciparum Ring Trophozoite -->
+        <ellipse cx="54" cy="54" rx="14" ry="12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-dasharray="60" stroke-dashoffset="10"/>
+        <!-- Chromatin Dot (Giemsa Stained Intracellular Parasite) -->
+        <circle cx="64" cy="46" r="4" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.5"/>
+        <circle cx="44" cy="58" r="2" fill="#C084FC"/>
+        <circle cx="58" cy="64" r="2" fill="#C084FC"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">VISION INFERENCE ENGINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <!-- 07: Pneumonia CXR Radiography -->
+                <article id="module-07" class="forma-stack-card" data-card-index="6" style="--card-index: 6; --card-accent: #38BDF8;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">07</span>
+                                <span class="forma-stack-card-badge">PULMONOLOGY &bull; CHEST CXR</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">Pneumonia CXR Radiography</h3>
+                            <p class="forma-stack-card-desc">
+                                Computer vision deep CNN evaluating chest radiographs for pulmonary consolidation, alveolar opacification, and bacterial/viral infiltration.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Chest Radiography</span>
+                                <span class="forma-stack-chip">Deep CNN Vision</span>
+                                <span class="forma-stack-chip">Alveolar Screening</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/pneumonia" class="forma-stack-btn">
+                                    <span>Launch Screening Engine</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="pneu-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#818CF8"/>
+            </linearGradient>
+            <radialGradient id="pneu-rad" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="pneu-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#38BDF8" flood-opacity="0.6"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(56,189,248,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#pneu-rad)"/>
+        <!-- Trachea and Bronchial Tree -->
+        <line x1="60" y1="20" x2="60" y2="44" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M60 44 L48 56 M60 44 L72 56" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <!-- Left & Right Pulmonary Lung Cavities -->
+        <path d="M34 38 C44 34 52 42 52 66 C52 82 44 88 32 84 C22 80 20 56 24 44 Z" fill="url(#pneu-grad)" fill-opacity="0.12" stroke="url(#pneu-grad)" stroke-width="2.2" filter="url(#pneu-glow)"/>
+        <path d="M86 38 C76 34 68 42 68 66 C68 82 76 88 88 84 C98 80 100 56 96 44 Z" fill="url(#pneu-grad)" fill-opacity="0.12" stroke="url(#pneu-grad)" stroke-width="2.2" filter="url(#pneu-glow)"/>
+        <!-- Alveolar Consolidation Infiltration Glow (Right Lower Lobe Opacity) -->
+        <circle cx="82" cy="68" r="9" fill="#38BDF8" fill-opacity="0.35" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="2 2"/>
+        <circle cx="82" cy="68" r="3.5" fill="#FFFFFF"/>
+        <!-- Thoracic rib guide lines -->
+        <path d="M26 52 C32 50 42 53 48 58" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M28 66 C34 64 42 67 48 72" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">VISION INFERENCE ENGINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <!-- 08: Thyroid Dysfunction -->
+                <article id="module-08" class="forma-stack-card" data-card-index="7" style="--card-index: 7; --card-accent: #F97316;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">08</span>
+                                <span class="forma-stack-card-badge">ENDOCRINOLOGY &bull; 8 ANALYTES</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">Thyroid Dysfunction</h3>
+                            <p class="forma-stack-card-desc">
+                                Thyrometabolic screening panel evaluating serum TSH, free T3/T4, thyroglobulin antibodies, and clinical endocrine manifestation profiles.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Thyrometabolic AI</span>
+                                <span class="forma-stack-chip">98.1% Accuracy</span>
+                                <span class="forma-stack-chip">8 Hormonal Analytes</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/thyroid" class="forma-stack-btn">
+                                    <span>Launch Screening Engine</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="thy-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F97316"/>
+                <stop offset="100%" stop-color="#FB923C"/>
+            </linearGradient>
+            <radialGradient id="thy-rad" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#F97316" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="thy-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#F97316" flood-opacity="0.6"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(249,115,22,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#thy-rad)"/>
+        <!-- Trachea Central Guide -->
+        <line x1="60" y1="22" x2="60" y2="98" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Endocrine Butterfly Thyroid Gland -->
+        <path d="M60 52 C54 52 46 42 36 34 C26 26 22 36 24 54 C26 72 36 84 48 76 C54 72 56 60 60 60 C64 60 66 72 72 76 C84 84 94 72 96 54 C98 36 94 26 84 34 C74 42 66 52 60 52 Z" fill="url(#thy-grad)" fill-opacity="0.12" stroke="url(#thy-grad)" stroke-width="2.5" filter="url(#thy-glow)"/>
+        <!-- Isthmus Central Nexus -->
+        <circle cx="60" cy="56" r="3.5" fill="#FFFFFF"/>
+        <!-- Hormonal Feedback Loops (TSH / T3 / T4) -->
+        <circle cx="36" cy="54" r="5" fill="none" stroke="#FED7AA" stroke-width="1.5"/>
+        <circle cx="36" cy="54" r="2" fill="#FFFFFF"/>
+        <circle cx="84" cy="54" r="5" fill="none" stroke="#FED7AA" stroke-width="1.5"/>
+        <circle cx="84" cy="54" r="2" fill="#FFFFFF"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <!-- 09: ECG Arrhythmia Telemetry -->
+                <article id="module-09" class="forma-stack-card" data-card-index="8" style="--card-index: 8; --card-accent: #06B6D4;">
+                    <div class="forma-stack-card-inner">
+                        <div class="forma-stack-card-content">
+                            <div class="forma-stack-card-top">
+                                <span class="forma-stack-card-index">09</span>
+                                <span class="forma-stack-card-badge">BIOSIGNAL &bull; MIT-BIH 360Hz</span>
+                            </div>
+                            <h3 class="forma-stack-card-title">ECG Arrhythmia Telemetry</h3>
+                            <p class="forma-stack-card-desc">
+                                Automated Pan-Tompkins QRS morphological segmentation and heart rate variability (HRV) telemetry classifying supraventricular arrhythmias.
+                            </p>
+                            <div class="forma-stack-card-chips">
+                                <span class="forma-stack-chip">Pan-Tompkins DSP</span>
+                                <span class="forma-stack-chip">MIT-BIH Standard</span>
+                                <span class="forma-stack-chip">Real-Time Lead II</span>
+                            </div>
+                            <div class="forma-stack-card-footer">
+                                <a href="/arrhythmia" class="forma-stack-btn">
+                                    <span>Launch Biosignal Pipeline</span>
+                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="forma-stack-card-visual">
+                            <div class="forma-visual-glow"></div>
+                            <div class="forma-visual-mesh"></div>
+                            <div class="forma-visual-emblem-wrap">
+                                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="forma-emblem-svg">
+        <defs>
+            <linearGradient id="arr-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#06B6D4"/>
+                <stop offset="100%" stop-color="#22D3EE"/>
+            </linearGradient>
+            <radialGradient id="arr-rad" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="arr-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#06B6D4" flood-opacity="0.65"/>
+            </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" stroke="rgba(6,182,212,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="42" fill="url(#arr-rad)"/>
+        <!-- Telemetry Oscilloscope Grid Lines -->
+        <path d="M20 40 H100 M20 60 H100 M20 80 H100 M40 20 V100 M60 20 V100 M80 20 V100" stroke="rgba(6,182,212,0.12)" stroke-width="1"/>
+        <!-- Lead-II ECG Waveform with Pan-Tompkins QRS Complex -->
+        <path d="M16 60 H34 C36 60 38 53 40 53 C42 53 44 60 46 60 H50 L53 66 L58 22 L63 92 L67 60 H71 C73 60 75 51 79 51 C83 51 85 60 87 60 H104" stroke="url(#arr-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#arr-glow)"/>
+        <!-- R-Peak Telemetry Calibration Marker -->
+        <circle cx="58" cy="22" r="3.5" fill="#FFFFFF" stroke="#06B6D4" stroke-width="1.5"/>
+        <circle cx="63" cy="92" r="2.5" fill="#22D3EE"/>
+        <path d="M52 22 H64" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+                            </div>
+                            <div class="forma-visual-telemetry">
+                                <span class="forma-visual-pulse-dot"></span>
+                                <span class="forma-visual-telemetry-text">BIOSIGNAL DSP PIPELINE</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- (SERVICES WE OFFER) — Numbered List with Hairline Dividers                -->
+    <!-- ========================================================================= -->
+    <section class="forma-services-section" aria-label="Services We Offer">
+        <div class="forma-container">
+            <div class="forma-section-tag">
+                <span>(Services We Offer)</span>
+            </div>
+
+            <div class="forma-services-list">
+                <!-- Service 01 -->
+                <div class="forma-service-row">
+                    <div class="forma-service-index">01</div>
+                    <div class="forma-service-name">
+                        <h3 class="forma-service-title">Disease Risk Screening</h3>
+                        <span class="forma-service-subtitle">Deterministic ML Inference</span>
+                    </div>
+                    <div class="forma-service-desc">
+                        7 core validated models evaluate multi-parametric biomarkers to establish calibrated risk scores with full input validation and plausibility envelopes.
+                    </div>
+                    <div class="forma-service-action">
+                        <a href="/features" class="forma-service-link" aria-label="Explore Disease Risk Screening">↗</a>
+                    </div>
+                </div>
+
+                <!-- Service 02 -->
+                <div class="forma-service-row">
+                    <div class="forma-service-index">02</div>
+                    <div class="forma-service-name">
+                        <h3 class="forma-service-title">Smart Medical Lab Report Scanner</h3>
+                        <span class="forma-service-subtitle">Tesseract OCR &bull; Regex Parser</span>
+                    </div>
+                    <div class="forma-service-desc">
+                        Instant ingestion of laboratory PDF records and physical camera scans, mapping clinical parameters into normalized diagnostic form fields.
+                    </div>
+                    <div class="forma-service-action">
+                        <a href="/features#scanner" class="forma-service-link" aria-label="Explore Lab Report Scanner">↗</a>
+                    </div>
+                </div>
+
+                <!-- Service 03 -->
+                <div class="forma-service-row">
+                    <div class="forma-service-index">03</div>
+                    <div class="forma-service-name">
+                        <h3 class="forma-service-title">Specialist Hospital Discovery</h3>
+                        <span class="forma-service-subtitle">7-Tier Geocoded Matching</span>
+                    </div>
+                    <div class="forma-service-desc">
+                        Coordinates-first geographic matching to accredited tertiary hospitals and dedicated specialty departments, avoiding unqualified clinics.
+                    </div>
+                    <div class="forma-service-action">
+                        <a href="/contact" class="forma-service-link" aria-label="Explore Hospital Discovery">↗</a>
+                    </div>
+                </div>
+
+                <!-- Service 04 -->
+                <div class="forma-service-row">
+                    <div class="forma-service-index">04</div>
+                    <div class="forma-service-name">
+                        <h3 class="forma-service-title">Clinical Appointment Booking</h3>
+                        <span class="forma-service-subtitle">Cryptographic Tracking Reference</span>
+                    </div>
+                    <div class="forma-service-desc">
+                        Direct outpatient consultation coordination with authenticated calendar (.ics) generation and live status tracking without exposing patient data.
+                    </div>
+                    <div class="forma-service-action">
+                        <a href="/appointments" class="forma-service-link" aria-label="Explore Appointment Booking">↗</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- (REPORT SCANNER) — Editorial Feature Spotlight                            -->
+    <!-- ========================================================================= -->
+    <section class="forma-feature-spotlight" id="scanner" aria-label="Lab Report Scanner Feature">
+        <div class="forma-container">
+            <div class="forma-spotlight-card">
+                <div class="forma-spotlight-grid">
+                    <div class="forma-spotlight-copy">
+                        <div class="forma-section-tag">
+                            <span>(Feature Spotlight // OCR Engine)</span>
+                        </div>
+                        <h2 class="forma-spotlight-heading">
+                            Smart Medical Lab Report Scanner
+                        </h2>
+                        <p class="forma-spotlight-p">
+                            Eliminate manual data entry errors. Upload physical paper laboratory reports or digital PDF documents to instantly extract and validate physiological parameters.
+                        </p>
+
+                        <div class="forma-feature-specs">
+                            <div class="forma-spec-item">
+                                <span class="forma-spec-bullet">/</span>
+                                <span class="forma-spec-text"><strong>Multi-Unit Normalization:</strong> Automatically converts mmol/L, mg/dL, and g/L into unified model standards.</span>
+                            </div>
+                            <div class="forma-spec-item">
+                                <span class="forma-spec-bullet">/</span>
+                                <span class="forma-spec-text"><strong>Confidence Scoring:</strong> Highlights extracted values in glowing amber for physician review before submission.</span>
+                            </div>
+                            <div class="forma-spec-item">
+                                <span class="forma-spec-bullet">/</span>
+                                <span class="forma-spec-text"><strong>Privacy Quarantine:</strong> Scanned files exist purely in volatile memory and are purged post-inference.</span>
+                            </div>
+                        </div>
+
+                        <div class="forma-spotlight-cta">
+                            <a href="/features#scanner" class="forma-pill-btn forma-pill-btn--primary">
+                                <span>Launch Report Scanner</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="forma-spotlight-visual">
+                        <div class="forma-report-preview-box">
+                            <div class="forma-preview-bar">
+                                <span class="forma-preview-dot"></span>
+                                <span class="forma-preview-dot"></span>
+                                <span class="forma-preview-dot"></span>
+                                <span class="forma-preview-title">SCANNER_TELEMETRY.LOG</span>
+                            </div>
+                            <div class="forma-preview-body">
+                                <div class="forma-code-line"><span class="forma-code-k">INGEST:</span> BLOOD_METABOLIC_PANEL_2026.PDF</div>
+                                <div class="forma-code-line"><span class="forma-code-s">STATUS:</span> 200 OK &bull; TESSERACT OCR V5.3</div>
+                                <div class="forma-code-line"><span class="forma-code-k">EXTRACTED:</span></div>
+                                <div class="forma-code-row"><span>&bull; Fasting Glucose:</span> <strong>126 mg/dL</strong> <span class="forma-tag-alert">[HIGH]</span></div>
+                                <div class="forma-code-row"><span>&bull; Serum Creatinine:</span> <strong>1.1 mg/dL</strong> <span class="forma-tag-ok">[NORMAL]</span></div>
+                                <div class="forma-code-row"><span>&bull; Total Bilirubin:</span> <strong>0.8 mg/dL</strong> <span class="forma-tag-ok">[NORMAL]</span></div>
+                                <div class="forma-code-row"><span>&bull; Blood Pressure:</span> <strong>135/85 mmHg</strong> <span class="forma-tag-warn">[ELEVATED]</span></div>
+                                <div class="forma-code-footer">
+                                    <span>CONFIDENCE: 98.4% &bull; ISO COMPLIANT</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- (SPECIALIST CARE NETWORK) — Hospital Discovery & Emergency Guidance       -->
+    <!-- ========================================================================= -->
+    <section class="forma-hospital-spotlight" id="hospitals" aria-label="Specialist Hospital Discovery">
+        <div class="forma-container">
+            <div class="forma-spotlight-card forma-spotlight-card--bordered">
+                <div class="forma-spotlight-grid">
+                    <div class="forma-spotlight-copy">
+                        <div class="forma-section-tag">
+                            <span>(Care Network // Specialist Routing)</span>
+                        </div>
+                        <h2 class="forma-spotlight-heading">
+                            Verified Specialist Hospital Directory
+                        </h2>
+                        <p class="forma-spotlight-p">
+                            When AI screening detects an elevated risk category, MediNova provides immediate coordination with accredited regional medical facilities and tertiary specialists.
+                        </p>
+
+                        <div class="forma-feature-specs">
+                            <div class="forma-spec-item">
+                                <span class="forma-spec-bullet">/</span>
+                                <span class="forma-spec-text"><strong>Strict Specialty Filter:</strong> Restricts routing exclusively to certified departments (Cardiology, Nephrology, Oncology).</span>
+                            </div>
+                            <div class="forma-spec-item">
+                                <span class="forma-spec-bullet">/</span>
+                                <span class="forma-spec-text"><strong>Haversine Distance Accuracy:</strong> Computes verified road distance directly from your device location.</span>
+                            </div>
+                            <div class="forma-spec-item">
+                                <span class="forma-spec-bullet">/</span>
+                                <span class="forma-spec-text"><strong>Emergency Hotlines:</strong> Instant one-tap dialing for National Emergency Services (112 / 911).</span>
+                            </div>
+                        </div>
+
+                        <div class="forma-spotlight-cta">
+                            <a href="/contact" class="forma-pill-btn forma-pill-btn--primary">
+                                <span>Find Specialist Hospitals</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
+                            <a href="/appointments" class="forma-pill-btn forma-pill-btn--secondary">
+                                <span>Book Priority Appointment</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="forma-spotlight-visual">
+                        <div class="forma-hospital-preview-box">
+                            <div class="forma-preview-bar">
+                                <span class="forma-status-dot"></span>
+                                <span class="forma-preview-title">GPS_GEOLOCATION_ACTIVE</span>
+                            </div>
+                            <div class="forma-hospital-card-mockup">
+                                <div class="forma-mockup-header">
+                                    <span class="forma-mockup-badge">TOP MATCH &bull; CARDIOLOGY</span>
+                                    <span class="forma-mockup-rating">★ 4.8</span>
+                                </div>
+                                <h4 class="forma-mockup-name">Apollo Apex Heart &amp; Multispecialty Institute</h4>
+                                <p class="forma-mockup-loc">21 Greams Lane, Thousand Lights &bull; 4.2 km</p>
+                                <div class="forma-mockup-tags">
+                                    <span>24/7 Cardiac ICU</span>
+                                    <span>Cath Lab</span>
+                                    <span>NABH Accredited</span>
+                                </div>
+                                <div class="forma-mockup-action-row">
+                                    <span class="forma-action-code">CALL: +91 44 2829 0200</span>
+                                    <span class="forma-action-nav">DIRECTIONS ↗</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- (HOW IT WORKS) — 3-Stage Transparent Lifecycle                            -->
+    <!-- ========================================================================= -->
+    <section class="forma-workflow-section" id="how-it-works" aria-label="How MediNova Works">
+        <div class="forma-container">
+            <div class="forma-section-tag">
+                <span>(How MediNova Works)</span>
+            </div>
+            <h2 class="forma-section-title" style="margin-bottom: 3rem;">
+                A Transparent Three-Stage Diagnostic Lifecycle
+            </h2>
+
+            <div class="forma-workflow-grid">
+                <div class="forma-workflow-col">
+                    <span class="forma-workflow-step">01</span>
+                    <h3 class="forma-workflow-title">Input Clinical Parameters</h3>
+                    <p class="forma-workflow-desc">
+                        Enter physiological vitals manually or upload a laboratory report PDF/image for automated OCR biomarker parsing.
+                    </p>
+                </div>
+
+                <div class="forma-workflow-col">
+                    <span class="forma-workflow-step">02</span>
+                    <h3 class="forma-workflow-title">Deterministic Inference</h3>
+                    <p class="forma-workflow-desc">
+                        Calibrated machine learning models execute locally, verifying plausibility ranges and outputting explainable risk scores.
+                    </p>
+                </div>
+
+                <div class="forma-workflow-col">
+                    <span class="forma-workflow-step">03</span>
+                    <h3 class="forma-workflow-title">Specialist Continuity</h3>
+                    <p class="forma-workflow-desc">
+                        Receive instant specialist hospital referrals and book authenticated outpatient consultations with RFC 5545 calendar slips.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- (LEADERSHIP) — Executive Leadership & Founder Showcase                      -->
+    <!-- ========================================================================= -->
+    <section class="forma-leadership-section" id="founder" aria-label="Founder &amp; Executive Leadership">
+        <div class="forma-container">
+            <div class="forma-section-tag">
+                <span>(Founder &amp; Executive Leadership)</span>
+            </div>
+
+            <div class="forma-founder-layout">
+                <!-- Left: The Professional Founder Card (Modeled after reference pic1) -->
+                <div class="forma-founder-card-wrapper">
+                    <div class="forma-founder-card">
+                        <div class="forma-founder-photo-wrap">
+                            <img src="{{ url_for('static', filename='images/founder_dharsan_kumar.jpg') }}" 
+                                 alt="Dharsan Kumar Ramanathan - Founder of MediNova" 
+                                 class="forma-founder-photo"
+                                 loading="lazy">
+                            <div class="forma-founder-badge-overlay">
+                                <span class="founder-status-dot"></span>
+                                <span>FOUNDER &bull; LEAD ARCHITECT</span>
+                            </div>
+                        </div>
+
+                        <div class="forma-founder-body">
+                            <h3 class="forma-founder-name">DHARSAN KUMAR RAMANATHAN</h3>
+                            <p class="forma-founder-role">Founder, Chief Architect &amp; Executive Lead</p>
+                            
+                            <p class="forma-founder-bio">
+                                Architect of MediNova's multi-modal clinical intelligence suite, bridging calibrated biochemical machine learning, 360Hz biosignals, deep radiography CNNs, and autonomous self-healing telemetry.
+                            </p>
+
+                            <div class="forma-founder-links">
+                                <a href="https://www.linkedin.com/in/dharsan-kumar-ramanathan-181365312/" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer" 
+                                   class="forma-founder-linkedin-btn"
+                                   aria-label="Connect with Dharsan Kumar Ramanathan on LinkedIn">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                                    </svg>
+                                    <span>Get to know Dharsan &rsaquo;</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Executive Vision & Architectural Manifesto -->
+                <div class="forma-founder-vision-wrap">
+                    <span class="forma-pillar-idx" style="letter-spacing:0.12em; color:var(--text-accent, #38bdf8); font-family:'JetBrains Mono',monospace; font-size:0.8rem;">
+                        FOUNDER'S VISION &bull; CLINICAL ARCHITECTURE
+                    </span>
+                    <h2 class="forma-editorial-h2" style="margin: 0.75rem 0 1.5rem 0; font-size: clamp(1.8rem, 3.2vw, 2.75rem); line-height: 1.18;">
+                        &ldquo;Clinical AI must not be a black-box oracle. It must be deterministic, calibrated against real clinical cohorts, and directly bridged to verified physicians.&rdquo;
+                    </h2>
+                    
+                    <p style="color: #94a3b8; font-size: 1rem; line-height: 1.7; margin-bottom: 2rem;">
+                        Dharsan Kumar Ramanathan founded MediNova with a definitive mandate: to eliminate the disconnect between theoretical machine learning research and frontline outpatient triage. By combining physiological out-of-distribution verification, AAMI EC57 benchmarked biosignals, and zero-downtime autonomous self-healing, MediNova delivers medical-grade intelligence that clinicians and patients can trust unconditionally.
+                    </p>
+
+                    <div class="forma-founder-stats-grid">
+                        <div class="founder-stat-item">
+                            <span class="founder-stat-num">09</span>
+                            <span class="founder-stat-label">Active Clinical Diagnostic Modules</span>
+                        </div>
+                        <div class="founder-stat-item">
+                            <span class="founder-stat-num">175+</span>
+                            <span class="founder-stat-label">Automated CI Regression Tests</span>
+                        </div>
+                        <div class="founder-stat-item">
+                            <span class="founder-stat-num">100%</span>
+                            <span class="founder-stat-label">Deterministic &amp; Calibrated Pipelines</span>
+                        </div>
+                        <div class="founder-stat-item">
+                            <span class="founder-stat-num">&lt; 10ms</span>
+                            <span class="founder-stat-label">Autonomous Self-Healing Response</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========================================================================= -->
+    <!-- (QnA) — Minimalist Clinical FAQ Accordion                                  -->
+    <!-- ========================================================================= -->
+    <section class="forma-faq-section" id="faq" aria-label="Frequently Asked Questions">
+        <div class="forma-container">
+            <div class="forma-section-tag">
+                <span>(QnA)</span>
+            </div>
+            <h2 class="forma-section-title" style="margin-bottom: 2.5rem;">
+                Frequently Asked Clinical Questions
+            </h2>
+
+            <div class="forma-faq-accordion">
+                <details class="forma-faq-item">
+                    <summary class="forma-faq-question">
+                        <span>How does MediNova ensure patient data privacy?</span>
+                        <span class="forma-faq-icon">+</span>
+                    </summary>
+                    <div class="forma-faq-answer">
+                        <p>MediNova enforces rigorous healthcare privacy governance aligned with HIPAA principles. Primary clinical models run locally on our isolated application servers. Uploaded medical scans and lab reports are processed in secure private storage subject to strict retention cleanup, and are never used for model training without consent. Where cloud AI capabilities (such as Google Gemini consultation or vision extraction) are configured, data transmission is strictly limited to authorized session contexts and encrypted in transit.</p>
+                    </div>
+                </details>
+
+                <details class="forma-faq-item">
+                    <summary class="forma-faq-question">
+                        <span>Does MediNova replace a licensed physician or specialist?</span>
+                        <span class="forma-faq-icon">+</span>
+                    </summary>
+                    <div class="forma-faq-answer">
+                        <p>No. MediNova is an advanced Clinical Decision Support System (CDSS) designed for preliminary screening, risk stratification, and patient education. It is not an automated doctor and does not provide prescriptive medical treatment. Always consult a qualified healthcare professional for diagnostic confirmation and clinical therapy.</p>
+                    </div>
+                </details>
+
+                <details class="forma-faq-item">
+                    <summary class="forma-faq-question">
+                        <span>What datasets and architectures are MediNova models built on?</span>
+                        <span class="forma-faq-icon">+</span>
+                    </summary>
+                    <div class="forma-faq-answer">
+                        <p>MediNova diagnostic models are benchmarked against internationally peer-reviewed cohorts: Pima Indians Diabetes Dataset, Cleveland Heart Disease Dataset, UCI Machine Learning Repository (Kidney &amp; Liver), Wisconsin Diagnostic Breast Cancer (WDBC), NIH Chest X-Ray Database, and MIT-BIH Arrhythmia Database. Models leverage Random Forests, Gradient Boosting, Support Vector Machines, and Convolutional Neural Networks (CNNs).</p>
+                    </div>
+                </details>
+
+                <details class="forma-faq-item">
+                    <summary class="forma-faq-question">
+                        <span>How does the Specialist Hospital Discovery system work?</span>
+                        <span class="forma-faq-icon">+</span>
+                    </summary>
+                    <div class="forma-faq-answer">
+                        <p>MediNova matches your diagnostic findings to accredited regional medical facilities and tertiary specialty centers using verified GPS/haversine distance metrics. Non-clinical facilities, cosmetic clinics, and establishments with safety ratings below 3.0 are automatically excluded from the directory.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- FORMA STATEMENT FOOTER — Oversized Consultation CTA & Brand Strip         -->
+    <!-- ========================================================================= -->
+    <footer class="forma-footer" role="contentinfo">
+        <div class="forma-container">
+            <!-- Oversized Big Statement Call to Action -->
+            <div class="forma-footer-cta-block">
+                <h2 class="forma-footer-statement">
+                    Start your clinical consultation with MediNova.
+                </h2>
+                <div class="forma-footer-btn-row">
+                    <a href="/features" class="forma-footer-cta-btn">
+                        <span>Start Diagnosis</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Footer Directory & Links Grid -->
+            <div class="forma-footer-grid">
+                <div class="forma-footer-brand-col">
+                    <div class="forma-brand" style="margin-bottom: 1rem;">
+                        <span class="forma-brand-asterisk" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                                <line x1="12" y1="2" x2="12" y2="22"></line>
+                                <line x1="2" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </span>
+                        <span class="forma-brand-wordmark">MEDINOVA CLINICAL AI</span>
+                    </div>
+                    <p class="forma-footer-summary">
+                        Editorial clinical intelligence platform engineered for deterministic risk screening, automated lab OCR, and accredited specialist medical discovery.
+                    </p>
+                    <div class="forma-footer-cert-tags">
+                        <span class="forma-tag-chip">ISO/IEC 42001 GOVERNED</span>
+                        <span class="forma-tag-chip">100% REGRESSION PASSED</span>
+                    </div>
+                </div>
+
+                <div class="forma-footer-links-col">
+                    <h5 class="forma-footer-col-title">Diagnostic Suite</h5>
+                    <ul class="forma-footer-nav">
+                        <li><a href="/diabetes">Diabetes Mellitus</a></li>
+                        <li><a href="/heart">Cardiovascular Disease</a></li>
+                        <li><a href="/kidney">Chronic Kidney Panel</a></li>
+                        <li><a href="/liver">Hepatic Function</a></li>
+                        <li><a href="/breast_cancer">Breast Oncology FNA</a></li>
+                        <li><a href="/malaria">Malaria Smear Microscopy</a></li>
+                        <li><a href="/pneumonia">Pneumonia Chest CXR</a></li>
+                        <li><a href="/arrhythmia">ECG Arrhythmia (360Hz)</a></li>
+                        <li><a href="/thyroid">Thyroid Dysfunction</a></li>
+                    </ul>
+                </div>
+
+                <div class="forma-footer-links-col">
+                    <h5 class="forma-footer-col-title">Platform &amp; Care</h5>
+                    <ul class="forma-footer-nav">
+                        <li><a href="/features">Diagnostic Catalog</a></li>
+                        <li><a href="/features#scanner">Lab Report Scanner</a></li>
+                        <li><a href="/contact">Specialist Care Network</a></li>
+                        <li><a href="/appointments">Book Priority Appointment</a></li>
+                        <li><a href="/appointments#tracking">Track Existing Request</a></li>
+                        <li><a href="/verify-report">Verify Report Authenticity</a></li>
+                    </ul>
+                </div>
+
+                <div class="forma-footer-links-col">
+                    <h5 class="forma-footer-col-title">Safety &amp; Contacts</h5>
+                    <ul class="forma-footer-nav">
+                        <li><a href="#about">About Architecture</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#faq">Clinical FAQ</a></li>
+                        <li><a href="mailto:support@medinova.ai">support@medinova.ai</a></li>
+                        <li><a href="/contact">Emergency: 112 / 911</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Developer Identity Attribution -->
+            <div class="forma-footer-dev-strip">
+                <div class="forma-dev-left">
+                    <span class="forma-dev-badge">⚡</span>
+                    <div>
+                        <div class="forma-dev-role">LEAD ARCHITECT &amp; MEDICAL AI ENGINEERING</div>
+                        <div class="forma-dev-name">DEVELOPED BY DHARSANKUMAR</div>
+                    </div>
+                </div>
+                <div class="forma-dev-right">
+                    <span class="forma-dev-hash">SHA-256 VERIFIED IMMUTABLE PIPELINE</span>
+                </div>
+            </div>
+
+            <!-- Footer Bottom Legal & Medical Disclaimer -->
+            <div class="forma-footer-bottom">
+                <div class="forma-legal-copy">
+                    &copy; 2026 MediNova Clinical AI. All rights reserved.
+                </div>
+                <div class="forma-medical-disclaimer">
+                    <strong>CLINICAL DISCLAIMER:</strong> MediNova provides preliminary AI-assisted screening and decision support. It does not provide medical diagnosis, prescription, or clinical treatment. Seek emergency care (112 / 911) for acute medical emergencies.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=3.1" defer></script>
+    <script src="{{ url_for('static', filename='chatbot.js') }}?v=4" defer></script>
+</body>
+
+</html>

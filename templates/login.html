@@ -4,22 +4,23 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In — MediNova Clinical AI</title>
+    <title>Sign In - MediNova Clinical AI</title>
     <meta name="description" content="Secure Google authentication for MediNova Clinical AI platform. Access protected clinical workflows, diagnostic history, and decision-support telemetry.">
 
-    <!-- Design System Typography & Stillroom Tokens -->
+    <!-- Permanent Dark Theme Enforcement -->
+    <script>
+        (function() {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            try { localStorage.removeItem('medinova_theme'); } catch (e) {}
+        })();
+    </script>
+
+    <!-- Typography & Styles -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,300..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@500&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=10.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.0">
 
     {% if google_client_id %}
     <!-- Official Google Identity Services SDK -->
@@ -27,16 +28,27 @@
     {% endif %}
 
     <style>
-        body.mn-auth-canvas {
+        .mn-auth-canvas {
             min-height: 100vh;
-            background-color: var(--color-background);
-            color: var(--color-text);
+            background: #08090C;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             position: relative;
             overflow-x: hidden;
-            font-family: var(--font-sans);
+        }
+
+        .mn-auth-canvas::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 217, 232, 0.08) 0%, rgba(8, 9, 12, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
         }
 
         .mn-auth-main {
@@ -44,74 +56,57 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: calc(88px + 2rem) 1.5rem 3.5rem 1.5rem;
+            padding: 3rem 1.5rem;
             position: relative;
             z-index: 1;
         }
 
         .mn-auth-card {
             width: 100%;
-            max-width: 480px;
-            background: var(--obsidian-lift);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-xl);
-            padding: 3rem 2.5rem;
-            box-shadow: var(--shadow-card);
+            max-width: 460px;
+            background: #0D0E15;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 2.75rem 2.25rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 1px 1px rgba(255, 255, 255, 0.04);
             position: relative;
-            text-align: center;
         }
 
         .mn-auth-badge {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            font-family: var(--font-sans);
-            font-size: 0.75rem;
+            font-family: var(--font-mono, monospace);
+            font-size: 0.72rem;
             font-weight: 600;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
-            color: var(--color-text-secondary);
-            background: rgba(205, 203, 202, 0.06);
-            border: 1px solid var(--color-border);
-            padding: 0.35rem 0.9rem;
-            border-radius: var(--radius-pill);
+            color: #00D9E8;
+            background: rgba(0, 217, 232, 0.08);
+            border: 1px solid rgba(0, 217, 232, 0.22);
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
             margin-bottom: 1.5rem;
         }
 
-        .mn-auth-badge::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--color-status-normal);
-        }
-
         .mn-auth-title {
-            font-family: var(--font-sans);
-            font-size: clamp(2rem, 3.5vw, 2.4rem);
-            font-weight: 500;
+            font-family: var(--font-sans, sans-serif);
+            font-size: 1.85rem;
+            font-weight: 700;
             letter-spacing: -0.03em;
-            color: var(--color-text);
+            color: #FFFFFF;
             margin: 0 0 0.5rem 0;
             line-height: 1.15;
         }
 
-        .mn-auth-title em {
-            font-family: var(--font-serif-italic);
-            font-style: italic;
-            font-weight: 400;
-            color: var(--color-primary);
-        }
-
         .mn-auth-subtitle {
             font-size: 0.92rem;
-            color: var(--color-text-secondary);
-            line-height: 1.55;
-            margin: 0 auto 2rem auto;
-            max-width: 380px;
+            color: rgba(255, 255, 255, 0.62);
+            line-height: 1.5;
+            margin: 0 0 2rem 0;
         }
 
-        /* Official Google Sign-In Button (Google Identity Standards) */
+        /* Official Google Sign-In Button Styling (Google Identity Guidelines) */
         .g-signin-btn-wrap {
             margin: 1.75rem 0 1.25rem 0;
             display: flex;
@@ -125,10 +120,10 @@
             align-items: center;
             justify-content: center;
             gap: 12px;
-            background-color: #FFFFFF;
-            color: #1f1f1f;
-            border: 1px solid #747775;
-            border-radius: var(--radius-pill);
+            background-color: #131314;
+            color: #e3e3e3;
+            border: 1px solid #8e918f;
+            border-radius: 9999px;
             height: 48px;
             padding: 0 24px;
             font-family: 'Roboto', 'Inter', -apple-system, sans-serif;
@@ -137,22 +132,24 @@
             letter-spacing: 0.2px;
             text-decoration: none;
             cursor: pointer;
-            transition: all var(--duration-fast) var(--ease-stillroom);
+            transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.15s ease;
             box-sizing: border-box;
             user-select: none;
-            box-shadow: var(--shadow-sm);
         }
 
         .google-continue-btn:hover {
-            background-color: var(--color-surface);
-            border-color: #1f1f1f;
-            box-shadow: var(--shadow-card);
+            background-color: #1f1f20;
+            border-color: #a8aaa8;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
             transform: translateY(-1px);
-            color: #000000;
+            color: #ffffff;
         }
 
         .google-continue-btn:active {
-            background-color: #e8e8e8;
+            background-color: #0e0e0f;
             transform: translateY(0);
         }
 
@@ -168,29 +165,28 @@
             align-items: flex-start;
             gap: 0.75rem;
             padding: 0.85rem 1rem;
-            border-radius: var(--radius-md);
+            border-radius: 10px;
             font-size: 0.85rem;
             line-height: 1.45;
             margin-bottom: 1.25rem;
-            text-align: left;
         }
 
         .mn-auth-alert--error {
-            background: rgba(184, 80, 66, 0.08);
-            border: 1px solid rgba(184, 80, 66, 0.25);
-            color: var(--color-status-high);
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
         }
 
         .mn-auth-alert--info {
-            background: var(--obsidian-surface);
-            border: 1px solid var(--color-border);
-            color: var(--color-text);
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
         }
 
         .mn-auth-alert--success {
-            background: rgba(46, 125, 50, 0.08);
-            border: 1px solid rgba(46, 125, 50, 0.25);
-            color: var(--color-status-normal);
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            color: #86efac;
         }
 
         /* Loading spinner */
@@ -200,16 +196,16 @@
             justify-content: center;
             gap: 0.75rem;
             padding: 1rem 0;
-            color: var(--color-primary);
+            color: #00D9E8;
             font-size: 0.88rem;
-            font-family: var(--font-sans);
+            font-family: var(--font-mono, monospace);
         }
 
         .mn-spinner {
             width: 18px;
             height: 18px;
-            border: 2px solid rgba(205, 203, 202, 0.2);
-            border-top-color: var(--color-primary);
+            border: 2px solid rgba(0, 217, 232, 0.2);
+            border-top-color: #00D9E8;
             border-radius: 50%;
             animation: mn-spin 0.8s linear infinite;
         }
@@ -221,42 +217,42 @@
         .mn-auth-footer-links {
             margin-top: 1.75rem;
             padding-top: 1.25rem;
-            border-top: 1px solid var(--color-border);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.82rem;
-            color: var(--color-text-secondary);
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.45);
         }
 
         .mn-auth-footer-links a {
-            color: var(--color-text);
+            color: rgba(255, 255, 255, 0.7);
             text-decoration: none;
             transition: color 0.2s;
         }
 
         .mn-auth-footer-links a:hover {
-            color: var(--color-primary);
+            color: #00D9E8;
         }
     </style>
-
     <!-- Firebase App, Auth & Firestore SDKs (Compat v10) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 </head>
 <body class="mn-auth-canvas">
-    <!-- Reusable Standardized Navigation -->
+    <!-- Ekon Navbar Component -->
     {% set active_page = 'login' %}
     {% include 'components/ekon_navbar.html' %}
 
     <main class="mn-auth-main">
         <div class="mn-auth-card">
             <div class="mn-auth-badge">
+                <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#00D9E8; box-shadow:0 0 8px #00D9E8;"></span>
                 <span>AUTHENTICATION GATEWAY</span>
             </div>
 
-            <h1 class="mn-auth-title">Welcome to MediNova.<br><em>Clinical Decision Support.</em></h1>
+            <h1 class="mn-auth-title">Welcome to MediNova</h1>
             <p class="mn-auth-subtitle">
                 Sign in with your verified Google account to access clinical decision workflows, saved screening telemetry, and patient report audits.
             </p>
@@ -327,9 +323,6 @@
             </div>
         </div>
     </main>
-
-    <!-- Reusable Footer -->
-    {% include 'components/ekon_footer.html' %}
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

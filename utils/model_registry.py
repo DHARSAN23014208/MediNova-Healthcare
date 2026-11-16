@@ -159,7 +159,25 @@ def load_model_artifact(condition_id: str) -> Tuple[Optional[Any], Optional[str]
                         _LOADED_MODELS[condition_id] = model
                         return model, None
                     except Exception as e_tf:
-                        return None, f"Vision model loading failed: {e_k3} | {e_tf}"
+                        # Tier 3: Fallback to tf_keras with PatchedInputLayer for batch_shape (P2-6)
+                        try:
+                            import tf_keras
+                            class PatchedInputLayer(tf_keras.layers.InputLayer):
+                                @classmethod
+                                def from_config(cls, config):
+                                    cfg = config.copy()
+                                    if "batch_shape" in cfg:
+                                        cfg["batch_input_shape"] = cfg.pop("batch_shape")
+                                    return super().from_config(cfg)
+                            model = tf_keras.models.load_model(
+                                abs_path,
+                                compile=False,
+                                custom_objects={"InputLayer": PatchedInputLayer}
+                            )
+                            _LOADED_MODELS[condition_id] = model
+                            return model, None
+                        except Exception as e_tfk:
+                            return None, f"Vision model loading failed across all tiers: {e_k3} | {e_tf} | {e_tfk}"
             else:
                 return None, f"Unsupported modality '{modality}'."
         except Exception as e:

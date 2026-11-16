@@ -96,6 +96,8 @@
     --radius-lg: 14px;
     --radius-xl: 18px;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    --fast: 200ms;
+    --duration-fast: 200ms;
     color-scheme: dark;
 
     /* Buttons & Dark Surfaces */

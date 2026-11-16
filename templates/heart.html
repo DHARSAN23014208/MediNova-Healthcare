@@ -1027,6 +1027,22 @@
             }
         });
     </script>
+
+    <!-- Medical Disclaimer Card (P2-16) -->
+    <div style="max-width: 1200px; margin: 2.5rem auto 1.5rem; padding: 0 1.5rem;">
+        <div class="clinical-disclaimer-card" role="note" aria-label="Medical Disclaimer" style="background: rgba(18, 18, 24, 0.7); border: 1px solid rgba(205, 203, 202, 0.12); border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; gap: 14px; align-items: flex-start; backdrop-filter: blur(12px);">
+            <div class="clinical-disclaimer-icon" aria-hidden="true" style="color: var(--warning, #F59E0B); flex-shrink: 0; margin-top: 2px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="clinical-disclaimer-text">
+                <div class="clinical-disclaimer-title" style="font-weight: 600; font-size: 0.9rem; color: #F2F1F7; margin-bottom: 4px;">Clinical Decision Support Notice & Emergency Protocol</div>
+                <p style="margin: 0; color: #AAAAB8; font-size: 0.8rem; line-height: 1.5;">
+                    MediNova Clinical OS is an investigational clinical decision-support framework intended for certified medical practitioners and supervised clinical intake triage. Risk probabilities reflect empirical model decision fractions and must not supersede independent clinical judgment or laboratory confirmation. In an acute medical emergency, immediately contact emergency services (India: <strong>112 / 102</strong>, USA: <strong>911</strong>, UK: <strong>999</strong>).
+                </p>
+            </div>
+        </div>
+    </div>
+
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=1.0" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=3"></script>
     <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>

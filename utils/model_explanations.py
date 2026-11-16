@@ -128,6 +128,9 @@ CLINICAL_BENCHMARKS = {
     "mean_smoothness": {"name": "Nuclear Smoothness", "unit": "", "optimal": (0.06, 0.099), "borderline": (0.10, 0.12), "max_disp": 0.20}
 }
 
+# Alias for clinical validation compatibility (P2-15)
+CLINICAL_REFERENCE_RANGES = CLINICAL_BENCHMARKS
+
 
 def build_clinical_gauges(data: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Constructs physiological gauges comparing patient values against medical benchmarks."""

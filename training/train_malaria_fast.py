@@ -10,8 +10,10 @@ from sklearn.model_selection import train_test_split
 
 # Paths
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The data has nested structure: data/cell_images/cell_images/Parasitized
-DATA_DIR = os.path.join(BASE_DIR, 'data', 'cell_images', 'cell_images')
+# The data has nested structure: datasets/cell_images/cell_images/Parasitized (fallback to data/)
+_ds_dir = os.path.join(BASE_DIR, 'datasets', 'cell_images', 'cell_images')
+_legacy_dir = os.path.join(BASE_DIR, 'data', 'cell_images', 'cell_images')
+DATA_DIR = _ds_dir if os.path.exists(_ds_dir) else _legacy_dir
 MODELS_DIR = os.path.join(BASE_DIR, 'models')
 MODEL_PATH = os.path.join(MODELS_DIR, 'malaria_cnn_model_fast.h5')
 

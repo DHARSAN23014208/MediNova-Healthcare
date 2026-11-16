@@ -557,9 +557,9 @@ def execute_admin_approved_fix(error_id: str, action_type: str, admin_email: str
     fix_log = []
 
     try:
-        # 1. Database Schema Repair Action
+        # 1. Database Schema Repair Action (P3-3: Correct appointment_db module import)
         if "db" in action_type or "schema" in action_type:
-            from utils.appointments import init_appointments_db
+            from utils.appointment_db import init_appointments_db
             from utils.auth_audit import init_auth_audit_db
             init_appointments_db()
             init_auth_audit_db()

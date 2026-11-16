@@ -513,3 +513,6 @@ def update_notification_status(reference_id: str, new_notification_status: str):
 
 # Automatically initialize schema on module import
 init_db()
+
+# Alias for audit and repair module compatibility (P3-3)
+init_appointments_db = init_db

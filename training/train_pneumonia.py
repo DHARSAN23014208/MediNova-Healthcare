@@ -8,7 +8,9 @@ from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 
 # Paths
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(BASE_DIR, 'data', 'chest_xray')
+_ds_dir = os.path.join(BASE_DIR, 'datasets', 'chest_xray')
+_legacy_dir = os.path.join(BASE_DIR, 'data', 'chest_xray')
+DATA_DIR = _ds_dir if os.path.exists(_ds_dir) else _legacy_dir
 MODELS_DIR = os.path.join(BASE_DIR, 'models')
 MODEL_PATH = os.path.join(MODELS_DIR, 'pneumonia_model_new.h5')
 

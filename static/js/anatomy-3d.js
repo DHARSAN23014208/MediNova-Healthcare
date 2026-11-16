@@ -87,7 +87,11 @@
             this.canvas.className = 'anatomical-canvas';
             this.canvas.setAttribute('role', 'img');
             this.canvas.setAttribute('aria-label', `Interactive 3D anatomical visualization of the ${this.organType}`);
-            this.container.innerHTML = '';
+            // P2-14: Preserve static child components (ECG cards, metric chips) by removing only prior WebGL elements
+            const oldCanvas = this.container.querySelector('canvas.anatomical-canvas');
+            if (oldCanvas) oldCanvas.remove();
+            const oldOverlays = this.container.querySelectorAll('.anatomical-grid-overlay, .anatomical-pulse-ring, .anatomical-callout-overlay');
+            oldOverlays.forEach(el => el.remove());
             this.container.appendChild(this.canvas);
 
             // Add radar overlay and pulse rings

@@ -187,9 +187,12 @@ def extract_top_contributing_factors(
 
 
 def generate_report_id(prefix: str) -> str:
-    """Generates a non-guessable, professional Report Verification ID."""
+    """
+    Generates a non-guessable, collision-resistant Report Verification ID (P2-3).
+    Provides 48 bits of cryptographic entropy to prevent birthday paradox collisions.
+    """
     year = datetime.datetime.now().year
-    rand_hex = uuid.uuid4().hex[:6].upper()
+    rand_hex = uuid.uuid4().hex[:12].upper()
     return f"MNV-{prefix.upper()[:4]}-{year}-{rand_hex}"
 
 
@@ -1088,7 +1091,9 @@ def predict_arrhythmia(
     total_beats = len(beat_preds)
     arrhythmia_pct = round((arrhythmic_count / float(total_beats)) * 100.0, 1)
 
-    is_pos = bool(arrhythmic_count > 0)
+    # P2-5: Enforce physiological ectopic burden threshold to eliminate single-beat false positives
+    # Requires ectopic burden >= 1.0% with at least 2 ectopic beats, OR an unequivocal single ectopic beat with prob >= 0.70
+    is_pos = bool((arrhythmic_count >= 2 and arrhythmia_pct >= 1.0) or (arrhythmic_count >= 1 and float(np.max(probs)) >= 0.70))
     result_text = f"Cardiac Arrhythmia Detected ({arrhythmic_count}/{total_beats} Ectopic Beats)" if is_pos else f"Normal Sinus Rhythm ({total_beats} Regular Beats)"
 
     # Compute Heart Rate Metrics
@@ -1106,7 +1111,7 @@ def predict_arrhythmia(
         "recommended_tests": ["12-Lead Diagnostic ECG", "24-Hour Holter Monitor", "Echocardiogram", "Serum Electrolytes (Potassium, Magnesium)"]
     })
 
-    conf_score = round(float(np.max(probs) * 100.0), 1) if is_pos else round(float((1.0 - np.mean(probs)) * 100.0), 1)
+    conf_score = min(round(float(np.max(probs) * 100.0), 1) if is_pos else round(float((1.0 - np.mean(probs)) * 100.0), 1), 99.4)
 
     try:
         log_patient_prediction(

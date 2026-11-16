@@ -3585,8 +3585,9 @@ div[style*="background: #111114"] {
 
 .biogen-orbit-container {
     position: relative;
-    width: 600px;
-    height: 600px;
+    width: min(600px, 92vw);
+    height: min(600px, 92vw);
+    max-width: 100%;
     margin: 3.5rem auto 0;
 }
 

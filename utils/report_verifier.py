@@ -103,11 +103,18 @@ def get_db():
     return conn
 
 
-def init_report_verifier_db():
+_VERIFIER_DB_INITIALIZED = False
+
+def init_report_verifier_db(force: bool = False):
     """
     Initializes the report_verifications table in report_verifications.db.
     Safely migrates historical records from legacy database if present.
+    Cached via _VERIFIER_DB_INITIALIZED to eliminate redundant DDL on every query (P3-4).
     """
+    global _VERIFIER_DB_INITIALIZED
+    if _VERIFIER_DB_INITIALIZED and not force:
+        return
+
     conn = get_db()
     try:
         cur = conn.cursor()
@@ -164,6 +171,7 @@ def init_report_verifier_db():
             except Exception as mig_err:
                 logger.warning(f"[VERIFIER DB] Legacy migration notice: {mig_err}")
 
+        _VERIFIER_DB_INITIALIZED = True
     except Exception as e:
         logger.error(f"[VERIFIER DB] Init failed: {e}")
     finally:
@@ -321,11 +329,21 @@ def register_report(
     try:
         cur = conn.cursor()
         cur.execute("""
-            INSERT OR REPLACE INTO report_verifications (
+            INSERT INTO report_verifications (
                 report_id, created_at, module_name, condition_title,
                 prediction_text, is_positive, confidence_score,
                 is_scanner_extracted, summary_json, verification_hash
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(report_id) DO UPDATE SET
+                created_at=excluded.created_at,
+                module_name=excluded.module_name,
+                condition_title=excluded.condition_title,
+                prediction_text=excluded.prediction_text,
+                is_positive=excluded.is_positive,
+                confidence_score=excluded.confidence_score,
+                is_scanner_extracted=excluded.is_scanner_extracted,
+                summary_json=excluded.summary_json,
+                verification_hash=excluded.verification_hash
         """, (
             report_id,
             now_str,

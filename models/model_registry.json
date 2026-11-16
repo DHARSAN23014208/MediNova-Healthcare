@@ -199,8 +199,8 @@
         3
       ],
       "output_labels": {
-        "0": "Parasitized Erythrocytes (Plasmodium Detected)",
-        "1": "Uninfected Erythrocytes (Healthy)"
+        "0": "Uninfected Erythrocytes (Healthy)",
+        "1": "Parasitized Erythrocytes (Plasmodium Detected)"
       },
       "calibrated_probability": false,
       "specialty_routing": "Infectious Diseases",

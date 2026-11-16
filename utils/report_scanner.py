@@ -239,15 +239,15 @@ MODULE_SCHEMAS: Dict[str, Dict[str, Any]] = {
                 "unit": "grade",
                 "aliases": [r"chest\s+pain\s+type", r"chest\s+pain", r"\bcp\b", r"angina\s+type"],
                 "options": {
-                    "typical angina": 0, "typical": 0, "0": 0,
-                    "atypical angina": 1, "atypical": 1, "1": 1,
-                    "non-anginal": 2, "non anginal": 2, "2": 2,
-                    "asymptomatic": 3, "none": 3, "3": 3
+                    "typical angina": 1, "typical": 1, "1": 1,
+                    "atypical angina": 2, "atypical": 2, "2": 2,
+                    "non-anginal": 3, "non anginal": 3, "3": 3,
+                    "asymptomatic": 4, "none": 4, "4": 4
                 },
-                "range": (0, 3),
+                "range": (1, 4),
                 "required_for_prediction": False,
-                "baseline_default": 0,
-                "default_reason": "Default asymptomatic/typical category (0) - clinical confirmation advised"
+                "baseline_default": 1,
+                "default_reason": "Default asymptomatic/typical category (1) - clinical confirmation advised"
             },
             "ekg": {
                 "type": "int",
@@ -280,11 +280,11 @@ MODULE_SCHEMAS: Dict[str, Dict[str, Any]] = {
                 "label": "Slope of Peak Exercise ST",
                 "unit": "",
                 "aliases": [r"slope\s+of\s+st", r"st\s+slope", r"\bslope\b"],
-                "options": {"upsloping": 0, "0": 0, "flat": 1, "1": 1, "downsloping": 2, "2": 2},
-                "range": (0, 2),
+                "options": {"upsloping": 1, "1": 1, "flat": 2, "2": 2, "downsloping": 3, "3": 3},
+                "range": (1, 3),
                 "required_for_prediction": False,
-                "baseline_default": 0,
-                "default_reason": "Normal upsloping ST segment baseline (0)"
+                "baseline_default": 1,
+                "default_reason": "Normal upsloping ST segment baseline (1)"
             },
             "ca": {
                 "type": "int",
@@ -1629,20 +1629,30 @@ def process_universal_report(
 
     # Fallback to vision API if local text is empty and API keys are configured
     if not raw_text.strip():
-        gemini_key = os.environ.get("GEMINI_API_KEY")
-        openai_key = os.environ.get("OPENAI_API_KEY")
+        gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
         if gemini_key:
             logger.info("[UNIVERSAL SCANNER] Invoking Gemini Vision fallback for sparse document...")
-            gemini_res = call_vision_api_gemini(file_bytes, mime_type, "diabetes")
-            if gemini_res.get("success"):
-                engine_used = "cloud_gemini_vision"
-                raw_text = json.dumps(gemini_res.get("values", {}))
+            try:
+                gemini_res = call_vision_api_gemini(file_bytes, mime_type, "diabetes")
+                if gemini_res and isinstance(gemini_res, dict):
+                    values_dict = gemini_res.get("values") if isinstance(gemini_res.get("values"), dict) else gemini_res
+                    if isinstance(values_dict, dict) and values_dict:
+                        engine_used = "cloud_gemini_vision"
+                        raw_text = "\n".join(f"{k}: {v}" for k, v in values_dict.items() if v is not None)
+            except Exception as e:
+                logger.warning(f"[UNIVERSAL SCANNER] Gemini fallback failed gracefully: {e}")
         elif openai_key:
             logger.info("[UNIVERSAL SCANNER] Invoking OpenAI Vision fallback for sparse document...")
-            openai_res = call_vision_api_openai(file_bytes, mime_type, "diabetes")
-            if openai_res.get("success"):
-                engine_used = "cloud_openai_vision"
-                raw_text = json.dumps(openai_res.get("values", {}))
+            try:
+                openai_res = call_vision_api_openai(file_bytes, mime_type, "diabetes")
+                if openai_res and isinstance(openai_res, dict):
+                    values_dict = openai_res.get("values") if isinstance(openai_res.get("values"), dict) else openai_res
+                    if isinstance(values_dict, dict) and values_dict:
+                        engine_used = "cloud_openai_vision"
+                        raw_text = "\n".join(f"{k}: {v}" for k, v in values_dict.items() if v is not None)
+            except Exception as e:
+                logger.warning(f"[UNIVERSAL SCANNER] OpenAI fallback failed gracefully: {e}")
 
     # Stage 2: Layout-Aware Biomarker Extraction & Normalization
     normalized_biomarkers = extract_all_biomarkers_from_text(raw_text)

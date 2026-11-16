@@ -13,6 +13,7 @@ import sqlite3
 import datetime
 import json
 import logging
+import secrets
 from io import BytesIO
 from typing import Dict, Any, Optional, Tuple
 
@@ -33,45 +34,58 @@ BLOCKED_SECRETS = (
 )
 
 
+_LOCAL_EPHEMERAL_SIGNING_SECRET: Optional[str] = None
+
+
 def is_production_environment() -> bool:
-    """Detects whether application is running under production mode."""
+    """Detects whether application is running under production or staging mode."""
     app_env = os.environ.get("APP_ENV", "").lower()
     flask_env = os.environ.get("FLASK_ENV", "").lower()
     env = os.environ.get("ENV", "").lower()
-    is_prod = (
-        app_env == "production"
-        or flask_env == "production"
-        or env == "production"
+    return bool(
+        app_env in ("production", "staging")
+        or flask_env in ("production", "staging")
+        or env in ("production", "staging")
         or os.environ.get("RENDER") == "true"
         or os.environ.get("PRODUCTION", "").lower() in ["true", "1", "yes"]
     )
-    return is_prod
 
 
 def get_signing_secret() -> str:
     """
     Retrieve report signing secret dynamically.
-    Enforces independent secret, minimum length, and fails closed in production.
+    Enforces independent secret, minimum length, and fails closed in production and staging.
     """
+    global _LOCAL_EPHEMERAL_SIGNING_SECRET
     secret = os.environ.get("REPORT_SIGNING_SECRET")
-    is_prod = is_production_environment()
+    is_prod_or_staging = is_production_environment()
 
-    if not secret:
-        if is_prod:
+    if is_prod_or_staging:
+        if not secret:
             raise RuntimeError(
-                "CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET must be configured independently in production. "
+                "CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET must be configured independently in production and staging. "
                 "Do not rely on fallback secrets or Flask session keys."
             )
-        secret = "medinova-clinical-report-seal-secret-2026"
-    elif is_prod:
         if secret in BLOCKED_SECRETS:
-            raise RuntimeError("CRITICAL SECURITY ERROR: Known default REPORT_SIGNING_SECRET cannot be used in production.")
+            raise RuntimeError("CRITICAL SECURITY ERROR: Known default REPORT_SIGNING_SECRET cannot be used in production or staging.")
         if len(secret) < 32:
-            raise RuntimeError("CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET must be at least 32 characters in production.")
-        # Never allow using the same secret as the Flask session key
+            raise RuntimeError("CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET must be at least 32 characters in production or staging.")
         session_secret = os.environ.get("SECRET_KEY")
         if session_secret and hmac.compare_digest(secret, session_secret):
             raise RuntimeError("CRITICAL SECURITY ERROR: REPORT_SIGNING_SECRET must be independent from Flask SECRET_KEY.")
+        return secret
+
+    is_testing = (
+        os.environ.get("TESTING", "").lower() in ["true", "1", "yes"]
+        or os.environ.get("FLASK_TESTING", "").lower() in ["true", "1", "yes"]
+    )
+    if is_testing:
+        return secret or "test-report-seal-secret-for-testing-only-32chars"
+
+    if not secret:
+        if not _LOCAL_EPHEMERAL_SIGNING_SECRET:
+            _LOCAL_EPHEMERAL_SIGNING_SECRET = secrets.token_hex(32)
+        secret = _LOCAL_EPHEMERAL_SIGNING_SECRET
 
     return secret
 

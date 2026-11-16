@@ -42,4 +42,4 @@ USER medinova
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-10000} app:app --workers 1 --threads 2 --timeout 120"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-10000} app:app --workers 1 --threads 6 --worker-class gthread --worker-tmp-dir /dev/shm --timeout 120 --keep-alive 5"]

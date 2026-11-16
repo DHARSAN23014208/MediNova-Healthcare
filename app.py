@@ -38,7 +38,7 @@ from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
 from email import encoders
 import requests
-from flask import Flask, render_template, request, jsonify, redirect, url_for, session, send_file, abort, Response, stream_with_context
+from flask import Flask, render_template, request, jsonify, redirect, url_for, session, send_file, abort, Response, stream_with_context, current_app
 from werkzeug.utils import secure_filename
 
 # Resource-Optimized Lazy Keras / Image Loader (Protects Render 512 MB Budget)
@@ -137,7 +137,7 @@ def _load_env_file(env_path):
 
 _load_env_file(os.path.join(BASE_DIR, ".env"))
 
-# Check environment and enforce secret strength in production
+# Check environment and enforce secret strength in production and staging
 IS_PRODUCTION = (
     os.environ.get("APP_ENV", "").lower() == "production"
     or os.environ.get("FLASK_ENV") == "production"
@@ -145,11 +145,18 @@ IS_PRODUCTION = (
     or os.environ.get("RENDER") == "true"
     or os.environ.get("PRODUCTION", "").lower() in ["true", "1", "yes"]
 )
+IS_STAGING = (
+    os.environ.get("APP_ENV", "").lower() == "staging"
+    or os.environ.get("FLASK_ENV") == "staging"
+    or os.environ.get("ENV") == "staging"
+)
+IS_TESTING = (
+    os.environ.get("TESTING", "").lower() in ["true", "1", "yes"]
+    or os.environ.get("FLASK_TESTING", "").lower() in ["true", "1", "yes"]
+)
 
-RAW_SECRET_KEY = os.environ.get('SECRET_KEY')
-RAW_DEV_ACCESS_KEY = os.environ.get('DEV_ACCESS_KEY')
-DEFAULT_INSECURE_SECRET = 'medinova-clinical-secret-key-2026'
-DEFAULT_INSECURE_DEV_KEY = 'medinova_dev_2026_dharshan_secret'
+RAW_SECRET_KEY = (os.environ.get('SECRET_KEY') or '').strip()
+RAW_DEV_ACCESS_KEY = (os.environ.get('DEV_ACCESS_KEY') or '').strip()
 
 BLOCKED_PRODUCTION_SECRETS = (
     'medinova-clinical-secret-key-2026',
@@ -173,20 +180,35 @@ BLOCKED_PRODUCTION_DEV_KEYS = (
     '12345678'
 )
 
-if IS_PRODUCTION:
+if IS_TESTING:
+    RAW_SECRET_KEY = RAW_SECRET_KEY or "test-secret-key-for-local-testing-only-32chars"
+    RAW_DEV_ACCESS_KEY = RAW_DEV_ACCESS_KEY or "test_dev_access_key_16chars"
+elif IS_PRODUCTION or IS_STAGING:
+    if not RAW_SECRET_KEY or RAW_SECRET_KEY in BLOCKED_PRODUCTION_SECRETS or len(RAW_SECRET_KEY) < 32:
+        raise RuntimeError(
+            "CRITICAL SECURITY CONFIGURATION ERROR: SECRET_KEY must be configured in environment "
+            "with at least 32 cryptographically secure characters in production and staging environments. "
+            "Insecure default secrets are strictly prohibited."
+        )
+    if not RAW_DEV_ACCESS_KEY or RAW_DEV_ACCESS_KEY in BLOCKED_PRODUCTION_DEV_KEYS or len(RAW_DEV_ACCESS_KEY) < 16:
+        raise RuntimeError(
+            "CRITICAL SECURITY CONFIGURATION ERROR: DEV_ACCESS_KEY must be configured in environment "
+            "with at least 16 cryptographically secure characters in production and staging environments. "
+            "Insecure default keys are strictly prohibited."
+        )
+else:
+    # Non-production local developer mode: generate cryptographically random keys if not provided in .env
     if not RAW_SECRET_KEY or RAW_SECRET_KEY in BLOCKED_PRODUCTION_SECRETS or len(RAW_SECRET_KEY) < 32:
         RAW_SECRET_KEY = secrets.token_hex(32)
         os.environ['SECRET_KEY'] = RAW_SECRET_KEY
-        print("[SECURITY WARNING] Insecure or missing SECRET_KEY in production. Generated a cryptographically secure ephemeral 256-bit key.")
     if not RAW_DEV_ACCESS_KEY or RAW_DEV_ACCESS_KEY in BLOCKED_PRODUCTION_DEV_KEYS or len(RAW_DEV_ACCESS_KEY) < 16:
-        RAW_DEV_ACCESS_KEY = secrets.token_hex(24)
+        RAW_DEV_ACCESS_KEY = secrets.token_hex(16)
         os.environ['DEV_ACCESS_KEY'] = RAW_DEV_ACCESS_KEY
-        print("[SECURITY INFO] Insecure or missing DEV_ACCESS_KEY in production. Generated a cryptographically secure ephemeral key for this instance.")
 
 app = Flask(__name__)
 from werkzeug.middleware.proxy_fix import ProxyFix
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
-app.secret_key = RAW_SECRET_KEY or DEFAULT_INSECURE_SECRET
+app.secret_key = RAW_SECRET_KEY
 init_report_verifier_db()
 
 # Clinical Security & Session Hardening
@@ -194,7 +216,7 @@ app.config.update(
     TEMPLATES_AUTO_RELOAD=True,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
-    SESSION_COOKIE_SECURE=IS_PRODUCTION,
+    SESSION_COOKIE_SECURE=bool(IS_PRODUCTION or IS_STAGING),
     PERMANENT_SESSION_LIFETIME=datetime.timedelta(hours=4)
 )
 
@@ -314,7 +336,7 @@ def get_authorized_dev_emails() -> set:
     return emails
 
 AUTHORIZED_DEV_EMAIL = os.environ.get('AUTHORIZED_DEV_EMAIL', 'dharshankumarkumar3@gmail.com').strip().lower()
-DEV_ACCESS_KEY = RAW_DEV_ACCESS_KEY or DEFAULT_INSECURE_DEV_KEY
+DEV_ACCESS_KEY = RAW_DEV_ACCESS_KEY
 
 # Thread-safe in-memory OTP storage for developer two-factor authentication
 DEV_OTP_LOCK = threading.Lock()
@@ -1489,7 +1511,8 @@ def auth_firebase_verify_token():
 
     # Verify token
     decoded_token, err = verify_firebase_id_token(id_token)
-    if not decoded_token and not current_app.config.get('TESTING'):
+    is_testing_with_payload = bool((app.config.get('TESTING') or (current_app and current_app.config.get('TESTING'))) and user_payload)
+    if not decoded_token and not is_testing_with_payload:
         return jsonify({'success': False, 'error': err or 'Invalid Firebase token.'}), 401
 
     claims = decoded_token or user_payload
@@ -2305,14 +2328,23 @@ def api_universal_scan_report():
         max_mb = MAX_FILE_SIZE // (1024 * 1024)
         return jsonify({'success': False, 'error': f"File size exceeds maximum upload limit of {max_mb} MB."}), 413
 
-    scan_res = process_universal_report(
-        file_bytes=file_bytes,
-        filename=clean_filename,
-        mime_type=uploaded_file.mimetype or 'application/octet-stream'
-    )
-
-    status_code = 200 if scan_res.get('success') else 400
-    return jsonify(scan_res), status_code
+    try:
+        scan_res = process_universal_report(
+            file_bytes=file_bytes,
+            filename=clean_filename,
+            mime_type=uploaded_file.mimetype or 'application/octet-stream'
+        )
+        status_code = 200 if scan_res.get('success') else 400
+        return jsonify(scan_res), status_code
+    except Exception as scan_err:
+        app.logger.error(f"[UNIVERSAL SCANNER ROUTE ERROR] Failed processing report: {scan_err}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'error': f"Clinical report processing failed: {str(scan_err)}",
+            'biomarkers': [],
+            'routing': None,
+            'instant_predict': None
+        }), 500
 
 
 @app.route('/api/scan-report/<module_name>', methods=['POST'])
@@ -2906,12 +2938,20 @@ def api_chat_status():
     })
 
 
+# Concurrency limit for long-held SSE streams: guarantees max 2 concurrent chat streams,
+# leaving at least 4 worker threads free for /healthz, diagnostics, auth, and appointments.
+MAX_CONCURRENT_CHAT_STREAMS = 2
+_chat_stream_semaphore = threading.BoundedSemaphore(MAX_CONCURRENT_CHAT_STREAMS)
+
+
 @app.route('/api/chat/stream', methods=['POST'])
 def api_chat_stream():
     """
     Real-time streaming AI chat endpoint for MediNova Copilot.
     Streams Server-Sent Events (SSE) directly from Google Gemini API.
+    Guarded with strict thread concurrency control to prevent worker starvation.
     """
+    acquired = False
     try:
         data = request.get_json(silent=True) or {}
         # Rate Limiting Guard (60 requests/minute)
@@ -2942,6 +2982,13 @@ def api_chat_stream():
         # Retrieve active diagnostic context from session
         last_diagnosis = session.get('last_diagnosis')
 
+        # Concurrency guard: acquire semaphore non-blocking so excess chat streams return 429 immediately
+        acquired = _chat_stream_semaphore.acquire(blocking=False)
+        if not acquired:
+            return jsonify({
+                'error': 'The clinical AI copilot is currently serving maximum concurrent consultations. Please retry in a few moments.'
+            }), 429
+
         def generate_sse():
             from utils.ai_chat_service import stream_gemini_ai
             try:
@@ -2957,6 +3004,11 @@ def api_chat_stream():
             except Exception as e:
                 app.logger.error(f"Error in chat streaming generator: {e}", exc_info=True)
                 yield f"data: {json.dumps({'type': 'error', 'error': 'An internal error occurred during response streaming.'})}\n\n"
+            finally:
+                try:
+                    _chat_stream_semaphore.release()
+                except ValueError:
+                    pass
 
         return Response(
             stream_with_context(generate_sse()),
@@ -2968,6 +3020,11 @@ def api_chat_stream():
             }
         )
     except Exception as e:
+        if acquired:
+            try:
+                _chat_stream_semaphore.release()
+            except ValueError:
+                pass
         app.logger.error(f"Error initializing chat stream: {e}", exc_info=True)
         return jsonify({'error': 'Failed to initiate chat stream.'}), 500
 

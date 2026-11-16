@@ -204,21 +204,74 @@ def predict_heart(
     is_scanner: bool = False
 ) -> Dict[str, Any]:
     """Shared prediction pipeline for Heart Disease."""
-    raw_data = {
-        'age': float(data['age']),
-        'sex': float(data['sex']),
-        'cp': float(data['cp']),
-        'bp': float(data['bp']),
-        'chol': float(data['chol']),
-        'fbs': float(data['fbs']),
-        'ekg': float(data['ekg']),
-        'max_hr': float(data['max_hr']),
-        'exang': float(data['exang']),
-        'oldpeak': float(data['oldpeak']),
-        'slope': float(data['slope']),
-        'ca': float(data['ca']),
-        'thal': float(data['thal'])
-    }
+    # Clinical validation: Cleveland model uses 1-based indexing
+    # cp: 1=typical angina, 2=atypical angina, 3=non-anginal pain, 4=asymptomatic
+    # slope: 1=upsloping, 2=flat, 3=downsloping
+    raw_cp_in = data.get('cp', 1) if is_scanner else data['cp']
+    try:
+        cp_val = float(raw_cp_in)
+        if cp_val == 0.0:
+            cp_val = 1.0  # Safe fallback for legacy 0-based Typical Angina
+        elif cp_val < 1.0:
+            cp_val = 1.0
+        elif cp_val > 4.0:
+            cp_val = 4.0
+    except (ValueError, TypeError):
+        cp_val = 1.0
+
+    raw_slope_in = data.get('slope', 1) if is_scanner else data['slope']
+    try:
+        slope_val = float(raw_slope_in)
+        if slope_val == 0.0:
+            slope_val = 1.0  # Safe fallback for legacy 0-based Upsloping
+        elif slope_val < 1.0:
+            slope_val = 1.0
+        elif slope_val > 3.0:
+            slope_val = 3.0
+    except (ValueError, TypeError):
+        slope_val = 1.0
+
+    def _val(k, fallback):
+        v = data.get(k)
+        if v is None or v == '':
+            return fallback
+        try:
+            return float(v)
+        except (ValueError, TypeError):
+            return fallback
+
+    if is_scanner:
+        raw_data = {
+            'age': _val('age', 55.0),
+            'sex': _val('sex', 1.0),
+            'cp': cp_val,
+            'bp': _val('bp', 125.0),
+            'chol': _val('chol', 210.0),
+            'fbs': _val('fbs', 0.0),
+            'ekg': _val('ekg', 0.0),
+            'max_hr': _val('max_hr', 145.0),
+            'exang': _val('exang', 0.0),
+            'oldpeak': _val('oldpeak', 0.8),
+            'slope': slope_val,
+            'ca': _val('ca', 0.0),
+            'thal': _val('thal', 3.0)
+        }
+    else:
+        raw_data = {
+            'age': float(data['age']),
+            'sex': float(data['sex']),
+            'cp': cp_val,
+            'bp': float(data['bp']),
+            'chol': float(data['chol']),
+            'fbs': float(data['fbs']),
+            'ekg': float(data['ekg']),
+            'max_hr': float(data['max_hr']),
+            'exang': float(data['exang']),
+            'oldpeak': float(data['oldpeak']),
+            'slope': slope_val,
+            'ca': float(data['ca']),
+            'thal': float(data['thal'])
+        }
 
     feature_names = ['Age', 'Sex', 'Chest pain type', 'BP', 'Cholesterol', 'FBS over 120',
                      'EKG results', 'Max HR', 'Exercise angina', 'ST depression', 'Slope of ST',
@@ -263,18 +316,22 @@ def predict_heart(
     except Exception as e:
         logger.warning(f"Google sheets log error in heart: {e}")
 
+    cp_idx = max(0, min(3, int(raw_data['cp']) - 1))
+    slope_idx = max(0, min(2, int(raw_data['slope']) - 1))
+    ekg_idx = max(0, min(2, int(raw_data['ekg'])))
+
     patient_summary = [
         {'label': 'Age', 'value': f"{int(raw_data['age'])} years"},
         {'label': 'Sex', 'value': 'Male' if raw_data['sex'] == 1 else 'Female'},
-        {'label': 'Chest Pain Type', 'value': ['Typical Angina', 'Atypical Angina', 'Non-Anginal', 'Asymptomatic'][int(raw_data['cp'])]},
+        {'label': 'Chest Pain Type', 'value': ['Typical Angina', 'Atypical Angina', 'Non-Anginal', 'Asymptomatic'][cp_idx]},
         {'label': 'Resting Blood Pressure', 'value': f"{int(raw_data['bp'])} mm Hg"},
         {'label': 'Serum Cholesterol', 'value': f"{int(raw_data['chol'])} mg/dL"},
         {'label': 'Fasting Blood Sugar > 120', 'value': 'Yes' if raw_data['fbs'] == 1 else 'No'},
-        {'label': 'Resting ECG', 'value': ['Normal', 'ST-T Wave Abnormality', 'Left Ventricular Hypertrophy'][int(raw_data['ekg'])]},
+        {'label': 'Resting ECG', 'value': ['Normal', 'ST-T Wave Abnormality', 'Left Ventricular Hypertrophy'][ekg_idx]},
         {'label': 'Max Heart Rate', 'value': f"{int(raw_data['max_hr'])} bpm"},
         {'label': 'Exercise Induced Angina', 'value': 'Yes' if raw_data['exang'] == 1 else 'No'},
         {'label': 'ST Depression (Oldpeak)', 'value': f"{raw_data['oldpeak']}"},
-        {'label': 'ST Slope', 'value': ['Upsloping', 'Flat', 'Downsloping'][int(raw_data['slope'])]},
+        {'label': 'ST Slope', 'value': ['Upsloping', 'Flat', 'Downsloping'][slope_idx]},
         {'label': 'Major Vessels Fluro', 'value': f"{int(raw_data['ca'])}"},
         {'label': 'Thallium Stress Result', 'value': {3: 'Normal', 6: 'Fixed Defect', 7: 'Reversible Defect'}.get(int(raw_data['thal']), str(raw_data['thal']))}
     ]

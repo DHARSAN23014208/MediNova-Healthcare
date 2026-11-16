@@ -2161,277 +2161,269 @@ body.forma-body {
   padding: clamp(4.5rem, 7vw, 7.5rem) 0 clamp(6rem, 9vw, 9.5rem) 0;
 }
 
+/* ========================================================================= */
+/* Forma Clinical Modules Matrix Grid & Category Filter Bar                 */
+/* ========================================================================= */
+
+.forma-modules-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 2.5rem auto 3rem auto;
+  max-width: 1080px;
+  padding: 6px;
+  background: rgba(15, 18, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.forma-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.forma-filter-btn .filter-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: all 0.25s ease;
+}
+
+.forma-filter-btn:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.forma-filter-btn.active {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.forma-filter-btn.active .filter-dot {
+  background: #00D9E8;
+  box-shadow: 0 0 8px #00D9E8;
+}
+
+/* 3-Column Clinical Matrix Grid */
+.forma-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Deactivate Sticky Stacking on legacy or dual-classed cards */
 .forma-stack-wrapper {
   position: relative;
   width: 100%;
-  max-width: 1180px;
-  margin: 3.5rem auto 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4.5rem;
+  max-width: 1280px;
+  margin: 3rem auto 0 auto;
 }
 
-/* Individual Sticky Card */
 .forma-stack-card {
-  position: -webkit-sticky;
-  position: sticky;
-  top: calc(84px + (var(--card-index, 0) * 6px));
-  z-index: calc(10 + var(--card-index, 0));
-  width: 100%;
+  position: relative !important;
+  top: auto !important;
+  z-index: 1 !important;
+}
+
+/* Individual Module Card */
+.forma-module-card {
+  position: relative;
   background: #0B0D13;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 26px;
-  box-shadow: 0 -18px 45px rgba(0, 0, 0, 0.94),
-              0 24px 60px rgba(0, 0, 0, 0.85),
-              inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s ease,
+              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.3s ease;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7),
+              inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.32s ease,
-              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.4s ease,
-              filter 0.4s ease;
   will-change: transform, box-shadow;
 }
 
-.forma-stack-card::before {
+.forma-module-card::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--card-accent, rgba(0, 217, 232, 0.6)), transparent);
+  opacity: 0.4;
+  transition: opacity 0.3s ease;
   pointer-events: none;
-  transition: opacity 0.35s ease, background 0.35s ease;
 }
 
-.forma-stack-card:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 -22px 55px rgba(0, 0, 0, 0.98),
-              0 32px 75px rgba(0, 0, 0, 0.92),
-              0 0 35px var(--card-accent, rgba(0, 217, 232, 0.22)),
-              inset 0 1px 0 rgba(255, 255, 255, 0.22);
+.forma-module-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--card-accent, rgba(0, 217, 232, 0.45));
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85),
+              0 0 30px var(--card-accent, rgba(0, 217, 232, 0.2)),
+              inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
-.forma-stack-card:hover::before {
-  background: linear-gradient(90deg, transparent, var(--card-accent, rgba(0, 217, 232, 0.8)), transparent);
+.forma-module-card:hover::before {
+  opacity: 1;
 }
 
-/* 2-Column Split Layout */
-.forma-stack-card-inner {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: clamp(2rem, 4vw, 3.5rem);
-  align-items: center;
-  padding: clamp(2.25rem, 4.5vw, 3.5rem);
-}
-
-/* Left Column Content */
-.forma-stack-card-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.forma-stack-card-top {
+/* Card Header */
+.forma-module-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
-.forma-stack-card-index {
-  font-family: var(--font-mono);
-  font-size: 1.35rem;
+.forma-module-top-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.forma-module-index {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.15rem;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.4);
   letter-spacing: -0.02em;
-  transition: color 0.3s ease, transform 0.3s ease;
+  transition: color 0.25s ease;
 }
 
-.forma-stack-card:hover .forma-stack-card-index {
+.forma-module-card:hover .forma-module-index {
   color: var(--card-accent, #00D9E8);
-  transform: scale(1.05);
 }
 
-.forma-stack-card-badge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+.forma-module-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
   font-weight: 600;
   color: var(--card-accent, #00D9E8);
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 4px 10px;
   border-radius: 9999px;
-  transition: all 0.3s ease;
+  white-space: nowrap;
 }
 
-.forma-stack-card:hover .forma-stack-card-badge {
-  border-color: var(--card-accent, #00D9E8);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 16px var(--card-accent, rgba(0, 217, 232, 0.3));
-}
-
-.forma-stack-card-title {
-  font-family: var(--font-sans);
-  font-size: clamp(1.75rem, 2.8vw, 2.45rem);
-  font-weight: 800;
-  color: #FFFFFF;
-  line-height: 1.15;
-  margin: 0 0 1rem 0;
-  letter-spacing: -0.025em;
-  transition: color 0.3s ease;
-}
-
-.forma-stack-card:hover .forma-stack-card-title {
-  color: #FFFFFF;
-  text-shadow: 0 0 20px var(--card-accent, rgba(0, 217, 232, 0.35));
-}
-
-.forma-stack-card-desc {
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.72);
-  line-height: 1.65;
-  margin: 0 0 1.75rem 0;
-  max-width: 520px;
-  transition: color 0.3s ease;
-}
-
-.forma-stack-card:hover .forma-stack-card-desc {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.forma-stack-card-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-}
-
-.forma-stack-chip {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.82);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  padding: 5px 12px;
-  border-radius: 8px;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: all 0.25s ease;
-  letter-spacing: 0.02em;
-}
-
-.forma-stack-card:hover .forma-stack-chip {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.07);
-  color: #FFFFFF;
-}
-
-.forma-stack-card-footer {
-  display: flex;
-  align-items: center;
-}
-
-.forma-stack-btn {
+.forma-module-telemetry {
   display: inline-flex;
   align-items: center;
-  gap: 0.85rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
-  color: #F8FAFC;
-  font-family: var(--font-sans);
-  font-size: 0.88rem;
+  gap: 6px;
+  background: rgba(15, 18, 28, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 12px 24px;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  text-decoration: none;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  position: relative;
-  overflow: hidden;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
 }
 
-.forma-stack-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-}
-
-.forma-stack-btn-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
+.forma-module-telemetry .pulse-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 0.85rem;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  color: var(--card-accent, #00D9E8);
-}
-
-.forma-stack-btn:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
-  border-color: var(--card-accent, #00D9E8);
-  color: #FFFFFF;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 24px var(--card-accent, rgba(0, 217, 232, 0.35));
-}
-
-.forma-stack-btn:hover .forma-stack-btn-arrow {
-  transform: translateX(4px);
   background: var(--card-accent, #00D9E8);
-  color: #08090C;
+  box-shadow: 0 0 6px var(--card-accent, #00D9E8);
+  animation: formaPulse 2s infinite ease-in-out;
 }
 
-/* Right Column Visual Showcase */
-.forma-stack-card-visual {
+/* 3D Visual Stage */
+.forma-module-visual {
   position: relative;
-  min-height: 340px;
-  border-radius: 20px;
-  background: radial-gradient(circle at 50% 50%, var(--card-accent, rgba(0, 217, 232, 0.1)) 0%, rgba(9, 10, 16, 0.98) 72%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
+  width: 100%;
+  height: 175px;
+  min-height: 175px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 50%, var(--card-accent, rgba(0, 217, 232, 0.08)) 0%, rgba(9, 10, 16, 0.98) 75%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.6);
+  margin-bottom: 1.25rem;
+  transition: border-color 0.3s ease;
 }
 
-.forma-stack-card:hover .forma-stack-card-visual {
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: scale(1.02);
+.forma-module-card:hover .forma-module-visual {
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
-.forma-visual-glow {
+.forma-module-visual .forma-stack-3d-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.forma-module-visual .forma-stack-3d-stage:active {
+  cursor: grabbing;
+}
+
+.forma-module-visual .forma-stack-3d-stage .anatomical-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.forma-module-visual .forma-stack-3d-stage .anatomical-grid-overlay {
+  display: none !important;
+}
+
+.forma-module-visual .forma-stack-3d-stage .anatomical-pulse-ring {
+  border-color: var(--card-accent, rgba(22, 76, 255, 0.25)) !important;
+  opacity: 0.35;
+}
+
+.forma-module-visual .forma-visual-glow {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 220px;
-  height: 220px;
+  width: 160px;
+  height: 160px;
   border-radius: 50%;
   background: var(--card-accent, #00D9E8);
-  filter: blur(75px);
-  opacity: 0.18;
+  filter: blur(60px);
+  opacity: 0.16;
   pointer-events: none;
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-.forma-stack-card:hover .forma-visual-glow {
-  opacity: 0.32;
+.forma-module-card:hover .forma-visual-glow {
+  opacity: 0.3;
   transform: translate(-50%, -50%) scale(1.15);
 }
 
@@ -2439,97 +2431,131 @@ body.forma-body {
   position: absolute;
   inset: 0;
   background-image: 
-    radial-gradient(circle at 50% 50%, transparent 60px, rgba(255, 255, 255, 0.03) 61px, transparent 62px),
-    radial-gradient(circle at 50% 50%, transparent 110px, rgba(255, 255, 255, 0.03) 111px, transparent 112px),
-    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 20px 20px;
+    radial-gradient(circle at 50% 50%, transparent 40px, rgba(255, 255, 255, 0.03) 41px, transparent 42px),
+    radial-gradient(circle at 50% 50%, transparent 80px, rgba(255, 255, 255, 0.03) 81px, transparent 82px),
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 18px 18px;
   opacity: 0.45;
   pointer-events: none;
 }
 
-.forma-visual-emblem-wrap {
-  position: relative;
-  z-index: 2;
+/* Clinical Info */
+.forma-module-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.forma-module-title {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.25;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.015em;
+  transition: color 0.25s ease;
+}
+
+.forma-module-card:hover .forma-module-title {
+  color: #FFFFFF;
+  text-shadow: 0 0 14px var(--card-accent, rgba(0, 217, 232, 0.35));
+}
+
+.forma-module-desc {
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.55;
+  margin: 0 0 1.25rem 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 3.9rem;
+}
+
+.forma-module-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.forma-stack-chip {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 10px;
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  transition: all 0.25s ease;
+}
+
+.forma-module-card:hover .forma-stack-chip {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF;
+}
+
+/* Action Footer */
+.forma-module-footer {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.forma-module-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-}
-
-.forma-emblem-svg {
-  width: clamp(120px, 12vw, 150px);
-  height: clamp(120px, 12vw, 150px);
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
-  filter: drop-shadow(0 0 16px var(--card-accent, rgba(0, 217, 232, 0.35)));
-}
-
-.forma-stack-card:hover .forma-emblem-svg {
-  transform: scale(1.08) rotate(1.5deg);
-  filter: drop-shadow(0 0 24px var(--card-accent, rgba(0, 217, 232, 0.6)));
-}
-
-/* 3D Anatomical Stage embedded inside Forma Stack Cards */
-.forma-stack-3d-stage {
-  position: absolute;
-  inset: 0;
+  gap: 0.65rem;
   width: 100%;
-  height: 100%;
-  z-index: 3;
-  border-radius: 20px;
-  overflow: hidden;
-  cursor: grab;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+  color: #F8FAFC;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
-.forma-stack-3d-stage:active {
-  cursor: grabbing;
-}
-
-.forma-stack-3d-stage .anatomical-canvas {
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
-}
-
-.forma-stack-3d-stage .anatomical-grid-overlay {
-  display: none !important;
-}
-
-.forma-stack-3d-stage .anatomical-pulse-ring {
-  border-color: var(--card-accent, rgba(22, 76, 255, 0.25)) !important;
-  opacity: 0.35;
-}
-
-.forma-stack-card-visual .forma-visual-telemetry {
-  position: relative;
-  z-index: 5;
-  pointer-events: none;
-  margin-top: auto;
-  margin-bottom: 1.25rem;
-}
-
-.forma-visual-telemetry {
-  position: relative;
-  z-index: 2;
-  margin-top: 1rem;
+.forma-module-btn-arrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(10, 14, 24, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  padding: 6px 14px;
-  border-radius: 9999px;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  transition: all 0.25s ease;
+  color: var(--card-accent, #00D9E8);
 }
 
-.forma-visual-pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+.forma-module-card:hover .forma-module-btn {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-color: var(--card-accent, #00D9E8);
+  color: #FFFFFF;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 16px var(--card-accent, rgba(0, 217, 232, 0.25));
+}
+
+.forma-module-card:hover .forma-module-btn-arrow {
+  transform: translateX(3px);
   background: var(--card-accent, #00D9E8);
-  box-shadow: 0 0 8px var(--card-accent, #00D9E8);
-  animation: formaPulse 2s infinite ease-in-out;
+  color: #08090C;
 }
 
 @keyframes formaPulse {
@@ -2537,72 +2563,42 @@ body.forma-body {
   50% { opacity: 1; transform: scale(1.25); }
 }
 
-.forma-visual-telemetry-text {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.8);
-  font-weight: 600;
+/* Responsive Grid Breakpoints */
+@media (max-width: 1023px) {
+  .forma-modules-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
 }
 
-/* Tablet & Mobile Responsiveness */
-@media (max-width: 991px) {
-  .forma-stack-wrapper {
-    gap: 3.5rem;
-    margin-top: 2.5rem;
-  }
-  .forma-stack-card {
-    top: calc(72px + (var(--card-index, 0) * 4px));
-    border-radius: 20px;
-  }
-  .forma-stack-card-inner {
+@media (max-width: 767px) {
+  .forma-modules-grid {
     grid-template-columns: 1fr;
-    gap: 2rem;
-    padding: 2rem 1.5rem;
+    gap: 1.25rem;
   }
-  .forma-stack-card-visual {
-    order: -1;
-    min-height: 250px;
+  .forma-modules-filter-bar {
+    border-radius: 16px;
+    padding: 8px;
   }
-  .forma-emblem-svg {
-    width: 120px;
-    height: 120px;
-  }
-}
-
-@media (max-width: 640px) {
-  .forma-stack-wrapper {
-    gap: 2.75rem;
-  }
-  .forma-stack-card-visual {
-    min-height: 280px;
-    width: 100%;
-  }
-  .forma-stack-card {
-    top: calc(68px + (var(--card-index, 0) * 3px));
-    border-radius: 18px;
-  }
-  .forma-stack-card-inner {
-    padding: 1.5rem 1.15rem;
-  }
-  .forma-stack-card-title {
-    font-size: 1.55rem;
-  }
-  .forma-stack-card-desc {
-    font-size: 0.88rem;
-  }
-  .forma-stack-btn {
-    width: 100%;
+  .forma-filter-btn {
+    flex: 1 1 calc(50% - 0.5rem);
     justify-content: center;
+    font-size: 0.74rem;
+    padding: 7px 12px;
+  }
+  .forma-module-desc {
+    min-height: auto;
   }
 }
 
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
+  .forma-module-card,
   .forma-stack-card,
-  .forma-emblem-svg,
-  .forma-stack-btn,
-  .forma-visual-glow {
+  .forma-module-btn,
+  .forma-visual-glow,
+  .forma-visual-pulse-dot,
+  .forma-module-telemetry .pulse-dot {
     transition: none !important;
     transform: none !important;
     animation: none !important;

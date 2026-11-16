@@ -234,347 +234,380 @@
                 </div>
             </div>
 
-            <div class="forma-stack-wrapper" id="formaDiseaseStack">
+            <!-- Clinical Category Filter Bar -->
+            <div class="forma-modules-filter-bar" role="tablist" aria-label="Clinical Category Filter">
+                <button type="button" class="forma-filter-btn active" data-filter="all" role="tab" aria-selected="true">
+                    <span class="filter-dot"></span>
+                    <span>All Engines (9)</span>
+                </button>
+                <button type="button" class="forma-filter-btn" data-filter="cardiology" role="tab" aria-selected="false">
+                    <span class="filter-dot"></span>
+                    <span>Cardiology &amp; Biosignal (2)</span>
+                </button>
+                <button type="button" class="forma-filter-btn" data-filter="metabolic" role="tab" aria-selected="false">
+                    <span class="filter-dot"></span>
+                    <span>Metabolic &amp; Endocrine (2)</span>
+                </button>
+                <button type="button" class="forma-filter-btn" data-filter="renal" role="tab" aria-selected="false">
+                    <span class="filter-dot"></span>
+                    <span>Renal &amp; Hepatic (2)</span>
+                </button>
+                <button type="button" class="forma-filter-btn" data-filter="pathology" role="tab" aria-selected="false">
+                    <span class="filter-dot"></span>
+                    <span>Pathology &amp; Oncology (3)</span>
+                </button>
+            </div>
+
+            <!-- 3-Column Clinical Matrix Grid -->
+            <div class="forma-modules-grid" id="formaDiseaseGrid">
                 <!-- 01: Diabetes Mellitus -->
-                <article id="module-01" class="forma-stack-card" data-card-index="0" style="--card-index: 0; --card-accent: #00D9E8;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">01</span>
-                                <span class="forma-stack-card-badge">METABOLIC &bull; 8 VITALS</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">Diabetes Mellitus</h3>
-                            <p class="forma-stack-card-desc">
-                                Gradient boosted metabolic panel evaluating fasting glucose, HbA1c glycosylation, BMI, blood pressure, and vascular risk envelopes.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Deterministic AI</span>
-                                <span class="forma-stack-chip">99.2% Accuracy</span>
-                                <span class="forma-stack-chip">8 Vitals Panel</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/diabetes" class="forma-stack-btn">
-                                    <span>Launch Screening Engine</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-01" class="forma-module-card forma-stack-card" data-category="metabolic" data-card-index="0" style="--card-index: 0; --card-accent: #00D9E8;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">01</span>
+                            <span class="forma-module-badge">METABOLIC &bull; 8 VITALS</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="diabetes" id="home-3d-diabetes" aria-label="Interactive 3D Diabetes Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>ACTIVE CDSS</span>
                         </div>
                     </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="diabetes" id="home-3d-diabetes" aria-label="Interactive 3D Diabetes Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">Diabetes Mellitus</h3>
+                        <p class="forma-module-desc">
+                            Gradient boosted metabolic panel evaluating fasting glucose, HbA1c glycosylation, BMI, blood pressure, and vascular risk envelopes.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Deterministic AI</span>
+                            <span class="forma-stack-chip">99.2% Accuracy</span>
+                            <span class="forma-stack-chip">8 Vitals Panel</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/diabetes" class="forma-module-btn">
+                            <span>Launch Screening Engine</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </article>
+
                 <!-- 02: Cardiovascular Disease -->
-                <article id="module-02" class="forma-stack-card" data-card-index="1" style="--card-index: 1; --card-accent: #FF3B5C;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">02</span>
-                                <span class="forma-stack-card-badge">CARDIOLOGY &bull; 13 VITALS</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">Cardiovascular Disease</h3>
-                            <p class="forma-stack-card-desc">
-                                Random Forest classifier analyzing resting blood pressure, serum cholesterol, exercise ST depression, resting ECG, and fluoroscopy vessels.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Random Forest Ensemble</span>
-                                <span class="forma-stack-chip">99.5% Accuracy</span>
-                                <span class="forma-stack-chip">13 Biomarkers</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/heart" class="forma-stack-btn">
-                                    <span>Launch Screening Engine</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-02" class="forma-module-card forma-stack-card" data-category="cardiology" data-card-index="1" style="--card-index: 1; --card-accent: #FF3B5C;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">02</span>
+                            <span class="forma-module-badge">CARDIOLOGY &bull; 13 VITALS</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="heart" id="home-3d-heart" aria-label="Interactive 3D Heart Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>ACTIVE CDSS</span>
                         </div>
                     </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="heart" id="home-3d-heart" aria-label="Interactive 3D Heart Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">Cardiovascular Disease</h3>
+                        <p class="forma-module-desc">
+                            Random Forest classifier analyzing resting blood pressure, serum cholesterol, exercise ST depression, resting ECG, and fluoroscopy vessels.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Random Forest Ensemble</span>
+                            <span class="forma-stack-chip">99.5% Accuracy</span>
+                            <span class="forma-stack-chip">13 Biomarkers</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/heart" class="forma-module-btn">
+                            <span>Launch Screening Engine</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </article>
+
                 <!-- 03: Chronic Kidney Disease -->
-                <article id="module-03" class="forma-stack-card" data-card-index="2" style="--card-index: 2; --card-accent: #F59E0B;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">03</span>
-                                <span class="forma-stack-card-badge">NEPHROLOGY &bull; 24 BIOMARKERS</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">Chronic Kidney Disease</h3>
-                            <p class="forma-stack-card-desc">
-                                Comprehensive renal ensemble evaluating urinary albumin, specific gravity, serum creatinine, blood urea, and electrolyte homeostasis.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Ensemble Classifier</span>
-                                <span class="forma-stack-chip">98.8% Accuracy</span>
-                                <span class="forma-stack-chip">24 Renal Analytes</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/kidney" class="forma-stack-btn">
-                                    <span>Launch Screening Engine</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-03" class="forma-module-card forma-stack-card" data-category="renal" data-card-index="2" style="--card-index: 2; --card-accent: #F59E0B;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">03</span>
+                            <span class="forma-module-badge">NEPHROLOGY &bull; 24 BIOMARKERS</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="kidney" id="home-3d-kidney" aria-label="Interactive 3D Kidney Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>ACTIVE CDSS</span>
                         </div>
                     </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="kidney" id="home-3d-kidney" aria-label="Interactive 3D Kidney Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">Chronic Kidney Disease</h3>
+                        <p class="forma-module-desc">
+                            Comprehensive renal ensemble evaluating urinary albumin, specific gravity, serum creatinine, blood urea, and electrolyte homeostasis.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Ensemble Classifier</span>
+                            <span class="forma-stack-chip">98.8% Accuracy</span>
+                            <span class="forma-stack-chip">24 Renal Analytes</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/kidney" class="forma-module-btn">
+                            <span>Launch Screening Engine</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </article>
+
                 <!-- 04: Hepatic Disorders -->
-                <article id="module-04" class="forma-stack-card" data-card-index="3" style="--card-index: 3; --card-accent: #10B981;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">04</span>
-                                <span class="forma-stack-card-badge">HEPATOLOGY &bull; 10 ENZYMES</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">Hepatic Disorders</h3>
-                            <p class="forma-stack-card-desc">
-                                Liver function panel screening total bilirubin, transaminases (ALT/AST), alkaline phosphatase, serum albumin, and albumin-globulin ratio.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Multivariate AI</span>
-                                <span class="forma-stack-chip">97.9% Accuracy</span>
-                                <span class="forma-stack-chip">10 Enzyme Assays</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/liver" class="forma-stack-btn">
-                                    <span>Launch Screening Engine</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-04" class="forma-module-card forma-stack-card" data-category="renal" data-card-index="3" style="--card-index: 3; --card-accent: #10B981;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">04</span>
+                            <span class="forma-module-badge">HEPATOLOGY &bull; 10 ENZYMES</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="liver" id="home-3d-liver" aria-label="Interactive 3D Liver Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>ACTIVE CDSS</span>
                         </div>
                     </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="liver" id="home-3d-liver" aria-label="Interactive 3D Liver Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">Hepatic Disorders</h3>
+                        <p class="forma-module-desc">
+                            Liver function panel screening total bilirubin, transaminases (ALT/AST), alkaline phosphatase, serum albumin, and albumin-globulin ratio.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Multivariate AI</span>
+                            <span class="forma-stack-chip">97.9% Accuracy</span>
+                            <span class="forma-stack-chip">10 Enzyme Assays</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/liver" class="forma-module-btn">
+                            <span>Launch Screening Engine</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </article>
+
                 <!-- 05: Breast Cancer FNA -->
-                <article id="module-05" class="forma-stack-card" data-card-index="4" style="--card-index: 4; --card-accent: #EC4899;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">05</span>
-                                <span class="forma-stack-card-badge">ONCOLOGY &bull; FNA MORPHOMETRY</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">Breast Cancer FNA</h3>
-                            <p class="forma-stack-card-desc">
-                                Cellular morphometric nuclear analysis distinguishing benign tissue architectures from malignant neoplasms with calibrated probability.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Nuclear Morphometry</span>
-                                <span class="forma-stack-chip">98.4% Accuracy</span>
-                                <span class="forma-stack-chip">Biopsy Calibrated</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/breast_cancer" class="forma-stack-btn">
-                                    <span>Launch Screening Engine</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-05" class="forma-module-card forma-stack-card" data-category="pathology" data-card-index="4" style="--card-index: 4; --card-accent: #EC4899;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">05</span>
+                            <span class="forma-module-badge">ONCOLOGY &bull; FNA MORPHOMETRY</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="breast_cancer" id="home-3d-breast_cancer" aria-label="Interactive 3D Breast Cancer Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>ACTIVE CDSS</span>
                         </div>
                     </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="breast_cancer" id="home-3d-breast_cancer" aria-label="Interactive 3D Breast Cancer Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">Breast Cancer FNA</h3>
+                        <p class="forma-module-desc">
+                            Cellular morphometric nuclear analysis distinguishing benign tissue architectures from malignant neoplasms with calibrated probability.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Nuclear Morphometry</span>
+                            <span class="forma-stack-chip">98.4% Accuracy</span>
+                            <span class="forma-stack-chip">Biopsy Calibrated</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/breast_cancer" class="forma-module-btn">
+                            <span>Launch Screening Engine</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </article>
+
                 <!-- 06: Malaria Smear Microscopy -->
-                <article id="module-06" class="forma-stack-card" data-card-index="5" style="--card-index: 5; --card-accent: #8B5CF6;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">06</span>
-                                <span class="forma-stack-card-badge">PARASITOLOGY &bull; DEEP CNN</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">Malaria Smear Microscopy</h3>
-                            <p class="forma-stack-card-desc">
-                                Convolutional Neural Network scanning 50×50 Giemsa-stained thin blood smears for intracellular Plasmodium falciparum trophozoites.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Computer Vision</span>
-                                <span class="forma-stack-chip">Deep CNN</span>
-                                <span class="forma-stack-chip">Thin Smear Analysis</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/malaria" class="forma-stack-btn">
-                                    <span>Launch Screening Engine</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-06" class="forma-module-card forma-stack-card" data-category="pathology" data-card-index="5" style="--card-index: 5; --card-accent: #8B5CF6;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">06</span>
+                            <span class="forma-module-badge">PARASITOLOGY &bull; DEEP CNN</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="malaria" id="home-3d-malaria" aria-label="Interactive 3D Malaria Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">VISION INFERENCE ENGINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>VISION INFERENCE</span>
                         </div>
                     </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="malaria" id="home-3d-malaria" aria-label="Interactive 3D Malaria Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">Malaria Smear Microscopy</h3>
+                        <p class="forma-module-desc">
+                            Convolutional Neural Network scanning 50×50 Giemsa-stained thin blood smears for intracellular Plasmodium falciparum trophozoites.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Computer Vision</span>
+                            <span class="forma-stack-chip">Deep CNN</span>
+                            <span class="forma-stack-chip">Thin Smear Analysis</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/malaria" class="forma-module-btn">
+                            <span>Launch Screening Engine</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </article>
+
                 <!-- 07: Pneumonia CXR Radiography -->
-                <article id="module-07" class="forma-stack-card" data-card-index="6" style="--card-index: 6; --card-accent: #38BDF8;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">07</span>
-                                <span class="forma-stack-card-badge">PULMONOLOGY &bull; CHEST CXR</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">Pneumonia CXR Radiography</h3>
-                            <p class="forma-stack-card-desc">
-                                Computer vision deep CNN evaluating chest radiographs for pulmonary consolidation, alveolar opacification, and bacterial/viral infiltration.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Chest Radiography</span>
-                                <span class="forma-stack-chip">Deep CNN Vision</span>
-                                <span class="forma-stack-chip">Alveolar Screening</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/pneumonia" class="forma-stack-btn">
-                                    <span>Launch Screening Engine</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-07" class="forma-module-card forma-stack-card" data-category="pathology" data-card-index="6" style="--card-index: 6; --card-accent: #38BDF8;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">07</span>
+                            <span class="forma-module-badge">PULMONOLOGY &bull; CHEST CXR</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="pneumonia" id="home-3d-pneumonia" aria-label="Interactive 3D Pneumonia Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">VISION INFERENCE ENGINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>VISION INFERENCE</span>
                         </div>
                     </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="pneumonia" id="home-3d-pneumonia" aria-label="Interactive 3D Pneumonia Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">Pneumonia CXR Radiography</h3>
+                        <p class="forma-module-desc">
+                            Computer vision deep CNN evaluating chest radiographs for pulmonary consolidation, alveolar opacification, and bacterial/viral infiltration.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Chest Radiography</span>
+                            <span class="forma-stack-chip">Deep CNN Vision</span>
+                            <span class="forma-stack-chip">Alveolar Screening</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/pneumonia" class="forma-module-btn">
+                            <span>Launch Screening Engine</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </article>
+
                 <!-- 08: Thyroid Dysfunction -->
-                <article id="module-08" class="forma-stack-card" data-card-index="7" style="--card-index: 7; --card-accent: #F97316;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">08</span>
-                                <span class="forma-stack-card-badge">ENDOCRINOLOGY &bull; 8 ANALYTES</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">Thyroid Dysfunction</h3>
-                            <p class="forma-stack-card-desc">
-                                Thyrometabolic screening panel evaluating serum TSH, free T3/T4, thyroglobulin antibodies, and clinical endocrine manifestation profiles.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Thyrometabolic AI</span>
-                                <span class="forma-stack-chip">98.1% Accuracy</span>
-                                <span class="forma-stack-chip">8 Hormonal Analytes</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/thyroid" class="forma-stack-btn">
-                                    <span>Launch Screening Engine</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-08" class="forma-module-card forma-stack-card" data-category="metabolic" data-card-index="7" style="--card-index: 7; --card-accent: #F97316;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">08</span>
+                            <span class="forma-module-badge">ENDOCRINOLOGY &bull; 8 ANALYTES</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="thyroid" id="home-3d-thyroid" aria-label="Interactive 3D Thyroid Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">ACTIVE CDSS PIPELINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>ACTIVE CDSS</span>
                         </div>
                     </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="thyroid" id="home-3d-thyroid" aria-label="Interactive 3D Thyroid Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">Thyroid Dysfunction</h3>
+                        <p class="forma-module-desc">
+                            Thyrometabolic screening panel evaluating serum TSH, free T3/T4, thyroglobulin antibodies, and clinical endocrine manifestation profiles.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Thyrometabolic AI</span>
+                            <span class="forma-stack-chip">98.1% Accuracy</span>
+                            <span class="forma-stack-chip">8 Hormonal Analytes</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/thyroid" class="forma-module-btn">
+                            <span>Launch Screening Engine</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </article>
+
                 <!-- 09: ECG Arrhythmia Telemetry -->
-                <article id="module-09" class="forma-stack-card" data-card-index="8" style="--card-index: 8; --card-accent: #06B6D4;">
-                    <div class="forma-stack-card-inner">
-                        <div class="forma-stack-card-content">
-                            <div class="forma-stack-card-top">
-                                <span class="forma-stack-card-index">09</span>
-                                <span class="forma-stack-card-badge">BIOSIGNAL &bull; MIT-BIH 360Hz</span>
-                            </div>
-                            <h3 class="forma-stack-card-title">ECG Arrhythmia Telemetry</h3>
-                            <p class="forma-stack-card-desc">
-                                Automated Pan-Tompkins QRS morphological segmentation and heart rate variability (HRV) telemetry classifying supraventricular arrhythmias.
-                            </p>
-                            <div class="forma-stack-card-chips">
-                                <span class="forma-stack-chip">Pan-Tompkins DSP</span>
-                                <span class="forma-stack-chip">MIT-BIH Standard</span>
-                                <span class="forma-stack-chip">Real-Time Lead II</span>
-                            </div>
-                            <div class="forma-stack-card-footer">
-                                <a href="/arrhythmia" class="forma-stack-btn">
-                                    <span>Launch Biosignal Pipeline</span>
-                                    <span class="forma-stack-btn-arrow" aria-hidden="true">&rarr;</span>
-                                </a>
-                            </div>
+                <article id="module-09" class="forma-module-card forma-stack-card" data-category="cardiology" data-card-index="8" style="--card-index: 8; --card-accent: #06B6D4;">
+                    <div class="forma-module-header">
+                        <div class="forma-module-top-left">
+                            <span class="forma-module-index">09</span>
+                            <span class="forma-module-badge">BIOSIGNAL &bull; MIT-BIH 360Hz</span>
                         </div>
-                        <div class="forma-stack-card-visual">
-                            <div class="forma-visual-glow"></div>
-                            <div class="forma-visual-mesh"></div>
-                            <div class="forma-stack-3d-stage" data-anatomy-organ="arrhythmia" id="home-3d-arrhythmia" aria-label="Interactive 3D Arrhythmia Telemetry">
-                                <div class="anatomical-pulse-ring"></div>
-                                <div class="anatomical-pulse-ring"></div>
-                            </div>
-                            <div class="forma-visual-telemetry">
-                                <span class="forma-visual-pulse-dot"></span>
-                                <span class="forma-visual-telemetry-text">BIOSIGNAL DSP PIPELINE</span>
-                            </div>
+                        <div class="forma-module-telemetry">
+                            <span class="pulse-dot"></span>
+                            <span>BIOSIGNAL DSP</span>
                         </div>
+                    </div>
+                    <div class="forma-module-visual">
+                        <div class="forma-visual-glow"></div>
+                        <div class="forma-visual-mesh"></div>
+                        <div class="forma-stack-3d-stage" data-anatomy-organ="arrhythmia" id="home-3d-arrhythmia" aria-label="Interactive 3D Arrhythmia Telemetry">
+                            <div class="anatomical-pulse-ring"></div>
+                            <div class="anatomical-pulse-ring"></div>
+                        </div>
+                    </div>
+                    <div class="forma-module-body">
+                        <h3 class="forma-module-title">ECG Arrhythmia Telemetry</h3>
+                        <p class="forma-module-desc">
+                            Automated Pan-Tompkins QRS morphological segmentation and heart rate variability (HRV) telemetry classifying supraventricular arrhythmias.
+                        </p>
+                        <div class="forma-module-chips">
+                            <span class="forma-stack-chip">Pan-Tompkins DSP</span>
+                            <span class="forma-stack-chip">MIT-BIH Standard</span>
+                            <span class="forma-stack-chip">Real-Time Lead II</span>
+                        </div>
+                    </div>
+                    <div class="forma-module-footer">
+                        <a href="/arrhythmia" class="forma-module-btn">
+                            <span>Launch Biosignal Pipeline</span>
+                            <span class="forma-module-btn-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
                     </div>
                 </article>
             </div>

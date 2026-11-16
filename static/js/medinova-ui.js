@@ -267,69 +267,59 @@
   }
 
   // =========================================================================
-  // Forma Design Studio — Sticky Stacking Cards Interactive Scroll Physics
+  // Forma Design Studio — Clinical Modules Category Filter & Interactivity
   // =========================================================================
   function initStickyStackingCards() {
-    const stackContainer = document.getElementById('formaDiseaseStack');
-    if (!stackContainer) return;
+    // Replaced in favor of the 3-column Clinical Matrix Grid.
+    // Kept as a safe no-op stub for backwards compatibility.
+    return;
+  }
 
-    const cards = Array.from(stackContainer.querySelectorAll('.forma-stack-card'));
-    if (cards.length === 0) return;
+  function initDiseaseCategoryFilters() {
+    const filterBar = document.querySelector('.forma-modules-filter-bar');
+    if (!filterBar) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const filterBtns = filterBar.querySelectorAll('.forma-filter-btn');
+    const cards = document.querySelectorAll('.forma-module-card');
+    if (!filterBtns.length || !cards.length) return;
 
-    let ticking = false;
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetCategory = btn.getAttribute('data-filter');
 
-    function updateCardStack() {
-      cards.forEach((card, i) => {
-        if (i === cards.length - 1) return;
+        // Update active button state and ARIA
+        filterBtns.forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
 
-        const nextCard = cards[i + 1];
-        const cardRect = card.getBoundingClientRect();
-        const nextRect = nextCard.getBoundingClientRect();
+        // Filter cards smoothly
+        cards.forEach(card => {
+          const cardCat = card.getAttribute('data-category');
+          const isMatch = targetCategory === 'all' || cardCat === targetCategory;
 
-        const distance = nextRect.top - cardRect.top;
-        const totalTravel = cardRect.height || 420;
+          if (isMatch) {
+            card.style.display = 'flex';
+            requestAnimationFrame(() => {
+              card.style.opacity = '1';
+              card.style.transform = '';
+            });
+          } else {
+            card.style.opacity = '0';
+            card.style.transform = 'scale(0.96)';
+            setTimeout(() => {
+              if (btn.getAttribute('data-filter') === targetCategory && targetCategory !== 'all' && card.getAttribute('data-category') !== targetCategory) {
+                card.style.display = 'none';
+              }
+            }, 220);
+          }
+        });
 
-        if (distance < totalTravel && distance > 0) {
-          const progress = 1 - Math.max(0, Math.min(1, distance / totalTravel));
-          const scale = 1 - (progress * 0.055);
-          const brightness = 1 - (progress * 0.22);
-          const opacity = 1 - (progress * 0.12);
-
-          card.style.transform = 'scale(' + scale.toFixed(4) + ')';
-          card.style.filter = 'brightness(' + brightness.toFixed(3) + ')';
-          card.style.opacity = opacity.toFixed(3);
-        } else if (distance <= 0) {
-          card.style.transform = 'scale(0.945)';
-          card.style.filter = 'brightness(0.78)';
-          card.style.opacity = '0.88';
-        } else {
-          card.style.transform = '';
-          card.style.filter = '';
-          card.style.opacity = '';
-        }
+        // Trigger resize event so any newly visible 3D canvases adjust their viewports
+        window.dispatchEvent(new Event('resize'));
       });
-
-      ticking = false;
-    }
-
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateCardStack);
-        ticking = true;
-      }
-    }, { passive: true });
-
-    window.addEventListener('resize', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateCardStack);
-        ticking = true;
-      }
-    }, { passive: true });
-
-    updateCardStack();
+    });
   }
 
 
@@ -415,9 +405,14 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { initStickyStackingCards(); initPlatformTourTabs(); });
+    document.addEventListener('DOMContentLoaded', () => { 
+      initStickyStackingCards(); 
+      initDiseaseCategoryFilters(); 
+      initPlatformTourTabs(); 
+    });
   } else {
     initStickyStackingCards();
+    initDiseaseCategoryFilters();
     initPlatformTourTabs();
   }
 

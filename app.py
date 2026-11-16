@@ -3738,7 +3738,7 @@ def developer_patient_records():
                 'authorized_dev_email': AUTHORIZED_DEV_EMAIL,
                 'dev_key_set': bool(DEV_ACCESS_KEY),
                 'gemini_api_key_set': bool(os.environ.get('GEMINI_API_KEY')),
-                'gemini_model': os.environ.get('GEMINI_MODEL', 'gemini-flash-latest'),
+                'gemini_model': os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
                 'sheets_spreadsheet_id_set': bool(os.environ.get('GOOGLE_SHEETS_SPREADSHEET_ID')),
                 'is_production': bool(os.environ.get('RENDER') or os.environ.get('ENV') == 'production')
             }

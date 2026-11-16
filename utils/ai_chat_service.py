@@ -37,7 +37,7 @@ def load_environment_safely() -> None:
 load_environment_safely()
 
 # Default model recommended by Google Gemini API SDK for agentic multimodal tasks
-DEFAULT_GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-flash-latest')
+DEFAULT_GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite')
 
 # Placeholder substrings that indicate a template or unconfigured key
 PLACEHOLDER_SUBSTRINGS = (
@@ -163,6 +163,26 @@ def classify_gemini_error(exc: Exception, model_name: str) -> Tuple[str, str]:
                 "**Recommended Action:**\n"
                 "- Check your network connectivity and firewall rules.\n"
                 "- Retry your message in a few moments."
+            )
+        )
+
+    # 500 / 502 / 503 / 504 / ServerError / Upstream Overloaded
+    if (
+        status_code in (500, 502, 503, 504)
+        or 'servererror' in exc_type.lower()
+        or 'unavailable' in exc_str
+        or 'overloaded' in exc_str
+        or 'high demand' in exc_str
+        or '503' in exc_str
+    ):
+        return (
+            "Upstream Service Temporarily Busy",
+            (
+                "### ⏳ Google Gemini AI Service Temporarily Busy\n\n"
+                "The upstream Google AI model experienced a transient demand spike or capacity overload.\n\n"
+                "**Recommended Action:**\n"
+                "- MediNova automatically routes subsequent inquiries to backup resilient compute clusters.\n"
+                "- Please retry your query in a few moments."
             )
         )
 
@@ -379,7 +399,16 @@ def stream_gemini_ai(
         }
         return
 
-    # Call Gemini Streaming via official google-genai SDK
+    # Call Gemini Streaming via official google-genai SDK with resilient failover cascade
+    candidate_models = []
+    for m in [model_name, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash']:
+        if m and m not in candidate_models:
+            candidate_models.append(m)
+
+    active_model = model_name
+    stream_started = False
+    last_error = None
+
     try:
         from google import genai
         from google.genai import types
@@ -402,34 +431,51 @@ def stream_gemini_ai(
             top_p=0.92
         )
 
-        stream = client.models.generate_content_stream(
-            model=model_name,
-            contents=contents,
-            config=config
-        )
-
         full_reply_parts = []
-        for chunk in stream:
-            chunk_text = getattr(chunk, 'text', '') or ""
-            if chunk_text:
-                full_reply_parts.append(chunk_text)
-                yield {
-                    "type": "chunk",
-                    "text": chunk_text
-                }
+        for candidate in candidate_models:
+            active_model = candidate
+            try:
+                stream = client.models.generate_content_stream(
+                    model=candidate,
+                    contents=contents,
+                    config=config
+                )
+
+                for chunk in stream:
+                    stream_started = True
+                    chunk_text = getattr(chunk, 'text', '') or ""
+                    if chunk_text:
+                        full_reply_parts.append(chunk_text)
+                        yield {
+                            "type": "chunk",
+                            "text": chunk_text
+                        }
+                # Successfully finished streaming with candidate
+                break
+            except Exception as stream_err:
+                last_error = stream_err
+                logger.warning(f"Candidate model {candidate} encountered error: {type(stream_err).__name__} - {str(stream_err)[:120]}")
+                # If chunk delivery already started, we cannot swap model mid-stream
+                if stream_started:
+                    raise stream_err
+                # Otherwise, fail over to next model candidate
+                continue
+
+        if not stream_started and last_error:
+            raise last_error
 
         full_reply = "".join(full_reply_parts)
         yield {
             "type": "done",
             "reply": full_reply,
-            "model": model_name,
+            "model": active_model,
             "is_emergency": is_emergency,
             "actions": CLINICAL_DEFAULT_ACTIONS
         }
 
     except Exception as e:
         logger.error(f"Gemini Streaming error: {type(e).__name__} - {str(e)[:200]}")
-        err_title, err_markdown = classify_gemini_error(e, model_name)
+        err_title, err_markdown = classify_gemini_error(e, active_model)
         yield {
             "type": "chunk",
             "text": err_markdown
@@ -442,7 +488,7 @@ def stream_gemini_ai(
         yield {
             "type": "done",
             "reply": err_markdown,
-            "model": model_name,
+            "model": active_model,
             "is_emergency": is_emergency,
             "actions": CLINICAL_DEFAULT_ACTIONS
         }

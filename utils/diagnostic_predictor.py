@@ -395,12 +395,13 @@ def predict_diabetes(
     """Shared prediction pipeline for Diabetes."""
     gender = str(data.get('gender', 'Female'))
     smoking = str(data.get('smoking_history', 'never')).lower()
-    age = float(data['age'])
+    # P1-8: Support report scanner partial extraction with cohort median fallbacks
+    age = float(data.get('age', 50.0)) if is_scanner else float(data['age'])
     hypertension = int(data.get('hypertension', 0))
     heart_disease = int(data.get('heart_disease', 0))
     bmi = float(data.get('bmi', 25.0))
-    HbA1c_level = float(data['HbA1c_level'])
-    blood_glucose_level = float(data['blood_glucose_level'])
+    HbA1c_level = float(data.get('HbA1c_level', 5.5)) if is_scanner else float(data['HbA1c_level'])
+    blood_glucose_level = float(data.get('blood_glucose_level', 100.0)) if is_scanner else float(data['blood_glucose_level'])
 
     encoded_data = {
         'age': age,
@@ -527,7 +528,25 @@ def predict_kidney(
                   'bu', 'sc', 'sod', 'pot', 'hemo', 'pcv', 'wc', 'rc', 'htn', 'dm',
                   'cad', 'appet', 'pe', 'ane']
 
-    features = [float(data.get(k, 0)) for k in field_keys]
+    # P1-8: Clinical cohort medians for partial report scanner extraction (prevents pathological 0.0 imputation)
+    kidney_medians = {
+        'age': 55.0, 'bp': 80.0, 'sg': 1.020, 'al': 0.0, 'su': 0.0,
+        'rbc': 1.0, 'pc': 1.0, 'pcc': 0.0, 'ba': 0.0, 'bgr': 121.0,
+        'bu': 42.0, 'sc': 1.3, 'sod': 138.0, 'pot': 4.4, 'hemo': 12.5,
+        'pcv': 40.0, 'wc': 8000.0, 'rc': 4.8, 'htn': 0.0, 'dm': 0.0,
+        'cad': 0.0, 'appet': 1.0, 'pe': 0.0, 'ane': 0.0
+    }
+
+    features = []
+    for k in field_keys:
+        val = data.get(k)
+        if val is None or val == '' or (is_scanner and (val == 0 or val == '0')):
+            features.append(float(kidney_medians.get(k, 0.0)))
+        else:
+            try:
+                features.append(float(val))
+            except (ValueError, TypeError):
+                features.append(float(kidney_medians.get(k, 0.0)))
 
     if hasattr(kidney_model, "feature_names_in_"):
         X_df = pd.DataFrame([features], columns=kidney_model.feature_names_in_)

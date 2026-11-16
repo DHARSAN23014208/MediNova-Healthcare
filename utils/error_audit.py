@@ -31,9 +31,15 @@ DB_PATH = os.environ.get("APPOINTMENTS_DB_PATH") or os.path.join(BASE_DIR, "medi
 
 
 def get_db_connection() -> sqlite3.Connection:
-    """Creates a thread-safe SQLite connection with row_factory enabled."""
+    """Creates a thread-safe SQLite connection with WAL mode and row_factory enabled (P1-5)."""
     conn = sqlite3.connect(DB_PATH, timeout=20.0)
     conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA busy_timeout=5000;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+    except Exception:
+        pass
     return conn
 
 
@@ -381,6 +387,7 @@ def record_system_error(
         "requires_permission": requires_permission
     }
 
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
@@ -399,8 +406,13 @@ def record_system_error(
             record["suggested_action"], record["healing_action_taken"], record["requires_permission"]
         ))
         conn.commit()
-        conn.close()
+    except Exception as db_err:
+        logger.error(f"[ERROR AUDIT DB FAILURE] Could not record {error_id}: {db_err}")
+    finally:
+        if conn:
+            conn.close()
 
+    try:
         if auto_healed:
             logger.info(f"[AUTONOMOUS SELF-HEALED] {error_id} on {clean_route}: {healing_action_taken}")
         elif requires_permission:
@@ -424,6 +436,7 @@ def list_system_errors(limit: int = 100, status_filter: Optional[str] = None) ->
     results: List[Dict[str, Any]] = []
     existing_ids = set()
 
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
@@ -441,9 +454,11 @@ def list_system_errors(limit: int = 100, status_filter: Optional[str] = None) ->
             d = dict(r)
             results.append(d)
             existing_ids.add(d.get("error_id"))
-        conn.close()
     except Exception as e:
         logger.error(f"[LIST ERRORS SQLITE FAILED] {e}")
+    finally:
+        if conn:
+            conn.close()
 
     # Fallback sync from Firestore if SQLite was freshly initialized
     try:
@@ -574,21 +589,25 @@ def execute_admin_approved_fix(error_id: str, action_type: str, admin_email: str
         action_summary = "; ".join(fix_log)
         admin_note = f"Approved & Executed by {admin_email} at {now_str}. Actions: {action_summary}"
 
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        cursor.execute("""
-        UPDATE system_error_audit
-        SET status = 'RESOLVED',
-            resolved_at = CURRENT_TIMESTAMP,
-            admin_notes = ?,
-            resolution_type = 'ADMIN_APPROVED',
-            requires_permission = 0,
-            healing_action_taken = ?
-        WHERE error_id = ?;
-        """, (admin_note, action_summary, error_id))
-        conn.commit()
-        success = cursor.rowcount > 0
-        conn.close()
+        conn = None
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor()
+            cursor.execute("""
+            UPDATE system_error_audit
+            SET status = 'RESOLVED',
+                resolved_at = CURRENT_TIMESTAMP,
+                admin_notes = ?,
+                resolution_type = 'ADMIN_APPROVED',
+                requires_permission = 0,
+                healing_action_taken = ?
+            WHERE error_id = ?;
+            """, (admin_note, action_summary, error_id))
+            conn.commit()
+            success = cursor.rowcount > 0
+        finally:
+            if conn:
+                conn.close()
 
         # Update Firestore
         try:
@@ -643,12 +662,12 @@ def run_live_system_diagnostic_scan() -> Dict[str, Any]:
     }
 
     # 1. Database Check
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("SELECT count(*) FROM system_error_audit;")
         count = cursor.fetchone()[0]
-        conn.close()
         results["subsystems"]["database"] = {"status": "HEALTHY", "details": f"SQLite active ({count} telemetry records)"}
     except Exception as de:
         results["issues_detected"] += 1
@@ -660,6 +679,9 @@ def run_live_system_diagnostic_scan() -> Dict[str, Any]:
             error_message=f"Database diagnostic check failed: {de}"
         )
         results["subsystems"]["database"] = {"status": "DEGRADED", "details": str(de)}
+    finally:
+        if conn:
+            conn.close()
 
     # 2. ML Models Check
     try:
@@ -708,6 +730,7 @@ def resolve_system_error(error_id: str, admin_notes: Optional[str] = None) -> bo
     """Marks an incident as RESOLVED in SQLite and Firestore."""
     now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     success = False
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
@@ -721,9 +744,11 @@ def resolve_system_error(error_id: str, admin_notes: Optional[str] = None) -> bo
         """, (admin_notes or f"Resolved by administrator at {now_str}", error_id))
         conn.commit()
         success = cursor.rowcount > 0
-        conn.close()
     except Exception as e:
         logger.error(f"[RESOLVE ERROR FAILED] {e}")
+    finally:
+        if conn:
+            conn.close()
 
     try:
         from utils.firebase_service import get_firebase_config
@@ -752,6 +777,7 @@ def resolve_all_active_errors() -> int:
     """Marks all currently ACTIVE or PENDING incidents as RESOLVED."""
     now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     count = 0
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
@@ -765,7 +791,9 @@ def resolve_all_active_errors() -> int:
         """, (f"Bulk resolved by administrator at {now_str}",))
         conn.commit()
         count = cursor.rowcount
-        conn.close()
     except Exception as e:
         logger.error(f"[RESOLVE ALL ERRORS FAILED] {e}")
+    finally:
+        if conn:
+            conn.close()
     return count

@@ -49,9 +49,15 @@ PERMITTED_TRANSITIONS: Dict[str, List[str]] = {
 
 
 def get_db_connection() -> sqlite3.Connection:
-    """Create a thread-safe connection to the SQLite database."""
+    """Create a thread-safe connection to the SQLite database with WAL mode and busy timeout (P1-5)."""
     conn = sqlite3.connect(DB_PATH, timeout=20.0)
     conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA busy_timeout=5000;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+    except Exception:
+        pass
     return conn
 
 

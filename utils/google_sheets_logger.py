@@ -153,10 +153,23 @@ _last_status = {
 
 OUTBOX_DB_PATH = os.environ.get("OUTBOX_DB_PATH") or os.environ.get("APPOINTMENTS_DB_PATH") or os.path.join(BASE_DIR, "medinova_appointments.db")
 
-def init_outbox_db():
+def _get_outbox_connection():
+    """Create a thread-safe connection to the sheets outbox with WAL mode and busy timeout (P1-5)."""
+    import sqlite3
+    conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=10.0)
+    conn.row_factory = sqlite3.Row
     try:
-        import sqlite3
-        conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=10.0)
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA busy_timeout=5000;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+    except Exception:
+        pass
+    return conn
+
+def init_outbox_db():
+    conn = None
+    try:
+        conn = _get_outbox_connection()
         cursor = conn.cursor()
         cursor.execute("""
         CREATE TABLE IF NOT EXISTS sheets_outbox (
@@ -177,16 +190,18 @@ def init_outbox_db():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_outbox_status ON sheets_outbox(status);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_outbox_rec ON sheets_outbox(record_id);")
         conn.commit()
-        conn.close()
     except Exception as e:
         logger.warning(f"Could not initialize sheets_outbox table: {e}")
+    finally:
+        if conn:
+            conn.close()
 
 init_outbox_db()
 
 def _insert_into_outbox(record_id: str, module_sheet: str, module_row: List[Any], master_row: List[Any]):
+    conn = None
     try:
-        import sqlite3
-        conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=10.0)
+        conn = _get_outbox_connection()
         cursor = conn.cursor()
         cursor.execute("""
             INSERT OR IGNORE INTO sheets_outbox (
@@ -195,14 +210,16 @@ def _insert_into_outbox(record_id: str, module_sheet: str, module_row: List[Any]
             ) VALUES (?, ?, ?, ?, 0, 0, 'QUEUED')
         """, (record_id, module_sheet, json.dumps(module_row), json.dumps(master_row)))
         conn.commit()
-        conn.close()
     except Exception as e:
         logger.warning(f"Failed to insert record {record_id} into outbox: {e}")
+    finally:
+        if conn:
+            conn.close()
 
 def _update_outbox_progress(record_id: str, module_done: Optional[int] = None, master_done: Optional[int] = None, status: Optional[str] = None, error: Optional[str] = None, retries: Optional[int] = None):
+    conn = None
     try:
-        import sqlite3
-        conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=10.0)
+        conn = _get_outbox_connection()
         cursor = conn.cursor()
         updates = ["updated_at = CURRENT_TIMESTAMP"]
         params = []
@@ -224,23 +241,27 @@ def _update_outbox_progress(record_id: str, module_done: Optional[int] = None, m
         params.append(record_id)
         cursor.execute(f"UPDATE sheets_outbox SET {', '.join(updates)} WHERE record_id = ?", tuple(params))
         conn.commit()
-        conn.close()
     except Exception as e:
         logger.warning(f"Failed to update outbox for {record_id}: {e}")
+    finally:
+        if conn:
+            conn.close()
 
 def _get_outbox_counts() -> Dict[str, int]:
     counts = {"QUEUED": 0, "RETRYING": 0, "SYNCHRONIZED": 0, "FAILED": 0}
+    conn = None
     try:
-        import sqlite3
-        conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=5.0)
+        conn = _get_outbox_connection()
         cursor = conn.cursor()
         cursor.execute("SELECT status, COUNT(*) FROM sheets_outbox GROUP BY status")
         for row in cursor.fetchall():
             st = str(row[0]).upper()
             counts[st] = int(row[1])
-        conn.close()
     except Exception:
         pass
+    finally:
+        if conn:
+            conn.close()
     return counts
 
 
@@ -521,9 +542,9 @@ def _replay_outbox_on_startup():
     Replays queued and retrying records from persistent SQLite outbox on worker startup.
     Guarantees zero-record loss across worker restarts or temporary network outages.
     """
+    conn = None
     try:
-        import sqlite3
-        conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=10.0)
+        conn = _get_outbox_connection()
         cursor = conn.cursor()
         cursor.execute("""
             SELECT record_id, module_sheet, module_row_json, master_row_json
@@ -534,7 +555,6 @@ def _replay_outbox_on_startup():
             LIMIT 5000
         """)
         rows = cursor.fetchall()
-        conn.close()
 
         replayed_count = 0
         for rec_id, mod_sheet, mod_json, mast_json in rows:
@@ -550,6 +570,9 @@ def _replay_outbox_on_startup():
             logger.info(f"[Google Sheets Outbox] Re-enqueued {replayed_count} uncommitted records from SQLite outbox on startup.")
     except Exception as e:
         logger.warning(f"[Google Sheets Outbox] Error replaying outbox on startup: {e}")
+    finally:
+        if conn:
+            conn.close()
 
 def _worker_loop():
     """
@@ -588,18 +611,20 @@ def _worker_loop():
         master_done = False
 
         # Check outbox if previously partially completed
+        conn = None
         try:
-            import sqlite3
-            conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=5.0)
+            conn = _get_outbox_connection()
             cursor = conn.cursor()
             cursor.execute("SELECT module_appended, master_appended FROM sheets_outbox WHERE record_id = ?", (record_id,))
             row = cursor.fetchone()
             if row:
                 module_done = bool(row[0])
                 master_done = bool(row[1])
-            conn.close()
         except Exception:
             pass
+        finally:
+            if conn:
+                conn.close()
 
         # Bounded Retries with Exponential Backoff
         max_retries = 3

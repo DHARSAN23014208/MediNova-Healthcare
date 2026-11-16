@@ -124,6 +124,25 @@
             this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
             this.renderer.toneMappingExposure = 1.1;
 
+            // P1-10: WebGL Context Loss Recovery
+            this.canvas.addEventListener('webglcontextlost', (e) => {
+                e.preventDefault();
+                console.warn('[WebGL] Context lost on organ viewer:', this.organType);
+                if (this.animationFrameId) {
+                    cancelAnimationFrame(this.animationFrameId);
+                }
+                this.isLoopRunning = false;
+            }, false);
+
+            this.canvas.addEventListener('webglcontextrestored', () => {
+                console.info('[WebGL] Context restored on organ viewer:', this.organType);
+                this.setupLighting();
+                this.buildOrgan(this.organType);
+                if (this.isVisible && !this.isLoopRunning) {
+                    this.animate();
+                }
+            }, false);
+
             // Lighting setup
             this.setupLighting();
 
@@ -1254,7 +1273,11 @@
 
             this.observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
+                    const wasVisible = this.isVisible;
                     this.isVisible = entry.isIntersecting;
+                    if (this.isVisible && !wasVisible && !this.isLoopRunning) {
+                        this.animate();
+                    }
                 });
             }, { threshold: 0.05 });
 
@@ -1262,12 +1285,16 @@
         }
 
         // ---------------------------------------------------------------------
-        // Animation Loop
+        // Animation Loop (P1-11: RAF throttled when offscreen)
         // ---------------------------------------------------------------------
         animate() {
-            this.animationFrameId = requestAnimationFrame(this.animate);
+            if (!this.isVisible) {
+                this.isLoopRunning = false;
+                return; // Cease RAF loop entirely while offscreen
+            }
 
-            if (!this.isVisible) return; // Pause GPU/CPU when off-screen
+            this.isLoopRunning = true;
+            this.animationFrameId = requestAnimationFrame(this.animate);
 
             const delta = this.clock.getDelta();
             const elapsed = this.clock.getElapsedTime();
@@ -1343,17 +1370,39 @@
     }
 
     /**
-     * Global Auto-Initializer
+     * Global Auto-Initializer (P1-10: Lazy-loads WebGL contexts to prevent browser exhaustion)
      * Scans for any elements with [data-anatomy-organ]
      */
     function initAllAnatomicalViewers() {
         const containers = document.querySelectorAll('[data-anatomy-organ]');
-        containers.forEach(container => {
+        if (!containers.length) return;
+
+        function loadViewer(container) {
             if (!container.dataset.anatomyInitialized) {
                 container.dataset.anatomyInitialized = 'true';
                 const organ = container.dataset.anatomyOrgan;
                 const viewer = new AnatomicalViewer(container, { organ: organ });
                 window.MediNovaAnatomy[container.id || `viewer_${organ}`] = viewer;
+            }
+        }
+
+        if (!('IntersectionObserver' in window)) {
+            containers.forEach(loadViewer);
+            return;
+        }
+
+        const lazyObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    obs.unobserve(entry.target);
+                    loadViewer(entry.target);
+                }
+            });
+        }, { rootMargin: '250px 0px 250px 0px' });
+
+        containers.forEach(container => {
+            if (!container.dataset.anatomyInitialized) {
+                lazyObserver.observe(container);
             }
         });
     }

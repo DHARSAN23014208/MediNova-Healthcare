@@ -199,10 +199,8 @@ def login_user(user_profile: Dict[str, Any]) -> None:
     session.modified = True
 
 def logout_user() -> None:
-    """Clears authenticated user state from session."""
-    session.pop('user', None)
-    session.pop('_oauth_state', None)
-    session.pop('_oauth_next', None)
+    """Clears authenticated user state and tears down entire session securely (P1-3)."""
+    session.clear()
     session.modified = True
 
 def sanitize_redirect_url(target_url: Optional[str], default: str = '/dashboard') -> str:

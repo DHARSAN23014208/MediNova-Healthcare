@@ -91,8 +91,15 @@ def get_signing_secret() -> str:
 
 
 def get_db():
+    """Create a thread-safe connection to report_verifications.db with WAL mode and busy timeout (P1-5)."""
     conn = sqlite3.connect(DB_PATH, timeout=20.0)
     conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA busy_timeout=5000;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+    except Exception:
+        pass
     return conn
 
 
@@ -128,28 +135,32 @@ def init_report_verifier_db():
                 cur.execute("SELECT COUNT(*) FROM report_verifications")
                 target_count = cur.fetchone()[0]
                 if target_count == 0:
-                    leg_conn = sqlite3.connect(LEGACY_DB_PATH, timeout=10.0)
-                    leg_cur = leg_conn.cursor()
-                    leg_cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='report_verifications'")
-                    if leg_cur.fetchone():
-                        leg_cur.execute("""
-                            SELECT report_id, created_at, module_name, condition_title,
-                                   prediction_text, is_positive, confidence_score,
-                                   is_scanner_extracted, summary_json, verification_hash
-                            FROM report_verifications
-                        """)
-                        rows = leg_cur.fetchall()
-                        if rows:
-                            cur.executemany("""
-                                INSERT OR IGNORE INTO report_verifications (
-                                    report_id, created_at, module_name, condition_title,
-                                    prediction_text, is_positive, confidence_score,
-                                    is_scanner_extracted, summary_json, verification_hash
-                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                            """, rows)
-                            conn.commit()
-                            logger.info(f"[VERIFIER DB] Migrated {len(rows)} historical records to {DB_PATH}")
-                    leg_conn.close()
+                    leg_conn = None
+                    try:
+                        leg_conn = sqlite3.connect(LEGACY_DB_PATH, timeout=10.0)
+                        leg_cur = leg_conn.cursor()
+                        leg_cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='report_verifications'")
+                        if leg_cur.fetchone():
+                            leg_cur.execute("""
+                                SELECT report_id, created_at, module_name, condition_title,
+                                       prediction_text, is_positive, confidence_score,
+                                       is_scanner_extracted, summary_json, verification_hash
+                                FROM report_verifications
+                            """)
+                            rows = leg_cur.fetchall()
+                            if rows:
+                                cur.executemany("""
+                                    INSERT OR IGNORE INTO report_verifications (
+                                        report_id, created_at, module_name, condition_title,
+                                        prediction_text, is_positive, confidence_score,
+                                        is_scanner_extracted, summary_json, verification_hash
+                                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                """, rows)
+                                conn.commit()
+                                logger.info(f"[VERIFIER DB] Migrated {len(rows)} historical records to {DB_PATH}")
+                    finally:
+                        if leg_conn:
+                            leg_conn.close()
             except Exception as mig_err:
                 logger.warning(f"[VERIFIER DB] Legacy migration notice: {mig_err}")
 

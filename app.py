@@ -416,6 +416,7 @@ MODELS_DIR = os.path.join(BASE_DIR, 'models')
 os.makedirs(PRIVATE_UPLOADS_DIR, exist_ok=True)
 os.makedirs(SAMPLES_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = PRIVATE_UPLOADS_DIR
+app.config['PRIVATE_UPLOADS_FOLDER'] = PRIVATE_UPLOADS_DIR
 app.config['SAMPLES_FOLDER'] = SAMPLES_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB max
 
@@ -1572,9 +1573,13 @@ def auth_firebase_verify_token():
 @app.route('/auth/logout', methods=['GET', 'POST'])
 @app.route('/logout', methods=['GET', 'POST'])
 def auth_logout():
-    """Safely logs out the authenticated user and terminates session."""
-    from utils.google_auth_service import logout_user
-    logout_user()
+    """Safely logs out the authenticated user and terminates session (P1-3)."""
+    try:
+        from utils.google_auth_service import logout_user
+        logout_user()
+    except Exception:
+        pass
+    session.clear()
     return redirect(url_for('home', logged_out=1))
 
 @app.route('/dashboard', methods=['GET'])
@@ -2013,11 +2018,19 @@ def diabetes():
     if gate_resp:
         return gate_resp
     if request.method == 'POST':
+        is_json_req = bool(request.is_json or 'application/json' in request.headers.get('Accept', '') or (request.content_type and 'application/json' in request.content_type))
         try:
+            req_data = request.get_json(silent=True) if request.is_json else None
+            if not req_data:
+                req_data = request.form.to_dict()
+
             if diabetes_model is None:
-                return render_template('diabetes.html', error="Diabetes diagnostic model is not loaded or missing from server.")
+                err_msg = "Diabetes diagnostic model is not loaded or missing from server."
+                if is_json_req:
+                    return jsonify({"success": False, "error": err_msg}), 503
+                return render_template('diabetes.html', error=err_msg)
             
-            res = predict_diabetes(request.form.to_dict(), diabetes_model, DISEASE_INSIGHTS, is_scanner=False)
+            res = predict_diabetes(req_data, diabetes_model, DISEASE_INSIGHTS, is_scanner=False)
             
             session['last_diagnosis'] = to_python_type({
                 'condition': 'Diabetes',
@@ -2032,6 +2045,22 @@ def diabetes():
                 'recommended_tests': res['insights'].get('recommended_tests', []),
                 'timestamp': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             })
+
+            if is_json_req:
+                conf_val = res.get("confidence_score")
+                prob_val = round(float(conf_val) / 100.0, 4) if conf_val is not None else None
+                return jsonify({
+                    "success": True,
+                    "condition": "Diabetes",
+                    "prediction": res.get("prediction"),
+                    "is_positive": res.get("is_positive"),
+                    "confidence": conf_val,
+                    "probability": prob_val,
+                    "report_id": res.get("report_id"),
+                    "patient_summary": res.get("patient_summary"),
+                    "biomarker_gauges": res.get("biomarker_gauges", []),
+                    "top_risk_factors": res.get("top_risk_factors", [])
+                }), 200
             
             return render_template(
                 'diabetes.html',
@@ -2045,6 +2074,9 @@ def diabetes():
                 top_risk_factors=res['top_risk_factors']
             )
         except Exception as e:
+            app.logger.error(f"[DIABETES EVALUATION ERROR] {e}", exc_info=True)
+            if is_json_req:
+                return jsonify({"success": False, "error": str(e)}), 400
             return render_template('diabetes.html', error=str(e))
     return render_template('diabetes.html')
 
@@ -2055,11 +2087,19 @@ def kidney():
     if gate_resp:
         return gate_resp
     if request.method == 'POST':
+        is_json_req = bool(request.is_json or 'application/json' in request.headers.get('Accept', '') or (request.content_type and 'application/json' in request.content_type))
         try:
+            req_data = request.get_json(silent=True) if request.is_json else None
+            if not req_data:
+                req_data = request.form.to_dict()
+
             if kidney_model is None:
-                return render_template('kidney.html', error="Kidney disease diagnostic model is not loaded or missing from server.")
+                err_msg = "Kidney disease diagnostic model is not loaded or missing from server."
+                if is_json_req:
+                    return jsonify({"success": False, "error": err_msg}), 503
+                return render_template('kidney.html', error=err_msg)
             
-            res = predict_kidney(request.form.to_dict(), kidney_model, DISEASE_INSIGHTS, is_scanner=False)
+            res = predict_kidney(req_data, kidney_model, DISEASE_INSIGHTS, is_scanner=False)
             
             session['last_diagnosis'] = to_python_type({
                 'condition': 'Kidney Disease',
@@ -2074,6 +2114,22 @@ def kidney():
                 'recommended_tests': res['insights'].get('recommended_tests', []),
                 'timestamp': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             })
+
+            if is_json_req:
+                conf_val = res.get("confidence_score")
+                prob_val = round(float(conf_val) / 100.0, 4) if conf_val is not None else None
+                return jsonify({
+                    "success": True,
+                    "condition": "Kidney Disease",
+                    "prediction": res.get("prediction"),
+                    "is_positive": res.get("is_positive"),
+                    "confidence": conf_val,
+                    "probability": prob_val,
+                    "report_id": res.get("report_id"),
+                    "patient_summary": res.get("patient_summary"),
+                    "biomarker_gauges": res.get("biomarker_gauges", []),
+                    "top_risk_factors": res.get("top_risk_factors", [])
+                }), 200
             
             return render_template(
                 'kidney.html',
@@ -2087,6 +2143,9 @@ def kidney():
                 top_risk_factors=res['top_risk_factors']
             )
         except Exception as e:
+            app.logger.error(f"[KIDNEY EVALUATION ERROR] {e}", exc_info=True)
+            if is_json_req:
+                return jsonify({"success": False, "error": str(e)}), 400
             return render_template('kidney.html', error=str(e))
     return render_template('kidney.html')
 
@@ -2550,23 +2609,26 @@ def malaria():
             insight_key = 'infected' if is_pos else 'uninfected'
             insights = DISEASE_INSIGHTS['malaria'][insight_key]
 
-            # Silent Background Google Sheets Logging (Zero Patient Visibility)
-            try:
-                log_patient_prediction(
-                    module_name="Malaria",
-                    form_data=request.form.to_dict(),
-                    raw_prediction=f"{'Parasitized' if is_pos else 'Uninfected'} (class={pred_class})",
-                    is_positive=is_pos,
-                    confidence_score=confidence,
-                    extra_metadata={
-                        "Image_Filename": filename or "sample_microscopy.png",
-                        "Original_Resolution": "50 x 50 Microscopic Blood Smear",
-                        "Input_Shape": "(1, 50, 50, 3)",
-                        "Model_Used": "Fast Deep CNN (Keras)"
-                    }
-                )
-            except Exception as log_err:
-                app.logger.warning(f"Silent Google Sheets logging failed in malaria: {log_err}")
+            # P1-4: Gated Google Sheets Logging: strictly require affirmative patient consent
+            consent_val = request.form.get('consent_given') or request.form.get('consent')
+            consent_given = str(consent_val).strip().lower() in ('1', 'true', 'yes') if consent_val is not None else False
+            if consent_given:
+                try:
+                    log_patient_prediction(
+                        module_name="Malaria",
+                        form_data=request.form.to_dict(),
+                        raw_prediction=f"{'Parasitized' if is_pos else 'Uninfected'} (class={pred_class})",
+                        is_positive=is_pos,
+                        confidence_score=confidence,
+                        extra_metadata={
+                            "Image_Filename": filename or "sample_microscopy.png",
+                            "Original_Resolution": "50 x 50 Microscopic Blood Smear",
+                            "Input_Shape": "(1, 50, 50, 3)",
+                            "Model_Used": "Fast Deep CNN (Keras)"
+                        }
+                    )
+                except Exception as log_err:
+                    app.logger.warning(f"Google Sheets logging failed in malaria: {log_err}")
 
             patient_summary = [
                 {'label': 'Image Analyzed', 'value': filename},
@@ -2657,23 +2719,26 @@ def pneumonia():
             insight_key = 'positive' if is_pos else 'negative'
             insights = DISEASE_INSIGHTS['pneumonia'][insight_key]
 
-            # Silent Background Google Sheets Logging (Zero Patient Visibility)
-            try:
-                log_patient_prediction(
-                    module_name="Pneumonia",
-                    form_data=request.form.to_dict(),
-                    raw_prediction=f"{'Pneumonia Detected' if is_pos else 'Normal Lung Fields'} (prob={prob:.4f})",
-                    is_positive=is_pos,
-                    confidence_score=confidence,
-                    extra_metadata={
-                        "Image_Filename": filename or "sample_radiograph.jpeg",
-                        "Original_Resolution": "150 x 150 Chest Radiograph",
-                        "Input_Shape": "(1, 150, 150, 3)",
-                        "Model_Used": "Deep Convolutional Neural Network (Keras)"
-                    }
-                )
-            except Exception as log_err:
-                app.logger.warning(f"Silent Google Sheets logging failed in pneumonia: {log_err}")
+            # P1-4: Gated Google Sheets Logging: strictly require affirmative patient consent
+            consent_val = request.form.get('consent_given') or request.form.get('consent')
+            consent_given = str(consent_val).strip().lower() in ('1', 'true', 'yes') if consent_val is not None else False
+            if consent_given:
+                try:
+                    log_patient_prediction(
+                        module_name="Pneumonia",
+                        form_data=request.form.to_dict(),
+                        raw_prediction=f"{'Pneumonia Detected' if is_pos else 'Normal Lung Fields'} (prob={prob:.4f})",
+                        is_positive=is_pos,
+                        confidence_score=confidence,
+                        extra_metadata={
+                            "Image_Filename": filename or "sample_radiograph.jpeg",
+                            "Original_Resolution": "150 x 150 Chest Radiograph",
+                            "Input_Shape": "(1, 150, 150, 3)",
+                            "Model_Used": "Deep Convolutional Neural Network (Keras)"
+                        }
+                    )
+                except Exception as log_err:
+                    app.logger.warning(f"Google Sheets logging failed in pneumonia: {log_err}")
 
             patient_summary = [
                 {'label': 'Chest X-Ray File', 'value': filename},
@@ -3936,22 +4001,39 @@ def readyz():
 
 @app.route('/api/telemetry/report-error', methods=['POST'])
 def api_report_error():
-    """Client-side telemetry and user issue report ingestion endpoint."""
+    """Client-side telemetry and user issue report ingestion endpoint with rate limiting and sanitization."""
     try:
+        # P1-2: Enforce rate limiting to prevent database lockouts and storage flooding
+        allowed, reason = check_rate_limit('telemetry_error', limit=20, window_seconds=60)
+        if not allowed:
+            return jsonify({"success": False, "error": reason}), 429
+
         data = request.get_json(silent=True) or {}
-        severity = data.get('severity', 'ERROR')
-        category = data.get('category', 'USER_REPORT')
-        route = data.get('route') or request.headers.get('Referer', '/')
-        message = data.get('message', 'User reported an issue')
-        details = data.get('details', '')
-        client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
-        user_agent = request.headers.get('User-Agent', '')
+        raw_severity = str(data.get('severity', 'ERROR')).upper().strip()
+        severity = raw_severity if raw_severity in {'INFO', 'WARNING', 'ERROR', 'CRITICAL'} else 'ERROR'
+
+        raw_category = str(data.get('category', 'USER_REPORT')).strip()
+        category = re.sub(r'[^A-Za-z0-9_\-]', '', raw_category)[:50] or 'USER_REPORT'
+
+        raw_route = str(data.get('route') or request.headers.get('Referer', '/')).strip()
+        route = raw_route[:200]
+
+        raw_message = str(data.get('message', 'User reported an issue')).strip()
+        message = raw_message[:500]
+
+        raw_details = str(data.get('details', '')).strip()
+        details = raw_details[:2000]
+
+        client_ip = request.headers.get('X-Forwarded-For', request.remote_addr or 'unknown').split(',')[0].strip()[:64]
+        user_agent = str(request.headers.get('User-Agent', ''))[:256]
 
         user_email = data.get('user_email')
         if not user_email:
             u = session.get('user')
             if u and isinstance(u, dict):
                 user_email = u.get('email')
+        if user_email:
+            user_email = str(user_email).strip()[:120]
 
         from utils.error_audit import record_system_error
         err_id = record_system_error(

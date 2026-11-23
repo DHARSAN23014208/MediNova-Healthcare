@@ -74,6 +74,7 @@ class TestSecurityAndSecrets(unittest.TestCase):
     """Phase 2A & 2B: Secrets, Developer OTP, and Session Security."""
 
     def setUp(self):
+        app.config['TESTING'] = True
         self.client = app.test_client()
         self.client.testing = True
         with DEV_OTP_LOCK:
@@ -199,6 +200,7 @@ class TestPatientImageUploadPrivacy(unittest.TestCase):
     """Phase 2C: Patient Image Upload Privacy & Integrity."""
 
     def setUp(self):
+        app.config['TESTING'] = True
         self.client = app.test_client()
         self.client.testing = True
 
@@ -326,6 +328,7 @@ class TestHospitalDiscoveryValidation(unittest.TestCase):
     """Phase 3: Strict Hospital Search & Radius Validation."""
 
     def setUp(self):
+        app.config['TESTING'] = True
         self.client = app.test_client()
         self.client.testing = True
 
@@ -378,6 +381,7 @@ class TestAppointmentLifecycleAndTransitions(unittest.TestCase):
     """Phase 4: Appointment Booking, Validation & State Machine Transitions."""
 
     def setUp(self):
+        app.config['TESTING'] = True
         self.client = app.test_client()
         self.client.testing = True
 
@@ -744,6 +748,7 @@ class TestFormaNavigationAndAppointments(unittest.TestCase):
     """Validation of dedicated appointment routing and Forma navigation & theme components."""
 
     def setUp(self):
+        app.config['TESTING'] = True
         self.client = app.test_client()
         self.client.testing = True
 

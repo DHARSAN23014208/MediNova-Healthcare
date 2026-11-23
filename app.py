@@ -245,6 +245,14 @@ def inject_global_template_context():
         google_client_id=get_google_client_id()
     )
 
+@app.route('/api/csrf-token', methods=['GET'])
+def api_csrf_token():
+    """Returns a fresh session-bound CSRF token for asynchronous client requests."""
+    return jsonify({
+        'success': True,
+        'csrf_token': get_csrf_token()
+    })
+
 @app.after_request
 def set_security_headers(response):
     """Applies strict clinical defense-in-depth security headers."""
@@ -307,6 +315,11 @@ def validate_csrf():
 
         # Telemetry ingestion endpoint exempt to allow reliable crash & user issue reporting
         if request.path == '/api/telemetry/report-error':
+            return None
+
+        # Public stateless AI copilot streaming & prediction API endpoints
+        # Guarded by per-IP token bucket rate limiting, strict JSON validation, and concurrency semaphores
+        if request.path in ('/api/chat/stream', '/api/chat/reset', '/api/chat/status') or request.path.startswith('/api/predict/') or request.path.startswith('/predict/'):
             return None
 
         # Extract submitted token from headers, form data, or JSON body
@@ -2209,6 +2222,7 @@ def liver():
 
 # --- Breast Cancer ---
 @app.route('/breast_cancer', methods=['GET', 'POST'])
+@app.route('/breast-cancer', methods=['GET', 'POST'])
 def breast_cancer():
     gate_resp = enforce_diagnosis_gate('breast_cancer')
     if gate_resp:
@@ -2556,6 +2570,8 @@ def report_qr_code(report_id):
 
 @app.route('/verify-report', methods=['GET'])
 @app.route('/verify-report/<report_id>', methods=['GET'])
+@app.route('/verify_report', methods=['GET'])
+@app.route('/verify_report/<report_id>', methods=['GET'])
 def verify_report_page(report_id=None):
     """Official public verification page for authenticating clinical screening reports."""
     raw_id = report_id or request.args.get('id') or request.args.get('report_id') or request.args.get('verify') or ''
@@ -3663,6 +3679,7 @@ def is_developer_authenticated() -> bool:
 @app.route('/admin', methods=['GET', 'POST'])
 @app.route('/admin/dashboard', methods=['GET', 'POST'])
 @app.route('/dev-access', methods=['GET', 'POST'])
+@app.route('/dev_access', methods=['GET', 'POST'])
 @app.route('/developer/patient-records', methods=['GET', 'POST'])
 def developer_patient_records():
     """

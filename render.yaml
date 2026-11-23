@@ -1,6 +1,7 @@
 services:
   - type: web
     name: medinova-clinical-ai
+    branch: main
     runtime: docker
     plan: free
     region: oregon # or frankfurt, singapore, ohio
@@ -31,4 +32,4 @@ services:
       - key: GEMINI_MODEL
         value: "gemini-3.5-flash-lite"
       - key: PUBLIC_BASE_URL
-        sync: false
+        value: "https://medinova-healthcare.onrender.com"

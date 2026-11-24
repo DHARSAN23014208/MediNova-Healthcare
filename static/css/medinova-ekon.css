@@ -1950,17 +1950,24 @@ body.forma-body {
 }
 
 /* ==========================================================================
-   01 // MediNova in Figures Section (4-Column Metric Strip)
+   01 // MediNova in Figures Section (Continuous End-to-End Marquee Strip)
    ========================================================================== */
 .forma-figures-section {
-  padding: clamp(3rem, 6vh, 5rem) 0;
+  padding: clamp(2.5rem, 5vh, 4rem) 0;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   background: #000000;
+  overflow: hidden;
+  position: relative;
 }
 
 .forma-figures-header {
-  margin-bottom: 2.25rem;
+  margin-bottom: 1.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .forma-section-index {
@@ -1971,29 +1978,129 @@ body.forma-body {
   text-transform: uppercase;
 }
 
-.forma-figures-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(1.5rem, 3vw, 3rem);
+.forma-figures-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: rgba(0, 217, 232, 0.75);
+  text-transform: uppercase;
+  background: rgba(0, 217, 232, 0.05);
+  border: 1px solid rgba(0, 217, 232, 0.15);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
+.forma-live-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #00D9E8;
+  box-shadow: 0 0 8px #00D9E8;
+  animation: formaLivePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes formaLivePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+}
+
+/* Continuous End-to-End Marquee Track */
+.forma-figures-marquee-wrap {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  padding: 0.75rem 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+}
+
+.forma-figures-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: stretch;
+  animation: formaFiguresScroll 38s linear infinite;
+  will-change: transform;
+}
+
+.forma-figures-marquee-wrap:hover .forma-figures-marquee-track {
+  animation-play-state: paused;
+}
+
+.forma-figures-marquee-group {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+  flex-shrink: 0;
+}
+
+/* Figures Metric Card */
 .forma-figure-col {
+  flex: 0 0 clamp(290px, 22vw, 360px);
+  width: clamp(290px, 22vw, 360px);
+  min-height: 152px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 1.4rem 1.6rem;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1rem;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
-  padding-left: 1.5rem;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              background 0.25s ease,
+              box-shadow 0.28s ease;
+  cursor: default;
+  user-select: none;
 }
 
+/* Highlighted default state for Card 01 to match visual mockup */
+.forma-figure-col.forma-figure-col--highlight {
+  border-color: rgba(0, 217, 232, 0.25);
+  border-left-color: #00D9E8;
+  background: linear-gradient(135deg, rgba(0, 217, 232, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+  box-shadow: 0 4px 20px rgba(0, 217, 232, 0.06);
+}
+
+.forma-figure-col.forma-figure-col--highlight .forma-figure-idx {
+  color: #00D9E8;
+}
+
+.forma-figure-col.forma-figure-col--highlight .forma-figure-val {
+  text-shadow: 0 0 16px rgba(0, 217, 232, 0.3);
+}
+
+/* Hover State */
 .forma-figure-col:hover {
-  transform: translateY(-3px);
-  border-left-color: rgba(0, 217, 232, 0.45);
+  transform: translateY(-4px);
+  border-color: rgba(0, 217, 232, 0.4) !important;
+  border-left-color: #00D9E8 !important;
+  background: linear-gradient(135deg, rgba(0, 217, 232, 0.08) 0%, rgba(6, 16, 24, 0.85) 100%) !important;
+  box-shadow: 0 10px 30px rgba(0, 217, 232, 0.16), inset 0 0 18px rgba(0, 217, 232, 0.04) !important;
 }
 
 .forma-figure-col:hover .forma-figure-val {
   color: #FFFFFF;
-  text-shadow: 0 0 14px rgba(0, 217, 232, 0.35);
+  text-shadow: 0 0 20px rgba(0, 217, 232, 0.55);
+}
+
+.forma-figure-col:hover .forma-figure-idx {
+  color: #00D9E8;
+}
+
+.forma-figure-col:hover .forma-figure-title {
+  color: #FFFFFF;
 }
 
 .forma-figure-num-wrap {
@@ -2006,15 +2113,17 @@ body.forma-body {
   font-family: var(--font-mono);
   font-size: 0.82rem;
   color: rgba(255, 255, 255, 0.4);
+  transition: color 0.25s ease;
 }
 
 .forma-figure-val {
   font-family: var(--font-sans);
-  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  font-size: clamp(2.2rem, 3.8vw, 3.2rem);
   font-weight: 700;
   color: #FFFFFF;
   line-height: 1;
   letter-spacing: -0.03em;
+  transition: text-shadow 0.25s ease, color 0.25s ease;
 }
 
 .forma-figure-title {
@@ -2022,6 +2131,7 @@ body.forma-body {
   font-weight: 600;
   color: #FFFFFF;
   margin: 0 0 6px 0;
+  transition: color 0.25s ease;
 }
 
 .forma-figure-desc {
@@ -2029,6 +2139,27 @@ body.forma-body {
   color: rgba(255, 255, 255, 0.6);
   line-height: 1.5;
   margin: 0;
+}
+
+/* Moving continuously from Left to Right */
+@keyframes formaFiguresScroll {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forma-figures-marquee-track {
+    animation: none !important;
+  }
+  .forma-figures-marquee-wrap {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 /* ==========================================================================

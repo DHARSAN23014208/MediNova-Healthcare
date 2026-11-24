@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=2.2">
     {% if request.args.get('scroll') %}
     <script>
         window.addEventListener('DOMContentLoaded', function() {
@@ -113,56 +113,201 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 01 // MEDINOVA IN FIGURES (Forma 4-Column Metric Strip)                   -->
+    <!-- 01 // MEDINOVA IN FIGURES (Continuous Edge-to-Edge Marquee Strip)         -->
     <!-- ========================================================================= -->
     <section class="forma-figures-section" aria-label="System Metrics">
         <div class="forma-container">
             <div class="forma-figures-header">
                 <span class="forma-section-index">01 // MEDINOVA IN FIGURES</span>
+                <span class="forma-figures-telemetry">
+                    <span class="forma-live-pulse" aria-hidden="true"></span>
+                    <span>Continuous Real-Time Telemetry</span>
+                </span>
             </div>
+        </div>
 
-            <div class="forma-figures-grid mn-metrics">
-                <div class="forma-figure-col mn-metric mn-reveal">
-                    <div class="forma-figure-num-wrap">
-                        <span class="forma-figure-idx">01</span>
-                        <span class="forma-figure-val mn-metric-value" data-count="9">9</span>
+        <!-- End-to-End Infinite Scrolling Marquee Track (Left to Right) -->
+        <div class="forma-figures-marquee-wrap" aria-label="MediNova in Figures Live Marquee">
+            <div class="forma-figures-marquee-track">
+                <!-- Group 1 -->
+                <div class="forma-figures-marquee-group">
+                    <div class="forma-figure-col forma-figure-col--highlight">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">01</span>
+                            <span class="forma-figure-val">9</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Diagnostic Screening Engines</h4>
+                            <p class="forma-figure-desc">7 core validated models + 2 active CDSS pipelines running in parallel.</p>
+                        </div>
                     </div>
-                    <div class="forma-figure-meta">
-                        <h4 class="forma-figure-title">Diagnostic Screening Engines</h4>
-                        <p class="forma-figure-desc">7 core validated models + 2 active CDSS pipelines running in parallel.</p>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">02</span>
+                            <span class="forma-figure-val">&lt; 50ms</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Deterministic Inference</h4>
+                            <p class="forma-figure-desc">Instantaneous tabular evaluation without external API latency.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">03</span>
+                            <span class="forma-figure-val">100%</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Local Execution Pipeline</h4>
+                            <p class="forma-figure-desc">89 / 89 regression test assertions passed across all clinical modules.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">04</span>
+                            <span class="forma-figure-val">0-Log</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Zero-Retention Isolation</h4>
+                            <p class="forma-figure-desc">Uploaded medical scans and reports are quarantined and scrubbed.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col forma-figure-col--highlight">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">01</span>
+                            <span class="forma-figure-val">9</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Diagnostic Screening Engines</h4>
+                            <p class="forma-figure-desc">7 core validated models + 2 active CDSS pipelines running in parallel.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">02</span>
+                            <span class="forma-figure-val">&lt; 50ms</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Deterministic Inference</h4>
+                            <p class="forma-figure-desc">Instantaneous tabular evaluation without external API latency.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">03</span>
+                            <span class="forma-figure-val">100%</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Local Execution Pipeline</h4>
+                            <p class="forma-figure-desc">89 / 89 regression test assertions passed across all clinical modules.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">04</span>
+                            <span class="forma-figure-val">0-Log</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Zero-Retention Isolation</h4>
+                            <p class="forma-figure-desc">Uploaded medical scans and reports are quarantined and scrubbed.</p>
+                        </div>
                     </div>
                 </div>
 
-                <div class="forma-figure-col mn-metric mn-reveal mn-delay-1">
-                    <div class="forma-figure-num-wrap">
-                        <span class="forma-figure-idx">02</span>
-                        <span class="forma-figure-val mn-metric-value">&lt; 50ms</span>
+                <!-- Group 2 (Duplicate for continuous seamless loop) -->
+                <div class="forma-figures-marquee-group" aria-hidden="true">
+                    <div class="forma-figure-col forma-figure-col--highlight">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">01</span>
+                            <span class="forma-figure-val">9</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Diagnostic Screening Engines</h4>
+                            <p class="forma-figure-desc">7 core validated models + 2 active CDSS pipelines running in parallel.</p>
+                        </div>
                     </div>
-                    <div class="forma-figure-meta">
-                        <h4 class="forma-figure-title">Deterministic Inference</h4>
-                        <p class="forma-figure-desc">Instantaneous tabular evaluation without external API latency.</p>
-                    </div>
-                </div>
 
-                <div class="forma-figure-col mn-metric mn-reveal mn-delay-2">
-                    <div class="forma-figure-num-wrap">
-                        <span class="forma-figure-idx">03</span>
-                        <span class="forma-figure-val mn-metric-value" data-count="100" data-count-suffix="%">100%</span>
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">02</span>
+                            <span class="forma-figure-val">&lt; 50ms</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Deterministic Inference</h4>
+                            <p class="forma-figure-desc">Instantaneous tabular evaluation without external API latency.</p>
+                        </div>
                     </div>
-                    <div class="forma-figure-meta">
-                        <h4 class="forma-figure-title">Local Execution Pipeline</h4>
-                        <p class="forma-figure-desc">89 / 89 regression test assertions passed across all clinical modules.</p>
-                    </div>
-                </div>
 
-                <div class="forma-figure-col mn-metric mn-reveal mn-delay-3">
-                    <div class="forma-figure-num-wrap">
-                        <span class="forma-figure-idx">04</span>
-                        <span class="forma-figure-val mn-metric-value">0-Log</span>
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">03</span>
+                            <span class="forma-figure-val">100%</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Local Execution Pipeline</h4>
+                            <p class="forma-figure-desc">89 / 89 regression test assertions passed across all clinical modules.</p>
+                        </div>
                     </div>
-                    <div class="forma-figure-meta">
-                        <h4 class="forma-figure-title">Zero-Retention Isolation</h4>
-                        <p class="forma-figure-desc">Uploaded medical scans and reports are quarantined and scrubbed.</p>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">04</span>
+                            <span class="forma-figure-val">0-Log</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Zero-Retention Isolation</h4>
+                            <p class="forma-figure-desc">Uploaded medical scans and reports are quarantined and scrubbed.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col forma-figure-col--highlight">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">01</span>
+                            <span class="forma-figure-val">9</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Diagnostic Screening Engines</h4>
+                            <p class="forma-figure-desc">7 core validated models + 2 active CDSS pipelines running in parallel.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">02</span>
+                            <span class="forma-figure-val">&lt; 50ms</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Deterministic Inference</h4>
+                            <p class="forma-figure-desc">Instantaneous tabular evaluation without external API latency.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">03</span>
+                            <span class="forma-figure-val">100%</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Local Execution Pipeline</h4>
+                            <p class="forma-figure-desc">89 / 89 regression test assertions passed across all clinical modules.</p>
+                        </div>
+                    </div>
+
+                    <div class="forma-figure-col">
+                        <div class="forma-figure-num-wrap">
+                            <span class="forma-figure-idx">04</span>
+                            <span class="forma-figure-val">0-Log</span>
+                        </div>
+                        <div class="forma-figure-meta">
+                            <h4 class="forma-figure-title">Zero-Retention Isolation</h4>
+                            <p class="forma-figure-desc">Uploaded medical scans and reports are quarantined and scrubbed.</p>
+                        </div>
                     </div>
                 </div>
             </div>

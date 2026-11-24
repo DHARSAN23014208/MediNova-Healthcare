@@ -40,14 +40,6 @@ MediNova operates as a Clinical Decision Support System (CDSS). In healthcare en
         |           |           |
         |           |           v
         |           |     [SQLite: report_verifications.db]
-        |           |
-        |           +---> Asynchronous Outbox Enqueue (utils.google_sheets_logger)
-        |                       |
-        |                       v
-        |                 [SQLite: medinova_appointments.db (sheets_outbox)]
-        |                       |
-        |                       v (Background Daemon)
-        |                 [Google Sheets Healthcare Audit Log (Encrypted TLS)]
         |
         +---> Document / Lab Report Upload (PDF, PNG, JPG)
         |           |

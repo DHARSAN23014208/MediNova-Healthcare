@@ -66,11 +66,6 @@ def keras_load_model(*args, **kwargs):
         from tensorflow.keras.models import load_model as tf_load_model
         return tf_load_model(*args, **kwargs)
 
-from utils.google_sheets_logger import (
-    log_patient_prediction,
-    get_sheets_status,
-    SPREADSHEET_NAME
-)
 from utils.hospital_service import (
     DISEASE_SPECIALTY_MAP,
     CURATED_GLOBAL_CENTRES,
@@ -2641,27 +2636,6 @@ def malaria():
             insight_key = 'infected' if is_pos else 'uninfected'
             insights = DISEASE_INSIGHTS['malaria'][insight_key]
 
-            # P1-4: Gated Google Sheets Logging: strictly require affirmative patient consent
-            consent_val = request.form.get('consent_given') or request.form.get('consent')
-            consent_given = str(consent_val).strip().lower() in ('1', 'true', 'yes') if consent_val is not None else False
-            if consent_given:
-                try:
-                    log_patient_prediction(
-                        module_name="Malaria",
-                        form_data=request.form.to_dict(),
-                        raw_prediction=f"{'Parasitized' if is_pos else 'Uninfected'} (class={pred_class})",
-                        is_positive=is_pos,
-                        confidence_score=confidence,
-                        extra_metadata={
-                            "Image_Filename": filename or "sample_microscopy.png",
-                            "Original_Resolution": "50 x 50 Microscopic Blood Smear",
-                            "Input_Shape": "(1, 50, 50, 3)",
-                            "Model_Used": "Fast Deep CNN (Keras)"
-                        }
-                    )
-                except Exception as log_err:
-                    app.logger.warning(f"Google Sheets logging failed in malaria: {log_err}")
-
             patient_summary = [
                 {'label': 'Image Analyzed', 'value': filename},
                 {'label': 'Resolution Tested', 'value': '50 x 50 pixels (Deep CNN Microscopic Analysis)'},
@@ -2750,27 +2724,6 @@ def pneumonia():
             result = f"Pneumonia Detected - {confidence:.1f}% Confidence" if is_pos else f"Normal Lung Fields - {confidence:.1f}% Confidence"
             insight_key = 'positive' if is_pos else 'negative'
             insights = DISEASE_INSIGHTS['pneumonia'][insight_key]
-
-            # P1-4: Gated Google Sheets Logging: strictly require affirmative patient consent
-            consent_val = request.form.get('consent_given') or request.form.get('consent')
-            consent_given = str(consent_val).strip().lower() in ('1', 'true', 'yes') if consent_val is not None else False
-            if consent_given:
-                try:
-                    log_patient_prediction(
-                        module_name="Pneumonia",
-                        form_data=request.form.to_dict(),
-                        raw_prediction=f"{'Pneumonia Detected' if is_pos else 'Normal Lung Fields'} (prob={prob:.4f})",
-                        is_positive=is_pos,
-                        confidence_score=confidence,
-                        extra_metadata={
-                            "Image_Filename": filename or "sample_radiograph.jpeg",
-                            "Original_Resolution": "150 x 150 Chest Radiograph",
-                            "Input_Shape": "(1, 150, 150, 3)",
-                            "Model_Used": "Deep Convolutional Neural Network (Keras)"
-                        }
-                    )
-                except Exception as log_err:
-                    app.logger.warning(f"Google Sheets logging failed in pneumonia: {log_err}")
 
             patient_summary = [
                 {'label': 'Chest X-Ray File', 'value': filename},
@@ -3640,7 +3593,7 @@ def api_chat_reset():
 
 
 # ============================================================================
-# DEVELOPER-ONLY PORTAL & GOOGLE SHEETS AUDIT GATEWAY
+# DEVELOPER-ONLY PORTAL & CLINICAL AUDIT GATEWAY
 # Strict Security Access: dharshankumarkumar3@gmail.com Only
 # ============================================================================
 
@@ -3683,7 +3636,7 @@ def is_developer_authenticated() -> bool:
 @app.route('/developer/patient-records', methods=['GET', 'POST'])
 def developer_patient_records():
     """
-    Developer-only portal for inspecting Google Sheets synchronization status.
+    Developer-only portal for inspecting platform status and appointment triage.
     Accessible only to dharshankumarkumar3@gmail.com with secret key or OTP.
     Zero patient visibility: Not exposed in any patient template.
     """
@@ -3692,7 +3645,6 @@ def developer_patient_records():
     # 1. If already authenticated and GET request, render Dashboard view
     if request.method == 'GET':
         if is_developer_authenticated():
-            stats = get_sheets_status()
             appointments = list_appointments_admin()
 
             from utils.auth_audit import list_user_accounts, list_login_history, get_auth_summary_stats
@@ -3756,7 +3708,6 @@ def developer_patient_records():
                 'dev_key_set': bool(DEV_ACCESS_KEY),
                 'gemini_api_key_set': bool(os.environ.get('GEMINI_API_KEY')),
                 'gemini_model': os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
-                'sheets_spreadsheet_id_set': bool(os.environ.get('GOOGLE_SHEETS_SPREADSHEET_ID')),
                 'is_production': bool(os.environ.get('RENDER') or os.environ.get('ENV') == 'production')
             }
 
@@ -3771,7 +3722,6 @@ def developer_patient_records():
                 'dev_access.html',
                 is_authenticated=True,
                 developer_email=session.get('dev_email'),
-                stats=stats,
                 appointments=appointments,
                 user_accounts=user_accounts,
                 login_history=login_history,

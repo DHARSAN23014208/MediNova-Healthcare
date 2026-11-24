@@ -114,12 +114,12 @@ class TestErrorTelemetry(unittest.TestCase):
         self.assertEqual(stats["active_errors"], 0)
 
     def test_06_non_breaking_error_auto_healed(self):
-        """Non-breaking errors (e.g. Sheets logger outbox) auto-heal with zero user disruption."""
+        """Non-breaking errors (e.g. SQLite busy transient lock) auto-heal with zero user disruption."""
         err_id = record_system_error(
             severity="WARNING",
-            category="GOOGLE_SHEETS_LOG_SKIP",
+            category="SQLITE_TRANSIENT_BUSY",
             route="/predict/thyroid",
-            error_message="Logging skipped: GOOGLE_SHEETS_SPREADSHEET_ID not set. Offline SQLite outbox active."
+            error_message="sqlite3.OperationalError: database is locked (WAL busytimeout handled)"
         )
         errors = list_system_errors(limit=20)
         err = next((e for e in errors if e["error_id"] == err_id), None)

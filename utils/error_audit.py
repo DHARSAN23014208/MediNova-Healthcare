@@ -5,7 +5,7 @@ Continuously detects application runtime errors, AI pipeline exceptions, HTTP
 crashes, database contention, and user-reported issue tickets.
 
 Autonomous Classification & Healing Logic:
-- If an error DOES NOT affect page functionality (e.g. background Sheets outbox,
+- If an error DOES NOT affect page functionality (e.g. transient SQLite busy retry,
   transient socket timeout, non-breaking browser script warning, benign 404):
   ==> SOLVES AUTOMATICALLY: executes healing recipe, logs 'AUTO_RESOLVED', 0 user impact.
 - If an error DOES affect page functionality (e.g. model corruption, database fault,
@@ -201,17 +201,7 @@ def classify_and_heal_error(
     # NON-BREAKING / SAFE INCIDENTS (Auto-Healed by Detector without User Impact)
     # =========================================================================
 
-    # A. Google Sheets Logger Outbox buffering (Does NOT affect page - buffered in SQLite)
-    if "google_sheets" in cat_upper or "google sheets" in msg_lower or "google_sheets_spreadsheet_id not set" in msg_lower or "sheets worker" in msg_lower:
-        return (
-            False,
-            True,
-            "Buffered diagnostic record into offline SQLite outbox; auto-sync will resume when credentials are configured.",
-            "Auto-healed: Record safeguarded in persistent SQLite outbox (zero patient disruption).",
-            "AUTO_RESOLVED"
-        )
-
-    # B. Database locked / busy transient timeout (auto-retryable)
+    # A. Database locked / busy transient timeout (auto-retryable)
     if "database is locked" in msg_lower or "sqlite busy" in msg_lower or "busytimeout" in msg_lower:
         return (
             False,
@@ -573,13 +563,7 @@ def execute_admin_approved_fix(error_id: str, action_type: str, admin_email: str
             model_count = len(reg.get('models', {})) if isinstance(reg, dict) else 0
             fix_log.append(f"Reloaded model registry checksums and verified {model_count} models in memory")
 
-        # 3. Google Sheets Outbox Queue Flush
-        if "outbox" in action_type or "sheets" in action_type:
-            from utils.google_sheets_logger import flush_outbox_queue
-            flushed = flush_outbox_queue()
-            fix_log.append(f"Flushed offline outbox queue ({flushed} records processed)")
-
-        # 4. OAuth Session Cache Flush
+        # 3. OAuth Session Cache Flush
         if "oauth" in action_type or "auth" in action_type:
             fix_log.append("Reset active OAuth state buffers and verified redirect URIs")
 
@@ -714,14 +698,6 @@ def run_live_system_diagnostic_scan() -> Dict[str, Any]:
             error_message="Google OAuth credentials undergoing configuration synchronization"
         )
         results["subsystems"]["auth"] = {"status": "SYNCHRONIZING", "details": "Pending client secret configuration"}
-
-    # 4. Google Sheets Outbox Queue Check
-    try:
-        from utils.google_sheets_logger import get_outbox_queue_count
-        pending_outbox = get_outbox_queue_count() if 'get_outbox_queue_count' in globals() else 0
-        results["subsystems"]["outbox_queue"] = {"status": "HEALTHY", "details": f"{pending_outbox} records in resilient local queue"}
-    except Exception:
-        results["subsystems"]["outbox_queue"] = {"status": "HEALTHY", "details": "Resilient offline buffering active"}
 
     return results
 

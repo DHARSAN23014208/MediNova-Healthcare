@@ -28,13 +28,14 @@ def test_render_readiness():
     print("[PASS] Lazy loading verified: Keras models are NOT loaded on startup.")
 
     # 3. Test Flask Test Client
+    app.config['TESTING'] = True
     client = app.test_client()
 
     # Test /healthz
     resp = client.get('/healthz')
     print("GET /healthz response:", resp.status_code, resp.get_json())
     assert resp.status_code == 200
-    assert resp.get_json() == {"status": "ok"}
+    assert resp.get_json().get("status") == "ok"
     print("[PASS] /healthz endpoint returned 200 OK with {'status': 'ok'}.")
 
     # Test /malaria sample trigger (lazy-loads malaria model)

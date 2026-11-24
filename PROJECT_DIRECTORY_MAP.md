@@ -156,7 +156,6 @@ DHARSAN-MediNOVA-main/
 │   ├── disease_router.py             # Disease taxonomy classification & specialty routing
 │   ├── firebase_service.py           # Cloud Firestore identity & session synchronization
 │   ├── google_auth_service.py        # Google Identity Services OAuth 2.0 authentication provider
-│   ├── google_sheets_logger.py       # Async non-blocking background audit logger with SQLite outbox
 │   ├── hospital_service.py           # Geographic distance calculation & hospital recommendation
 │   ├── verified_hospital_registry.py # Comprehensive registry of verified specialty hospital centers
 │   ├── ai_chat_service.py            # Gemini 2.5 Flash clinical conversational gateway

@@ -8,7 +8,7 @@ Integrates:
 - Confidence calculation
 - Real trained feature importance attribution
 - Clinical reference biomarker gauges
-- Silent Google Sheets audit logging
+- Zero-retention clinical isolation
 - Cryptographic verification registration
 """
 
@@ -21,7 +21,6 @@ import pandas as pd
 import logging
 from typing import Dict, Any, List, Tuple, Optional
 
-from utils.google_sheets_logger import log_patient_prediction
 from utils.report_verifier import register_report
 
 logger = logging.getLogger("medinova.predictor")
@@ -307,18 +306,6 @@ def predict_heart(
     except Exception:
         conf_score = None
 
-    # Silent Google Sheets logging
-    try:
-        log_patient_prediction(
-            module_name="Heart_Disease",
-            form_data=data,
-            raw_prediction=prediction,
-            is_positive=is_pos,
-            confidence_score=conf_score
-        )
-    except Exception as e:
-        logger.warning(f"Google sheets log error in heart: {e}")
-
     cp_idx = max(0, min(3, int(raw_data['cp']) - 1))
     slope_idx = max(0, min(2, int(raw_data['slope']) - 1))
     ekg_idx = max(0, min(2, int(raw_data['ekg'])))
@@ -448,17 +435,6 @@ def predict_diabetes(
     except Exception:
         conf_score = None
 
-    try:
-        log_patient_prediction(
-            module_name="Diabetes",
-            form_data=data,
-            raw_prediction=prediction,
-            is_positive=is_pos,
-            confidence_score=conf_score
-        )
-    except Exception as e:
-        logger.warning(f"Google sheets log error in diabetes: {e}")
-
     patient_summary = [
         {'label': 'Gender', 'value': gender},
         {'label': 'Age', 'value': f"{int(age)} years"},
@@ -569,17 +545,6 @@ def predict_kidney(
             conf_score = round(float(probs[1] if is_pos else probs[0]) * 100.0, 1)
     except Exception:
         conf_score = None
-
-    try:
-        log_patient_prediction(
-            module_name="Kidney_Disease",
-            form_data=data,
-            raw_prediction=prediction,
-            is_positive=is_pos,
-            confidence_score=conf_score
-        )
-    except Exception as e:
-        logger.warning(f"Google sheets log error in kidney: {e}")
 
     patient_summary = [
         {'label': 'Age', 'value': f"{int(features[0])} years"},
@@ -698,17 +663,6 @@ def predict_liver(
     except Exception:
         conf_score = None
 
-    try:
-        log_patient_prediction(
-            module_name="Liver_Disease",
-            form_data=data,
-            raw_prediction=prediction,
-            is_positive=is_pos,
-            confidence_score=conf_score
-        )
-    except Exception as e:
-        logger.warning(f"Google sheets log error in liver: {e}")
-
     patient_summary = [
         {'label': 'Age', 'value': f"{int(features[0])} years"},
         {'label': 'Gender', 'value': 'Male' if gender_val == 1 else 'Female'},
@@ -811,17 +765,6 @@ def predict_breast_cancer(
             conf_score = round(float(probs[cls_idx]) * 100.0, 1)
     except Exception:
         conf_score = None
-
-    try:
-        log_patient_prediction(
-            module_name="Breast_Cancer",
-            form_data=data,
-            raw_prediction="Malignant" if is_pos else "Benign",
-            is_positive=is_pos,
-            confidence_score=conf_score
-        )
-    except Exception as e:
-        logger.warning(f"Google sheets log error in breast cancer: {e}")
 
     patient_summary = [
         {'label': 'Mean Nuclear Radius', 'value': f"{features[0]:.2f} µm"},
@@ -951,17 +894,6 @@ def predict_thyroid(
             conf_score = round(float(probs[1] if is_pos else probs[0]) * 100.0, 1)
     except Exception:
         conf_score = None
-
-    try:
-        log_patient_prediction(
-            module_name="Thyroid_Dysfunction",
-            form_data=data,
-            raw_prediction="Hypothyroid" if is_pos else "Euthyroid",
-            is_positive=is_pos,
-            confidence_score=conf_score
-        )
-    except Exception as e:
-        logger.warning(f"Google sheets log error in thyroid: {e}")
 
     patient_summary = [
         {'label': 'Patient Age', 'value': f"{int(age)} years"},
@@ -1112,17 +1044,6 @@ def predict_arrhythmia(
     })
 
     conf_score = min(round(float(np.max(probs) * 100.0), 1) if is_pos else round(float((1.0 - np.mean(probs)) * 100.0), 1), 99.4)
-
-    try:
-        log_patient_prediction(
-            module_name="Cardiac_Arrhythmia",
-            form_data={"beats_analyzed": total_beats, "ectopic_beats": arrhythmic_count, "mean_bpm": mean_bpm, "rmssd_hrv": rmssd},
-            raw_prediction="Arrhythmia" if is_pos else "Normal Sinus Rhythm",
-            is_positive=is_pos,
-            confidence_score=conf_score
-        )
-    except Exception as e:
-        logger.warning(f"Google sheets log error in arrhythmia: {e}")
 
     patient_summary = [
         {'label': 'Recording Duration', 'value': f"{sig_metrics['duration_sec']} seconds"},

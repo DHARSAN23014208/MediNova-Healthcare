@@ -81,22 +81,15 @@ The frontend is built on the **Forma Design Studio** editorial aesthetic—featu
 - **Patient Privacy Isolation:** Dual-factor appointment lookup requires Reference ID plus matching patient phone or email.
 - **Digital Calendar Export:** Instant RFC 5545 standard `.ics` slip download and 1-click Google Calendar web event creation.
 
-### 7. 📊 Asynchronous Google Sheets Logging & SQLite Outbox
-- **Zero Latency:** Patient inference responses return immediately while logging occurs via a background worker thread.
-- **Durable Outbox Queue:** Records are inserted into `sheets_outbox` prior to memory queue dispatch, ensuring resilience across restarts.
-- **Idempotency Guarantee:** Tracks condition-sheet and Master-Log appends independently; network retries never produce duplicate rows.
-- **Formula Injection Defense:** Automatically neutralizes spreadsheet formulas by prepending single quotes (`'`) to strings starting with `=`, `+`, `-`, `@`, `\t`, `\r`.
-
-### 8. 🛡️ Application Security & Multi-Role Governance Architecture
+### 7. 🛡️ Application Security & Multi-Role Governance Architecture
 - **Fail-Closed Secrets:** In production (`FLASK_ENV=production`), missing or default values for `SECRET_KEY`, `DEV_ACCESS_KEY`, and `REPORT_SIGNING_SECRET` immediately halt startup.
 - **Hardened Developer 2FA:** 6-digit OTP dispatched via SMTP; never printed to console logs or HTTP responses; 60-second rate-limiting; 5-attempt lockout; constant-time comparison via `secrets.compare_digest()`.
 - **Multi-Role Identity Governance:** Enforces strict role boundaries between verified administrators (`dharshankumarkumar3@gmail.com`) and standard authenticated user accounts (`dharsanverse@gmail.com`), with complete audit logs of all active Google identities.
-- **Five-Panel Developer & Administrative Portal (`/admin`):**
+- **Four-Panel Developer & Administrative Portal (`/admin`):**
   1. *User Accounts & Logins:* Complete administrative directory of registered users, Google identities, session timestamps, and login activity.
   2. *Google OAuth & Setup Guide:* Interactive setup guide detailing authorized JavaScript origins, exact redirect URIs (`/auth/google/callback`), and environment variable provisioning.
   3. *Specialist Appointments:* Outpatient priority triage queue with status update controls and care coordinator notes.
-  4. *Cloud Sheets Diagnostics:* Real-time worker monitoring and resilient local SQLite outbox queue status.
-  5. *Autonomous Error Detector & Self-Healing Center:* Live incident monitor with permission approval gates, auto-resolved audit table, and live subsystem diagnostic scanner.
+  4. *Autonomous Error Detector & Self-Healing Center:* Live incident monitor with permission approval gates, auto-resolved audit table, and live subsystem diagnostic scanner.
 - **Session Termination & Clean Navigation:** Secure session logout clears all tokens and cleanly redirects users to the home landing page (`/`).
 - **Patient Image Privacy:** Uploaded scans are saved to `private_uploads/` outside the public web root. Images are accessed through ephemeral, session-bound preview tokens with 30-minute expiry.
 - **Content Verification:** Uploads are validated via Pillow (`Image.open().verify()`), blocking polyglots and corrupt files.
@@ -175,8 +168,7 @@ DHARSAN-MediNOVA/
 │   ├── verified_hospital_registry.py # Authoritative verified hospital registry & credentials
 │   ├── appointment_db.py          # Thread-safe SQLite database & state-machine transitions
 │   ├── calendar_service.py        # RFC 5545 iCalendar (.ics) & Google Calendar links
-│   ├── appointment_notifier.py    # SMTP coordinator notifications
-│   └── google_sheets_logger.py    # Silent asynchronous logging with SQLite durable outbox
+│   └── appointment_notifier.py    # SMTP coordinator notifications
 ├── templates/                     # Jinja2 HTML templates
 │   ├── home.html                  # Forma Design Studio landing page (avatar, metrics, engines, services, FAQ)
 │   ├── features.html              # Diagnostic suite selector & catalog workstation
@@ -285,8 +277,6 @@ OK (0 failures, 0 errors, 100% pass rate)
 | `AUTHORIZED_DEV_EMAIL` | Yes | `dharshankumarkumar3@gmail.com` | Developer authorized for 2FA OTP delivery and dashboard access. |
 | `SMTP_SERVER` / `SMTP_PORT` | Optional | `smtp.gmail.com` / `587` | Outbound mail server for 2FA OTP codes and clinic dispatch. |
 | `SMTP_USERNAME` / `SMTP_PASSWORD`| Optional | `<user@gmail.com>` / `<app-pwd>` | SMTP authentication credentials. |
-| `GOOGLE_CREDENTIALS_JSON` | Optional | `{"type": "service_account", ...}` | Service account credentials for silent Google Sheets logging. |
-| `GOOGLE_SHEETS_SPREADSHEET_ID` | Optional | `<spreadsheet-id>` | Target Google Sheets spreadsheet ID. |
 
 ---
 

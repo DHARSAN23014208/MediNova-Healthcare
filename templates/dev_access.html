@@ -823,7 +823,7 @@
 
                 <div style="margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center;">
                     <p style="font-size: 0.8rem; color: #64748b; margin: 0;">
-                        🔒 All patient health inputs & predictions are logged silently to private Google Sheets via background worker. Zero patient visibility.
+                        🔒 All clinical inputs and model inferences are isolated with zero patient data retention.
                     </p>
                 </div>
             </div>
@@ -844,10 +844,6 @@
                 <button type="button" class="admin-tab-btn" id="btn-tab-appointments" onclick="switchAdminTab('appointments')">
                     <span>🏥</span>
                     <span>Specialist Appointments ({{ appointments|length if appointments else 0 }})</span>
-                </button>
-                <button type="button" class="admin-tab-btn" id="btn-tab-sheets" onclick="switchAdminTab('sheets')">
-                    <span>📊</span>
-                    <span>Cloud Sheets Diagnostics</span>
                 </button>
                 <button type="button" class="admin-tab-btn" id="btn-tab-errors" onclick="switchAdminTab('errors')">
                     <span>⚠️</span>
@@ -1254,18 +1250,6 @@ FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
                                     <td><code style="font-size: 0.78rem;">[Configured in Environment]</code></td>
                                     <td><span style="font-size: 0.8rem; color: #94a3b8;">Powers MediNova AI clinical copilot &amp; report analysis</span></td>
                                 </tr>
-                                <tr>
-                                    <td><strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">GOOGLE_SHEETS_SPREADSHEET_ID</strong></td>
-                                    <td>
-                                        {% if env_status.sheets_spreadsheet_id_set %}
-                                            <span class="badge-tag badge-success">Cloud Sync Active</span>
-                                        {% else %}
-                                            <span class="badge-tag badge-warning">Optional Sync Pending</span>
-                                        {% endif %}
-                                    </td>
-                                    <td><code style="font-size: 0.78rem;">{{ stats.masked_id }}</code></td>
-                                    <td><span style="font-size: 0.8rem; color: #94a3b8;">Private audit spreadsheet for diagnostic telemetry</span></td>
-                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -1372,142 +1356,7 @@ FIREBASE_APP_ID=1:your_sender_id:web:your_app_hash</div>
                 </div>
             </section>
 
-            <!-- ================= TAB 4: GOOGLE SHEETS CLOUD SYNC ================= -->
-            <section id="section-sheets" class="admin-section">
-                <div class="dev-card">
-                    <div class="dash-header">
-                        <div class="dash-title-group">
-                            <h2>Google Sheets Diagnostic Records</h2>
-                            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">
-                                Target Cloud Spreadsheet: <strong>{{ stats.spreadsheet_name }}</strong> (ID: <code>{{ stats.masked_id }}</code>)
-                            </p>
-                        </div>
-
-                        <div>
-                            {% if stats.direct_url %}
-                                <a href="{{ stats.direct_url }}" target="_blank" rel="noopener noreferrer" class="btn-dev-primary">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
-                                    </svg>
-                                    <span>Open Google Spreadsheet &rarr;</span>
-                                </a>
-                            {% else %}
-                                <span class="btn-dev-secondary" style="opacity: 0.7; cursor: default;">
-                                    ⚠️ SPREADSHEET_ID Pending
-                                </span>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <!-- Stats Grid -->
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <span class="stat-label">Cloud Sync State</span>
-                            <span class="stat-value {{ 'stat-success' if stats.has_credentials else 'stat-warning' }}" style="font-size: 1.2rem;">
-                                {% if stats.has_credentials %}
-                                    Authenticated
-                                {% else %}
-                                    Missing Creds
-                                {% endif %}
-                            </span>
-                            <span class="stat-subtext">Google Service Account</span>
-                        </div>
-
-                        <div class="stat-card">
-                            <span class="stat-label">Worksheet Tabs</span>
-                            <span class="stat-value">{{ stats.sheet_tabs|length }}</span>
-                            <span class="stat-subtext">Master + 7 Dedicated Tabs</span>
-                        </div>
-
-                        <div class="stat-card">
-                            <span class="stat-label">Logged This Session</span>
-                            <span class="stat-value">{{ stats.total_logged }}</span>
-                            <span class="stat-subtext">Background daemon worker</span>
-                        </div>
-
-                        <div class="stat-card">
-                            <span class="stat-label">Queue Backlog</span>
-                            <span class="stat-value" style="font-size: 1.2rem;">{{ stats.queue_pending }} pending</span>
-                            <span class="stat-subtext">Non-blocking async sync</span>
-                        </div>
-                    </div>
-
-                    <!-- Fast Actions Panel -->
-                    <div class="actions-panel">
-                        <div class="actions-info">
-                            <h4>Strict Confidentiality &amp; Cloud-Only Security Policy</h4>
-                            <p>No patient clinical inputs or model outputs are written to local disk. Google Drive permissions are strictly locked to <code>dharshankumarkumar3@gmail.com</code>.</p>
-                        </div>
-                        <div class="actions-buttons">
-                            <a href="/developer/logout" class="btn-dev-danger">
-                                Lock &amp; Exit Session
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Modules Table -->
-                    <h3 style="font-size: 1.2rem; font-weight: 500; color: var(--text); margin-bottom: 1rem;">
-                        Configured Google Sheets Tabs &amp; Column Schema
-                    </h3>
-
-                    <div class="table-wrapper">
-                        <table class="dev-table">
-                            <thead>
-                                <tr>
-                                    <th>Worksheet Tab</th>
-                                    <th>Category</th>
-                                    <th>Input Fields / Biomarkers</th>
-                                    <th>Conditional Highlighting</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for tab in stats.sheet_tabs %}
-                                <tr>
-                                    <td>
-                                        <strong style="color: #38bdf8; font-family: 'JetBrains Mono', monospace;">
-                                            {{ tab }}
-                                        </strong>
-                                    </td>
-                                    <td>
-                                        {% if tab == 'Master_Log' %}
-                                            <span class="badge-tag badge-master">Global Audit Master</span>
-                                        {% else %}
-                                            <span class="badge-tag badge-module">Diagnostic Module</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <span style="font-size: 0.8rem; color: #94a3b8;">
-                                            {% if tab == 'Diabetes' %}
-                                                Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, Age, HbA1c, etc.
-                                            {% elif tab == 'Heart_Disease' %}
-                                                age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal
-                                            {% elif tab == 'Kidney_Disease' %}
-                                                age, bp, sg, al, su, rbc, pc, pcc, ba, bgr, bu, sc, sod, pot, hemo, pcv, wc, rc, etc.
-                                            {% elif tab == 'Liver_Disease' %}
-                                                Age, Gender, Total_Bilirubin, Direct_Bilirubin, ALP, ALT, AST, Total_Protiens, Albumin, A/G
-                                            {% elif tab == 'Breast_Cancer' %}
-                                                mean_radius, mean_texture, mean_perimeter, mean_area, mean_smoothness
-                                            {% elif tab in ['Malaria', 'Pneumonia'] %}
-                                                Image_Filename, Original_Resolution, Input_Shape, Model_Used
-                                            {% else %}
-                                                Record_ID, Timestamp, Disease_Module, Patient_Summary, Image_or_Key_Feature
-                                            {% endif %}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span style="color: #ef4444; font-weight: 600; font-size: 0.75rem;">Positive: Soft Red</span>
-                                        <span style="color: #64748b;"> | </span>
-                                        <span style="color: #10b981; font-weight: 600; font-size: 0.75rem;">Negative: Soft Green</span>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================= TAB 5: AUTONOMOUS ERROR DETECTOR & SELF-HEALING ================= -->
+            <!-- ================= TAB 4: AUTONOMOUS ERROR DETECTOR & SELF-HEALING ================= -->
             <section id="section-errors" class="admin-section">
                 <div class="dev-card">
                     <div class="dash-header" style="flex-wrap: wrap; gap: 1rem; align-items: flex-start;">

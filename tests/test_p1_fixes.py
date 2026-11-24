@@ -123,29 +123,6 @@ class TestP1ArchitectureAndSecurityFixes(unittest.TestCase):
             self.assertNotIn('last_diagnosis', sess)
 
     # --------------------------------------------------------------------------
-    # P1-4: Affirmative Consent Guard for Telemetry
-    # --------------------------------------------------------------------------
-    def test_p1_4_malaria_logging_gated_by_consent(self):
-        """P1-4: /malaria must not send prediction to Google Sheets unless affirmative consent is provided."""
-        with patch("app.get_malaria_model") as mock_get_model, \
-             patch("app.keras_image.load_img"), \
-             patch("app.keras_image.img_to_array"), \
-             patch("app.log_patient_prediction") as mock_log:
-
-            mock_model = MagicMock()
-            import numpy as np
-            mock_model.predict.return_value = np.array([[0.1, 0.9]])
-            mock_get_model.return_value = mock_model
-
-            # 1. Unconsented submission (no consent_given)
-            self.client.post('/malaria', data={'sample_type': 'uninfected'})
-            self.assertFalse(mock_log.called, "log_patient_prediction should not be invoked without consent")
-
-            # 2. Consented submission (consent_given=1)
-            self.client.post('/malaria', data={'sample_type': 'uninfected', 'consent_given': '1'})
-            self.assertTrue(mock_log.called, "log_patient_prediction should be invoked when consent_given=1")
-
-    # --------------------------------------------------------------------------
     # P1-5 & P1-6: SQLite WAL Mode & Busy Timeout
     # --------------------------------------------------------------------------
     def test_p1_5_sqlite_wal_mode_and_busy_timeout(self):
@@ -153,13 +130,11 @@ class TestP1ArchitectureAndSecurityFixes(unittest.TestCase):
         from utils.appointment_db import get_db_connection as get_app_conn
         from utils.error_audit import get_db_connection as get_audit_conn
         from utils.report_verifier import get_db as get_rep_conn
-        from utils.google_sheets_logger import _get_outbox_connection
 
         for name, getter in [
             ("appointment_db", get_app_conn),
             ("error_audit", get_audit_conn),
-            ("report_verifier", get_rep_conn),
-            ("sheets_logger", _get_outbox_connection)
+            ("report_verifier", get_rep_conn)
         ]:
             conn = getter()
             try:

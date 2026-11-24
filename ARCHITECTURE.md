@@ -415,42 +415,7 @@ $$\text{Signature} = \text{HMAC-SHA256}_{\text{SECRET}}(\text{Report\_ID} \paral
 
 ---
 
-### 2.10 Asynchronous Private Logging & Durable Outbox
-
-Patient records are logged asynchronously to private Google Sheets worksheets (`Master_Log` + condition-specific sheet) without degrading diagnostic response latency:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Patient as Patient Browser
-    participant Flask as Flask Route Handler
-    participant Outbox as SQLite Outbox (sheets_outbox)
-    participant Queue as Thread-Safe Memory Queue
-    participant Worker as Background Daemon Worker
-    participant Sheets as Google Sheets API v4
-
-    Patient->>Flask: Submits Diagnostic Form
-    Flask->>Flask: Performs ML Model Inference
-    Flask->>Outbox: Writes Record (status='QUEUED', module_done=0, master_done=0)
-    Flask->>Queue: Enqueues Task Payload (put_nowait)
-    Flask-->>Patient: Returns Diagnostic Result Card Immediately (Zero Latency)
-
-    Worker->>Queue: Dequeues Task
-    Worker->>Sheets: Appends to Condition-Specific Sheet (e.g. Heart_Disease)
-    Sheets-->>Worker: OK (module_done = 1)
-    Worker->>Outbox: Updates Progress (module_done=1, status='RETRYING')
-    Worker->>Sheets: Appends to Master_Log Summary Sheet
-    Sheets-->>Worker: OK (master_done = 1)
-    Worker->>Outbox: Marks Complete (status='SYNCHRONIZED')
-```
-
-- **Formula Injection Defense:** Non-numeric cell values starting with `=`, `+`, `-`, `@`, `\t`, or `\r` are prepended with a single quote (`'`), neutralizing spreadsheet formula exploits.
-- **Idempotency Guarantee:** If the condition-specific append succeeds but the `Master_Log` append fails due to network error, the retry loop skips the condition sheet and only appends to `Master_Log`, completely preventing duplicate rows.
-- **Queue Saturation Safety:** If the in-memory queue reaches maximum capacity (`2000` items), the record is preserved in `sheets_outbox` with status `FAILED`/`SATURATED` and processed upon queue clearance.
-
----
-
-### 2.11 Forma Design Studio Editorial UI/UX & Design System Architecture
+### 2.10 Forma Design Studio Editorial UI/UX & Design System Architecture
 
 MediNova replaces conventional dashboard widgets with an editorial clinical interface inspired by [Forma Design Studio](https://forma-design-studio.framer.website/):
 
@@ -545,7 +510,6 @@ flowchart LR
 | **Timing-Attack Resistance** | `secrets.compare_digest()` used for all access keys and OTP verification codes. | Constant-time string execution prevents side-channel timing analysis. |
 | **Patient Upload Privacy** | Storage in `private_uploads/` outside public web server roots. | Session-gated ephemeral preview tokens with 30-minute time-to-live. |
 | **Image Polyglot Defense** | Pillow `Image.open().verify()` content inspection. | Rejects corrupted files, shell scripts, and HTML polyglots disguised with image extensions. |
-| **Spreadsheet Safety** | Prefixing formula trigger characters (`=`, `+`, `-`, `@`, `\t`, `\r`) with single quote. | Neutralizes dynamic DDE and formula injection attacks in exported spreadsheets. |
 | **Patient Record Isolation** | Lookup requires Reference ID plus matching patient phone or email. | Prevents sequential reference enumeration and unauthorized record discovery. |
 
 ---

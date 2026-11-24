@@ -401,46 +401,7 @@ stateDiagram-v2
 
 ---
 
-## Workflow 6: Asynchronous Google Sheets Outbox Logging
-
-### Objective
-Ensure durable, zero-latency clinical logging to private Google Sheets worksheets (`Master_Log` and condition-specific sheets) without blocking diagnostic response times or losing records during network drops.
-
-### Architecture & Sequence Flow
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Patient as Patient Browser
-    participant Flask as Flask Controller
-    participant Outbox as SQLite Table (sheets_outbox)
-    participant MemQueue as In-Memory Queue (max=2000)
-    participant Worker as Background Daemon Thread
-    participant Sheets as Google Sheets API v4
-
-    Patient->>Flask: POST /<condition> (Inference Request)
-    Flask->>Flask: Run Model & Calibrate Probability
-    Flask->>Outbox: INSERT Record (status='QUEUED', module_appended=0, master_appended=0)
-    Flask->>MemQueue: put_nowait(payload)
-    Flask-->>Patient: HTTP 200 OK (Returns Diagnostic Result Instantly)
-
-    Worker->>MemQueue: get() Task Payload
-    Worker->>Outbox: UPDATE status='IN_PROGRESS'
-    Worker->>Sheets: Append Row to Condition Sheet (e.g., Heart_Disease)
-    Sheets-->>Worker: HTTP 200 OK (module_appended=1)
-    Worker->>Outbox: UPDATE module_appended=1
-    Worker->>Sheets: Append Row to Master_Log Sheet
-    Sheets-->>Worker: HTTP 200 OK (master_appended=1)
-    Worker->>Outbox: UPDATE status='SYNCHRONIZED', updated_at=CURRENT_TIMESTAMP
-```
-
-### Defensive Reliability Rules
-- **Formula Injection Defense:** All string values starting with formula trigger tokens (`=`, `+`, `-`, `@`, `\t`, `\r`) are automatically escaped with a leading single quote (`'`), neutralizing spreadsheet calculation vulnerabilities.
-- **Idempotent Retry Guarantee:** If appending to `Master_Log` fails after `Condition_Sheet` succeeds, subsequent retries only push to `Master_Log`, eliminating duplicate rows.
-- **Queue Saturation Safety:** If the in-memory queue exceeds its 2,000-item buffer, records are saved directly to `sheets_outbox` with status `QUEUED` for sequential batch pickup.
-
----
-
-## Workflow 7: Cryptographic Report Authentication & Verification
+## Workflow 6: Cryptographic Report Authentication & Verification
 
 ### Objective
 Provide tamper-evident cryptographic sealing for clinical screening reports, enabling public verification via dynamic QR codes and anti-counterfeit audit registries.
@@ -608,11 +569,11 @@ sequenceDiagram
     participant Cloud as Cloud Firestore (system_errors)
     actor Admin as System Administrator
 
-    alt Case A: Non-Breaking Incident (e.g. Sheets Logger Lag / Benign 404)
+    alt Case A: Non-Breaking Incident (e.g. SQLite Busy Transient / Benign 404)
         User->>App: Submits Patient Vitals (/predict/thyroid)
-        App->>Detector: Anomaly Detected: GOOGLE_SHEETS_SPREADSHEET_ID not configured
+        App->>Detector: Anomaly Detected: SQLite busy transient timeout
         Detector->>Detector: Evaluate: affects_page == False
-        Detector->>Detector: Execute Self-Healing: Buffer into offline SQLite outbox
+        Detector->>Detector: Execute Self-Healing: Recycle connection pool and WAL checkpoint
         Detector->>SQLite: Insert system_error_audit (status=AUTO_RESOLVED, auto_healed=1)
         Detector-->>Cloud: Async Mirror to Firestore 'system_errors'
         App-->>User: Returns 100% Successful Diagnostic Result (Zero Delay)

@@ -45,15 +45,6 @@ from utils.appointment_db import (
     PERMITTED_TRANSITIONS,
     VALID_STATUSES
 )
-from utils.google_sheets_logger import (
-    _clean_cell_value,
-    _insert_into_outbox,
-    _update_outbox_progress,
-    _get_outbox_counts,
-    log_patient_prediction,
-    get_sheets_status,
-    OUTBOX_DB_PATH
-)
 from utils.diagnostic_predictor import (
     predict_heart,
     predict_diabetes,
@@ -606,35 +597,6 @@ class TestDiagnosticModelConfidenceHandling(unittest.TestCase):
         self.assertNotIn("95.0", str(res["prediction"]))
 
 
-class TestGoogleSheetsOutboxAndSanitization(unittest.TestCase):
-    """Phase 6: Google Sheets Outbox, Idempotency, and Formula Injection Defense."""
-
-    def test_formula_injection_prevention(self):
-        """Formulas starting with =, +, -, @, \\t, \\r must be prepended with a single quote."""
-        self.assertEqual(_clean_cell_value("=SUM(A1:A10)"), "'=SUM(A1:A10)")
-        self.assertEqual(_clean_cell_value("@cmd|' /C calc'!A0"), "'@cmd|' /C calc'!A0")
-        self.assertEqual(_clean_cell_value("+cmd"), "'+cmd")
-        self.assertEqual(_clean_cell_value("\tmalicious"), "'\tmalicious")
-
-        # Legitimate numbers should NOT be quoted
-        self.assertEqual(_clean_cell_value(-12.5), -12.5)
-        self.assertEqual(_clean_cell_value("-3.14"), "-3.14")
-        self.assertEqual(_clean_cell_value(42), 42)
-
-    def test_outbox_table_records_queued_and_synchronized_states(self):
-        """Records must be inserted into SQLite outbox and track progress accurately."""
-        rec_id = f"TEST-MNV-{int(time.time())}"
-        _insert_into_outbox(rec_id, "Test_Sheet", ["val1", "val2"], ["val1", "summary"])
-
-        counts = _get_outbox_counts()
-        self.assertGreaterEqual(counts.get("QUEUED", 0), 1)
-
-        # Transition to SYNCHRONIZED
-        _update_outbox_progress(rec_id, module_done=1, master_done=1, status="SYNCHRONIZED")
-        counts_synced = _get_outbox_counts()
-        self.assertGreaterEqual(counts_synced.get("SYNCHRONIZED", 0), 1)
-
-
 class TestReportVerificationHMAC(unittest.TestCase):
     """Phase 7: Cryptographic Report Verification via HMAC-SHA256."""
 
@@ -967,51 +929,6 @@ class TestModelGovernanceAndInference(unittest.TestCase):
         self.assertTrue(is_ood)
         self.assertGreater(max_z, 4.0)
         self.assertGreaterEqual(len(anom), 1)
-
-
-class TestBackgroundJobsAndOutbox(unittest.TestCase):
-    """Verifies Finding F-12: SQLite Outbox startup replay & resilience."""
-
-    def test_outbox_startup_replay_enqueues_pending_records(self):
-        """F-12: Pending outbox records are re-enqueued on worker startup."""
-        import sqlite3
-        import json
-        from utils.google_sheets_logger import OUTBOX_DB_PATH, _replay_outbox_on_startup, _log_queue
-
-        # Insert a synthetic queued record into sheets_outbox
-        test_rec_id = "MNV-TEST-REPLAY-001"
-        conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=5.0)
-        cursor = conn.cursor()
-        cursor.execute("DELETE FROM sheets_outbox WHERE record_id = ?", (test_rec_id,))
-        cursor.execute("""
-            INSERT INTO sheets_outbox (record_id, module_sheet, module_row_json, master_row_json, status, module_appended, master_appended)
-            VALUES (?, ?, ?, ?, 'QUEUED', 0, 0)
-        """, (test_rec_id, "Heart_Disease", json.dumps(["a", "b"]), json.dumps(["c", "d"])))
-        conn.commit()
-        conn.close()
-
-        # Execute replay
-        _replay_outbox_on_startup()
-
-        # Check that the record was put into _log_queue
-        found = False
-        items = []
-        while not _log_queue.empty():
-            item = _log_queue.get_nowait()
-            items.append(item)
-            if item[3] == test_rec_id:
-                found = True
-        # Put items back
-        for it in items:
-            _log_queue.put_nowait(it)
-
-        self.assertTrue(found, "Pending outbox record must be re-enqueued into worker queue upon replay")
-
-        # Cleanup
-        conn = sqlite3.connect(OUTBOX_DB_PATH, timeout=5.0)
-        conn.execute("DELETE FROM sheets_outbox WHERE record_id = ?", (test_rec_id,))
-        conn.commit()
-        conn.close()
 
 
 class TestHealthReadinessAndTelemetry(unittest.TestCase):

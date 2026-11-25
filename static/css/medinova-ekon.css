@@ -2043,34 +2043,27 @@ body.forma-body {
   flex-shrink: 0;
 }
 
-/* Figures Metric Card */
+/* Figures Metric Item (Open Editorial — No Box Structure) */
 .forma-figure-col {
-  flex: 0 0 clamp(290px, 22vw, 360px);
-  width: clamp(290px, 22vw, 360px);
-  min-height: 152px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 3px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
-  padding: 1.4rem 1.6rem;
+  flex: 0 0 clamp(280px, 22vw, 350px);
+  width: clamp(280px, 22vw, 350px);
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  padding: 0.25rem 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 1rem;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s ease,
-              background 0.25s ease,
-              box-shadow 0.28s ease;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
   cursor: default;
   user-select: none;
 }
 
-/* Highlighted default state for Card 01 to match visual mockup */
 .forma-figure-col.forma-figure-col--highlight {
-  border-color: rgba(0, 217, 232, 0.25);
   border-left-color: #00D9E8;
-  background: linear-gradient(135deg, rgba(0, 217, 232, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
-  box-shadow: 0 4px 20px rgba(0, 217, 232, 0.06);
 }
 
 .forma-figure-col.forma-figure-col--highlight .forma-figure-idx {
@@ -2081,13 +2074,10 @@ body.forma-body {
   text-shadow: 0 0 16px rgba(0, 217, 232, 0.3);
 }
 
-/* Hover State */
+/* Hover State (Text & Left Hairline Only) */
 .forma-figure-col:hover {
-  transform: translateY(-4px);
-  border-color: rgba(0, 217, 232, 0.4) !important;
+  transform: translateY(-3px);
   border-left-color: #00D9E8 !important;
-  background: linear-gradient(135deg, rgba(0, 217, 232, 0.08) 0%, rgba(6, 16, 24, 0.85) 100%) !important;
-  box-shadow: 0 10px 30px rgba(0, 217, 232, 0.16), inset 0 0 18px rgba(0, 217, 232, 0.04) !important;
 }
 
 .forma-figure-col:hover .forma-figure-val {

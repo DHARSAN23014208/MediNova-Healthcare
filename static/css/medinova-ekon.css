@@ -4828,3 +4828,207 @@ body.home-page {
               radial-gradient(circle at 85% 70%, rgba(120, 86, 201, 0.04) 0%, transparent 60%),
               transparent !important;
 }
+
+/* ==========================================================================
+   MEDINOVA PREMIUM 14-EFFECT CLINICAL OS MOTION SYSTEM
+   Palette: Obsidian #080808 | Chrome #CDCBCA | Crimson #D41514 | White #F4F5F7
+   ========================================================================== */
+@property --mn-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* 14. Ambient Gradients (Subtle Obsidian/Crimson/Chrome Depth) */
+.mn-ambient-bg {
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 38% at 18% 22%, rgba(212, 21, 20, 0.055), transparent 70%),
+    radial-gradient(48% 42% at 82% 74%, rgba(205, 203, 202, 0.045), transparent 72%),
+    radial-gradient(36% 36% at 52% 48%, rgba(0, 217, 232, 0.03), transparent 70%);
+  transform: translate3d(0, 0, 0);
+  animation: mnAmbientDrift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes mnAmbientDrift {
+  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.04); }
+}
+
+/* 11. Particle Network Canvas */
+#mnParticleCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* 5. Cursor Spotlight */
+#mnCursorSpotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    480px circle at var(--spot-x, 50vw) var(--spot-y, 50vh),
+    rgba(205, 203, 202, 0.055),
+    rgba(212, 21, 20, 0.02) 38%,
+    transparent 68%
+  );
+}
+
+body.mn-spotlight-active #mnCursorSpotlight {
+  opacity: 1;
+}
+
+/* 1. Magnetic Card Hover & 3. 3D Tilt Hover */
+.mn-magnetic-card,
+.mn-tilt {
+  transform: perspective(920px)
+    translate3d(var(--mn-tx, 0px), var(--mn-ty, 0px), 0)
+    rotateX(var(--mn-rx, 0deg))
+    rotateY(var(--mn-ry, 0deg));
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+  will-change: transform;
+}
+
+/* 2. Animated Border Glow */
+.mn-border-glow {
+  position: relative;
+}
+
+.mn-border-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--mn-border-angle, 0deg),
+    transparent 0deg,
+    rgba(205, 203, 202, 0.32) 60deg,
+    rgba(212, 21, 20, 0.42) 120deg,
+    transparent 200deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+  animation: mnBorderSpin 7s linear infinite;
+}
+
+.mn-border-glow:hover::after,
+.mn-border-glow:focus-within::after {
+  opacity: 1;
+}
+
+@keyframes mnBorderSpin {
+  to { --mn-border-angle: 360deg; }
+}
+
+/* 4. Magnetic Buttons */
+.mn-magnetic-btn {
+  transform: translate3d(var(--mn-btn-x, 0px), var(--mn-btn-y, 0px), 0);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+.mn-magnetic-btn:active {
+  transform: translate3d(var(--mn-btn-x, 0px), var(--mn-btn-y, 0px), 0) scale(0.97);
+}
+
+/* 6. Scroll Reveal & 7. Staggered Cards (Safe: visible unless JS opts in) */
+body.mn-motion-ready .mn-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--mn-stagger-idx, 0) * 60ms);
+}
+
+body.mn-motion-ready .mn-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 9. Text Mask Reveal */
+.mn-text-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.mn-text-mask-inner {
+  display: inline-block;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+
+body.mn-motion-ready .mn-text-mask:not(.is-visible) .mn-text-mask-inner {
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+}
+
+body.mn-motion-ready .mn-text-mask.is-visible .mn-text-mask-inner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* 13. Smooth Page Transitions */
+body.mn-page-leaving {
+  opacity: 0;
+  transition: opacity 0.16s ease-out;
+}
+
+@keyframes mnPageEnter {
+  from { opacity: 0.92; }
+  to { opacity: 1; }
+}
+
+body.mn-page-enter {
+  animation: mnPageEnter 0.24s ease-out;
+}
+
+/* Mobile & Touch Fallbacks */
+@media (hover: none), (pointer: coarse) {
+  #mnCursorSpotlight,
+  .mn-border-glow::after {
+    display: none !important;
+  }
+  .mn-magnetic-card,
+  .mn-tilt,
+  .mn-magnetic-btn {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-ambient-bg,
+  #mnParticleCanvas,
+  #mnCursorSpotlight,
+  .mn-border-glow::after {
+    animation: none !important;
+    display: none !important;
+  }
+  body.mn-motion-ready .mn-reveal,
+  body.mn-motion-ready .mn-text-mask .mn-text-mask-inner {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .mn-magnetic-card,
+  .mn-tilt,
+  .mn-magnetic-btn {
+    transform: none !important;
+    transition: none !important;
+  }
+}

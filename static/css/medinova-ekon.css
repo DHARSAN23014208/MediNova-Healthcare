@@ -4945,6 +4945,10 @@ body.mn-motion-ready .mn-reveal.is-visible {
   transform: translate3d(0, var(--mn-py, 0px), 0);
 }
 
+.forma-floating-grid[data-mn-parallax] {
+  transform: translate3d(-50%, calc(-50% + var(--mn-py, 0px)), 0);
+}
+
 @media (max-width: 767px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   [data-mn-parallax] {
     transform: none !important;

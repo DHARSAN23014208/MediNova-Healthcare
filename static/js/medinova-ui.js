@@ -267,69 +267,39 @@
   }
 
   // =========================================================================
-  // Forma Design Studio — Sticky Stacking Cards Interactive Scroll Physics
+  // Forma Design Studio — Clinical Diagnostic Module Viewer
   // =========================================================================
-  function initStickyStackingCards() {
-    const stackContainer = document.getElementById('formaDiseaseStack');
-    if (!stackContainer) return;
+  function initDiseaseViewer() {
+    const viewer = document.getElementById('formaDiseaseViewer');
+    if (!viewer) return;
 
-    const cards = Array.from(stackContainer.querySelectorAll('.forma-stack-card'));
-    if (cards.length === 0) return;
+    const tabs = Array.from(viewer.querySelectorAll('.forma-viewer-tab'));
+    const panes = Array.from(viewer.querySelectorAll('.forma-viewer-pane'));
+    if (!tabs.length || !panes.length) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    let ticking = false;
-
-    function updateCardStack() {
-      cards.forEach((card, i) => {
-        if (i === cards.length - 1) return;
-
-        const nextCard = cards[i + 1];
-        const cardRect = card.getBoundingClientRect();
-        const nextRect = nextCard.getBoundingClientRect();
-
-        const distance = nextRect.top - cardRect.top;
-        const totalTravel = cardRect.height || 420;
-
-        if (distance < totalTravel && distance > 0) {
-          const progress = 1 - Math.max(0, Math.min(1, distance / totalTravel));
-          const scale = 1 - (progress * 0.055);
-          const brightness = 1 - (progress * 0.22);
-          const opacity = 1 - (progress * 0.12);
-
-          card.style.transform = 'scale(' + scale.toFixed(4) + ')';
-          card.style.filter = 'brightness(' + brightness.toFixed(3) + ')';
-          card.style.opacity = opacity.toFixed(3);
-        } else if (distance <= 0) {
-          card.style.transform = 'scale(0.945)';
-          card.style.filter = 'brightness(0.78)';
-          card.style.opacity = '0.88';
-        } else {
-          card.style.transform = '';
-          card.style.filter = '';
-          card.style.opacity = '';
-        }
+    function activate(targetId) {
+      tabs.forEach((tab) => {
+        const active = tab.dataset.target === targetId;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-
-      ticking = false;
+      panes.forEach((pane) => {
+        const active = pane.id === targetId;
+        pane.classList.toggle('is-active', active);
+        pane.hidden = !active;
+      });
     }
 
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateCardStack);
-        ticking = true;
-      }
-    }, { passive: true });
-
-    window.addEventListener('resize', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateCardStack);
-        ticking = true;
-      }
-    }, { passive: true });
-
-    updateCardStack();
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activate(tab.dataset.target));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        const next = tabs[(idx + (e.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length];
+        activate(next.dataset.target);
+        next.focus();
+      });
+    });
   }
 
 
@@ -415,9 +385,9 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { initStickyStackingCards(); initPlatformTourTabs(); });
+    document.addEventListener('DOMContentLoaded', () => { initDiseaseViewer(); initPlatformTourTabs(); });
   } else {
-    initStickyStackingCards();
+    initDiseaseViewer();
     initPlatformTourTabs();
   }
 

@@ -124,7 +124,8 @@
                 powerPreference: 'high-performance'
             });
             this.renderer.setSize(width, height);
-            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            const maxDpr = window.innerWidth < 768 ? 1.25 : 2;
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
             this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
             this.renderer.toneMappingExposure = 1.1;
 
@@ -1259,6 +1260,16 @@
             // Window resize
             this.resizeHandler = this.onResize.bind(this);
             window.addEventListener('resize', this.resizeHandler);
+
+            // Pause rendering when browser tab is inactive
+            this.isTabHidden = document.hidden;
+            this.visibilityHandler = () => {
+                this.isTabHidden = document.hidden;
+                if (!this.isTabHidden && this.isVisible && !this.isLoopRunning) {
+                    this.animate();
+                }
+            };
+            document.addEventListener('visibilitychange', this.visibilityHandler);
         }
 
         onResize() {
@@ -1289,12 +1300,12 @@
         }
 
         // ---------------------------------------------------------------------
-        // Animation Loop (P1-11: RAF throttled when offscreen)
+        // Animation Loop (P1-11: RAF throttled when offscreen or tab hidden)
         // ---------------------------------------------------------------------
         animate() {
-            if (!this.isVisible) {
+            if (!this.isVisible || this.isTabHidden) {
                 this.isLoopRunning = false;
-                return; // Cease RAF loop entirely while offscreen
+                return; // Cease RAF loop entirely while offscreen or hidden
             }
 
             this.isLoopRunning = true;
@@ -1314,6 +1325,13 @@
             if (this.organGroup) {
                 this.organGroup.rotation.x = this.currentRotation.x;
                 this.organGroup.rotation.y = this.currentRotation.y;
+                if (!this.isReducedMotion) {
+                    this.organGroup.position.y = Math.sin(elapsed * 1.1) * 0.085;
+                    this.organGroup.position.z = Math.cos(elapsed * 0.85) * 0.05;
+                    if (!this.isDragging) {
+                        this.organGroup.rotation.z = Math.sin(elapsed * 0.65) * 0.03;
+                    }
+                }
             }
 
             // Cardiac Systole / Diastole Pulsing rhythm
@@ -1367,6 +1385,9 @@
                 this.resizeObserver.disconnect();
             }
             window.removeEventListener('resize', this.resizeHandler);
+            if (this.visibilityHandler) {
+                document.removeEventListener('visibilitychange', this.visibilityHandler);
+            }
             if (this.renderer) {
                 this.renderer.dispose();
             }

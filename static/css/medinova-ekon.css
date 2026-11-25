@@ -4828,3 +4828,170 @@ body.home-page {
               radial-gradient(circle at 85% 70%, rgba(120, 86, 201, 0.04) 0%, transparent 60%),
               transparent !important;
 }
+
+/* ==========================================================================
+   Magnetic Card Hover (3D Tilt + Cursor-Following Highlight)
+   ========================================================================== */
+.mn-magnetic-card,
+.forma-pillar-card,
+.forma-spotlight-card,
+.forma-hospital-card-mockup,
+.forma-viewer-pane,
+.ekon-module-card,
+.floating-glass-card,
+.hospital-card-item {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              box-shadow 0.3s ease;
+}
+
+.mn-magnetic-card::after,
+.forma-pillar-card::after,
+.forma-spotlight-card::after,
+.forma-hospital-card-mockup::after,
+.forma-viewer-pane::after,
+.ekon-module-card::after,
+.floating-glass-card::after,
+.hospital-card-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mn-hx, 50%) var(--mn-hy, 50%),
+    rgba(255, 255, 255, 0.075),
+    transparent 62%
+  );
+  transition: opacity 0.28s ease;
+  z-index: 1;
+}
+
+.is-magnetic-active {
+  transform: perspective(900px)
+    translate3d(var(--mn-mx, 0px), var(--mn-my, 0px), 0)
+    rotateX(var(--mn-rx, 0deg))
+    rotateY(var(--mn-ry, 0deg)) !important;
+  transition: transform 0.08s linear, border-color 0.25s ease, box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.is-magnetic-active::after {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .is-magnetic-active {
+    transform: none !important;
+  }
+  .mn-magnetic-card::after,
+  .forma-pillar-card::after,
+  .forma-spotlight-card::after,
+  .forma-hospital-card-mockup::after,
+  .forma-viewer-pane::after,
+  .ekon-module-card::after,
+  .floating-glass-card::after,
+  .hospital-card-item::after {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-magnetic-active {
+    transform: none !important;
+    transition: none !important;
+  }
+  .is-magnetic-active::after {
+    opacity: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Scroll Reveal & Staggered Entrances
+   ========================================================================== */
+body.mn-motion-ready .mn-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--mn-stagger, 0) * 60ms);
+}
+
+body.mn-motion-ready .mn-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.mn-delay-1 { --mn-stagger: 1; }
+.mn-delay-2 { --mn-stagger: 2; }
+.mn-delay-3 { --mn-stagger: 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.mn-motion-ready .mn-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Multi-Layer Parallax Scrolling (Decorative Layers Only)
+   ========================================================================== */
+[data-mn-parallax] {
+  will-change: transform;
+  transform: translate3d(0, var(--mn-py, 0px), 0);
+}
+
+@media (max-width: 767px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  [data-mn-parallax] {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+/* ==========================================================================
+   3D Floating Medical Visuals (Hero Avatar, ECG & Clinical Illustrations)
+   ========================================================================== */
+@keyframes mnFloat3D {
+  0%, 100% {
+    transform: perspective(1000px) translate3d(0, 0px, 0) rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: perspective(1000px) translate3d(0, -7px, 8px) rotateX(1deg) rotateY(-1deg);
+  }
+}
+
+@keyframes mnFloatSubtle {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.forma-avatar-media {
+  animation: mnFloat3D 7.5s ease-in-out infinite;
+}
+
+.ecg-waveform-card,
+.forma-report-preview-box,
+.forma-hospital-card-mockup {
+  animation: mnFloatSubtle 6.5s ease-in-out infinite;
+}
+
+.mn-float-paused {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forma-avatar-media,
+  .ecg-waveform-card,
+  .forma-report-preview-box,
+  .forma-hospital-card-mockup {
+    animation: none !important;
+  }
+}

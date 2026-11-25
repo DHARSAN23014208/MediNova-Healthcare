@@ -94,19 +94,54 @@
     }
   });
 
-  // Scroll Reveal Animations via IntersectionObserver
+  // Scroll Reveal Animations via IntersectionObserver (with staggered groups)
+  const staggerGroups = document.querySelectorAll(
+    '.forma-about-pillars, .forma-services-list, .ekon-grid, .forma-viewer-list, .forma-workflow-grid'
+  );
+  staggerGroups.forEach((group) => {
+    Array.from(group.children).forEach((child, idx) => {
+      child.style.setProperty('--mn-stagger', String(Math.min(idx, 6)));
+      child.classList.add('mn-reveal');
+    });
+  });
+
+  const autoRevealTargets = document.querySelectorAll(
+    '.forma-about-section, .forma-modules-section, .forma-services-section, .forma-feature-spotlight, .forma-hospital-spotlight, .forma-workflow-section, .forma-faq-section, .floating-glass-card, .ecg-waveform-card'
+  );
+  autoRevealTargets.forEach((el, idx) => {
+    if (!el.classList.contains('mn-reveal')) {
+      if (el.classList.contains('floating-glass-card')) {
+        el.style.setProperty('--mn-stagger', String(idx % 4));
+      }
+      el.classList.add('mn-reveal');
+    }
+  });
+
   const revealItems = document.querySelectorAll('.mn-reveal');
-  if (!reduceMotion && 'IntersectionObserver' in window && revealItems.length) {
+  if (!reduceMotion && 'IntersectionObserver' in window) {
     document.body.classList.add('mn-motion-ready');
-    const observer = new IntersectionObserver((entries, currentObserver) => {
+    const revealObserver = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-visible');
           currentObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-    revealItems.forEach((item) => observer.observe(item));
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    revealItems.forEach((item) => revealObserver.observe(item));
+
+    // Observe dynamically rendered hospital search results
+    const hospitalList = document.getElementById('hospitalResultsList');
+    if (hospitalList && 'MutationObserver' in window) {
+      const hospMut = new MutationObserver(() => {
+        hospitalList.querySelectorAll('.hospital-card-item:not(.mn-reveal)').forEach((card, idx) => {
+          card.style.setProperty('--mn-stagger', String(Math.min(idx, 6)));
+          card.classList.add('mn-reveal');
+          revealObserver.observe(card);
+        });
+      });
+      hospMut.observe(hospitalList, { childList: true });
+    }
   } else {
     revealItems.forEach((item) => item.classList.add('is-visible'));
   }
@@ -630,6 +665,181 @@
     });
   }
 
+  // 8. Magnetic Card Hover (subtle cursor follow, 3D tilt & highlight)
+  function initMagneticCardHover() {
+    if (window.__mnMagneticInit) return;
+    window.__mnMagneticInit = true;
+
+    const canHover = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)').matches : false;
+    const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+    if (!canHover || reduce) return;
+
+    const CARD_SELECTOR = [
+      '.mn-magnetic-card',
+      '.forma-pillar-card',
+      '.forma-spotlight-card',
+      '.forma-hospital-card-mockup',
+      '.forma-viewer-pane',
+      '.ekon-module-card',
+      '.floating-glass-card',
+      '.hospital-card-item'
+    ].join(', ');
+
+    let activeCard = null;
+    let rafId = null;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    function resetCard(card) {
+      if (!card) return;
+      card.classList.remove('is-magnetic-active');
+      card.style.removeProperty('--mn-mx');
+      card.style.removeProperty('--mn-my');
+      card.style.removeProperty('--mn-rx');
+      card.style.removeProperty('--mn-ry');
+    }
+
+    function updateFrame() {
+      rafId = null;
+      if (!activeCard) return;
+      const rect = activeCard.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const nx = Math.max(-0.5, Math.min(0.5, ((pointerX - rect.left) / rect.width) - 0.5));
+      const ny = Math.max(-0.5, Math.min(0.5, ((pointerY - rect.top) / rect.height) - 0.5));
+
+      activeCard.classList.add('is-magnetic-active');
+      activeCard.style.setProperty('--mn-mx', `${(nx * 6).toFixed(2)}px`);
+      activeCard.style.setProperty('--mn-my', `${(ny * 6).toFixed(2)}px`);
+      activeCard.style.setProperty('--mn-rx', `${(-ny * 4.5).toFixed(2)}deg`);
+      activeCard.style.setProperty('--mn-ry', `${(nx * 4.5).toFixed(2)}deg`);
+      activeCard.style.setProperty('--mn-hx', `${((nx + 0.5) * 100).toFixed(1)}%`);
+      activeCard.style.setProperty('--mn-hy', `${((ny + 0.5) * 100).toFixed(1)}%`);
+    }
+
+    function onPointerMove(e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const card = e.target.closest ? e.target.closest(CARD_SELECTOR) : null;
+      if (card !== activeCard) {
+        resetCard(activeCard);
+        activeCard = card;
+      }
+      if (!activeCard) return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (!rafId) rafId = requestAnimationFrame(updateFrame);
+    }
+
+    function onPointerLeave() {
+      resetCard(activeCard);
+      activeCard = null;
+    }
+
+    document.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('mouseleave', onPointerLeave);
+    window.addEventListener('pagehide', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      resetCard(activeCard);
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('mouseleave', onPointerLeave);
+    }, { once: true });
+  }
+
+  // 9. Subtle Multi-Layer Parallax Scrolling (Decorative Layers Only)
+  function initParallaxScrolling() {
+    if (window.__mnParallaxInit) return;
+    window.__mnParallaxInit = true;
+
+    const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+    const finePointer = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)').matches : false;
+    if (reduce || !finePointer || window.innerWidth < 768) return;
+
+    const layerDefs = [
+      { selector: '.forma-avatar-stage', speed: 0.16, mode: 'hero', max: 56 },
+      { selector: '.forma-floating-grid', speed: -0.05, mode: 'hero', max: 24 },
+      { selector: '.forma-spotlight-visual', speed: -0.04, mode: 'viewport', max: 22 }
+    ];
+
+    const layers = [];
+    layerDefs.forEach((def) => {
+      document.querySelectorAll(def.selector).forEach((el) => {
+        el.setAttribute('data-mn-parallax', '');
+        layers.push({ el, speed: def.speed, mode: def.mode, max: def.max });
+      });
+    });
+    if (!layers.length) return;
+
+    let rafId = null;
+
+    function updateParallax() {
+      rafId = null;
+      if (window.innerWidth < 768) {
+        layers.forEach((l) => l.el.style.removeProperty('--mn-py'));
+        return;
+      }
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const vh = window.innerHeight || 800;
+
+      layers.forEach((l) => {
+        let offset = 0;
+        if (l.mode === 'hero') {
+          offset = sy * l.speed;
+        } else {
+          const rect = l.el.getBoundingClientRect();
+          if (rect.bottom < -120 || rect.top > vh + 120) return;
+          const centerDelta = (rect.top + rect.height / 2) - (vh / 2);
+          offset = centerDelta * l.speed;
+        }
+        const clamped = Math.max(-l.max, Math.min(l.max, offset));
+        l.el.style.setProperty('--mn-py', `${clamped.toFixed(1)}px`);
+      });
+    }
+
+    function onScrollOrResize() {
+      if (!rafId) rafId = requestAnimationFrame(updateParallax);
+    }
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('pagehide', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    }, { once: true });
+
+    updateParallax();
+  }
+
+  // 10. Pause Floating Medical Visuals when off-screen or browser tab is hidden
+  function initFloatingVisualLifecycle() {
+    const floatTargets = Array.from(document.querySelectorAll(
+      '.forma-avatar-media, .ecg-waveform-card, .forma-report-preview-box, .forma-hospital-card-mockup'
+    ));
+    if (!floatTargets.length) return;
+
+    const visState = new WeakMap();
+    function sync(el) {
+      const inView = visState.get(el) !== false;
+      el.classList.toggle('mn-float-paused', document.hidden || !inView);
+    }
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          visState.set(entry.target, entry.isIntersecting);
+          sync(entry.target);
+        });
+      }, { threshold: 0.02 });
+      floatTargets.forEach((el) => obs.observe(el));
+    }
+
+    const onVis = () => floatTargets.forEach(sync);
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', () => {
+      document.removeEventListener('visibilitychange', onVis);
+    }, { once: true });
+  }
+
   // Initialize all BioGen functions
   function initAllBiogen() {
     initBiogenLiveClock();
@@ -639,6 +849,9 @@
     initBiogenVerticalTabs();
     initBiogenCyclingLogo();
     initBiogenFaq();
+    initMagneticCardHover();
+    initParallaxScrolling();
+    initFloatingVisualLifecycle();
   }
 
   if (document.readyState === 'loading') {

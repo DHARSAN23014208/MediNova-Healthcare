@@ -1259,19 +1259,6 @@
             // Window resize
             this.resizeHandler = this.onResize.bind(this);
             window.addEventListener('resize', this.resizeHandler);
-
-            // Pause rendering when browser tab is hidden
-            this.visibilityHandler = () => {
-                if (document.hidden) {
-                    this.isTabHidden = true;
-                } else {
-                    this.isTabHidden = false;
-                    if (this.isVisible && !this.isLoopRunning) {
-                        this.animate();
-                    }
-                }
-            };
-            document.addEventListener('visibilitychange', this.visibilityHandler);
         }
 
         onResize() {
@@ -1302,12 +1289,12 @@
         }
 
         // ---------------------------------------------------------------------
-        // Animation Loop (P1-11: RAF throttled when offscreen or tab hidden)
+        // Animation Loop (P1-11: RAF throttled when offscreen)
         // ---------------------------------------------------------------------
         animate() {
-            if (!this.isVisible || this.isTabHidden) {
+            if (!this.isVisible) {
                 this.isLoopRunning = false;
-                return; // Cease RAF loop entirely while offscreen or hidden
+                return; // Cease RAF loop entirely while offscreen
             }
 
             this.isLoopRunning = true;
@@ -1327,13 +1314,6 @@
             if (this.organGroup) {
                 this.organGroup.rotation.x = this.currentRotation.x;
                 this.organGroup.rotation.y = this.currentRotation.y;
-                // Effect 10: Subtle 3D Floating Anatomy oscillation
-                if (!this.isReducedMotion) {
-                    this.organGroup.position.y = Math.sin(elapsed * 1.15) * 0.09;
-                    if (!this.isDragging) {
-                        this.organGroup.rotation.z = Math.sin(elapsed * 0.7) * 0.03;
-                    }
-                }
             }
 
             // Cardiac Systole / Diastole Pulsing rhythm
@@ -1387,9 +1367,6 @@
                 this.resizeObserver.disconnect();
             }
             window.removeEventListener('resize', this.resizeHandler);
-            if (this.visibilityHandler) {
-                document.removeEventListener('visibilitychange', this.visibilityHandler);
-            }
             if (this.renderer) {
                 this.renderer.dispose();
             }

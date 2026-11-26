@@ -168,7 +168,7 @@
         /* Split Workspace: Stage (55%) vs Panels (45%) */
         .workspace-grid {
             display: grid;
-            grid-template-columns: 1.25fr 1fr;
+            grid-template-columns: 1fr;
             gap: 1.5rem;
             margin-bottom: 1.75rem;
             align-items: stretch;
@@ -281,27 +281,9 @@
                     </div>
                 </div>
 
-                <!-- Split Workspace -->
+                <!-- Workspace Cards -->
                 <div class="workspace-grid">
-                    <!-- Left: 3D Anatomical Visualizer Stage -->
-                    <div class="anatomical-stage" id="dashboardAnatomyStage" data-anatomy-organ="heart" style="min-height: 440px;">
-                        <!-- Concentric Pulse Rings -->
-                        <div class="anatomical-pulse-ring"></div>
-                        <div class="anatomical-pulse-ring"></div>
-
-                        <!-- Floating Live ECG Card -->
-                        <div class="ecg-waveform-card">
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
-                                <span style="font-size: 0.725rem; color: var(--muted-silver); font-family: var(--font-mono); text-transform: uppercase;">Heart Rate</span>
-                                <span style="font-size: 0.7rem; color: var(--electric-blue); font-weight: 600; background: var(--electric-blue-subtle); padding: 0.1rem 0.4rem; border-radius: 4px;">120 BPM</span>
-                            </div>
-                            <div style="height: 36px; width: 170px;">
-                                <canvas class="ecg-live-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right: Clinical Telemetry & Schedule Cards -->
+                    <!-- Clinical Telemetry & Schedule Cards -->
                     <div style="display: flex; flex-direction: column; gap: 1.25rem;">
                         <!-- Card 1: My Condition Metrics -->
                         <div class="floating-glass-card">
@@ -688,19 +670,14 @@
     <!-- Global Footer -->
     {% include 'components/ekon_footer.html' %}
 
-    <!-- Core 3D Anatomical & Telemetry Scripts -->
-    <script src="{{ url_for('static', filename='vendor/three/three.min.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/anatomy-3d.js') }}"></script>
+    <!-- Core Telemetry Scripts -->
     <script src="{{ url_for('static', filename='js/ecg-widget.js') }}"></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=5" defer></script>
 
     <script>
         (function() {
-            // Interactive Organ Switcher in Dashboard
             var organButtons = document.querySelectorAll('[data-organ-switch]');
-            var stage = document.getElementById('dashboardAnatomyStage');
             var organLabel = document.getElementById('current-organ-label');
-
             var organNames = {
                 'heart': 'My Heart',
                 'thyroid': 'Thyroid Gland',
@@ -715,27 +692,10 @@
             organButtons.forEach(function(btn) {
                 btn.addEventListener('click', function() {
                     var organ = this.dataset.organSwitch;
-
-                    // Update active button state
                     organButtons.forEach(function(b) { b.classList.remove('active'); });
                     this.classList.add('active');
-
-                    // Update header pill
                     if (organLabel && organNames[organ]) {
                         organLabel.textContent = organNames[organ];
-                    }
-
-                    // Rebuild organ in 3D Stage
-                    if (window.MediNovaAnatomy && stage) {
-                        var viewer = window.MediNovaAnatomy[stage.id];
-                        if (viewer && typeof viewer.buildOrgan === 'function') {
-                            viewer.organType = organ;
-                            viewer.buildOrgan(organ);
-                        } else {
-                            // Initialize new viewer
-                            stage.dataset.anatomyOrgan = organ;
-                            window.MediNovaAnatomy[stage.id] = new window.MediNovaAnatomy.Viewer(stage, { organ: organ });
-                        }
                     }
                 });
             });

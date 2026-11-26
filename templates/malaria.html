@@ -290,14 +290,6 @@
         <!-- IMAGE UPLOAD FORM & DEMO SAMPLES                                  -->
         <!-- ================================================================= -->
         <div class="clinical-diagnostic-layout no-print">
-    {% set anatomy_organ = 'malaria' %}
-    {% set anatomy_title = '3D Erythrocyte Parasitic Model' %}
-    {% set anatomy_specialty = 'Parasitology Smear' %}
-    {% set anatomy_show_ecg = false %}
-    {% set anatomy_vitals_label = 'Blood Smear' %}
-    {% set anatomy_vitals_badge = 'CELLULAR INTEGRITY' %}
-    {% set anatomy_standards = 'WHO Microscopy Benchmarked' %}
-    {% include 'components/anatomy_panel.html' %}
 
     <div class="clinical-form-column">
         <div class="form-card no-print" style="max-width: 750px; margin: 0 auto 4rem;">
@@ -388,9 +380,6 @@
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=5"></script>
     <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>
     <script src="{{ url_for('static', filename='js/report-scanner.js') }}?v=1.0"></script>
-    <!-- 3D Anatomical Organ Visualization Engine -->
-    <script src="{{ url_for('static', filename='vendor/three/three.min.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/anatomy-3d.js') }}?v=5.0" defer></script>
     <script src="{{ url_for('static', filename='js/ecg-widget.js') }}?v=5.0" defer></script>
 </body>
 

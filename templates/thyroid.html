@@ -352,14 +352,6 @@
         <!-- PATIENT CLINICAL VITALS FORM                                      -->
         <!-- ================================================================= -->
         <div class="clinical-diagnostic-layout no-print">
-    {% set anatomy_organ = 'thyroid' %}
-    {% set anatomy_title = '3D Thyroid Gland & Trachea' %}
-    {% set anatomy_specialty = 'Endocrinology' %}
-    {% set anatomy_show_ecg = false %}
-    {% set anatomy_vitals_label = 'TSH Level' %}
-    {% set anatomy_vitals_badge = 'OPTIMAL 1.85 mIU/L' %}
-    {% set anatomy_standards = 'ATA 2024 Clinical Guidelines' %}
-    {% include 'components/anatomy_panel.html' %}
 
     <div class="clinical-form-column">
         <div class="form-card rounded-2xl no-print" style="margin-top: 2rem;">
@@ -529,9 +521,6 @@
     <script src="{{ url_for('static', filename='js/report-scanner.js') }}?v=1.0"></script>
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=5.1" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=5" defer></script>
-    <!-- 3D Anatomical Organ Visualization Engine -->
-    <script src="{{ url_for('static', filename='vendor/three/three.min.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/anatomy-3d.js') }}?v=5.0" defer></script>
     <script src="{{ url_for('static', filename='js/ecg-widget.js') }}?v=5.0" defer></script>
 </body>
 </html>

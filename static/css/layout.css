@@ -133,32 +133,15 @@
         background-size: 48px 48px;
     }
 
-    /* Split Diagnostic Workspace Layout: ~40% 3D Anatomy Stage, 60% Form */
+    /* Centered Single-Column Diagnostic Workspace Layout */
     .clinical-diagnostic-layout {
-        display: grid;
-        grid-template-columns: minmax(320px, 420px) 1fr;
-        gap: clamp(1.25rem, 2.5vw, 2.25rem);
-        align-items: start;
-        margin-bottom: 2.5rem;
-    }
-
-    .clinical-anatomy-column {
-        position: sticky;
-        top: calc(var(--nav-height, 72px) + 20px);
-        z-index: 20;
+        display: block;
+        max-width: 920px;
+        margin: 0 auto 2.5rem;
     }
 
     .clinical-form-column {
+        width: 100%;
         min-width: 0;
-    }
-
-    @media (max-width: 1040px) {
-        .clinical-diagnostic-layout {
-            grid-template-columns: 1fr;
-        }
-        .clinical-anatomy-column {
-            position: relative;
-            top: 0;
-        }
     }
 }

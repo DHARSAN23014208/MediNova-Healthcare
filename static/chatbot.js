@@ -600,9 +600,9 @@
                 max-width: 380px;
             }
             .mn-ai-chip {
-                background: #FFFFFF;
-                border: 1px solid rgba(205, 203, 202, 0.16);
-                color: #CDCBCA;
+                background: rgba(18, 22, 32, 0.88);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                color: #E2E8F0;
                 border-radius: 9999px;
                 padding: 6px 14px;
                 font-size: 12px;
@@ -650,15 +650,15 @@
             }
 
             .mn-ai-bubble-assistant {
-                background: #FFFFFF;
-                border: 1px solid rgba(205, 203, 202, 0.12);
-                color: #CDCBCA;
+                background: rgba(18, 22, 32, 0.94);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                color: #F1F5F9;
                 border-radius: 4px 16px 16px 16px;
                 padding: 14px 16px;
                 font-size: 13.5px;
                 line-height: 1.6;
                 word-break: break-word;
-                box-shadow: 0 2px 10px rgba(205, 203, 202, 0.04);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
                 position: relative;
             }
 
@@ -667,7 +667,7 @@
                 display: inline-block;
                 width: 7px;
                 height: 14px;
-                background: #121212;
+                background: #38BDF8;
                 margin-left: 4px;
                 vertical-align: middle;
                 animation: mnBlink 0.8s infinite;
@@ -678,29 +678,29 @@
             }
 
             /* Message Markdown Elements */
-            .mn-ai-p { margin: 0 0 10px 0; }
+            .mn-ai-p { margin: 0 0 10px 0; color: #F1F5F9; }
             .mn-ai-p:last-child { margin-bottom: 0; }
-            .mn-ai-h3 { font-size: 15px; color: #CDCBCA; margin: 12px 0 6px 0; font-weight: 700; }
-            .mn-ai-h4 { font-size: 14px; color: #CDCBCA; margin: 10px 0 4px 0; font-weight: 600; }
-            .mn-ai-h5 { font-size: 13px; color: #CDCBCA; margin: 8px 0 4px 0; font-weight: 600; }
-            .mn-ai-hr { border: none; border-top: 1px solid rgba(205, 203, 202, 0.12); margin: 12px 0; }
+            .mn-ai-h3 { font-size: 15px; color: #FFFFFF; margin: 12px 0 6px 0; font-weight: 700; }
+            .mn-ai-h4 { font-size: 14px; color: #FFFFFF; margin: 10px 0 4px 0; font-weight: 600; }
+            .mn-ai-h5 { font-size: 13px; color: #F8FAFC; margin: 8px 0 4px 0; font-weight: 600; }
+            .mn-ai-hr { border: none; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 12px 0; }
             .mn-ai-ul, .mn-ai-ol { margin: 6px 0 10px 20px; padding: 0; }
-            .mn-ai-li, .mn-ai-oli { margin-bottom: 4px; line-height: 1.5; color: #CDCBCA; }
+            .mn-ai-li, .mn-ai-oli { margin-bottom: 4px; line-height: 1.5; color: #E2E8F0; }
             .mn-ai-inline-code {
-                background: #121212;
-                color: #CDCBCA;
+                background: rgba(255, 255, 255, 0.09);
+                color: #7DD3FC;
                 padding: 2px 5px;
                 border-radius: 4px;
                 font-family: ui-monospace, Menlo, Consolas, monospace;
                 font-size: 12px;
             }
             .mn-ai-link {
-                color: #CDCBCA;
+                color: #38BDF8;
                 text-decoration: underline;
                 font-weight: 600;
                 transition: color 0.15s ease;
             }
-            .mn-ai-link:hover { color: #CDCBCA; }
+            .mn-ai-link:hover { color: #7DD3FC; }
 
             /* Code Block */
             .mn-ai-codeblock {
@@ -846,7 +846,7 @@
                 width: 6px;
                 height: 6px;
                 border-radius: 50%;
-                background: #121212;
+                background: #38BDF8;
                 animation: mnTypingDot 1.4s infinite ease-in-out;
             }
             .mn-ai-typing-dot:nth-child(2) { animation-delay: 0.2s; }
@@ -870,22 +870,22 @@
                 display: flex;
                 align-items: flex-end;
                 gap: 8px;
-                background: #FFFFFF;
-                border: 1px solid rgba(205, 203, 202, 0.16);
+                background: rgba(18, 22, 32, 0.94);
+                border: 1px solid rgba(255, 255, 255, 0.14);
                 border-radius: 14px;
                 padding: 8px 12px;
                 transition: border-color 0.2s ease, box-shadow 0.2s ease;
             }
             .mn-ai-input-wrap:focus-within {
-                border-color: #CDCBCA;
-                box-shadow: 0 0 0 3px rgba(205, 203, 202, 0.08);
+                border-color: rgba(56, 189, 248, 0.65);
+                box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
             }
             .mn-ai-textarea {
                 flex: 1;
                 background: transparent;
                 border: none;
                 outline: none;
-                color: #CDCBCA;
+                color: #F4F5F7;
                 font-family: inherit;
                 font-size: 13.5px;
                 line-height: 1.45;

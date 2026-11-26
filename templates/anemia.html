@@ -18,8 +18,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=5.1">
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prediction-glass.css') }}?v=1.0">
 </head>
-<body>
+<body class="mn-prediction-page">
     <div class="mn-progress" data-scroll-progress></div>
     <div class="animated-bg"><div class="gradient-orb orb-1"></div><div class="gradient-orb orb-2"></div></div>
     <div class="bg-grid"></div>
@@ -148,5 +149,6 @@
     </script>
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=5.1" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=5"></script>
+    <script src="{{ url_for('static', filename='js/prediction-glass.js') }}?v=1.0" defer></script>
 </body>
 </html>

@@ -73,9 +73,10 @@
             transition: width 0.6s ease;
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prediction-glass.css') }}?v=1.0">
 </head>
 
-<body>
+<body class="mn-prediction-page">
     <div class="mn-progress" data-scroll-progress></div>
     <!-- Ambient Background -->
     <div class="animated-bg">
@@ -522,5 +523,6 @@
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=5.1" defer></script>
     <script src="{{ url_for('static', filename='chatbot.js') }}?v=5" defer></script>
     <script src="{{ url_for('static', filename='js/ecg-widget.js') }}?v=5.0" defer></script>
+    <script src="{{ url_for('static', filename='js/prediction-glass.js') }}?v=1.0" defer></script>
 </body>
 </html>

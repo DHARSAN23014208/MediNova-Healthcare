@@ -1,0 +1,239 @@
+/* ==========================================================================
+   MediNova Ultra-Clear Glassmorphism System (Prediction Pages Only)
+   Scoped strictly to body.mn-prediction-page
+   ========================================================================== */
+
+body.mn-prediction-page {
+  --pg-bg: #04070d;
+  --pg-glass: rgba(15, 23, 42, 0.46);
+  --pg-glass-elevated: rgba(30, 41, 59, 0.40);
+  --pg-border: rgba(255, 255, 255, 0.12);
+  --pg-highlight: rgba(255, 255, 255, 0.16);
+  --pg-blur: 28px;
+  --pg-sat: 185%;
+  --pg-crimson: #f43f5e;
+  --pg-cyan: #06b6d4;
+  background-color: var(--pg-bg) !important;
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(244, 63, 94, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(6, 182, 212, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 50% 0%, #0b1324 0%, #04070d 72%) !important;
+  color: #f8fafc;
+}
+
+body.mn-prediction-page .animated-bg .gradient-orb.orb-1 {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.22), transparent 70%);
+  filter: blur(110px);
+}
+
+body.mn-prediction-page .animated-bg .gradient-orb.orb-2 {
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.20), transparent 70%);
+  filter: blur(110px);
+}
+
+#mn-constellation-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.52;
+}
+
+body.mn-prediction-page .content-wrapper {
+  position: relative;
+  z-index: 2;
+}
+
+/* Back Pill Button */
+body.mn-prediction-page .back-button {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+  border-radius: 9999px;
+  padding: 0.5rem 1.05rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+body.mn-prediction-page .back-button:hover {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+/* Crisp Editorial Header */
+body.mn-prediction-page .form-header-area h1 {
+  letter-spacing: -0.025em;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.10);
+}
+
+body.mn-prediction-page .form-header-area .section-subtitle {
+  color: rgba(226, 232, 240, 0.80);
+}
+
+/* Primary Ultra-Clear Frosted Glass Surfaces */
+body.mn-prediction-page .form-card,
+body.mn-prediction-page .glassmorphic-scanner-card,
+body.mn-prediction-page .critical-alert-card,
+body.mn-prediction-page .safe-alert-card,
+body.mn-prediction-page .patient-data-table-wrapper,
+body.mn-prediction-page .clinical-disclaimer-card {
+  position: relative;
+  background: var(--pg-glass) !important;
+  backdrop-filter: blur(var(--pg-blur)) saturate(var(--pg-sat));
+  -webkit-backdrop-filter: blur(var(--pg-blur)) saturate(var(--pg-sat));
+  border: 1px solid var(--pg-border) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    0 24px 64px -16px rgba(0, 0, 0, 0.70),
+    inset 0 1px 0 0 var(--pg-highlight),
+    inset 0 0 24px 0 rgba(255, 255, 255, 0.015) !important;
+  overflow: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Luminous Crimson-to-Cyan Specular Top Hairline */
+body.mn-prediction-page .form-card::before,
+body.mn-prediction-page .glassmorphic-scanner-card::before,
+body.mn-prediction-page .critical-alert-card::before,
+body.mn-prediction-page .safe-alert-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 6%;
+  right: 6%;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--pg-crimson) 28%,
+    rgba(255, 255, 255, 0.80) 50%,
+    var(--pg-cyan) 72%,
+    transparent 100%
+  );
+  opacity: 0.9;
+  filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.55));
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Subtle Cursor Spotlight on Glass Cards */
+body.mn-prediction-page .form-card::after,
+body.mn-prediction-page .glassmorphic-scanner-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(56, 189, 248, 0.08),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.mn-prediction-page .form-card:hover::after,
+body.mn-prediction-page .glassmorphic-scanner-card:hover::after {
+  opacity: 1;
+}
+
+body.mn-prediction-page .form-card > *,
+body.mn-prediction-page .glassmorphic-scanner-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Sample Bar Pill */
+body.mn-prediction-page .sample-bar {
+  background: rgba(15, 23, 42, 0.52) !important;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Biomarker Field Subcards & Inputs */
+body.mn-prediction-page .form-group {
+  background: var(--pg-glass-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 0.95rem 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+}
+
+body.mn-prediction-page .form-group:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(30, 41, 59, 0.55);
+}
+
+body.mn-prediction-page .form-group input,
+body.mn-prediction-page .form-group select {
+  background: rgba(6, 11, 22, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  color: #f8fafc !important;
+  border-radius: 12px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.mn-prediction-page .form-group input:focus,
+body.mn-prediction-page .form-group select:focus {
+  outline: none !important;
+  border-color: rgba(56, 189, 248, 0.70) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16), inset 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Frosted Dropzones (Scanner + Image Upload) */
+body.mn-prediction-page .scanner-drop-zone,
+body.mn-prediction-page .file-upload-area {
+  position: relative;
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.05) 0%, rgba(15, 23, 42, 0.38) 100%) !important;
+  border: 1.5px dashed rgba(56, 189, 248, 0.36) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 0 36px rgba(6, 182, 212, 0.04);
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.mn-prediction-page .scanner-drop-zone:hover,
+body.mn-prediction-page .scanner-drop-zone.drag-active,
+body.mn-prediction-page .file-upload-area:hover,
+body.mn-prediction-page .file-upload-area.drag-active {
+  border-color: rgba(56, 189, 248, 0.78) !important;
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.11) 0%, rgba(15, 23, 42, 0.52) 100%) !important;
+  box-shadow:
+    inset 0 0 42px rgba(6, 182, 212, 0.12),
+    0 0 32px -8px rgba(6, 182, 212, 0.28);
+}
+
+/* Submit CTA Glow */
+body.mn-prediction-page .btn-primary.btn-large,
+body.mn-prediction-page button[type="submit"].btn-primary {
+  box-shadow: 0 0 28px -4px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+body.mn-prediction-page .btn-primary.btn-large:hover,
+body.mn-prediction-page button[type="submit"].btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 36px -2px rgba(56, 189, 248, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mn-constellation-canvas,
+  body.mn-prediction-page .form-card::after,
+  body.mn-prediction-page .glassmorphic-scanner-card::after {
+    display: none !important;
+  }
+  body.mn-prediction-page .back-button,
+  body.mn-prediction-page .form-group,
+  body.mn-prediction-page .btn-primary {
+    transition: none !important;
+    transform: none !important;
+  }
+}

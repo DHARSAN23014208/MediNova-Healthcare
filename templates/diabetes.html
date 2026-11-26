@@ -23,9 +23,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=1.0">
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prediction-glass.css') }}?v=1.0">
 </head>
 
-<body>
+<body class="mn-prediction-page">
     <div class="mn-progress" data-scroll-progress></div>
     <!-- Ambient Background -->
     <div class="animated-bg">
@@ -623,6 +624,7 @@
     <script src="{{ url_for('static', filename='medical_report.js') }}?v=4.0"></script>
     <script src="{{ url_for('static', filename='js/report-scanner.js') }}?v=1.0"></script>
     <script src="{{ url_for('static', filename='js/ecg-widget.js') }}?v=5.0" defer></script>
+    <script src="{{ url_for('static', filename='js/prediction-glass.js') }}?v=1.0" defer></script>
 </body>
 
 </html>

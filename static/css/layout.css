@@ -133,15 +133,22 @@
         background-size: 48px 48px;
     }
 
-    /* Centered Single-Column Diagnostic Workspace Layout */
+    /* Full-Width Aligned Single-Column Diagnostic Workspace Layout */
     .clinical-diagnostic-layout {
         display: block;
-        max-width: 920px;
-        margin: 0 auto 2.5rem;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 0 2.5rem;
     }
 
     .clinical-form-column {
         width: 100%;
         min-width: 0;
+    }
+
+    .clinical-form-column .form-card {
+        width: 100%;
+        max-width: 100% !important;
+        margin: 0 !important;
     }
 }

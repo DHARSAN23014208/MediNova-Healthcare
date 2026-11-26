@@ -197,11 +197,13 @@
             const rimLight = new THREE.DirectionalLight(PALETTE.softWhite, 2.2);
             rimLight.position.set(0, 8, -6);
             this.scene.add(rimLight);
+            this.rimLight = rimLight;
 
             // Core Clinical Point Light (internal glow)
             const internalGlow = new THREE.PointLight(PALETTE.electricBlue, 1.5, 12);
             internalGlow.position.set(0, 0, 1);
             this.scene.add(internalGlow);
+            this.internalGlow = internalGlow;
         }
 
         /**
@@ -1249,6 +1251,20 @@
 
             window.addEventListener('touchend', onPointerUp);
 
+            // Mouse hover camera parallax (Effect 13: 3D Camera Movement)
+            this.cameraTarget = { x: 0, y: 0 };
+            el.addEventListener('mousemove', (e) => {
+                if (this.isDragging || this.isReducedMotion) return;
+                const r = el.getBoundingClientRect();
+                if (!r.width || !r.height) return;
+                this.cameraTarget.x = (((e.clientX - r.left) / r.width) - 0.5) * 0.85;
+                this.cameraTarget.y = -(((e.clientY - r.top) / r.height) - 0.5) * 0.55;
+            }, { passive: true });
+            el.addEventListener('mouseleave', () => {
+                this.cameraTarget.x = 0;
+                this.cameraTarget.y = 0;
+            });
+
             // Wheel zoom
             el.addEventListener('wheel', (e) => {
                 e.preventDefault();
@@ -1356,6 +1372,19 @@
             // Arrhythmia ribbon spin
             if (this.ecgRibbon && !this.isReducedMotion) {
                 this.ecgRibbon.rotation.y += (delta * 0.8);
+            }
+
+            // Effect 13 & 21: Smooth 3D Camera Movement + Physiological Rim/Internal Light Pulse
+            if (this.camera && this.cameraTarget && !this.isReducedMotion) {
+                this.camera.position.x += (this.cameraTarget.x - this.camera.position.x) * 0.06;
+                this.camera.position.y += (this.cameraTarget.y - this.camera.position.y) * 0.06;
+                this.camera.lookAt(0, 0, 0);
+            }
+            if (this.internalGlow && !this.isReducedMotion) {
+                this.internalGlow.intensity = 1.35 + Math.sin(elapsed * 2.1) * 0.35;
+            }
+            if (this.rimLight && !this.isReducedMotion) {
+                this.rimLight.intensity = 2.1 + Math.cos(elapsed * 1.4) * 0.25;
             }
 
             // Render

@@ -47,19 +47,25 @@
                 return 0;
             }
 
-            function draw() {
+            let isVisible = true;
+            let isHidden = document.hidden;
+            let rafId = null;
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function drawFrame(advance) {
                 if (width !== canvas.parentElement.clientWidth && canvas.parentElement.clientWidth > 0) {
                     width = canvas.width = canvas.parentElement.clientWidth;
                     height = canvas.height = canvas.parentElement.clientHeight || 48;
                 }
 
-                step++;
-                const yOffset = height / 2;
-                const newY = yOffset + generateEcgY(step);
-
-                points.push(newY);
-                if (points.length > maxPoints) {
-                    points.shift();
+                if (advance) {
+                    step++;
+                    const yOffset = height / 2;
+                    const newY = yOffset + generateEcgY(step);
+                    points.push(newY);
+                    if (points.length > maxPoints) {
+                        points.shift();
+                    }
                 }
 
                 ctx.clearRect(0, 0, width, height);
@@ -92,11 +98,48 @@
                     ctx.shadowBlur = 12;
                     ctx.fill();
                 }
-
-                requestAnimationFrame(draw);
             }
 
-            requestAnimationFrame(draw);
+            if (reduceMotion) {
+                const yOffset = height / 2;
+                for (let i = 0; i < maxPoints; i++) {
+                    points.push(yOffset + generateEcgY(i));
+                }
+                drawFrame(false);
+                return;
+            }
+
+            function draw() {
+                if (!isVisible || isHidden) {
+                    rafId = null;
+                    return;
+                }
+                drawFrame(true);
+                rafId = requestAnimationFrame(draw);
+            }
+
+            if ('IntersectionObserver' in window) {
+                const obs = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        isVisible = entry.isIntersecting;
+                        if (isVisible && !isHidden && !rafId) rafId = requestAnimationFrame(draw);
+                    });
+                }, { threshold: 0.05 });
+                obs.observe(canvas);
+            }
+
+            const onVis = () => {
+                isHidden = document.hidden;
+                if (!isHidden && isVisible && !rafId) rafId = requestAnimationFrame(draw);
+            };
+            document.addEventListener('visibilitychange', onVis);
+            window.addEventListener('pagehide', () => {
+                isHidden = true;
+                if (rafId) cancelAnimationFrame(rafId);
+                document.removeEventListener('visibilitychange', onVis);
+            }, { once: true });
+
+            if (isVisible && !isHidden) rafId = requestAnimationFrame(draw);
         });
     }
 

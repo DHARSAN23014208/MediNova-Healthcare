@@ -4989,3 +4989,320 @@ body.mn-motion-ready .mn-reveal.is-visible {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   MediNova Remaining 21 Premium Clinical OS UI Effects
+   ========================================================================== */
+@property --mn-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* 11. Ambient Gradient Animation */
+.mn-ambient-bg {
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 36% at 18% 24%, rgba(212, 21, 20, 0.05), transparent 70%),
+    radial-gradient(46% 42% at 82% 74%, rgba(205, 203, 202, 0.04), transparent 72%),
+    radial-gradient(34% 34% at 50% 46%, rgba(0, 217, 232, 0.028), transparent 70%);
+  transform: translate3d(0, 0, 0);
+  animation: mnAmbientDrift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes mnAmbientDrift {
+  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.04); }
+}
+
+/* 10. Interactive Particle Network */
+#mnParticleCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* 2. Cursor Spotlight */
+#mnCursorSpotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    460px circle at var(--spot-x, 50vw) var(--spot-y, 50vh),
+    rgba(205, 203, 202, 0.05),
+    rgba(212, 21, 20, 0.018) 38%,
+    transparent 68%
+  );
+}
+
+body.mn-spotlight-active #mnCursorSpotlight {
+  opacity: 1;
+}
+
+/* 17. Custom Cursor Trail */
+#mnCursorTrail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(205, 203, 202, 0.32);
+  background: rgba(212, 21, 20, 0.04);
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
+  will-change: transform;
+}
+
+body.mn-spotlight-active #mnCursorTrail {
+  opacity: 1;
+}
+
+#mnCursorTrail.is-hovering {
+  width: 36px;
+  height: 36px;
+  border-color: rgba(212, 21, 20, 0.65);
+}
+
+/* 3. Animated Border Glow (uses ::before to avoid ::after conflict with Magnetic Card) */
+.mn-border-glow {
+  position: relative;
+}
+
+.mn-border-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--mn-border-angle, 0deg),
+    transparent 0deg,
+    rgba(205, 203, 202, 0.32) 60deg,
+    rgba(212, 21, 20, 0.42) 120deg,
+    transparent 200deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  animation: mnBorderSpin 7s linear infinite;
+  z-index: 2;
+}
+
+.mn-border-glow:hover::before,
+.mn-border-glow:focus-within::before {
+  opacity: 1;
+}
+
+@keyframes mnBorderSpin {
+  to { --mn-border-angle: 360deg; }
+}
+
+/* 4. Magnetic Button */
+.mn-magnetic-btn {
+  transform: translate3d(var(--mn-btn-x, 0px), var(--mn-btn-y, 0px), 0);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+.mn-magnetic-btn:active {
+  transform: translate3d(var(--mn-btn-x, 0px), var(--mn-btn-y, 0px), 0) scale(0.97);
+}
+
+/* 5. Liquid Glass Hover */
+.mn-liquid-glass {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.mn-liquid-glass::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.12) 50%, transparent 80%);
+  pointer-events: none;
+  transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mn-liquid-glass:hover::before {
+  left: 140%;
+}
+
+/* 6. Smooth Page Transitions */
+body.mn-page-leaving {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+@keyframes mnPageEnter {
+  from { opacity: 0.92; }
+  to { opacity: 1; }
+}
+
+body.mn-page-enter {
+  animation: mnPageEnter 0.22s ease-out;
+}
+
+/* 7. Text Mask Reveal */
+.mn-text-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.mn-text-mask-inner {
+  display: inline-block;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+
+body.mn-motion-ready .mn-text-mask:not(.is-visible) .mn-text-mask-inner {
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+}
+
+body.mn-motion-ready .mn-text-mask.is-visible .mn-text-mask-inner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* 9. Scroll-Driven Storytelling */
+.forma-workflow-col {
+  transition: border-color 0.35s ease, opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forma-workflow-col.is-story-active {
+  border-color: rgba(212, 21, 20, 0.45);
+  transform: translateY(-2px);
+}
+
+/* 12. Holographic UI Effect */
+.mn-holo-badge {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, 0.03) 0%, rgba(205, 203, 202, 0.09) 45%, rgba(212, 21, 20, 0.08) 70%, rgba(255, 255, 255, 0.03) 100%);
+  background-size: 220% 100%;
+  transition: background-position 0.6s ease, border-color 0.3s ease;
+}
+
+.mn-holo-badge:hover {
+  background-position: 100% 0;
+}
+
+/* 14. Cinematic Hero Entrance */
+@keyframes mnHeroReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+body.mn-motion-ready .forma-hero-corner--left,
+body.mn-motion-ready .forma-hero-corner--right {
+  animation: mnHeroReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+body.mn-motion-ready .forma-hero-corner--right {
+  animation-delay: 0.1s;
+}
+
+/* 16. Shimmer Loading */
+@keyframes mnShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.mn-shimmer,
+.is-loading {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 25%, rgba(205, 203, 202, 0.11) 50%, rgba(255, 255, 255, 0.03) 75%);
+  background-size: 200% 100%;
+  animation: mnShimmer 1.6s linear infinite;
+}
+
+/* 19. Fluid Navigation Indicator */
+.mn-nav-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #D41514, #CDCBCA);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  will-change: transform, width;
+}
+
+/* 20. Image Distortion Hover (Non-Clinical Previews Only) */
+.mn-img-hover {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
+  will-change: transform, filter;
+}
+
+.mn-img-hover:hover {
+  transform: scale(1.025);
+  filter: contrast(1.06) saturate(1.08);
+}
+
+/* Touch & Reduced Motion Overrides */
+@media (hover: none), (pointer: coarse) {
+  #mnCursorSpotlight,
+  #mnCursorTrail,
+  .mn-border-glow::before,
+  .mn-liquid-glass::before {
+    display: none !important;
+  }
+  .mn-magnetic-btn {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-ambient-bg,
+  #mnParticleCanvas,
+  #mnCursorSpotlight,
+  #mnCursorTrail,
+  .mn-border-glow::before,
+  .mn-liquid-glass::before {
+    animation: none !important;
+    display: none !important;
+  }
+  .mn-shimmer,
+  .is-loading,
+  body.mn-motion-ready .forma-hero-corner--left,
+  body.mn-motion-ready .forma-hero-corner--right {
+    animation: none !important;
+  }
+  body.mn-motion-ready .mn-text-mask .mn-text-mask-inner,
+  .mn-magnetic-btn,
+  .mn-img-hover {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

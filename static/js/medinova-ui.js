@@ -840,6 +840,299 @@
     }, { once: true });
   }
 
+  // 11. Remaining Premium Clinical OS UI Effects (Unified Orchestrator)
+  function initRemainingMotionEffects() {
+    if (window.__mnRemainingMotionInit) return;
+    window.__mnRemainingMotionInit = true;
+
+    const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+    const finePointer = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)').matches : false;
+    const isMobile = window.innerWidth < 768;
+
+    // 11. Ambient Gradient Animation
+    if (!reduce && !document.querySelector('.mn-ambient-bg')) {
+      const ambient = document.createElement('div');
+      ambient.className = 'mn-ambient-bg';
+      ambient.setAttribute('aria-hidden', 'true');
+      document.body.prepend(ambient);
+    }
+
+    // 6. Smooth Page Transitions (safe same-origin navigation + bfcache restore)
+    if (!reduce) {
+      document.body.classList.add('mn-page-enter');
+      window.addEventListener('pageshow', () => document.body.classList.remove('mn-page-leaving'));
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+        if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+        try {
+          const url = new URL(href, window.location.href);
+          if (url.origin !== window.location.origin) return;
+          if (url.pathname === window.location.pathname && url.hash) return;
+          e.preventDefault();
+          document.body.classList.add('mn-page-leaving');
+          setTimeout(() => { window.location.href = url.href; }, 150);
+        } catch (_) {}
+      });
+    }
+
+    // 7. Text Mask Reveal
+    const maskEls = document.querySelectorAll('.mn-text-mask, .forma-editorial-h2, .forma-section-title, .ekon-page-title');
+    maskEls.forEach((el) => {
+      if (el.dataset.mnMasked) return;
+      el.dataset.mnMasked = '1';
+      el.classList.add('mn-text-mask');
+      if (!el.querySelector('.mn-text-mask-inner') && el.children.length === 0) {
+        const span = document.createElement('span');
+        span.className = 'mn-text-mask-inner';
+        span.textContent = el.textContent;
+        el.textContent = '';
+        el.appendChild(span);
+      }
+    });
+    if (!reduce && 'IntersectionObserver' in window && maskEls.length) {
+      document.body.classList.add('mn-motion-ready');
+      const maskObs = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      maskEls.forEach((el) => maskObs.observe(el));
+    } else {
+      maskEls.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    // 8. Additional Staggered Groups
+    document.querySelectorAll('.stats-grid, .admin-nav-tabs, .forma-faq-list').forEach((grp) => {
+      Array.from(grp.children).forEach((child, idx) => {
+        if (!child.style.getPropertyValue('--mn-stagger')) {
+          child.style.setProperty('--mn-stagger', String(Math.min(idx, 6)));
+        }
+      });
+    });
+
+    // 9. Scroll-Driven Storytelling (Workflow Steps + Progress ScaleX)
+    const storyCols = Array.from(document.querySelectorAll('.forma-workflow-col'));
+    if (storyCols.length && !reduce && 'IntersectionObserver' in window) {
+      const storyObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle('is-story-active', entry.isIntersecting);
+        });
+      }, { threshold: 0.45, rootMargin: '-15% 0px -15% 0px' });
+      storyCols.forEach((col) => storyObs.observe(col));
+    }
+
+    // 3, 4, 5, 12, 20: Enhance existing semantic elements cleanly
+    document.querySelectorAll('.forma-viewer-pane, .ekon-module-card, .forma-spotlight-card, .dev-card, .stat-card').forEach((el) => {
+      el.classList.add('mn-border-glow');
+    });
+    document.querySelectorAll('.forma-hero-cta-btn, .forma-viewer-btn, .btn-dev-primary, .ekon-btn-primary, .btn-primary').forEach((btn) => {
+      btn.classList.add('mn-magnetic-btn');
+    });
+    document.querySelectorAll('.forma-pill-btn, .forma-menu-trigger, .forma-signin-pill, .forma-console-pill, .forma-viewer-tab, .admin-tab-btn').forEach((el) => {
+      el.classList.add('mn-liquid-glass');
+    });
+    document.querySelectorAll('.forma-viewer-status, .forma-figures-telemetry, .forma-dev-badge').forEach((el) => {
+      el.classList.add('mn-holo-badge');
+    });
+    document.querySelectorAll('.forma-report-preview-box img, .ekon-spotlight-img').forEach((img) => {
+      img.classList.add('mn-img-hover');
+    });
+
+    // 19. Fluid Navigation Indicator (on tab/nav bars)
+    document.querySelectorAll('.admin-nav-tabs, .forma-tabs-dock').forEach((nav) => {
+      if (nav.querySelector('.mn-nav-indicator')) return;
+      if (getComputedStyle(nav).position === 'static') nav.style.position = 'relative';
+      const ind = document.createElement('span');
+      ind.className = 'mn-nav-indicator';
+      ind.setAttribute('aria-hidden', 'true');
+      nav.appendChild(ind);
+
+      const moveTo = (target) => {
+        if (!target) { ind.style.opacity = '0'; return; }
+        ind.style.opacity = '1';
+        ind.style.width = `${target.offsetWidth}px`;
+        ind.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
+      };
+      moveTo(nav.querySelector('.active, .is-active, [aria-selected="true"]'));
+      nav.addEventListener('pointerover', (e) => {
+        const item = e.target.closest('button, a');
+        if (item && nav.contains(item)) moveTo(item);
+      });
+      nav.addEventListener('mouseleave', () => {
+        moveTo(nav.querySelector('.active, .is-active, [aria-selected="true"]'));
+      });
+    });
+
+    // 16. Shimmer Loading on async form submissions
+    document.addEventListener('submit', (e) => {
+      const btn = e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"], .btn-submit') : null;
+      if (btn && !e.defaultPrevented) btn.classList.add('mn-shimmer');
+    });
+
+    // 2, 4, 17: Desktop-only Cursor Spotlight, Magnetic Buttons & Cursor Trail
+    if (finePointer && !reduce) {
+      let spotlight = document.getElementById('mnCursorSpotlight');
+      if (!spotlight) {
+        spotlight = document.createElement('div');
+        spotlight.id = 'mnCursorSpotlight';
+        spotlight.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(spotlight);
+      }
+
+      let trail = document.getElementById('mnCursorTrail');
+      if (!trail && !document.getElementById('biogenCursorDot')) {
+        trail = document.createElement('div');
+        trail.id = 'mnCursorTrail';
+        trail.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(trail);
+      }
+
+      let mx = -100, my = -100, tx = -100, ty = -100, raf = null;
+      const tick = () => {
+        raf = null;
+        root.style.setProperty('--spot-x', `${mx}px`);
+        root.style.setProperty('--spot-y', `${my}px`);
+        if (trail) {
+          tx += (mx - tx) * 0.22;
+          ty += (my - ty) * 0.22;
+          trail.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          if (Math.abs(mx - tx) > 0.4 || Math.abs(my - ty) > 0.4) {
+            raf = requestAnimationFrame(tick);
+          }
+        }
+      };
+
+      const onMove = (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        mx = e.clientX;
+        my = e.clientY;
+        document.body.classList.add('mn-spotlight-active');
+        if (trail) {
+          trail.classList.toggle('is-hovering', Boolean(e.target.closest('a, button, [role="tab"]')));
+        }
+        if (!raf) raf = requestAnimationFrame(tick);
+      };
+      const onLeave = () => document.body.classList.remove('mn-spotlight-active');
+
+      document.addEventListener('pointermove', onMove, { passive: true });
+      document.addEventListener('mouseleave', onLeave);
+
+      // 4. Magnetic Button Attraction
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        const btn = e.target.closest ? e.target.closest('.mn-magnetic-btn') : null;
+        if (!btn) return;
+        const r = btn.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / r.width) - 0.5;
+        const ny = ((e.clientY - r.top) / r.height) - 0.5;
+        btn.style.setProperty('--mn-btn-x', `${(nx * 8).toFixed(2)}px`);
+        btn.style.setProperty('--mn-btn-y', `${(ny * 6).toFixed(2)}px`);
+      }, { passive: true });
+      document.addEventListener('pointerout', (e) => {
+        const btn = e.target.closest ? e.target.closest('.mn-magnetic-btn') : null;
+        if (btn && (!e.relatedTarget || !btn.contains(e.relatedTarget))) {
+          btn.style.removeProperty('--mn-btn-x');
+          btn.style.removeProperty('--mn-btn-y');
+        }
+      }, { passive: true });
+
+      window.addEventListener('pagehide', () => {
+        if (raf) cancelAnimationFrame(raf);
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('mouseleave', onLeave);
+      }, { once: true });
+    }
+
+    // 10. Interactive Particle Network (paused when tab hidden, reduced on mobile)
+    if (!reduce && !document.getElementById('mnParticleCanvas')) {
+      const canvas = document.createElement('canvas');
+      canvas.id = 'mnParticleCanvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.prepend(canvas);
+
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const count = isMobile ? 16 : 34;
+        const maxDist = isMobile ? 95 : 135;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        let w = 0, h = 0, rafId = null, paused = document.hidden;
+
+        const nodes = Array.from({ length: count }, (_, idx) => ({
+          x: Math.random(),
+          y: Math.random(),
+          vx: (Math.random() - 0.5) * 0.00026,
+          vy: (Math.random() - 0.5) * 0.00026,
+          r: idx % 6 === 0 ? 1.8 : 1.2,
+          crimson: idx % 7 === 0
+        }));
+
+        const resize = () => {
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+
+        const step = () => {
+          if (paused) { rafId = null; return; }
+          ctx.clearRect(0, 0, w, h);
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            a.x += a.vx;
+            a.y += a.vy;
+            if (a.x < 0 || a.x > 1) a.vx *= -1;
+            if (a.y < 0 || a.y > 1) a.vy *= -1;
+
+            const ax = a.x * w, ay = a.y * h;
+            ctx.beginPath();
+            ctx.arc(ax, ay, a.r, 0, Math.PI * 2);
+            ctx.fillStyle = a.crimson ? 'rgba(212, 21, 20, 0.36)' : 'rgba(205, 203, 202, 0.26)';
+            ctx.fill();
+
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              const dx = ax - (b.x * w), dy = ay - (b.y * h);
+              const dist = Math.hypot(dx, dy);
+              if (dist < maxDist) {
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(b.x * w, b.y * h);
+                ctx.strokeStyle = `rgba(205, 203, 202, ${((1 - dist / maxDist) * 0.1).toFixed(3)})`;
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+              }
+            }
+          }
+          rafId = requestAnimationFrame(step);
+        };
+
+        const onVis = () => {
+          paused = document.hidden;
+          if (!paused && !rafId) rafId = requestAnimationFrame(step);
+        };
+        window.addEventListener('resize', resize, { passive: true });
+        document.addEventListener('visibilitychange', onVis);
+        window.addEventListener('pagehide', () => {
+          paused = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          window.removeEventListener('resize', resize);
+          document.removeEventListener('visibilitychange', onVis);
+        }, { once: true });
+
+        if (!paused) rafId = requestAnimationFrame(step);
+      }
+    }
+  }
+
   // Initialize all BioGen functions
   function initAllBiogen() {
     initBiogenLiveClock();
@@ -852,6 +1145,7 @@
     initMagneticCardHover();
     initParallaxScrolling();
     initFloatingVisualLifecycle();
+    initRemainingMotionEffects();
   }
 
   if (document.readyState === 'loading') {

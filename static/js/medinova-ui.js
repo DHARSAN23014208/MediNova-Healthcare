@@ -995,6 +995,134 @@
       }
 
       let mx = -100, my = -100, tx = -100, ty = -100, raf = null;
+      let lastMx = null, lastMy = null;
+
+      // Multicolor Rainbow Cursor Spark Trail (Pooled Canvas 2D)
+      const SPARK_PALETTE = [
+        '#FF3B5C', // Ruby
+        '#FF8A32', // Orange
+        '#FFE45E', // Gold
+        '#65F59A', // Emerald
+        '#27D9FF', // Cyan
+        '#397BFF', // Electric Blue
+        '#A66BFF', // Violet
+        '#FF72D2'  // Pink
+      ];
+      const POOL_SIZE = 96;
+      const sparkPool = Array.from({ length: POOL_SIZE }, () => ({
+        active: false, x: 0, y: 0, vx: 0, vy: 0, size: 0, life: 0, maxLife: 1,
+        color: '#27D9FF', star: false, flash: false, rot: 0, vrot: 0
+      }));
+      let poolIdx = 0;
+      let colorPhase = 0;
+      let sparkRaf = null;
+      let sparkCtx = null;
+      let sparkCanvas = document.getElementById('mnSparkTrailCanvas');
+      if (!sparkCanvas) {
+        sparkCanvas = document.createElement('canvas');
+        sparkCanvas.id = 'mnSparkTrailCanvas';
+        sparkCanvas.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(sparkCanvas);
+      }
+      sparkCtx = sparkCanvas.getContext('2d');
+      const sparkDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      let sw = 0, sh = 0;
+      const resizeSparkCanvas = () => {
+        sw = window.innerWidth;
+        sh = window.innerHeight;
+        sparkCanvas.width = Math.floor(sw * sparkDpr);
+        sparkCanvas.height = Math.floor(sh * sparkDpr);
+        if (sparkCtx) sparkCtx.setTransform(sparkDpr, 0, 0, sparkDpr, 0, 0);
+      };
+      resizeSparkCanvas();
+
+      const spawnSparks = (x, y, speed) => {
+        if (!sparkCtx || document.hidden) return;
+        const count = Math.min(4, Math.max(1, Math.floor(speed / 12) + 1));
+        colorPhase = (colorPhase + 0.14 + Math.random() * 0.25) % SPARK_PALETTE.length;
+        for (let i = 0; i < count; i++) {
+          const p = sparkPool[poolIdx];
+          poolIdx = (poolIdx + 1) % POOL_SIZE;
+          const idx = Math.floor((colorPhase + (Math.random() - 0.5) * 2.2 + SPARK_PALETTE.length) % SPARK_PALETTE.length);
+          const angle = Math.random() * Math.PI * 2;
+          const spd = 0.4 + Math.random() * 1.45 + Math.min(speed * 0.015, 0.8);
+          p.active = true;
+          p.x = x + (Math.random() - 0.5) * 6;
+          p.y = y + (Math.random() - 0.5) * 6;
+          p.vx = Math.cos(angle) * spd;
+          p.vy = Math.sin(angle) * spd - 0.25;
+          p.flash = Math.random() < 0.08;
+          p.star = !p.flash && Math.random() < 0.28;
+          p.size = p.flash ? (3.4 + Math.random() * 1.8) : (p.star ? (2.6 + Math.random() * 1.8) : (1.5 + Math.random() * 1.8));
+          p.maxLife = p.flash ? 24 : (26 + Math.floor(Math.random() * 18));
+          p.life = p.maxLife;
+          p.color = SPARK_PALETTE[idx];
+          p.rot = Math.random() * Math.PI;
+          p.vrot = (Math.random() - 0.5) * 0.14;
+        }
+        if (!sparkRaf) sparkRaf = requestAnimationFrame(renderSparks);
+      };
+
+      const renderSparks = () => {
+        sparkRaf = null;
+        if (!sparkCtx || document.hidden) return;
+        sparkCtx.clearRect(0, 0, sw, sh);
+        sparkCtx.save();
+        sparkCtx.globalCompositeOperation = 'lighter';
+        let anyActive = false;
+
+        for (let i = 0; i < POOL_SIZE; i++) {
+          const p = sparkPool[i];
+          if (!p.active) continue;
+          p.life -= 1;
+          if (p.life <= 0) {
+            p.active = false;
+            continue;
+          }
+          anyActive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.96;
+          p.vy = p.vy * 0.96 + 0.022;
+          p.rot += p.vrot;
+
+          const t = p.life / p.maxLife;
+          const r = p.size * (0.25 + 0.75 * t);
+          sparkCtx.globalAlpha = t * (p.flash ? 0.95 : 0.78);
+          sparkCtx.fillStyle = p.color;
+          sparkCtx.shadowColor = p.color;
+          sparkCtx.shadowBlur = p.flash ? 14 : 8;
+
+          if (p.star) {
+            sparkCtx.save();
+            sparkCtx.translate(p.x, p.y);
+            sparkCtx.rotate(p.rot);
+            sparkCtx.beginPath();
+            for (let k = 0; k < 4; k++) {
+              const a = (k * Math.PI) / 2;
+              sparkCtx.lineTo(Math.cos(a) * r * 1.45, Math.sin(a) * r * 1.45);
+              sparkCtx.lineTo(Math.cos(a + Math.PI / 4) * r * 0.42, Math.sin(a + Math.PI / 4) * r * 0.42);
+            }
+            sparkCtx.closePath();
+            sparkCtx.fill();
+            sparkCtx.restore();
+          } else {
+            sparkCtx.beginPath();
+            sparkCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            sparkCtx.fill();
+            if (p.flash) {
+              sparkCtx.globalAlpha = t * 0.9;
+              sparkCtx.fillStyle = '#FFFFFF';
+              sparkCtx.beginPath();
+              sparkCtx.arc(p.x, p.y, r * 0.45, 0, Math.PI * 2);
+              sparkCtx.fill();
+            }
+          }
+        }
+        sparkCtx.restore();
+        if (anyActive) sparkRaf = requestAnimationFrame(renderSparks);
+      };
+
       const tick = () => {
         raf = null;
         root.style.setProperty('--spot-x', `${mx}px`);
@@ -1013,14 +1141,30 @@
         if (e.pointerType && e.pointerType !== 'mouse') return;
         mx = e.clientX;
         my = e.clientY;
+        const speed = lastMx === null ? 4 : Math.hypot(mx - lastMx, my - lastMy);
+        lastMx = mx;
+        lastMy = my;
+        spawnSparks(mx, my, speed);
         document.body.classList.add('mn-spotlight-active');
         if (trail) {
           trail.classList.toggle('is-hovering', Boolean(e.target.closest('a, button, [role="tab"]')));
         }
         if (!raf) raf = requestAnimationFrame(tick);
       };
-      const onLeave = () => document.body.classList.remove('mn-spotlight-active');
+      const onLeave = () => {
+        lastMx = null;
+        lastMy = null;
+        document.body.classList.remove('mn-spotlight-active');
+      };
+      const onSparkVis = () => {
+        if (document.hidden && sparkRaf) {
+          cancelAnimationFrame(sparkRaf);
+          sparkRaf = null;
+        }
+      };
 
+      window.addEventListener('resize', resizeSparkCanvas, { passive: true });
+      document.addEventListener('visibilitychange', onSparkVis);
       document.addEventListener('pointermove', onMove, { passive: true });
       document.addEventListener('mouseleave', onLeave);
 
@@ -1045,6 +1189,9 @@
 
       window.addEventListener('pagehide', () => {
         if (raf) cancelAnimationFrame(raf);
+        if (sparkRaf) cancelAnimationFrame(sparkRaf);
+        window.removeEventListener('resize', resizeSparkCanvas);
+        document.removeEventListener('visibilitychange', onSparkVis);
         document.removeEventListener('pointermove', onMove);
         document.removeEventListener('mouseleave', onLeave);
       }, { once: true });

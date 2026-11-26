@@ -5078,6 +5078,31 @@ body.mn-spotlight-active #mnCursorTrail {
   border-color: rgba(212, 21, 20, 0.65);
 }
 
+/* Multicolor Rainbow Cursor Spark Trail Canvas */
+#mnSparkTrailCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9997;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  #mnSparkTrailCanvas {
+    display: none !important;
+  }
+}
+
+/* Founder's Vision Main Quote Typography (Section-Scoped Only) */
+.forma-founder-vision-wrap > .forma-editorial-h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.24 !important;
+  letter-spacing: -0.01em;
+}
+
 /* 3. Animated Border Glow (uses ::before to avoid ::after conflict with Magnetic Card) */
 .mn-border-glow {
   position: relative;

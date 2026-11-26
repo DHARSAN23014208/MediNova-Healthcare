@@ -1448,20 +1448,23 @@
             content: m.content
         }));
 
-        try {
+        const csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+        const payloadBody = JSON.stringify({
+            message: text,
+            conversation_id: session.id,
+            history: historyForAPI,
+            current_page: window.location.pathname,
+            page_context: {
+                pathname: window.location.pathname,
+                title: document.title
+            }
+        });
+
+        async function runStreamRequest() {
             const response = await fetch('/api/chat/stream', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || '' },
-                body: JSON.stringify({
-                    message: text,
-                    conversation_id: session.id,
-                    history: historyForAPI,
-                    current_page: window.location.pathname,
-                    page_context: {
-                        pathname: window.location.pathname,
-                        title: document.title
-                    }
-                }),
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                body: payloadBody,
                 signal: activeAbortController.signal
             });
 
@@ -1469,11 +1472,13 @@
                 let errDetail = `HTTP error ${response.status}`;
                 try {
                     const errJson = await response.json();
-                    if (errJson && errJson.error) {
-                        errDetail = errJson.error;
-                    }
+                    if (errJson && errJson.error) errDetail = errJson.error;
                 } catch (e) {}
                 throw new Error(errDetail);
+            }
+
+            if (!response.body || !response.body.getReader) {
+                throw new Error('Streaming body unavailable');
             }
 
             const reader = response.body.getReader();
@@ -1536,7 +1541,36 @@
                     }
                 }
             }
+        }
 
+        try {
+            try {
+                await runStreamRequest();
+            } catch (firstErr) {
+                if (firstErr.name === 'AbortError' || hasReceivedFirstChunk) throw firstErr;
+                // Transient Render/HTTP2 stream retry after brief backoff
+                await new Promise(r => setTimeout(r, 700));
+                try {
+                    await runStreamRequest();
+                } catch (secondErr) {
+                    if (secondErr.name === 'AbortError' || hasReceivedFirstChunk) throw secondErr;
+                    // Fallback to non-streaming /api/chat JSON endpoint
+                    const fbRes = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                        body: payloadBody,
+                        signal: activeAbortController.signal
+                    });
+                    if (!fbRes.ok) throw secondErr;
+                    const fbData = await fbRes.json();
+                    if (fbData && fbData.reply) {
+                        accumulatedText = fbData.reply;
+                        if (fbData.actions) finalActions = fbData.actions;
+                    } else {
+                        throw secondErr;
+                    }
+                }
+            }
         } catch (err) {
             if (err.name === 'AbortError') {
                 accumulatedText += ' *(Response generation stopped by user)*';

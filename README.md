@@ -35,7 +35,7 @@ The frontend is built on the **Forma Design Studio** editorial aesthetic—featu
 - **Hero Composition & Coordinate Grid:** Central cybernetic avatar with glowing amber visor (`hero_forma_avatar.webp`), distributed crosshair coordinate markers (`+`), and anchored display typography (`MEDINOVA` bottom-left; `CLINICAL™` bottom-right).
 - **Organic Motion & Minimalist Micro-Interactions:** Subtle floating animations with staggered phase offsets across the hero avatar, coordinate markers, and spotlight cards; smooth hover elevation (`-2px` to `-4px`), micro-scaling (`1.01`), arrow glides, and full `prefers-reduced-motion` accessibility.
 
-### 2. 🔬 Nine Diagnostic Disease Modules (Multimodal CDSS)
+### 2. 🔬 Thirteen Active Diagnostic Disease Modules (Multimodal CDSS)
 - **Heart Disease:** Random Forest classifier analyzing 13 cardiovascular vitals (Resting BP, Cholesterol, EKG, ST Depression, Thallium, etc.).
 - **Diabetes:** XGBoost gradient booster evaluating 8 metabolic markers (HbA1c, Glucose, BMI, Blood Pressure, Insulin, etc.).
 - **Kidney Disease:** Random Forest ensemble evaluating 24 renal biomarkers (Serum Creatinine, Blood Urea, Specific Gravity, Albumin, etc.).
@@ -45,6 +45,10 @@ The frontend is built on the **Forma Design Studio** editorial aesthetic—featu
 - **Cardiac Arrhythmia:** Digital biosignal feature extraction (Pan-Tompkins QRS detector, Butterworth bandpass filter 0.5–40 Hz) analyzing Lead MLII 360 Hz ECG waveforms across 9 morphological metrics. Sensitivity: 97.78%, Specificity: 100%.
 - **Malaria:** Deep Convolutional Neural Network (CNN) analyzing $50 \times 50 \times 3$ microscopic thin blood smear images.
 - **Pneumonia:** Deep Convolutional Neural Network (CNN) analyzing $150 \times 150 \times 3$ chest radiograph (CXR) scans.
+- **Diabetic Retinopathy:** MobileNetV2 ($128 \times 128 \times 3$) fundus classifier trained on EyePACS / APTOS retinal photography (92.4% test accuracy, 0.9844 ROC-AUC).
+- **Cutaneous Melanoma:** MobileNetV2 ($128 \times 128 \times 3$) dermoscopy classifier trained on the Kaggle ISIC Melanoma 10k dataset (88.7% test accuracy, 0.9607 ROC-AUC).
+- **Pulmonary Tuberculosis:** MobileNetV2 ($128 \times 128 \times 3$) chest radiograph classifier trained on the Kaggle TB Chest X-Ray Database (94.7% test accuracy, 0.9904 ROC-AUC).
+- **Hematologic Anemia:** Calibrated Random Forest CBC classifier trained on the Kaggle Anemia CBC Dataset (`Gender`, `Hemoglobin`, `MCH`, `MCHC`, `MCV`; 100% test accuracy, 1.0000 ROC-AUC).
 - **Confidence Integrity:** Eliminates hardcoded confidence fallbacks (no fake 95.0%). Calibrated probabilities are rendered when available; discrete models report *"Not Stated (Categorical Assessment)"* with `confidence_score = None`.
 
 ### 3. 📄 Medical Report Scanner & Extraction Engine
@@ -82,9 +86,9 @@ The frontend is built on the **Forma Design Studio** editorial aesthetic—featu
 - **Digital Calendar Export:** Instant RFC 5545 standard `.ics` slip download and 1-click Google Calendar web event creation.
 
 ### 7. 🛡️ Application Security & Multi-Role Governance Architecture
-- **Fail-Closed Secrets:** In production (`FLASK_ENV=production`), missing or default values for `SECRET_KEY`, `DEV_ACCESS_KEY`, and `REPORT_SIGNING_SECRET` immediately halt startup.
+- **Fail-Closed Secrets:** In production, missing or default session, developer access, and report-signing secrets immediately halt startup.
 - **Hardened Developer 2FA:** 6-digit OTP dispatched via SMTP; never printed to console logs or HTTP responses; 60-second rate-limiting; 5-attempt lockout; constant-time comparison via `secrets.compare_digest()`.
-- **Multi-Role Identity Governance:** Enforces strict role boundaries between verified administrators (`dharshankumarkumar3@gmail.com`) and standard authenticated user accounts (`dharsanverse@gmail.com`), with complete audit logs of all active Google identities.
+- **Multi-Role Identity Governance:** Enforces strict role boundaries between verified administrators and standard authenticated user accounts, with complete audit logs of all active Google identities.
 - **Four-Panel Developer & Administrative Portal (`/admin`):**
   1. *User Accounts & Logins:* Complete administrative directory of registered users, Google identities, session timestamps, and login activity.
   2. *Google OAuth & Setup Guide:* Interactive setup guide detailing authorized JavaScript origins, exact redirect URIs (`/auth/google/callback`), and environment variable provisioning.
@@ -125,6 +129,10 @@ The frontend is built on the **Forma Design Studio** editorial aesthetic—featu
 | **Cardiac Arrhythmia** | 360 Hz ECG Waveform (Lead MLII) | Biosignal Feature Ensemble (Pan-Tompkins) | **~99.7%** | Arrhythmic Ectopy (PVC) vs. Normal Sinus |
 | **Malaria** | Thin Blood Smear Images ($50\times50$) | Fast Deep CNN (Keras) | **~95%+** | Parasitized (Infected) vs. Uninfected |
 | **Pneumonia** | Chest Radiographs ($150\times150$) | Deep Radiography CNN (Keras) | **~90%+** | Pulmonary Infiltrates vs. Clear Lungs |
+| **Diabetic Retinopathy** | Color Fundus Images ($128\times128$) | MobileNetV2 (EyePACS / APTOS) | **92.4%** | Diabetic Retinopathy vs. Healthy Fundus |
+| **Cutaneous Melanoma** | Dermoscopic Lesion Images ($128\times128$) | MobileNetV2 (Kaggle ISIC 10k) | **88.7%** | Suspicious Melanocytic Lesion vs. Benign |
+| **Pulmonary Tuberculosis** | Chest Radiographs ($128\times128$) | MobileNetV2 (Kaggle TB CXR) | **94.7%** | Pulmonary Tuberculosis vs. Normal |
+| **Hematologic Anemia** | 5 CBC Indices (`Gender`, `Hb`, `MCH`, `MCHC`, `MCV`) | Calibrated Random Forest (Kaggle CBC) | **100.0%** | Anemia Indicators vs. Normal CBC |
 
 ---
 
@@ -266,17 +274,9 @@ OK (0 failures, 0 errors, 100% pass rate)
 
 ---
 
-## ⚙️ Environment Variables Reference
+## ⚙️ Configuration & Security
 
-| Variable Name | Required? | Default / Example | Purpose |
-| :--- | :---: | :--- | :--- |
-| `FLASK_ENV` | Prod | `production` / `development` | Enforces fail-closed secret checks when set to `production`. |
-| `SECRET_KEY` | **Prod (Mandatory)** | `<64-char-hex>` | Signs Flask user sessions and prevents CSRF. Fails closed if default. |
-| `DEV_ACCESS_KEY` | **Prod (Mandatory)** | `<secure-master-key>` | Developer emergency master key. Fails closed if default. |
-| `REPORT_SIGNING_SECRET` | **Prod (Mandatory)** | `<256-bit-key>` | Cryptographic secret for HMAC-SHA256 report integrity seals. |
-| `AUTHORIZED_DEV_EMAIL` | Yes | `dharshankumarkumar3@gmail.com` | Developer authorized for 2FA OTP delivery and dashboard access. |
-| `SMTP_SERVER` / `SMTP_PORT` | Optional | `smtp.gmail.com` / `587` | Outbound mail server for 2FA OTP codes and clinic dispatch. |
-| `SMTP_USERNAME` / `SMTP_PASSWORD`| Optional | `<user@gmail.com>` / `<app-pwd>` | SMTP authentication credentials. |
+MediNova uses environment variables for session signing, cryptographic report sealing, and optional external integrations. Configure them locally via `.env` (never commit `.env` or real credentials to version control) or via your cloud host's secret manager. See `.env.example` for the list of supported configuration keys.
 
 ---
 
@@ -288,14 +288,8 @@ Build and run using the optimized Docker container:
 # Build Docker image
 docker build -t medinova:latest .
 
-# Run container with production secrets
-docker run -d -p 5000:5000 \
-  -e FLASK_ENV=production \
-  -e SECRET_KEY="<production-random-secret-key>" \
-  -e DEV_ACCESS_KEY="<production-dev-access-key>" \
-  -e REPORT_SIGNING_SECRET="<production-hmac-signing-key>" \
-  -e AUTHORIZED_DEV_EMAIL="dharshankumarkumar3@gmail.com" \
-  medinova:latest
+# Run container with production environment variables from your secret store
+docker run -d -p 5000:5000 --env-file .env medinova:latest
 ```
 
 ---

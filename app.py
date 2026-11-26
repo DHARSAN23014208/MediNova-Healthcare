@@ -536,6 +536,7 @@ liver_model = load_pkl_model('liver_model.pkl')
 breast_cancer_model = load_pkl_model('breast_cancer_model.pkl')
 thyroid_model = load_pkl_model('thyroid_model.pkl')
 arrhythmia_model = load_pkl_model('ecg_arrhythmia_model.pkl')
+anemia_model = load_pkl_model('anemia_model.pkl')
 
 def get_thyroid_model():
     """Lazy loader for thyroid dysfunction model."""
@@ -551,15 +552,31 @@ def get_arrhythmia_model():
         arrhythmia_model = load_pkl_model('ecg_arrhythmia_model.pkl')
     return arrhythmia_model
 
+def get_anemia_model():
+    """Lazy loader for hematologic anemia CBC model."""
+    global anemia_model
+    if anemia_model is None:
+        anemia_model = load_pkl_model('anemia_model.pkl')
+    return anemia_model
+
 # Absolute filesystem paths to deep learning vision models
 pneumonia_model_path = os.path.abspath(os.path.join(MODELS_DIR, 'pneumonia_model_new.h5'))
 malaria_model_path = os.path.abspath(os.path.join(MODELS_DIR, 'malaria_cnn_model_fast.h5'))
+diabetic_retinopathy_model_path = os.path.abspath(os.path.join(MODELS_DIR, 'diabetic_retinopathy_model.h5'))
+melanoma_model_path = os.path.abspath(os.path.join(MODELS_DIR, 'melanoma_model.h5'))
+tuberculosis_model_path = os.path.abspath(os.path.join(MODELS_DIR, 'tuberculosis_model.h5'))
 
 # Global model references and diagnostics state
 pneumonia_model = None
 pneumonia_model_error = None
 malaria_model = None
 malaria_model_error = None
+diabetic_retinopathy_model = None
+diabetic_retinopathy_model_error = None
+melanoma_model = None
+melanoma_model_error = None
+tuberculosis_model = None
+tuberculosis_model_error = None
 
 def load_vision_model(model_path, model_name="Vision Model"):
     """
@@ -578,7 +595,7 @@ def load_vision_model(model_path, model_name="Vision Model"):
 
     print(f"[MODEL LOADER] Loading {model_name} from: {abs_path} ({os.path.getsize(abs_path):,} bytes)...")
     from utils.model_registry import verify_model_integrity
-    cond_id = "malaria" if "malaria" in model_path.lower() else ("pneumonia" if "pneumonia" in model_path.lower() else None)
+    cond_id = next((c for c in ("malaria", "pneumonia", "diabetic_retinopathy", "melanoma", "tuberculosis") if c in model_path.lower()), None)
     if cond_id:
         is_valid, msg = verify_model_integrity(cond_id)
         if not is_valid:
@@ -656,6 +673,33 @@ def get_malaria_model():
             if malaria_model is None:
                 malaria_model, malaria_model_error = load_vision_model(malaria_model_path, "Malaria Parasite Vision CNN Model")
     return malaria_model
+
+def get_diabetic_retinopathy_model():
+    """Lazy-load Diabetic Retinopathy Keras model on demand."""
+    global diabetic_retinopathy_model, diabetic_retinopathy_model_error
+    if diabetic_retinopathy_model is None:
+        with VISION_LOADER_LOCK:
+            if diabetic_retinopathy_model is None:
+                diabetic_retinopathy_model, diabetic_retinopathy_model_error = load_vision_model(diabetic_retinopathy_model_path, "Diabetic Retinopathy Fundus CNN")
+    return diabetic_retinopathy_model
+
+def get_melanoma_model():
+    """Lazy-load Cutaneous Melanoma Keras model on demand."""
+    global melanoma_model, melanoma_model_error
+    if melanoma_model is None:
+        with VISION_LOADER_LOCK:
+            if melanoma_model is None:
+                melanoma_model, melanoma_model_error = load_vision_model(melanoma_model_path, "Cutaneous Melanoma Dermoscopy CNN")
+    return melanoma_model
+
+def get_tuberculosis_model():
+    """Lazy-load Pulmonary Tuberculosis Keras model on demand."""
+    global tuberculosis_model, tuberculosis_model_error
+    if tuberculosis_model is None:
+        with VISION_LOADER_LOCK:
+            if tuberculosis_model is None:
+                tuberculosis_model, tuberculosis_model_error = load_vision_model(tuberculosis_model_path, "Pulmonary Tuberculosis CXR CNN")
+    return tuberculosis_model
 
 def verify_vision_models_startup(preload=False):
     """
@@ -1249,6 +1293,102 @@ DISEASE_INSIGHTS = {
                 'Avoid excessive iodine megadoses from unverified kelp supplements'
             ],
             'recommended_tests': ['Routine Annual Wellness Chemistry Panel']
+        }
+    },
+    'diabetic_retinopathy': {
+        'positive': {
+            'is_positive': True,
+            'title': 'Diabetic Retinopathy Signs Detected',
+            'severity': 'Moderate-to-High Ophthalmic Priority',
+            'badge': 'ATTENTION REQUIRED',
+            'status_color': 'danger',
+            'description': 'Fundus image analysis identified retinal microvascular patterns (microaneurysms, hemorrhages, or exudative changes) consistent with diabetic retinopathy.',
+            'specialist': 'Ophthalmologist / Vitreoretinal Specialist',
+            'urgency_window': 'Schedule dilated fundus examination within 7 to 14 days.',
+            'recommended_tests': ['Dilated Slit-Lamp Fundus Exam', 'Optical Coherence Tomography (OCT)', 'HbA1c & Blood Pressure Panel']
+        },
+        'negative': {
+            'is_positive': False,
+            'title': 'Healthy Retinal Fundus Profile',
+            'severity': 'Low Risk - No Retinopathy Detected',
+            'badge': 'OPTIMAL HEALTH',
+            'status_color': 'safe',
+            'description': 'No significant microaneurysms, retinal hemorrhages, or neovascular changes detected on screening fundus photography.',
+            'specialist': 'Primary Care Physician / Optometrist',
+            'urgency_window': 'Continue annual dilated retinal screening.',
+            'recommended_tests': ['Annual Retinal Screening', 'Routine HbA1c']
+        }
+    },
+    'melanoma': {
+        'positive': {
+            'is_positive': True,
+            'title': 'Suspicious Melanocytic Lesion Detected',
+            'severity': 'High Dermatologic Triage Priority',
+            'badge': 'ATTENTION REQUIRED',
+            'status_color': 'danger',
+            'description': 'Dermoscopic image analysis detected pigment asymmetry, border irregularity, or color variegation suspicious for cutaneous melanoma.',
+            'specialist': 'Board-Certified Dermatologist / Surgical Oncologist',
+            'urgency_window': 'Schedule in-person dermoscopy and excisional biopsy evaluation within 7 days.',
+            'recommended_tests': ['Digital Dermoscopy', 'Excisional Skin Biopsy', 'Full-Body Skin Exam']
+        },
+        'negative': {
+            'is_positive': False,
+            'title': 'Low Melanoma Risk (Benign Pattern)',
+            'severity': 'Low Risk - Benign Lesion Morphology',
+            'badge': 'OPTIMAL HEALTH',
+            'status_color': 'safe',
+            'description': 'Dermoscopic features align with benign pigmented nevus or keratosis; continue routine ABCDE self-monitoring.',
+            'specialist': 'Dermatologist / Primary Care Physician',
+            'urgency_window': 'Routine annual skin surveillance or earlier if lesion changes.',
+            'recommended_tests': ['Annual Full-Body Skin Check']
+        }
+    },
+    'tuberculosis': {
+        'positive': {
+            'is_positive': True,
+            'title': 'Pulmonary Tuberculosis Pattern Detected',
+            'severity': 'High Infectious Disease & Pulmonary Priority',
+            'badge': 'ATTENTION REQUIRED',
+            'status_color': 'danger',
+            'description': 'Chest radiograph analysis detected apical infiltration, nodular opacities, or cavitary patterns suggestive of pulmonary tuberculosis.',
+            'specialist': 'Pulmonologist / Infectious Disease Specialist',
+            'urgency_window': 'Seek prompt medical isolation guidance and sputum testing within 24 hours.',
+            'recommended_tests': ['Sputum AFB Smear & Culture', 'GeneXpert MTB/RIF Assay', 'Official Radiologist CXR Read']
+        },
+        'negative': {
+            'is_positive': False,
+            'title': 'No Active Pulmonary Tuberculosis Detected',
+            'severity': 'Low TB Risk on Chest Radiograph',
+            'badge': 'OPTIMAL HEALTH',
+            'status_color': 'safe',
+            'description': 'No characteristic cavitary or apical tuberculosis infiltrates detected on chest radiograph screening.',
+            'specialist': 'Primary Care Physician / Pulmonologist',
+            'urgency_window': 'If chronic cough or night sweats persist, consult a physician.',
+            'recommended_tests': ['Clinical Respiratory Follow-up as needed']
+        }
+    },
+    'anemia': {
+        'positive': {
+            'is_positive': True,
+            'title': 'Hematologic Anemia Indicators Detected',
+            'severity': 'Clinical Hematology Follow-up Indicated',
+            'badge': 'ATTENTION REQUIRED',
+            'status_color': 'danger',
+            'description': 'Complete Blood Count (CBC) hemoglobin and red cell indices (MCV, MCH, MCHC) indicate likely hematologic anemia.',
+            'specialist': 'Hematologist / Internal Medicine Physician',
+            'urgency_window': 'Schedule physician review and iron/B12/folate studies within 3 to 7 days.',
+            'recommended_tests': ['Serum Ferritin & Iron Panel', 'Vitamin B12 & Folate', 'Reticulocyte Count', 'Peripheral Blood Smear']
+        },
+        'negative': {
+            'is_positive': False,
+            'title': 'Normal Hematologic CBC Profile',
+            'severity': 'Optimal Erythrocyte & Hemoglobin Indices',
+            'badge': 'OPTIMAL HEALTH',
+            'status_color': 'safe',
+            'description': 'Hemoglobin and red blood cell indices (MCH, MCHC, MCV) fall within non-anemic reference ranges.',
+            'specialist': 'Primary Care Physician',
+            'urgency_window': 'Routine annual wellness CBC screening.',
+            'recommended_tests': ['Routine Annual CBC']
         }
     },
     'arrhythmia': {
@@ -2907,22 +3047,205 @@ def api_monitoring():
     from utils.model_monitoring import get_system_telemetry
     return jsonify(get_system_telemetry()), 200
 
+def _run_vision_screening(module_name, template_name, condition_title, report_prefix,
+                          model_getter, sample_prefix, pos_label, neg_label):
+    """Shared handler for 128x128 MobileNetV2 medical imaging screening modules."""
+    gate_resp = enforce_diagnosis_gate(module_name)
+    if gate_resp:
+        return gate_resp
+    if request.method != 'POST':
+        return render_template(template_name)
+
+    try:
+        sample_type = request.form.get('sample_type')
+        if sample_type in ('detected', 'normal'):
+            filename = f"{sample_prefix}_{sample_type}.jpg"
+            filepath = os.path.join(app.config['SAMPLES_FOLDER'], filename)
+            uploaded_url = url_for('static', filename=f"samples/{filename}")
+        else:
+            file = request.files.get('file')
+            if not file or file.filename == '':
+                return render_template(template_name, error="No file selected")
+            filepath, uploaded_url, val_err = validate_and_save_patient_image(file)
+            if val_err:
+                return render_template(template_name, error=val_err)
+            filename = os.path.basename(filepath)
+
+        model = model_getter()
+        if model is None:
+            return render_template(template_name, error=f"{condition_title} model could not be loaded.")
+
+        img = keras_image.load_img(filepath, target_size=(128, 128))
+        img_array = np.expand_dims(keras_image.img_to_array(img), axis=0) / 255.0
+        prob = float(model.predict(img_array, verbose=0)[0][0])
+        gc.collect()
+
+        is_pos = prob >= 0.5
+        confidence = (prob if is_pos else (1.0 - prob)) * 100.0
+        result = f"{pos_label} - {confidence:.1f}% Confidence" if is_pos else f"{neg_label} - {confidence:.1f}% Confidence"
+        insights = DISEASE_INSIGHTS[module_name]['positive' if is_pos else 'negative']
+
+        patient_summary = [
+            {'label': 'Analyzed Image', 'value': filename},
+            {'label': 'Input Matrix', 'value': '128 x 128 RGB MobileNetV2'},
+            {'label': 'Screening Assessment', 'value': pos_label if is_pos else neg_label},
+            {'label': 'AI Confidence Level', 'value': f"{confidence:.1f}%"},
+        ]
+
+        report_id = generate_report_id(report_prefix)
+        register_report(
+            report_id=report_id,
+            module_name=module_name,
+            condition_title=condition_title,
+            prediction_text=result,
+            is_positive=is_pos,
+            confidence_score=confidence,
+            is_scanner_extracted=False,
+            summary_data={"patient_summary": patient_summary}
+        )
+
+        session['last_diagnosis'] = to_python_type({
+            'condition': condition_title,
+            'route': f'/{module_name}',
+            'prediction': result,
+            'is_positive': is_pos,
+            'confidence_score': confidence,
+            'patient_summary': patient_summary,
+            'report_id': report_id,
+            'specialist': insights.get('specialist'),
+            'urgency_window': insights.get('urgency_window'),
+            'recommended_tests': insights.get('recommended_tests', []),
+            'timestamp': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        })
+
+        return render_template(
+            template_name,
+            prediction=result,
+            insights=insights,
+            is_positive=is_pos,
+            patient_summary=patient_summary,
+            uploaded_image_url=uploaded_url,
+            report_id=report_id
+        )
+    except Exception as e:
+        app.logger.error(f"[{module_name.upper()} EVALUATION ERROR] {e}", exc_info=True)
+        return render_template(template_name, error=str(e))
+
+
 @app.route('/diabetic_retinopathy', methods=['GET', 'POST'])
+def diabetic_retinopathy():
+    return _run_vision_screening(
+        'diabetic_retinopathy', 'diabetic_retinopathy.html', 'Diabetic Retinopathy', 'RET',
+        get_diabetic_retinopathy_model, 'retinopathy',
+        'Diabetic Retinopathy Detected', 'Healthy Retinal Fundus'
+    )
+
+
 @app.route('/melanoma', methods=['GET', 'POST'])
+def melanoma():
+    return _run_vision_screening(
+        'melanoma', 'melanoma.html', 'Cutaneous Melanoma', 'MEL',
+        get_melanoma_model, 'melanoma',
+        'Suspicious Melanocytic Lesion', 'Benign Lesion Pattern'
+    )
+
+
 @app.route('/tuberculosis', methods=['GET', 'POST'])
+def tuberculosis():
+    return _run_vision_screening(
+        'tuberculosis', 'tuberculosis.html', 'Pulmonary Tuberculosis', 'TB',
+        get_tuberculosis_model, 'tuberculosis',
+        'Pulmonary Tuberculosis Pattern Detected', 'No Active TB Detected'
+    )
+
+
 @app.route('/anemia', methods=['GET', 'POST'])
-def roadmap_gated_modules():
-    """Governed research-preview gate: real inference is disabled until clinical validation."""
-    module_name = request.path.strip('/')
-    if request.method == 'POST' or request.is_json:
-        return jsonify({
-            "success": False,
-            "status": "research_preview",
-            "active": False,
-            "condition": module_name,
-            "error": f"The '{module_name}' module is currently under governed clinical research. Active screening inference is restricted until dataset acquisition and clinical protocol validation are completed."
-        }), 403
-    return render_template('home.html', research_preview_notice=f"Module '{module_name}' is currently in governed research roadmap. Clinical inference is disabled.")
+def anemia():
+    gate_resp = enforce_diagnosis_gate('anemia')
+    if gate_resp:
+        return gate_resp
+    if request.method != 'POST':
+        return render_template('anemia.html')
+
+    is_json_req = bool(request.is_json or 'application/json' in request.headers.get('Accept', '') or (request.content_type and 'application/json' in request.content_type))
+    try:
+        req_data = request.get_json(silent=True) if request.is_json else request.form.to_dict()
+        model = get_anemia_model()
+        if model is None:
+            err_msg = "Anemia diagnostic model is not loaded or missing from server."
+            return (jsonify({"success": False, "error": err_msg}), 503) if is_json_req else render_template('anemia.html', error=err_msg)
+
+        gender = float(req_data.get('Gender', req_data.get('gender', 0)))
+        hb = float(req_data.get('Hemoglobin', req_data.get('hemoglobin', 13.5)))
+        mch = float(req_data.get('MCH', req_data.get('mch', 27.5)))
+        mchc = float(req_data.get('MCHC', req_data.get('mchc', 32.0)))
+        mcv = float(req_data.get('MCV', req_data.get('mcv', 85.0)))
+
+        X_df = pd.DataFrame([[gender, hb, mch, mchc, mcv]], columns=['Gender', 'Hemoglobin', 'MCH', 'MCHC', 'MCV'])
+        prob = float(model.predict_proba(X_df)[0][1])
+        is_pos = prob >= 0.5
+        confidence = (prob if is_pos else (1.0 - prob)) * 100.0
+        result = f"Anemia Indicators Detected - {confidence:.1f}% Confidence" if is_pos else f"Normal CBC Profile - {confidence:.1f}% Confidence"
+        insights = DISEASE_INSIGHTS['anemia']['positive' if is_pos else 'negative']
+
+        patient_summary = [
+            {'label': 'Biological Sex', 'value': 'Female (1)' if int(round(gender)) == 1 else 'Male (0)'},
+            {'label': 'Hemoglobin', 'value': f"{hb:.1f} g/dL"},
+            {'label': 'MCH', 'value': f"{mch:.1f} pg"},
+            {'label': 'MCHC', 'value': f"{mchc:.1f} g/dL"},
+            {'label': 'MCV', 'value': f"{mcv:.1f} fL"},
+        ]
+
+        report_id = generate_report_id("ANEM")
+        register_report(
+            report_id=report_id,
+            module_name="anemia",
+            condition_title="Hematologic Anemia",
+            prediction_text=result,
+            is_positive=is_pos,
+            confidence_score=confidence,
+            is_scanner_extracted=False,
+            summary_data={"patient_summary": patient_summary}
+        )
+
+        session['last_diagnosis'] = to_python_type({
+            'condition': 'Hematologic Anemia',
+            'route': '/anemia',
+            'prediction': result,
+            'is_positive': is_pos,
+            'confidence_score': confidence,
+            'patient_summary': patient_summary,
+            'report_id': report_id,
+            'specialist': insights.get('specialist'),
+            'urgency_window': insights.get('urgency_window'),
+            'recommended_tests': insights.get('recommended_tests', []),
+            'timestamp': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        })
+
+        if is_json_req:
+            return jsonify({
+                "success": True,
+                "prediction": result,
+                "is_positive": is_pos,
+                "confidence": round(confidence, 2),
+                "probability": round(prob, 4),
+                "patient_summary": patient_summary,
+                "report_id": report_id,
+                "insights": insights
+            }), 200
+
+        return render_template(
+            'anemia.html',
+            prediction=result,
+            insights=insights,
+            is_positive=is_pos,
+            confidence_score=confidence,
+            patient_summary=patient_summary,
+            report_id=report_id
+        )
+    except Exception as e:
+        app.logger.error(f"[ANEMIA EVALUATION ERROR] {e}", exc_info=True)
+        return (jsonify({"success": False, "error": str(e)}), 400) if is_json_req else render_template('anemia.html', error=str(e))
 
 
 

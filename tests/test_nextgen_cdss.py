@@ -253,8 +253,8 @@ class TestWebRoutesAndClinicalWorkstation(unittest.TestCase):
         data = json.loads(response.data)
         self.assertIn("available_models", data)
         self.assertIn("research_roadmap_models", data)
-        self.assertGreaterEqual(len(data["available_models"]), 9)
-        self.assertEqual(len(data["research_roadmap_models"]), 4)
+        self.assertGreaterEqual(len(data["available_models"]), 13)
+        self.assertEqual(len(data["research_roadmap_models"]), 0)
 
     def test_api_monitoring_endpoint(self):
         response = self.client.get("/api/monitoring")
@@ -264,17 +264,19 @@ class TestWebRoutesAndClinicalWorkstation(unittest.TestCase):
         self.assertIn("memory_ram_rss_mb", data)
         self.assertIn("total_inferences", data)
 
-    def test_research_roadmap_gating_disabled_inference(self):
-        """Roadmap candidates must reject POST inference and return 403 research preview."""
+    def test_unlocked_roadmap_modules_active(self):
+        """All 4 newly trained modules must be accessible and /anemia must return real JSON prediction."""
         for endpoint in ["/diabetic_retinopathy", "/melanoma", "/tuberculosis", "/anemia"]:
-            # POST should be rejected with 403 Forbidden
-            res = self.client.post(endpoint, json={"sample": "data"})
-            self.assertEqual(res.status_code, 403, f"{endpoint} should reject active inference with 403.")
-            data = json.loads(res.data)
-            self.assertFalse(data["success"])
-            self.assertEqual(data["status"], "research_preview")
-            self.assertFalse(data["active"])
-            self.assertIn("governed clinical research", data["error"])
+            res = self.client.get(endpoint)
+            self.assertEqual(res.status_code, 200, f"{endpoint} GET should return 200.")
+
+        res_anemia = self.client.post("/anemia", json={
+            "Gender": 0, "Hemoglobin": 9.0, "MCH": 21.5, "MCHC": 29.6, "MCV": 71.2
+        })
+        self.assertEqual(res_anemia.status_code, 200)
+        data = json.loads(res_anemia.data)
+        self.assertTrue(data["success"])
+        self.assertTrue(data["is_positive"])
 
 
 class TestSecurityHardeningAndHeaders(unittest.TestCase):

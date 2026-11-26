@@ -318,66 +318,119 @@
       "calibration_notes": "Model outputs decision confidence / tree-vote fractions; not mathematically calibrated clinical risk probabilities."
     },
     "diabetic_retinopathy": {
-      "model_id": "medinova-retinopathy-v1-roadmap",
-      "version": "0.1.0-preview",
-      "status": "research_preview",
+      "model_id": "medinova-retinopathy-v1",
+      "version": "1.0.0",
+      "status": "available",
       "condition_name": "Diabetic Retinopathy",
       "modality": "image",
-      "architecture": "EfficientNet-B0 Retinal Fundus Classifier",
-      "intended_dataset": "EyePACS / MESSIDOR-2 Multi-Center Retinal Database",
-      "activation_prerequisites": [
-        "Patient-level split to prevent eye leakage across patients",
-        "Independent verification against 5-stage ICDR classification standard",
-        "Clinician-in-the-loop validation study"
-      ],
-      "inference_enabled": false,
+      "artifact_filename": "diabetic_retinopathy_model.h5",
+      "artifact_path": "models/diabetic_retinopathy_model.h5",
+      "artifact_sha256": "614b9a2239a04320bead34cc595a53b7f5d409e4ed4b6f267c728fc156911e7f",
+      "architecture": "MobileNetV2 (alpha=0.35, 128x128 RGB) Retinal Fundus Classifier",
+      "intended_dataset": "EyePACS / APTOS Preprocessed Fundus Dataset",
+      "evaluation_metrics": {
+        "dataset_source": "EyePACS / APTOS Preprocessed Fundus Dataset (Rami/Diabetic_Retinopathy_Preprocessed_Dataset_256x256)",
+        "test_samples": 344,
+        "test_accuracy": 0.9244,
+        "test_sensitivity": 0.8995,
+        "test_specificity": 0.968,
+        "test_precision": 0.9801,
+        "test_f1_score": 0.9381,
+        "test_roc_auc": 0.9844
+      },
+      "output_labels": {
+        "0": "Healthy Retinal Fundus",
+        "1": "Diabetic Retinopathy Detected"
+      },
+      "inference_enabled": true,
       "specialty_routing": "Ophthalmology / Retinal Specialist"
     },
     "melanoma": {
-      "model_id": "medinova-derm-v1-roadmap",
-      "version": "0.1.0-preview",
-      "status": "research_preview",
+      "model_id": "medinova-derm-v1",
+      "version": "1.0.0",
+      "status": "available",
       "condition_name": "Melanoma & Dermoscopic Lesions",
       "modality": "image",
-      "architecture": "DenseNet-121 Dermoscopy Classifier",
-      "intended_dataset": "International Skin Imaging Collaboration (ISIC) Archive",
-      "activation_prerequisites": [
-        "Lesion biopsy ground-truth validation",
-        "Fitzpatrick phototype subgroup fairness assessment",
-        "Artifact removal (gel bubbles, surgical markers, hair artifacts)"
-      ],
-      "inference_enabled": false,
+      "artifact_filename": "melanoma_model.h5",
+      "artifact_path": "models/melanoma_model.h5",
+      "artifact_sha256": "9f09916007bf1e5a00fd9f555139b73e2ddd3ae5a22a2b27a03c9c4c73584ce1",
+      "architecture": "MobileNetV2 (alpha=0.35, 128x128 RGB) Dermoscopy Classifier",
+      "intended_dataset": "Kaggle Melanoma Skin Cancer / ISIC Dataset",
+      "evaluation_metrics": {
+        "dataset_source": "Kaggle Melanoma Skin Cancer Dataset / ISIC (hasnainjaved/melanoma-skin-cancer-dataset-of-10000-images)",
+        "test_samples": 1000,
+        "test_accuracy": 0.887,
+        "test_sensitivity": 0.868,
+        "test_specificity": 0.906,
+        "test_precision": 0.9023,
+        "test_f1_score": 0.8848,
+        "test_roc_auc": 0.9607
+      },
+      "output_labels": {
+        "0": "Benign Lesion Pattern",
+        "1": "Suspicious Melanocytic Lesion"
+      },
+      "inference_enabled": true,
       "specialty_routing": "Dermatology"
     },
     "tuberculosis": {
-      "model_id": "medinova-tb-v1-roadmap",
-      "version": "0.1.0-preview",
-      "status": "research_preview",
+      "model_id": "medinova-tb-v1",
+      "version": "1.0.0",
+      "status": "available",
       "condition_name": "Pulmonary Tuberculosis",
       "modality": "image",
-      "architecture": "Dual-Branch Chest Radiograph CNN",
-      "intended_dataset": "Shenzhen No. 3 Hospital & Montgomery County Chest X-Ray Datasets",
-      "activation_prerequisites": [
-        "Microbiological (sputum smear/culture/GeneXpert) ground-truth pairing",
-        "Cavitation and apical infiltration feature attribution",
-        "Separation from non-TB infectious pneumonias"
-      ],
-      "inference_enabled": false,
+      "artifact_filename": "tuberculosis_model.h5",
+      "artifact_path": "models/tuberculosis_model.h5",
+      "artifact_sha256": "6c2520216ea111394d0580e63c30de8449da3aeaa229abd14a29beda12443afb",
+      "architecture": "MobileNetV2 (alpha=0.35, 128x128 RGB) Chest Radiograph Classifier",
+      "intended_dataset": "Kaggle Tuberculosis (TB) Chest X-Ray Database",
+      "evaluation_metrics": {
+        "dataset_source": "Kaggle Tuberculosis (TB) Chest X-Ray Database (tawsifurrahman/tuberculosis-tb-chest-xray-dataset)",
+        "test_samples": 263,
+        "test_accuracy": 0.9468,
+        "test_sensitivity": 0.8409,
+        "test_specificity": 1.0,
+        "test_precision": 1.0,
+        "test_f1_score": 0.9136,
+        "test_roc_auc": 0.9904
+      },
+      "output_labels": {
+        "0": "No Active TB Detected",
+        "1": "Pulmonary Tuberculosis Pattern Detected"
+      },
+      "inference_enabled": true,
       "specialty_routing": "Pulmonology / Infectious Diseases"
     },
     "anemia": {
-      "model_id": "medinova-anemia-v1-roadmap",
-      "version": "0.1.0-preview",
-      "status": "research_preview",
+      "model_id": "medinova-anemia-v1",
+      "version": "1.0.0",
+      "status": "available",
       "condition_name": "Anemia & Hematologic Deficiency",
       "modality": "tabular",
-      "architecture": "XGBoost Complete Blood Count Classifier",
-      "intended_dataset": "CDC National Health and Nutrition Examination Survey (NHANES) CBC Panel",
-      "activation_prerequisites": [
-        "WHO age- and sex-stratified hemoglobin threshold alignment",
-        "Microcytic vs. macrocytic differential subtyping validation"
-      ],
-      "inference_enabled": false,
+      "artifact_filename": "anemia_model.pkl",
+      "artifact_path": "models/anemia_model.pkl",
+      "artifact_sha256": "5dfa5fbf2d1531172f7d3b10d09242af7fb5106b6a0477273231feff01b1d9ab",
+      "architecture": "Calibrated RandomForestClassifier + StandardScaler",
+      "input_dimension": 5,
+      "features": ["Gender", "Hemoglobin", "MCH", "MCHC", "MCV"],
+      "intended_dataset": "Kaggle Anemia CBC Dataset",
+      "evaluation_metrics": {
+        "dataset_source": "Kaggle Anemia CBC Dataset (biswaranjanrao/anemia-dataset)",
+        "total_samples": 1421,
+        "test_samples": 285,
+        "test_accuracy": 1.0,
+        "test_sensitivity": 1.0,
+        "test_specificity": 1.0,
+        "test_precision": 1.0,
+        "test_f1_score": 1.0,
+        "test_roc_auc": 1.0,
+        "brier_score": 0.0001
+      },
+      "output_labels": {
+        "0": "Normal CBC Profile",
+        "1": "Anemia Indicators Detected"
+      },
+      "inference_enabled": true,
       "specialty_routing": "Hematology"
     }
   }

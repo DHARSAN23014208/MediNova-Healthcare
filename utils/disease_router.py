@@ -85,15 +85,14 @@ MODULE_REQUIREMENTS: Dict[str, Dict[str, Any]] = {
     "anemia": {
         "display_name": "Anemia & Hematologic Evaluation",
         "category": "tabular",
-        "modality": "Complete Blood Count & Ferritin",
-        "primary_biomarkers": {"hemoglobin", "rbc", "ferritin", "vitamin_b12"},
-        "required_features": ["Hemoglobin", "RBC", "Ferritin"],
-        "optional_features": ["Vitamin_B12", "MCV", "Hematocrit"],
+        "modality": "Complete Blood Count (CBC)",
+        "primary_biomarkers": {"hemoglobin", "mch", "mchc", "mcv"},
+        "required_features": ["Gender", "Hemoglobin", "MCH", "MCHC", "MCV"],
+        "optional_features": [],
         "minimum_matched_count": 1,
-        "endpoint": "/predict/anemia",
+        "endpoint": "/anemia",
         "route_key": "anemia",
-        "model_available": False,  # Flagged as clinical research preview
-        "preview_note": "Hematology screening module is currently in Clinical Research Preview."
+        "model_available": True
     },
     "pcos": {
         "display_name": "PCOS Endocrine Assessment",
@@ -144,17 +143,15 @@ VISION_ROUTING_PATTERNS = [
         "keywords": ["retina", "retinal", "fundus", "macula", "diabetic retinopathy", "ophthalmic"],
         "module": "diabetic_retinopathy",
         "display_name": "Diabetic Retinopathy Grading",
-        "endpoint": "/predict/diabetic_retinopathy",
-        "model_available": False,
-        "preview_note": "Diabetic Retinopathy 5-tier classification is in Research Preview."
+        "endpoint": "/diabetic_retinopathy",
+        "model_available": True
     },
     {
         "keywords": ["skin", "lesion", "dermoscopic", "melanoma", "mole", "dermatology"],
         "module": "melanoma",
         "display_name": "Dermatologic Melanoma Classifier",
-        "endpoint": "/predict/melanoma",
-        "model_available": False,
-        "preview_note": "Dermoscopic melanoma classification is in Research Preview."
+        "endpoint": "/melanoma",
+        "model_available": True
     },
     {
         "keywords": ["mri", "brain", "neuroimaging", "cortex", "hippocampus", "alzheimer"],

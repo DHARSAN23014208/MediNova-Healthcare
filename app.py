@@ -2904,6 +2904,28 @@ def pneumonia():
             return render_template('pneumonia.html', error=str(e))
     return render_template('pneumonia.html')
 
+def _generate_demo_ecg(pvc: bool = False):
+    """Synthesize deterministic 10s 360 Hz ECG fallback when MIT-BIH .dat files are not bundled."""
+    fs = 360.0
+    t = np.arange(0, 10.0, 1.0 / fs)
+    sig = np.zeros_like(t)
+    beats = [0.5, 1.33, 2.16, 3.00, 3.83, 4.66, 5.50, 6.33, 7.16, 8.00, 8.83, 9.60]
+    pvc_idx = {3, 7} if pvc else set()
+    if pvc:
+        beats[3] = 2.60
+        beats[7] = 5.95
+    for idx, bt in enumerate(beats):
+        if idx in pvc_idx:
+            sig += -1.8 * np.exp(-((t - bt) / 0.045) ** 2) + 0.9 * np.exp(-((t - (bt + 0.08)) / 0.05) ** 2)
+        else:
+            sig += 0.12 * np.exp(-((t - (bt - 0.16)) / 0.025) ** 2)
+            sig += -0.15 * np.exp(-((t - (bt - 0.025)) / 0.010) ** 2)
+            sig += 1.15 * np.exp(-((t - bt) / 0.012) ** 2)
+            sig += -0.25 * np.exp(-((t - (bt + 0.025)) / 0.012) ** 2)
+            sig += 0.28 * np.exp(-((t - (bt + 0.24)) / 0.045) ** 2)
+    return sig.tolist()
+
+
 # --- ECG Arrhythmia Biosignal Screening ---
 @app.route('/arrhythmia', methods=['GET', 'POST'])
 def arrhythmia():
@@ -2935,6 +2957,9 @@ def arrhythmia():
                     rec = wfdb.rdrecord(os.path.join(BASE_DIR, 'datasets', 'mitbih', '100'), sampto=3600)
                     signal_data = rec.p_signal[:, 0].tolist()
                     sample_rate = float(rec.fs)
+                else:
+                    signal_data = _generate_demo_ecg(pvc=False)
+                    sample_rate = 360.0
             elif demo_type in ('pvc_arrhythmia', 'mitbih_119'):
                 demo_path = os.path.join(BASE_DIR, 'datasets', 'mitbih', '119.dat')
                 if os.path.exists(demo_path):
@@ -2942,6 +2967,9 @@ def arrhythmia():
                     rec = wfdb.rdrecord(os.path.join(BASE_DIR, 'datasets', 'mitbih', '119'), sampto=3600)
                     signal_data = rec.p_signal[:, 0].tolist()
                     sample_rate = float(rec.fs)
+                else:
+                    signal_data = _generate_demo_ecg(pvc=True)
+                    sample_rate = 360.0
 
             if signal_data is None:
                 if 'ecg_file' in request.files and request.files['ecg_file'].filename:

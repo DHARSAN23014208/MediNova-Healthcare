@@ -534,9 +534,9 @@ diabetes_model = load_pkl_model('diabetes_model.pkl')
 kidney_model = load_pkl_model('kidney_model.pkl')
 liver_model = load_pkl_model('liver_model.pkl')
 breast_cancer_model = load_pkl_model('breast_cancer_model.pkl')
-thyroid_model = load_pkl_model('thyroid_model.pkl')
-arrhythmia_model = load_pkl_model('ecg_arrhythmia_model.pkl')
-anemia_model = load_pkl_model('anemia_model.pkl')
+thyroid_model = None
+arrhythmia_model = None
+anemia_model = None
 
 def get_thyroid_model():
     """Lazy loader for thyroid dysfunction model."""
@@ -648,13 +648,74 @@ def load_vision_model(model_path, model_name="Vision Model"):
         app.logger.error(f"tf_keras fallback failed for {model_name}: {e_tfk}\n{tb_tfk}")
         print(f"[MODEL LOADER] tf_keras fallback failed for {model_name}: {e_tfk}")
 
+    # Tier 4: Sanitized HDF5 config fallback (strips Keras 3.13-only keys like quantization_config for older Keras/TF builds)
+    try:
+        import h5py
+        import shutil
+        import tempfile
+
+        def _sanitize_h5_cfg(obj):
+            if isinstance(obj, dict):
+                if obj.get("class_name") == "DTypePolicy" and "config" in obj:
+                    return obj["config"].get("name", "float32")
+                out = {}
+                for k, v in obj.items():
+                    if k == "quantization_config":
+                        continue
+                    if k == "batch_shape" and "batch_input_shape" not in obj:
+                        out["batch_input_shape"] = v
+                        continue
+                    out[k] = _sanitize_h5_cfg(v)
+                return out
+            if isinstance(obj, list):
+                return [_sanitize_h5_cfg(x) for x in obj]
+            return obj
+
+        with tempfile.NamedTemporaryFile(suffix=".h5", delete=False) as tfp:
+            tmp_h5 = tfp.name
+        try:
+            shutil.copy2(abs_path, tmp_h5)
+            with h5py.File(tmp_h5, "r+") as h5f:
+                raw_mc = h5f.attrs.get("model_config")
+                if raw_mc is not None:
+                    mc_str = raw_mc.decode("utf-8") if isinstance(raw_mc, bytes) else raw_mc
+                    sanitized = _sanitize_h5_cfg(json.loads(mc_str))
+                    h5f.attrs["model_config"] = json.dumps(sanitized).encode("utf-8")
+            try:
+                import keras
+                model = keras.models.load_model(tmp_h5, compile=False)
+                print(f"[MODEL LOADER] SUCCESS: {model_name} loaded via Tier 4 sanitized Keras 3 loader.")
+                return model, None
+            except Exception:
+                from tensorflow.keras.models import load_model as tf_load_model
+                model = tf_load_model(tmp_h5, compile=False)
+                print(f"[MODEL LOADER] SUCCESS: {model_name} loaded via Tier 4 sanitized TF Keras loader.")
+                return model, None
+        finally:
+            if os.path.exists(tmp_h5):
+                os.remove(tmp_h5)
+    except Exception as e_san:
+        app.logger.error(f"Tier 4 sanitized loader failed for {model_name}: {e_san}", exc_info=True)
+        print(f"[MODEL LOADER] Tier 4 sanitized loader failed for {model_name}: {e_san}")
+
     # All loader tiers failed
-    full_err = f"Failed to load {model_name} from {abs_path}. All loader tiers (Keras 3, TF Keras, and legacy patch) raised exceptions."
+    full_err = f"Failed to load {model_name} from {abs_path}. All loader tiers (Keras 3, TF Keras, legacy patch, and sanitized HDF5) raised exceptions."
     app.logger.error(f"[MODEL LOADER FATAL] {full_err}")
     print(f"[MODEL LOADER FATAL] {full_err}")
     return None, full_err
 
 VISION_LOADER_LOCK = threading.Lock()
+
+def _evict_other_vision_models(keep_name):
+    """Keep at most one CNN resident in RAM to stay within Render's 512 MB limit."""
+    global pneumonia_model, malaria_model, diabetic_retinopathy_model, melanoma_model, tuberculosis_model
+    evicted = False
+    for attr in ("pneumonia_model", "malaria_model", "diabetic_retinopathy_model", "melanoma_model", "tuberculosis_model"):
+        if attr != keep_name and globals().get(attr) is not None:
+            globals()[attr] = None
+            evicted = True
+    if evicted:
+        gc.collect()
 
 def get_pneumonia_model():
     """Lazy-load Pneumonia Keras model on demand and cache globally (thread-safe double-check lock)."""
@@ -662,6 +723,7 @@ def get_pneumonia_model():
     if pneumonia_model is None:
         with VISION_LOADER_LOCK:
             if pneumonia_model is None:
+                _evict_other_vision_models("pneumonia_model")
                 pneumonia_model, pneumonia_model_error = load_vision_model(pneumonia_model_path, "Pneumonia Radiography CNN Model")
     return pneumonia_model
 
@@ -671,6 +733,7 @@ def get_malaria_model():
     if malaria_model is None:
         with VISION_LOADER_LOCK:
             if malaria_model is None:
+                _evict_other_vision_models("malaria_model")
                 malaria_model, malaria_model_error = load_vision_model(malaria_model_path, "Malaria Parasite Vision CNN Model")
     return malaria_model
 
@@ -680,6 +743,7 @@ def get_diabetic_retinopathy_model():
     if diabetic_retinopathy_model is None:
         with VISION_LOADER_LOCK:
             if diabetic_retinopathy_model is None:
+                _evict_other_vision_models("diabetic_retinopathy_model")
                 diabetic_retinopathy_model, diabetic_retinopathy_model_error = load_vision_model(diabetic_retinopathy_model_path, "Diabetic Retinopathy Fundus CNN")
     return diabetic_retinopathy_model
 
@@ -689,6 +753,7 @@ def get_melanoma_model():
     if melanoma_model is None:
         with VISION_LOADER_LOCK:
             if melanoma_model is None:
+                _evict_other_vision_models("melanoma_model")
                 melanoma_model, melanoma_model_error = load_vision_model(melanoma_model_path, "Cutaneous Melanoma Dermoscopy CNN")
     return melanoma_model
 
@@ -698,6 +763,7 @@ def get_tuberculosis_model():
     if tuberculosis_model is None:
         with VISION_LOADER_LOCK:
             if tuberculosis_model is None:
+                _evict_other_vision_models("tuberculosis_model")
                 tuberculosis_model, tuberculosis_model_error = load_vision_model(tuberculosis_model_path, "Pulmonary Tuberculosis CXR CNN")
     return tuberculosis_model
 
@@ -3101,7 +3167,8 @@ def _run_vision_screening(module_name, template_name, condition_title, report_pr
 
         model = model_getter()
         if model is None:
-            return render_template(template_name, error=f"{condition_title} model could not be loaded.")
+            err_detail = globals().get(f"{module_name}_model_error") or "Model file missing or deserialization failed."
+            return render_template(template_name, error=f"{condition_title} model could not be loaded ({err_detail}).")
 
         img = keras_image.load_img(filepath, target_size=(128, 128))
         img_array = np.expand_dims(keras_image.img_to_array(img), axis=0) / 255.0

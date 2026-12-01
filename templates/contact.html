@@ -501,6 +501,16 @@
                     <button type="button" class="metro-chip-btn" onclick="selectQuickCity('Kolkata')">Kolkata</button>
                 </div>
 
+                {% if prefill_condition %}
+                <div style="margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 8px; background: {{ 'rgba(239, 68, 68, 0.12)' if prefill_result == 'positive' else 'rgba(6, 182, 212, 0.10)' }}; border: 1px solid {{ 'rgba(239, 68, 68, 0.35)' if prefill_result == 'positive' else 'rgba(6, 182, 212, 0.3)' }}; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <span style="font-size: 0.85rem; color: var(--text);">
+                        {{ '⚠️ Positive Screening Match:' if prefill_result == 'positive' else '🩺 Active Screening Context:' }}
+                        Showing verified specialist hospitals for <strong style="color: #fff;">{{ prefill_condition|replace('_', ' ')|title }}</strong>.
+                    </span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">Auto-selected from diagnostic result</span>
+                </div>
+                {% endif %}
+
                 <!-- Secondary Filters: Condition, Radius, Sort -->
                 <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 1.25rem;">
                     <!-- Condition Selector -->
@@ -509,11 +519,17 @@
                         <select id="conditionSelect" style="padding: 6px 12px; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 6px; color: var(--text); font-size: 0.88rem;" onchange="handleConditionChange(this.value)">
                             <option value="heart" {% if prefill_condition == 'heart' %}selected{% endif %}>Heart Disease / Cardiology</option>
                             <option value="diabetes" {% if prefill_condition == 'diabetes' %}selected{% endif %}>Diabetes &amp; Glycemic Profile</option>
-                            <option value="pneumonia" {% if prefill_condition == 'pneumonia' %}selected{% endif %}>Pneumonia / Pulmonology (Chest)</option>
                             <option value="kidney" {% if prefill_condition == 'kidney' %}selected{% endif %}>Kidney Disease / Nephrology</option>
                             <option value="liver" {% if prefill_condition == 'liver' %}selected{% endif %}>Liver Disease &amp; Hepatology</option>
                             <option value="cancer" {% if prefill_condition in ['cancer', 'breast_cancer'] %}selected{% endif %}>Breast Cancer / Oncology</option>
                             <option value="malaria" {% if prefill_condition == 'malaria' %}selected{% endif %}>Malaria / Tropical Medicine</option>
+                            <option value="pneumonia" {% if prefill_condition == 'pneumonia' %}selected{% endif %}>Pneumonia / Pulmonology (Chest)</option>
+                            <option value="thyroid" {% if prefill_condition == 'thyroid' %}selected{% endif %}>Thyroid Dysfunction / Endocrinology</option>
+                            <option value="arrhythmia" {% if prefill_condition == 'arrhythmia' %}selected{% endif %}>ECG Arrhythmia / Electrophysiology</option>
+                            <option value="diabetic_retinopathy" {% if prefill_condition == 'diabetic_retinopathy' %}selected{% endif %}>Diabetic Retinopathy / Ophthalmology &amp; Retina</option>
+                            <option value="melanoma" {% if prefill_condition == 'melanoma' %}selected{% endif %}>Cutaneous Melanoma / Dermato-Oncology</option>
+                            <option value="tuberculosis" {% if prefill_condition == 'tuberculosis' %}selected{% endif %}>Pulmonary Tuberculosis / TB &amp; Chest</option>
+                            <option value="anemia" {% if prefill_condition == 'anemia' %}selected{% endif %}>Hematologic Anemia / Hematology</option>
                             <option value="general" {% if prefill_condition == 'general' %}selected{% endif %}>Internal Medicine / General Physician</option>
                         </select>
                     </div>
@@ -551,9 +567,14 @@
                     <span id="activeLocationPill" style="font-size: 0.82rem; color: var(--text); font-family: var(--font-mono);">
                         📍 Resolving active healthcare search area...
                     </span>
-                    <span style="font-size: 0.78rem; color: var(--text-subtle);">
-                        Distances computed via Haversine great-circle formula. All facilities verified.
-                    </span>
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <a id="gmapSpecialistSearchBtn" href="https://www.google.com/maps/search/hospital" target="_blank" rel="noopener noreferrer" class="btn-forma-secondary" style="padding: 5px 12px; font-size: 0.78rem;">
+                            🗺️ Open Specialist Search in Google Maps ↗
+                        </a>
+                        <span style="font-size: 0.78rem; color: var(--text-subtle);">
+                            Distances computed via Haversine great-circle formula. All facilities verified.
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -674,7 +695,18 @@
 
         function handleConditionChange(cond) {
             CURRENT_CONDITION = cond;
+            updateGoogleMapsSearchLink();
             fetchHospitals();
+        }
+
+        function updateGoogleMapsSearchLink() {
+            const btn = document.getElementById('gmapSpecialistSearchBtn');
+            if (!btn) return;
+            const sel = document.getElementById('conditionSelect');
+            const label = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : CURRENT_CONDITION;
+            const locPart = ACTIVE_LOCATION_LABEL || (ACTIVE_COORDS ? `${ACTIVE_COORDS.lat},${ACTIVE_COORDS.lng}` : 'near me');
+            const q = encodeURIComponent(`${label} specialist hospital near ${locPart}`);
+            btn.href = `https://www.google.com/maps/search/?api=1&query=${q}`;
         }
 
         function setRadius(km, elem) {
@@ -703,6 +735,7 @@
             ACTIVE_COORDS = { lat: data.lat, lng: data.lng };
             ACTIVE_LOCATION_LABEL = data.label;
             document.getElementById('activeLocationPill').textContent = `📍 Active Search: ${data.label}`;
+            updateGoogleMapsSearchLink();
             fetchHospitals();
         }
 
@@ -757,6 +790,7 @@
         }
 
         async function fetchHospitals() {
+            updateGoogleMapsSearchLink();
             const container = document.getElementById('hospitalResultsList');
             container.innerHTML = `
                 <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:12px; padding:3rem 1.5rem; text-align:center;">
@@ -895,7 +929,8 @@
         }
 
         function getDirectionsUrl(h) {
-            const dest = h.latitude && h.longitude ? `${h.latitude},${h.longitude}` : encodeURIComponent(h.name + ' ' + (h.address || ''));
+            if (h.directions_url) return h.directions_url;
+            const dest = h.name ? encodeURIComponent(`${h.name}, ${h.address || h.city || ''}`) : `${h.latitude},${h.longitude}`;
             let url = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
             if (ACTIVE_COORDS && ACTIVE_COORDS.lat) {
                 url += `&origin=${ACTIVE_COORDS.lat},${ACTIVE_COORDS.lng}`;

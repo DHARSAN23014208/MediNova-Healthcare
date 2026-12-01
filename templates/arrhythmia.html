@@ -192,7 +192,7 @@
                     <button type="button" onclick="window.print()" class="btn btn-primary">
                         <span>📄 Download / Print ECG Screening Report (PDF)</span>
                     </button>
-                    <a href="/contact?specialty=arrhythmia" class="btn btn-outline">
+                    <a href="/contact?condition=arrhythmia&result={{ 'positive' if is_positive else 'negative' }}" class="btn btn-outline">
                         <span>🏥 Find Electrophysiologist / Arrhythmia Center</span>
                     </a>
                 </div>

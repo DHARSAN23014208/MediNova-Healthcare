@@ -73,7 +73,8 @@
 
                 <div class="result-action-toolbar no-print" style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
                     <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">🖨️ Print Clinical Report</button>
-                    <a href="/appointments?specialty=Hematology" class="btn btn-primary btn-sm">📅 Book Hematology Consult</a>
+                    <a href="/contact?condition=anemia&result={{ 'positive' if is_positive else 'negative' }}" class="btn btn-danger btn-sm">🏥 Find Hematology Hospital</a>
+                    <a href="/appointments?condition=anemia&specialty=Hematology" class="btn btn-primary btn-sm">📅 Book Hematology Consult</a>
                 </div>
             </div>
 

@@ -287,6 +287,102 @@ DISEASE_SPECIALTY_MAP: Dict[str, Dict[str, Any]] = {
         "telemedicine_eligible": True,
         "telemedicine_notes": "Holter monitor reviews, ECG rhythm strip second opinions, and stable medication checks are suitable for telemedicine."
     },
+    "diabetic_retinopathy": {
+        "id": "diabetic_retinopathy",
+        "canonical_name": "Diabetic Retinopathy / Retinal Disease",
+        "primary_specialty": "Ophthalmology / Retina & Vitreoretinal Care",
+        "accepted_specialties": [
+            "Ophthalmology",
+            "Retina & Vitreoretinal Surgery",
+            "Medical Retina",
+            "Diabetic Eye Care",
+            "Ophthalmic Surgery"
+        ],
+        "specialist_types": ["Vitreoretinal Surgeon", "Medical Retina Specialist", "Ophthalmologist"],
+        "relevant_departments": [
+            "Department of Ophthalmology",
+            "Vitreoretinal & Medical Retina Service",
+            "Diabetic Retinopathy Laser & OCT Clinic"
+        ],
+        "search_keywords": ["ophthalmology", "retina", "vitreoretinal", "eye", "fundus", "diabetic retinopathy"],
+        "disallow_general_medicine_fallback": True,
+        "requires_urgent_assessment": False,
+        "urgent_warning": "Sudden painless vision loss, new floaters/flashes, or a dark curtain across your visual field requires urgent retinal evaluation within 24 hours.",
+        "telemedicine_eligible": True,
+        "telemedicine_notes": "Fundus photograph and OCT second reviews can be done via tele-ophthalmology; laser photocoagulation or intravitreal therapy requires in-person clinic visit."
+    },
+    "melanoma": {
+        "id": "melanoma",
+        "canonical_name": "Cutaneous Melanoma / Skin Oncology",
+        "primary_specialty": "Dermatology & Dermato-Oncology",
+        "accepted_specialties": [
+            "Dermatology",
+            "Dermato-Oncology",
+            "Cutaneous Oncology",
+            "Surgical Oncology",
+            "Medical Oncology"
+        ],
+        "specialist_types": ["Dermato-Oncologist", "Dermatologist", "Surgical Oncologist"],
+        "relevant_departments": [
+            "Department of Dermatology & Dermoscopy",
+            "Cutaneous Oncology & Skin Cancer Unit",
+            "Department of Surgical Oncology"
+        ],
+        "search_keywords": ["dermatology", "melanoma", "skin cancer", "dermatoscopy", "oncology", "cutaneous"],
+        "disallow_general_medicine_fallback": True,
+        "requires_urgent_assessment": False,
+        "urgent_warning": "Rapidly enlarging, bleeding, or ulcerated pigmented lesions should undergo urgent excisional biopsy.",
+        "telemedicine_eligible": True,
+        "telemedicine_notes": "Initial dermoscopy triage is eligible for tele-dermatology; definitive biopsy and staging require in-person specialist care."
+    },
+    "tuberculosis": {
+        "id": "tuberculosis",
+        "canonical_name": "Pulmonary Tuberculosis (TB)",
+        "primary_specialty": "Pulmonology & Tuberculosis Care",
+        "accepted_specialties": [
+            "Pulmonology",
+            "Tuberculosis & Chest Diseases",
+            "Respiratory Medicine",
+            "Infectious Diseases",
+            "Thoracic Medicine"
+        ],
+        "specialist_types": ["Pulmonologist", "TB & Chest Specialist", "Infectious Disease Physician"],
+        "relevant_departments": [
+            "Department of Pulmonary & Chest Medicine",
+            "DOTS / Tuberculosis & Chest Clinic",
+            "Department of Infectious Diseases"
+        ],
+        "search_keywords": ["tuberculosis", "tb", "pulmonology", "chest", "respiratory", "infectious"],
+        "disallow_general_medicine_fallback": True,
+        "requires_urgent_assessment": True,
+        "urgent_warning": "Hemoptysis (coughing blood), high fever, night sweats, or severe breathlessness requires prompt respiratory isolation and CBNAAT/GeneXpert evaluation.",
+        "telemedicine_eligible": True,
+        "telemedicine_notes": "DOTS adherence follow-ups are suitable for telemedicine; sputum AFB/CBNAAT and chest radiography require in-person testing."
+    },
+    "anemia": {
+        "id": "anemia",
+        "canonical_name": "Hematologic Anemia / Blood Disorders",
+        "primary_specialty": "Hematology / Clinical Blood Disorders",
+        "accepted_specialties": [
+            "Hematology",
+            "Clinical Hematology",
+            "Hemato-Oncology",
+            "Internal Medicine",
+            "Hematology & Bone Marrow"
+        ],
+        "specialist_types": ["Hematologist", "Clinical Hematologist", "Internal Medicine Physician"],
+        "relevant_departments": [
+            "Department of Clinical Hematology",
+            "Anemia & Hemoglobinopathy Clinic",
+            "Department of Internal Medicine"
+        ],
+        "search_keywords": ["hematology", "haematology", "anemia", "blood", "cbc", "hemoglobin"],
+        "disallow_general_medicine_fallback": False,
+        "requires_urgent_assessment": False,
+        "urgent_warning": "Hemoglobin < 7.0 g/dL with chest pain, syncope, or severe dyspnea requires urgent emergency transfusion evaluation.",
+        "telemedicine_eligible": True,
+        "telemedicine_notes": "CBC, ferritin, B12/folate, and peripheral smear reviews are well-suited for telemedicine consultation."
+    },
     "general": {
         "id": "general",
         "canonical_name": "Internal Medicine & General Care",
@@ -360,6 +456,14 @@ def get_specialty_mapping(condition_id: Optional[str]) -> Dict[str, Any]:
         return DISEASE_SPECIALTY_MAP["thyroid"]
     if c_lower in ("arrhythmia", "cardiac_arrhythmia", "ecg", "ekg", "palpitations", "electrophysiology"):
         return DISEASE_SPECIALTY_MAP["arrhythmia"]
+    if c_lower in ("diabetic_retinopathy", "retinopathy", "ophthalmology", "retina", "eye", "fundus"):
+        return DISEASE_SPECIALTY_MAP["diabetic_retinopathy"]
+    if c_lower in ("melanoma", "cutaneous_melanoma", "skin_cancer", "dermatology", "dermato_oncology"):
+        return DISEASE_SPECIALTY_MAP["melanoma"]
+    if c_lower in ("tuberculosis", "pulmonary_tuberculosis", "tb", "chest_tb"):
+        return DISEASE_SPECIALTY_MAP["tuberculosis"]
+    if c_lower in ("anemia", "anaemia", "hematology", "haematology", "cbc"):
+        return DISEASE_SPECIALTY_MAP["anemia"]
     if c_lower in ("general", "default", "internal_medicine", "general_physician"):
         return DISEASE_SPECIALTY_MAP["general"]
 
@@ -472,6 +576,9 @@ def is_non_clinical_facility(name: str, tags: Optional[Dict[str, Any]] = None, c
     for pat in STRICT_EXCLUSION_NAME_PATTERNS:
         # If user explicitly searched for cancer, do not exclude "breast" if in cancer mapping
         if "breast" in pat and cond_lower == "cancer":
+            continue
+        # If user explicitly searched for diabetic_retinopathy, do not exclude eye/ophthalmology clinics
+        if any(k in pat for k in ("eye", "ophthalmology")) and cond_lower == "diabetic_retinopathy":
             continue
         if re.search(pat, name_clean):
             # If facility is a major multi-specialty medical college that also has an eye/dental dept
@@ -1112,6 +1219,8 @@ def filter_and_rank_hospitals(
             hosp["directions_url"] = f"https://www.google.com/maps/dir/?api=1&origin={origin_str}&destination={dest_str}&travelmode=driving"
         else:
             hosp["directions_url"] = f"https://www.google.com/maps/dir/?api=1&destination={dest_str}&travelmode=driving"
+        gmap_q = urllib.parse.quote_plus(f"{name} {hosp.get('city', '')} {primary_spec}")
+        hosp["google_maps_search_url"] = f"https://www.google.com/maps/search/?api=1&query={gmap_q}"
 
         eligible_facilities.append(hosp)
 

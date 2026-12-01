@@ -1850,16 +1850,25 @@ def features():
 @app.route('/hospitals')
 @app.route('/contact')
 def contact():
-    prefill_condition = request.args.get('condition', '').strip().lower()
-    prefill_result = request.args.get('result', '').strip()
+    raw_cond = (request.args.get('condition') or request.args.get('specialty') or '').strip().lower()
+    prefill_result = request.args.get('result', '').strip().lower()
     prefill_location = request.args.get('location', '').strip()
     tracking_ref = request.args.get('track', '').strip().upper()
+
+    last_diag = session.get('last_diagnosis') or {}
+    if not raw_cond and isinstance(last_diag, dict) and last_diag.get('route'):
+        raw_cond = last_diag['route'].lstrip('/').strip().lower()
+        if not prefill_result:
+            prefill_result = 'positive' if last_diag.get('is_positive') else 'negative'
+
+    prefill_condition = get_specialty_mapping(raw_cond).get('id', 'heart') if raw_cond else ''
     return render_template(
         'contact.html',
         prefill_condition=prefill_condition,
         prefill_result=prefill_result,
         prefill_location=prefill_location,
         tracking_ref=tracking_ref,
+        last_diagnosis=last_diag if isinstance(last_diag, dict) else None,
         active_page='contact'
     )
 

@@ -1,310 +1,457 @@
-# 🩺 MediNova - Advanced AI-Powered Clinical Decision Support Suite (CDSS)
+<div align="center">
 
-[![Python](https://img.shields.io/badge/Python-3.10%20--%203.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Flask](https://img.shields.io/badge/Flask-3.0+-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com)
-[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15+-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://tensorflow.org)
-[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4+-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
-[![XGBoost](https://img.shields.io/badge/XGBoost-Ensemble-185a9d?style=for-the-badge)](https://xgboost.ai)
-[![Tests](https://img.shields.io/badge/Tests-175%20Passed%20%E2%80%A2%20100%25-brightgreen?style=for-the-badge)](tests/)
-[![Workflows](https://img.shields.io/badge/Workflows-Validated%209--Stage-informational?style=for-the-badge)](WORKFLOW.md)
-[![UI/UX](https://img.shields.io/badge/Design-Forma%20Studio%20Editorial-ff5c00?style=for-the-badge)](templates/home.html)
-[![Security](https://img.shields.io/badge/Security-Fail--Closed%20%E2%80%A2%20HMAC--SHA256-blueviolet?style=for-the-badge)](SECURITY.md)
-[![Privacy](https://img.shields.io/badge/Privacy-HIPAA%20%E2%80%A2%20GDPR%20Aligned-success?style=for-the-badge)](PRIVACY_AND_DATA_FLOW.md)
-[![Model Governance](https://img.shields.io/badge/Governance-ISO%2042001%20%E2%80%A2%20AAMI%20EC57-orange?style=for-the-badge)](MODEL_GOVERNANCE.md)
+<!-- Animated Hero Banner -->
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:060914,50:0B1F2E,100:0D9488&height=210&section=header&text=MediNova%20Healthcare&fontSize=50&fontColor=E2F8FF&fontAlignY=38&desc=AI-Powered%20Clinical%20Decision%20Support%20%E2%80%A2%20Multimodal%20Screening%20%26%20Care%20Coordination&descSize=16&descAlignY=60&descColor=67E8F9" width="100%" alt="MediNova Healthcare Banner"/>
 
-**MediNova** is an enterprise-grade Clinical Decision Support System (CDSS) that bridges multi-parametric machine learning, deep convolutional neural networks, digital biosignal processing (ECG), optical character recognition (OCR), geospatial healthcare discovery, priority appointment lifecycle tracking, cryptographic document authentication, and asynchronous cloud synchronization.
+<!-- Animated Typing SVG Headline -->
+<a href="https://medinova-healthcare.onrender.com/">
+  <img src="https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=700&size=22&duration=3200&pause=900&color=06B6D4&center=true&vCenter=true&width=780&lines=Multimodal+AI+Disease+Screening+%26+Clinical+Triage;Automated+PDF+%26+OCR+Biomarker+Normalization;ECG+Biosignal+DSP+%2B+CNN+Medical+Imaging;HMAC-SHA256+Report+Verification+%26+Care+Routing" alt="MediNova Capabilities" />
+</a>
 
-The frontend is built on the **Forma Design Studio** editorial aesthetic—featuring a deep obsidian canvas (`#000000`), cybernetic glowing-visor hero avatar, geometric starburst mark `✳ MEDINOVA`, clinical metadata top information row, slide-over navigation overlay, smooth organic floating animations, and minimalistic hover interactions.
+<br/>
 
-> 📖 **Full System Architecture, Governance & Operational Workflow Specifications:**  
-> - For detailed security specifications, threat models, and authentication frameworks, see [SECURITY.md](SECURITY.md).  
-> - For HIPAA/GDPR clinical data flows, consent handling, and retention schedules, see [PRIVACY_AND_DATA_FLOW.md](PRIVACY_AND_DATA_FLOW.md).  
-> - For ML lifecycle governance, calibration disclosures, and OOD safeguards, see [MODEL_GOVERNANCE.md](MODEL_GOVERNANCE.md).  
-> - For system component diagrams and database schemas, see [ARCHITECTURE.md](ARCHITECTURE.md).  
-> - For step-by-step operational sequence flows and state machine diagrams, see [WORKFLOW.md](WORKFLOW.md).
+<!-- Technology & Deployment Badges -->
+<p>
+  <a href="https://medinova-healthcare.onrender.com/"><img src="https://img.shields.io/badge/Live%20Demo-Render%20Cloud-0D9488?style=for-the-badge&logo=render&logoColor=white" alt="Live Demo"/></a>
+  <img src="https://img.shields.io/badge/Python-3.10%20--%203.13-0F172A?style=for-the-badge&logo=python&logoColor=38BDF8" alt="Python"/>
+  <img src="https://img.shields.io/badge/Flask-3.0+-0F172A?style=for-the-badge&logo=flask&logoColor=06B6D4" alt="Flask"/>
+  <img src="https://img.shields.io/badge/TensorFlow-2.15+-0F172A?style=for-the-badge&logo=tensorflow&logoColor=FF6F00" alt="TensorFlow"/>
+  <img src="https://img.shields.io/badge/Scikit--Learn-1.3+-0F172A?style=for-the-badge&logo=scikitlearn&logoColor=F7931E" alt="Scikit-Learn"/>
+  <img src="https://img.shields.io/badge/Gemini%20AI-Google%20GenAI-0F172A?style=for-the-badge&logo=googlegemini&logoColor=38BDF8" alt="Google Gemini"/>
+  <img src="https://img.shields.io/badge/Docker-Containerized-0F172A?style=for-the-badge&logo=docker&logoColor=2496ED" alt="Docker"/>
+  <img src="https://img.shields.io/badge/Security-HMAC--SHA256%20%E2%80%A2%20CSRF-0F172A?style=for-the-badge&logo=shield&logoColor=10B981" alt="Security"/>
+</p>
 
----
+<p>
+  <a href="#-live-demo--overview">Live Demo</a> •
+  <a href="#-feature-showcase">Features</a> •
+  <a href="#-nine-core-disease-analysis-modules">Disease Modules</a> •
+  <a href="#-system-architecture">Architecture</a> •
+  <a href="#-quick-start--local-setup">Setup</a> •
+  <a href="#-render-deployment">Deployment</a>
+</p>
 
-## 🌟 Key Functional Pillars & Subsystems
-
-### 1. 🎨 Forma Design Studio Editorial UI/UX & Design System
-- **Pure Obsidian Canvas (`#000000`):** Ultra-high contrast, boundary-free cinematic layouts with hairline borders (`rgba(255, 255, 255, 0.08)`) and permanent dark clinical styling.
-- **Geometric Starburst Brand Mark:** Signature 8-pointed starburst asterisk logo `✳ MEDINOVA` with smooth hover rotation.
-- **Top Information Row:** Minimalist header presenting real-time clinical platform metadata, emergency hotlines (`112 / 911`), external clinical guidelines/registry links, and signature pill `[ ≡ MENU ]`.
-- **Full-Screen Slide-Over Menu Overlay (`#formaMenuOverlay`):** Backdrop blur with oversized numbered editorial links (`01` to `06`), direct consultation CTA, and emergency guidance.
-- **Hero Composition & Coordinate Grid:** Central cybernetic avatar with glowing amber visor (`hero_forma_avatar.webp`), distributed crosshair coordinate markers (`+`), and anchored display typography (`MEDINOVA` bottom-left; `CLINICAL™` bottom-right).
-- **Organic Motion & Minimalist Micro-Interactions:** Subtle floating animations with staggered phase offsets across the hero avatar, coordinate markers, and spotlight cards; smooth hover elevation (`-2px` to `-4px`), micro-scaling (`1.01`), arrow glides, and full `prefers-reduced-motion` accessibility.
-
-### 2. 🔬 Thirteen Active Diagnostic Disease Modules (Multimodal CDSS)
-- **Heart Disease:** Random Forest classifier analyzing 13 cardiovascular vitals (Resting BP, Cholesterol, EKG, ST Depression, Thallium, etc.).
-- **Diabetes:** XGBoost gradient booster evaluating 8 metabolic markers (HbA1c, Glucose, BMI, Blood Pressure, Insulin, etc.).
-- **Kidney Disease:** Random Forest ensemble evaluating 24 renal biomarkers (Serum Creatinine, Blood Urea, Specific Gravity, Albumin, etc.).
-- **Liver Disease:** Random Forest classifier screening 10 hepatic enzymes and parameters (Bilirubin, ALT, AST, Albumin, A/G Ratio).
-- **Breast Cancer:** Cellular morphometry classifier assessing 5 fine-needle aspirate (FNA) nucleus parameters.
-- **Thyroid Dysfunction:** Calibrated Random Forest pipeline evaluating 8 endocrine analytes (TSH, T3, TT4, T4U, FTI, Age, Sex, On Thyroxine). Brier score: 0.0024; Sensitivity: 100%, Specificity: 99.78%.
-- **Cardiac Arrhythmia:** Digital biosignal feature extraction (Pan-Tompkins QRS detector, Butterworth bandpass filter 0.5–40 Hz) analyzing Lead MLII 360 Hz ECG waveforms across 9 morphological metrics. Sensitivity: 97.78%, Specificity: 100%.
-- **Malaria:** Deep Convolutional Neural Network (CNN) analyzing $50 \times 50 \times 3$ microscopic thin blood smear images.
-- **Pneumonia:** Deep Convolutional Neural Network (CNN) analyzing $150 \times 150 \times 3$ chest radiograph (CXR) scans.
-- **Diabetic Retinopathy:** MobileNetV2 ($128 \times 128 \times 3$) fundus classifier trained on EyePACS / APTOS retinal photography (92.4% test accuracy, 0.9844 ROC-AUC).
-- **Cutaneous Melanoma:** MobileNetV2 ($128 \times 128 \times 3$) dermoscopy classifier trained on the Kaggle ISIC Melanoma 10k dataset (88.7% test accuracy, 0.9607 ROC-AUC).
-- **Pulmonary Tuberculosis:** MobileNetV2 ($128 \times 128 \times 3$) chest radiograph classifier trained on the Kaggle TB Chest X-Ray Database (94.7% test accuracy, 0.9904 ROC-AUC).
-- **Hematologic Anemia:** Calibrated Random Forest CBC classifier trained on the Kaggle Anemia CBC Dataset (`Gender`, `Hemoglobin`, `MCH`, `MCHC`, `MCV`; 100% test accuracy, 1.0000 ROC-AUC).
-- **Confidence Integrity:** Eliminates hardcoded confidence fallbacks (no fake 95.0%). Calibrated probabilities are rendered when available; discrete models report *"Not Stated (Categorical Assessment)"* with `confidence_score = None`.
-
-### 3. 📄 Medical Report Scanner & Extraction Engine
-- **Multi-Format Ingestion:** Ingests digital PDFs and image lab reports (PNG, JPG, JPEG, WebP) up to 16 MB.
-- **Text & OCR Extraction:** Uses `pypdf` for clean digital text extraction and `pytesseract` OCR for scanned paperwork.
-- **Biomarker Matcher & Unit Normalizer:** Parses clinical synonyms and converts laboratory units (e.g., $\text{mmol/L} \to \text{mg/dL}$, $\mu\text{mol/L} \to \text{mg/dL}$).
-- **Instant Triage Mode:** Automatically populates diagnostic input fields or directly triggers predictive inference.
-
-### 4. 🔐 Cryptographic Report Integrity & Dynamic QR Codes
-- **HMAC-SHA256 Sealed:** Every generated screening report is stamped with a tamper-evident cryptographic signature.
-- **Dynamic QR Code:** Generates high-resolution PNG QR codes pointing to official verification URLs (`/verify-report/<report_id>`).
-- **Public Audit Portal:** Anyone can scan the report QR code or enter the Report ID to verify assessment authenticity against `report_verifications.db`.
-
-### 5. 🏥 Verified Care Network & Disease-Specific Hospital Discovery (`/contact`, `/hospitals`)
-- **Strict Specialty Matching:** Matches conditions exclusively to verified departments (e.g., Pneumonia $\to$ Pulmonology/Respiratory care; generic Internal Medicine is strictly disallowed).
-- **Progressive 7-Tier Geocoding Engine:** Unified server-side resolver (`resolve_any_address`) decomposing noisy addresses:
-  1. *Exact Normalized Query* (Unicode dash/quote cleanup, plus-code removal, highway label cleaning e.g. `(NH-4)` $\to$ `NH-4`)
-  2. *India Country-Biased Query*
-  3. *Locality Query* stripped of road/highway noise
-  4. *Locality + District/Town + State*
-  5. *District/Town + State*
-  6. *6-Digit Indian PIN Code*
-  7. *Approximate Major City Center* (explicitly flagged; never silently substituted)
-- **Centralized `ACTIVE_ORIGIN` State Machine:** Authoritative client-side state manager (`userOriginCoords`, `userOriginAddress`, `userOriginResolvedAddress`, `userOriginSource`, `userOriginPrecision`) synchronizing manual searches, browser GPS, and quick metro buttons.
-- **Accurate Distances & Coordinate-First Navigation:** Accurate straight-line Haversine distance calculations and direct Google Maps navigation links (`origin=LAT%2CLNG&destination=DEST&travelmode=driving`).
-- **Fail-Safe State Synchronization:** Search failures immediately clear active coordinates and empty the recommendation table (`ALL_RECOMMENDATIONS = []`), guaranteeing zero stale data retention.
-- **Rating & Non-Clinical Filters:** Excludes facilities with ratings $\le 3.0$ and discards alternative medicine, dental, and optical clinics.
-
-### 6. 📅 Dedicated Outpatient Consultation & Tracking Hub (`/appointments`)
-- **Decoupled Architecture:** Cleanly separates hospital discovery from patient appointment coordination.
-- **Context-Aware Pre-Filling:** Pre-populates target condition, hospital registry ID, and patient origin via query parameters (e.g., `/appointments?condition=heart&hospital_id=hosp-delhi-aiims&location=Delhi`).
-- **Verified Hospital Binding:** Automatically validates hospital identifiers against `VERIFIED_HOSPITAL_REGISTRY` and provides a 1-click change hospital shortcut back to discovery.
-- **State Machine Graph:** Enforces strict status transitions (`Awaiting Hospital Confirmation` $\to$ `Confirmed by Hospital` $\to$ `Completed`, etc.) with terminal state protection.
-- **Patient Privacy Isolation:** Dual-factor appointment lookup requires Reference ID plus matching patient phone or email.
-- **Digital Calendar Export:** Instant RFC 5545 standard `.ics` slip download and 1-click Google Calendar web event creation.
-
-### 7. 🛡️ Application Security & Multi-Role Governance Architecture
-- **Fail-Closed Secrets:** In production, missing or default session, developer access, and report-signing secrets immediately halt startup.
-- **Hardened Developer 2FA:** 6-digit OTP dispatched via SMTP; never printed to console logs or HTTP responses; 60-second rate-limiting; 5-attempt lockout; constant-time comparison via `secrets.compare_digest()`.
-- **Multi-Role Identity Governance:** Enforces strict role boundaries between verified administrators and standard authenticated user accounts, with complete audit logs of all active Google identities.
-- **Four-Panel Developer & Administrative Portal (`/admin`):**
-  1. *User Accounts & Logins:* Complete administrative directory of registered users, Google identities, session timestamps, and login activity.
-  2. *Google OAuth & Setup Guide:* Interactive setup guide detailing authorized JavaScript origins, exact redirect URIs (`/auth/google/callback`), and environment variable provisioning.
-  3. *Specialist Appointments:* Outpatient priority triage queue with status update controls and care coordinator notes.
-  4. *Autonomous Error Detector & Self-Healing Center:* Live incident monitor with permission approval gates, auto-resolved audit table, and live subsystem diagnostic scanner.
-- **Session Termination & Clean Navigation:** Secure session logout clears all tokens and cleanly redirects users to the home landing page (`/`).
-- **Patient Image Privacy:** Uploaded scans are saved to `private_uploads/` outside the public web root. Images are accessed through ephemeral, session-bound preview tokens with 30-minute expiry.
-- **Content Verification:** Uploads are validated via Pillow (`Image.open().verify()`), blocking polyglots and corrupt files.
-
-### 9. 🌐 Multilingual Patient Summaries
-- Real-time client-side language switcher supporting **English**, **தமிழ் (Tamil)**, **हिंदी (Hindi)**, and **Español (Spanish)** across diagnostic result cards.
-
-### 10. ⚠️ Autonomous Error Detector & Incident Self-Healing Center (`/admin`)
-- **Continuous Telemetry Watcher:** Real-time application telemetry engine (`utils/error_audit.py`) monitoring runtime exceptions, diagnostic pipeline anomalies, database contention, client-side crashes, and user-submitted feedback tickets.
-- **Intelligent Impact Classification:** Evaluates each detected anomaly using a deterministic impact matrix (`affects_page`):
-  - **Does NOT Affect Page (Non-Breaking / Benign):**
-    - *Auto-Healed in Real-Time:* Automatically executes self-healing recipes (offline SQLite outbox buffering, connection pool recycling, default clinical SVG fallbacks, exponential backoff retries).
-    - *0 User Disruption:* Marked as `AUTO_RESOLVED`; cataloged in the administrative audit log without breaking patient workflows.
-  - **DOES Affect Page (Critical / Core Diagnostic):**
-    - *Admin Permission Gate:* Halts automatic resolution; flags incident as `REQUIRES_ADMIN_PERMISSION`.
-    - *Actionable Remediations:* Presents concrete root-cause analysis and suggested fixes (e.g., *"Rebuild medical model registry SHA256 checksums and reload model tensors"*).
-    - *One-Click Approval:* Administrator can inspect the incident and click **`[✅ Approve & Execute Suggested Fix]`** to trigger backend remediation (`/api/admin/errors/execute-fix`) and mark the incident resolved.
-- **Dual-Persistence Telemetry:** Persists events in local SQLite (`system_error_audit`) and synchronizes asynchronously to Cloud Firestore (`system_errors` collection) for zero telemetry loss across cloud restarts.
-- **Live Subsystem Diagnostic Scanner:** One-click on-demand diagnostic sweep (`run_live_system_diagnostic_scan`) inspecting database read/write latency, all 9 ML model checksums, Google OAuth credentials, and outbox buffers.
+</div>
 
 ---
 
-## 🔬 Diagnostic Models & Accuracy Reference
+## 🧭 Table of Contents
 
-| Condition | Input Modality | Model Architecture | Baseline Accuracy | Diagnostic Finding |
-| :--- | :--- | :--- | :---: | :--- |
-| **Heart Disease** | 13 Clinical Vitals | Random Forest Classifier | **~85%** | Elevated Cardiac Risk vs. Low Risk |
-| **Diabetes** | 8 Metabolic Markers | XGBoost Gradient Boosting | **~92%** | Positive vs. Negative Diabetic Indicator |
-| **Kidney Disease** | 24 Renal Biomarkers | Random Forest Ensemble | **~98%** | CKD Risk vs. Healthy Renal Function |
-| **Liver Disease** | 10 Hepatic Parameters | Random Forest Classifier | **~75%** | Hepatic Risk Detected vs. Normal Function |
-| **Breast Cancer** | 5 Cellular Nucleus Metrics | Fine-Needle Aspirate Classifier | **~95%** | Malignant Neoplasm vs. Benign Tissue |
-| **Thyroid Dysfunction** | 8 Serum Analytes | Calibrated Random Forest Pipeline | **~99.8%** | Hypothyroidism vs. Euthyroid (Normal) |
-| **Cardiac Arrhythmia** | 360 Hz ECG Waveform (Lead MLII) | Biosignal Feature Ensemble (Pan-Tompkins) | **~99.7%** | Arrhythmic Ectopy (PVC) vs. Normal Sinus |
-| **Malaria** | Thin Blood Smear Images ($50\times50$) | Fast Deep CNN (Keras) | **~95%+** | Parasitized (Infected) vs. Uninfected |
-| **Pneumonia** | Chest Radiographs ($150\times150$) | Deep Radiography CNN (Keras) | **~90%+** | Pulmonary Infiltrates vs. Clear Lungs |
-| **Diabetic Retinopathy** | Color Fundus Images ($128\times128$) | MobileNetV2 (EyePACS / APTOS) | **92.4%** | Diabetic Retinopathy vs. Healthy Fundus |
-| **Cutaneous Melanoma** | Dermoscopic Lesion Images ($128\times128$) | MobileNetV2 (Kaggle ISIC 10k) | **88.7%** | Suspicious Melanocytic Lesion vs. Benign |
-| **Pulmonary Tuberculosis** | Chest Radiographs ($128\times128$) | MobileNetV2 (Kaggle TB CXR) | **94.7%** | Pulmonary Tuberculosis vs. Normal |
-| **Hematologic Anemia** | 5 CBC Indices (`Gender`, `Hb`, `MCH`, `MCHC`, `MCV`) | Calibrated Random Forest (Kaggle CBC) | **100.0%** | Anemia Indicators vs. Normal CBC |
+- [🌐 Live Demo & Overview](#-live-demo--overview)
+- [✨ Feature Showcase](#-feature-showcase)
+- [🔬 Nine Core Disease-Analysis Modules](#-nine-core-disease-analysis-modules)
+- [📄 Medical Report Upload, OCR & Biomarker Normalization](#-medical-report-upload-ocr--biomarker-normalization)
+- [🤖 Real-Time Healthcare Assistant](#-real-time-healthcare-assistant)
+- [🏥 Hospital Discovery & Specialty Matching](#-hospital-discovery--specialty-matching)
+- [📅 Appointment Booking & Tracking](#-appointment-booking--tracking)
+- [🔐 Report Verification & QR Workflow](#-report-verification--qr-workflow)
+- [🏗️ System Architecture](#️-system-architecture)
+- [🔄 End-to-End Clinical Workflow](#-end-to-end-clinical-workflow)
+- [🧰 Technology Stack](#-technology-stack)
+- [📁 Repository Structure](#-repository-structure)
+- [⚙️ Quick Start & Local Setup](#️-quick-start--local-setup)
+- [🔑 Environment Variables](#-environment-variables)
+- [🚀 Render Deployment](#-render-deployment)
+- [🛡️ Security & Responsible AI Disclaimer](#️-security--responsible-ai-disclaimer)
+- [🖼️ Visual Showcase](#️-visual-showcase)
+- [🗺️ Roadmap, Contributing & Contact](#️-roadmap-contributing--contact)
+
+---
+
+## 🌐 Live Demo & Overview
+
+**Live Application:** [https://medinova-healthcare.onrender.com/](https://medinova-healthcare.onrender.com/)  
+**Repository:** [https://github.com/DHARSAN23014208/MediNova-Healthcare](https://github.com/DHARSAN23014208/MediNova-Healthcare)
+
+**MediNova Healthcare** is a full-stack, Flask-based **Clinical Decision Support System (CDSS)** combining tabular machine learning, deep convolutional neural networks (CNNs), single-lead ECG digital signal processing, optical character recognition (OCR), geospatial hospital discovery, appointment lifecycle management, and cryptographic report verification in one cohesive web platform.
+
+Built with the **Forma Design Studio** dark obsidian editorial interface (`#000000` canvas, `✳ MEDINOVA` geometric mark, interactive 3D Three.js anatomical organ visualizations, and responsive glassmorphism), MediNova bridges preliminary multi-modal risk screening with structured care navigation.
+
+---
+
+## ✨ Feature Showcase
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧬 Multimodal Disease Screening</h3>
+      <p>Supports tabular clinical vitals, 360 Hz Lead II/MLII ECG waveform processing, and deep learning medical image inference with out-of-distribution (OOD) physiological bounds checks.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📄 Smart Lab Report OCR & Normalization</h3>
+      <p>Parses uploaded lab PDFs (<code>pypdf</code>) and scanned images (<code>pytesseract</code>), maps clinical synonyms, converts units, and auto-populates diagnostic modules.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🤖 Streaming AI Healthcare Assistant</h3>
+      <p>Powered by the official Google GenAI SDK (<code>google-genai</code>) with Server-Sent Events (SSE) streaming, biomarker explanations, and red-flag emergency triage guidance.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🏥 Specialty-Matched Hospital Discovery</h3>
+      <p>7-tier progressive geocoding engine paired with a verified hospital registry, strict department matching, Haversine distance sorting, and direct Google Maps links.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📅 Outpatient Appointment Hub</h3>
+      <p>Thread-safe SQLite booking state machine, privacy-isolated dual-factor lookup (Reference ID + contact), RFC 5545 <code>.ics</code> calendar export, and Google Calendar links.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔐 Cryptographic Report Verification</h3>
+      <p>Every screening result is sealed with an <code>HMAC-SHA256</code> signature and a dynamic QR code linking to the public <code>/verify-report/&lt;report_id&gt;</code> audit portal.</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🔬 Nine Core Disease-Analysis Modules
+
+All model artifacts, SHA-256 checksums, input schemas, and specialty mappings are governed by [`models/model_registry.json`](models/model_registry.json) and verified at runtime via [`utils/model_registry.py`](utils/model_registry.py).
+
+| # | Module | Route | Modality | Model Architecture | Input / Signal Specification | Specialty Routing |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | **Diabetes** | `/diabetes` | Tabular | `RandomForestClassifier` | 13 features (`age`, `bmi`, `HbA1c_level`, `blood_glucose_level`, `hypertension`, `heart_disease`, gender & smoking history) | Endocrinology |
+| 2 | **Heart Disease** | `/heart` | Tabular | `RandomForestClassifier` | 13 cardiovascular vitals (`Age`, `Sex`, `Chest pain type`, `BP`, `Cholesterol`, `FBS > 120`, `EKG`, `Max HR`, `ST depression`, etc.) | Cardiology |
+| 3 | **Kidney Disease** | `/kidney` | Tabular | `RandomForestClassifier` | 24 renal biomarkers (`bp`, `sg`, `al`, `su`, `bgr`, `bu`, `sc`, `sod`, `pot`, `hemo`, `pcv`, `wc`, `rc`, etc.) | Nephrology |
+| 4 | **Liver Disease** | `/liver` | Tabular | `RandomForestClassifier` | 10 hepatic parameters (`Total_Bilirubin`, `Direct_Bilirubin`, `Alkaline_Phosphotase`, `ALT`, `AST`, `Total_Protiens`, `Albumin`, `A/G Ratio`) | Gastroenterology / Hepatology |
+| 5 | **Breast Cancer Morphometry** | `/breast_cancer` | Tabular | `RandomForestClassifier` | 5 FNA nuclear metrics (`mean_radius`, `mean_texture`, `mean_perimeter`, `mean_area`, `mean_smoothness`) | Oncology |
+| 6 | **Thyroid** | `/thyroid` | Tabular | `CalibratedClassifierCV` (`RandomForestClassifier`) | 8 serum analytes (`age`, `sex`, `on_thyroxine`, `TSH`, `T3`, `TT4`, `T4U`, `FTI`) — calibrated probability output | Endocrinology |
+| 7 | **ECG Arrhythmia** | `/arrhythmia` | Biosignal | `StandardScaler` + `RandomForestClassifier` | Lead II / MLII 360 Hz ECG; Butterworth Bandpass (`0.5–40 Hz`, Order 3) + Pan-Tompkins QRS morphology | Cardiology |
+| 8 | **Malaria** | `/malaria` | Image | Deep CNN (Keras `.h5`, lazy-loaded) | `50 × 50 × 3` RGB Giemsa-stained thin blood smear micrographs | Infectious Diseases |
+| 9 | **Pneumonia** | `/pneumonia` | Image | Deep CNN (Keras `.h5`, lazy-loaded) | `150 × 150 × 3` RGB anterior-posterior chest radiographs (CXR) | Pulmonology / Respiratory |
+
+> **Extended Screening Modules in Registry:** The repository also includes artifacts and routes for **Diabetic Retinopathy** (`/diabetic_retinopathy`), **Cutaneous Melanoma** (`/melanoma`), **Pulmonary Tuberculosis** (`/tuberculosis`), and **Hematologic Anemia** (`/anemia`) defined in [`models/model_registry.json`](models/model_registry.json).
+
+> **Confidence Integrity Policy:** Uncalibrated tree-vote models report raw decision fractions transparently without fabricated certainty; calibrated models (e.g., Thyroid) explicitly declare `calibrated_probability: true` and Brier calibration metadata.
+
+---
+
+## 📄 Medical Report Upload, OCR & Biomarker Normalization
+
+Implemented across [`utils/report_scanner.py`](utils/report_scanner.py), [`utils/biomarker_normalizer.py`](utils/biomarker_normalizer.py), and [`templates/scan_report_workstation.html`](templates/scan_report_workstation.html):
+
+- **Workstation & API Endpoints:** `/scan-report`, `/api/scan-report`, and `/api/scan-report/<module_name>`.
+- **Multi-Format Ingestion:** Accepts digital PDFs and scanned report images (`PDF`, `PNG`, `JPG`, `JPEG`, `WebP`) up to **16 MB**.
+- **Dual Extraction Pipeline:** Extracts embedded text from digital PDFs via `pypdf` and runs `pytesseract` OCR on scanned images/documents.
+- **Biomarker Normalization:** Resolves laboratory synonyms and converts heterogeneous units (e.g., `mmol/L` to `mg/dL`, `µmol/L` to `mg/dL`) into canonical model input schemas.
+- **Sample Benchmark Reports:** Built-in synthetic benchmark PDFs and sample images under `static/samples/` (`/api/sample-report/<module_name>/<sample_type>`).
+
+---
+
+## 🤖 Real-Time Healthcare Assistant
+
+Implemented in [`utils/ai_chat_service.py`](utils/ai_chat_service.py), [`utils/clinical_copilot.py`](utils/clinical_copilot.py), and [`static/chatbot.js`](static/chatbot.js):
+
+- **Streaming Inference:** Uses the official `google-genai` SDK with `/api/chat/stream` (SSE) and `/api/chat` endpoints, plus `/api/chat/reset` and `/api/chat/status`.
+- **Context-Aware Guidance:** Explains extracted lab biomarkers, screening risk outputs, and next-step specialty options while enforcing non-diagnostic safety boundaries and emergency red-flag escalation (`112 / 911 / 102`).
+- **Session Guardrails:** Protected by per-IP rate limiting, concurrency semaphores, and 4 KB browser cookie overflow pruning.
+
+---
+
+## 🏥 Hospital Discovery & Specialty Matching
+
+Implemented in [`utils/hospital_service.py`](utils/hospital_service.py), [`utils/verified_hospital_registry.py`](utils/verified_hospital_registry.py), and [`templates/contact.html`](templates/contact.html):
+
+- **Routes:** `/hospitals`, `/contact`, `/api/hospitals/search`, `/api/hospitals/geocode`, `/api/hospitals/specialties`, `/api/hospitals/<hospital_id>`.
+- **Strict Department Routing:** Maps each screened condition to its appropriate clinical department (e.g., Pneumonia → Pulmonology, Kidney → Nephrology, Breast Cancer → Oncology).
+- **7-Tier Progressive Geocoder:** Normalizes addresses, strips highway/plus-code noise, resolves localities/districts/PIN codes, and computes straight-line Haversine distances with direct Google Maps driving-direction links.
+
+---
+
+## 📅 Appointment Booking & Tracking
+
+Implemented in [`utils/appointment_db.py`](utils/appointment_db.py), [`utils/calendar_service.py`](utils/calendar_service.py), and [`templates/appointments.html`](templates/appointments.html):
+
+- **Routes:** `/appointments`, `/api/appointments/book`, `/api/appointments/lookup`, `/api/appointments/cancel`, `/api/appointments/<reference_id>/ics`.
+- **Thread-Safe SQLite Lifecycle:** Uses `medinova_appointments.db` with WAL concurrency and an explicit status state machine (`Awaiting Hospital Confirmation` → `Confirmed by Hospital` → `Completed` / `Cancelled`).
+- **Privacy-Isolated Lookup:** Retrieving an appointment requires both the **Reference ID** and a matching patient **email or phone number**.
+- **Calendar & Alerts:** Generates RFC 5545 `.ics` calendar slips, Google Calendar quick-add links, and optional SMTP coordinator notifications via [`utils/appointment_notifier.py`](utils/appointment_notifier.py).
+
+---
+
+## 🔐 Report Verification & QR Workflow
+
+Implemented in [`utils/report_verifier.py`](utils/report_verifier.py) and [`templates/verify_report.html`](templates/verify_report.html):
+
+- **HMAC-SHA256 Sealing:** Every screening summary generates a unique `report_id` signed with `REPORT_SIGNING_SECRET` and stored in `report_verifications.db`.
+- **Dynamic QR Generation:** `/api/report-qr/<report_id>` renders a scannable QR code pointing to `${PUBLIC_BASE_URL}/verify-report/<report_id>`.
+- **Public Verification Portal:** `/verify-report` and `/verify-report/<report_id>` validate the cryptographic seal to detect tampering and confirm report authenticity.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TB
+    User["Patient / Clinician Browser"] -->|"HTTPS / Forma UI + Three.js"| Flask["Flask Application Core (app.py)"]
+
+    subgraph AuthSecurity["Authentication & Security Layer"]
+        CSRF["Fail-Closed CSRF & Security Headers"]
+        OAuth["Google OAuth 2.0 / Firebase Auth"]
+        Admin2FA["Admin Portal (/admin) & SMTP OTP 2FA"]
+    end
+
+    subgraph InferenceLayer["Multimodal Screening & Ingestion"]
+        Tabular["Tabular ML (.pkl) + OOD Bounds"]
+        Vision["Lazy-Loaded Keras CNNs (.h5)"]
+        ECG["ECG DSP (Butterworth + Pan-Tompkins)"]
+        OCR["Report Scanner (pypdf + pytesseract + Unit Normalizer)"]
+    end
+
+    subgraph CareServices["Clinical Care & Verification Services"]
+        Copilot["Streaming AI Copilot (google-genai)"]
+        Hosp["Hospital Registry & 7-Tier Geocoder"]
+        Appt["Appointment State Machine & .ics Export"]
+        QR["HMAC-SHA256 Report Verifier & QR"]
+    end
+
+    subgraph Storage["Persistence & Isolation"]
+        Priv["private_uploads/ (30-min Token Preview)"]
+        SQLite1[("medinova_appointments.db")]
+        SQLite2[("report_verifications.db")]
+        Manifest["models/model_registry.json (SHA-256)"]
+    end
+
+    Flask --> AuthSecurity
+    Flask --> InferenceLayer
+    Flask --> CareServices
+
+    Tabular & Vision & ECG --> Manifest
+    Vision & OCR --> Priv
+    Appt --> SQLite1
+    QR --> SQLite2
+```
+
+---
+
+## 🔄 End-to-End Clinical Workflow
+
+```mermaid
+sequenceDiagram
+    actor User as Patient / Clinician
+    participant UI as Forma Web UI
+    participant Scanner as OCR & Normalizer
+    participant Engine as ML / CNN / ECG Engine
+    participant Verifier as HMAC-SHA256 + QR
+    participant Care as Hospital & Appointment Hub
+
+    User->>UI: Upload Lab PDF/Image or Enter Clinical Metrics
+    alt Report Upload
+        UI->>Scanner: POST /api/scan-report
+        Scanner-->>UI: Extracted & Normalized Biomarkers
+    end
+    UI->>Engine: Submit Validated Parameters / Image / ECG
+    Engine->>Engine: Check Physiological Bounds (OOD) & Run Model
+    Engine->>Verifier: Seal Result with HMAC-SHA256 & Generate QR
+    Verifier-->>UI: Risk Assessment + Report ID + QR Code + Specialty
+    User->>Care: Find Specialty-Matched Hospitals (/contact)
+    Care-->>User: Ranked Hospitals + Distance + Maps Link
+    User->>Care: Book Consultation (/appointments)
+    Care-->>User: Reference ID + RFC 5545 .ics Calendar Slip
+```
+
+---
+
+## 🧰 Technology Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend & Web** | ![Python](https://img.shields.io/badge/Python-3.10--3.13-3776AB?style=flat-square&logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-3.0+-000000?style=flat-square&logo=flask&logoColor=white) ![Jinja2](https://img.shields.io/badge/Jinja2-3.1+-B41717?style=flat-square&logo=jinja&logoColor=white) ![Gunicorn](https://img.shields.io/badge/Gunicorn-21.2+-499848?style=flat-square&logo=gunicorn&logoColor=white) |
+| **Machine Learning & Vision** | ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3+-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![XGBoost](https://img.shields.io/badge/XGBoost-2.0+-185A9D?style=flat-square) ![LightGBM](https://img.shields.io/badge/LightGBM-4.0+-02569B?style=flat-square) ![TensorFlow](https://img.shields.io/badge/TensorFlow_CPU-2.15+-FF6F00?style=flat-square&logo=tensorflow&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy-1.10+-8CAAE6?style=flat-square&logo=scipy&logoColor=white) |
+| **OCR, PDF & Verification** | `pypdf`, `pytesseract`, `Pillow`, `qrcode`, `reportlab`, `HMAC-SHA256` |
+| **Generative AI & Cloud Auth** | ![Google Gemini](https://img.shields.io/badge/google--genai-2.30+-4285F4?style=flat-square&logo=googlegemini&logoColor=white) ![Google OAuth](https://img.shields.io/badge/Google_OAuth_2.0-OIDC-4285F4?style=flat-square&logo=google&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase_Admin-7.0+-FFCA28?style=flat-square&logo=firebase&logoColor=black) |
+| **Frontend & 3D Graphics** | HTML5, CSS3 (Forma Design System), Vanilla JS, Three.js (`static/js/anatomy-3d.js`) |
+| **Storage & Deployment** | ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?style=flat-square&logo=sqlite&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-python:3.10--slim-2496ED?style=flat-square&logo=docker&logoColor=white) ![Render](https://img.shields.io/badge/Render-Cloud-46E3B7?style=flat-square&logo=render&logoColor=black) |
 
 ---
 
 ## 📁 Repository Structure
 
-```
-DHARSAN-MediNOVA/
-├── app.py                         # Main Flask application, routes, AI Copilot, auth gates
-├── ARCHITECTURE.md                # End-to-end system architecture & subsystem specification
-├── WORKFLOW.md                    # Complete operational sequence flows & state machines
-├── requirements.txt               # Production Python dependencies
-├── Dockerfile                     # Multi-stage production container definition
-├── render.yaml                    # Cloud deployment specification for Render
-├── Procfile                       # Gunicorn WSGI startup configuration
-├── .env.example                   # Environment configuration template with safe placeholders
-├── .gitignore                     # Git exclusions (private_uploads/, *.db, instance/, *.log)
-├── .dockerignore                  # Docker build exclusions
-├── medinova_appointments.db       # SQLite database (appointments & sheets_outbox)
-├── report_verifications.db        # SQLite database (HMAC seals & report verification)
-├── models/                        # Serialized ML & deep learning model weights
-│   ├── model_registry.json        # Master manifest with SHA-256 digests & clinical bounds
-│   ├── heart_disease_model.pkl
-│   ├── diabetes_model.pkl
-│   ├── kidney_model.pkl
-│   ├── liver_model.pkl
-│   ├── breast_cancer_model.pkl
-│   ├── thyroid_model.pkl
-│   ├── ecg_arrhythmia_model.pkl
-│   ├── malaria_cnn_model_fast.h5
-│   └── pneumonia_model_new.h5
-├── private_uploads/               # Session-gated patient scans (HIPAA-aligned privacy)
-├── utils/                         # Modular business logic & services
-│   ├── diagnostic_predictor.py    # Multi-parametric prediction & confidence scoring
-│   ├── clinical_validation.py     # Out-of-distribution (OOD) & physiological bounds check
-│   ├── signal_processor.py        # ECG Pan-Tompkins QRS detector & Butterworth filter
-│   ├── model_registry.py          # Master manifest loader & SHA-256 integrity checker
-│   ├── inference_service.py       # Unified clinical inference dispatcher
-│   ├── report_scanner.py          # PDF text extraction & Tesseract OCR pipeline
-│   ├── report_verifier.py         # HMAC-SHA256 integrity sealing & QR code generator
-│   ├── hospital_service.py        # 7-tier geocoding, specialty mapping & radius search
-│   ├── verified_hospital_registry.py # Authoritative verified hospital registry & credentials
-│   ├── appointment_db.py          # Thread-safe SQLite database & state-machine transitions
-│   ├── calendar_service.py        # RFC 5545 iCalendar (.ics) & Google Calendar links
-│   └── appointment_notifier.py    # SMTP coordinator notifications
-├── templates/                     # Jinja2 HTML templates
-│   ├── home.html                  # Forma Design Studio landing page (avatar, metrics, engines, services, FAQ)
-│   ├── features.html              # Diagnostic suite selector & catalog workstation
-│   ├── appointments.html          # Dedicated Outpatient Consultation & Live Tracking Hub
-│   ├── components/                # Reusable template components
-│   │   └── ekon_navbar.html       # Forma Top Information Row & Slide-Over Menu Overlay (#formaMenuOverlay)
-│   ├── heart.html                 # Cardiovascular assessment & multilingual summary
-│   ├── diabetes.html              # Diabetes metabolic panel & multilingual summary
-│   ├── kidney.html                # 24-biomarker renal panel & multilingual summary
-│   ├── liver.html                 # Hepatic panel & multilingual summary
-│   ├── breast_cancer.html         # Oncology FNA morphometry & multilingual summary
-│   ├── thyroid.html               # Endocrine panel assessment & multilingual summary
-│   ├── arrhythmia.html            # ECG biosignal telemetry & waveform canvas
-│   ├── malaria.html               # Microscopic vision screening & private preview
-│   ├── pneumonia.html             # Chest radiograph vision screening & private preview
-│   ├── contact.html               # Care Network, ACTIVE_ORIGIN Specialist Discovery
-│   ├── verify_report.html         # Official cryptographic report verification view
-│   └── dev_access.html            # Authenticated 2FA developer portal & admin dashboard
-├── static/                        # Static assets (Forma editorial tokens & stylesheets)
-│   ├── css/                       # Modular CSS stylesheets
-│   │   ├── medinova-ekon.css      # Forma Design Studio design tokens, typography, overlay & responsive layout
-│   │   └── report-scanner.css     # Lab scanner modals and OCR triage preview styling
-│   ├── images/                    # Visual assets
-│   │   └── hero_forma_avatar.webp # Authentic Framer high-res glowing visor cybernetic avatar
-│   ├── style.css                  # Core clinical design tokens, glassmorphism, responsive grid
-│   ├── js/                        # Modular JavaScript engines
-│   │   └── medinova-ui.js         # Forma menu drawer, theme switching & smooth anchor scrolling
-│   ├── medical_report.js          # Client-side scanner integration, PDF preview, OCR parser
-│   ├── chatbot.js                 # AI Clinical Copilot client (TTS, voice recognition)
-│   └── samples/                   # Pre-bundled demo images and synthetic lab reports
-└── tests/                         # Automated unit & integration regression test suite (95 tests)
-    ├── test_audit_fixes.py        # Security, OTP, privacy, outbox, transitions, Forma nav & appointments (28 tests)
-    ├── test_care_network.py       # Specialty matching, radius bounds, geocoding (8 tests)
-    ├── test_location_and_navigation.py # 7-tier geocoder, ACTIVE_ORIGIN state, Google Maps URLs (9 tests)
-    ├── test_nextgen_cdss.py       # Model registry, SHA-256 checks, signals, thyroid, OOD (24 tests)
-    └── test_scanner_pipeline.py   # OCR, PDF extraction, unit conversions, instant predict (26 tests)
+```text
+MediNova-Healthcare/
+├── app.py                              # Flask application entry point, routes, auth, & telemetry
+├── Dockerfile                          # Production container (python:3.10-slim + Tesseract OCR + Gunicorn)
+├── Procfile                            # Process startup command for WSGI hosting
+├── render.yaml                         # Render Blueprint deployment configuration
+├── requirements.txt                    # Production Python dependencies
+├── requirements-training.txt           # Additional dependencies for offline model training
+├── .env.example                        # Safe environment variable template
+├── ARCHITECTURE.md                     # System architecture documentation
+├── MODEL_GOVERNANCE.md                 # ML governance & calibration disclosures
+├── SECURITY.md                         # Security controls & threat model documentation
+├── WORKFLOW.md                         # Operational workflow documentation
+├── models/
+│   ├── model_registry.json             # Master manifest with SHA-256 checksums & feature schemas
+│   ├── diabetes_model.pkl              # Diabetes classifier
+│   ├── heart_disease_model.pkl         # Cardiovascular risk classifier
+│   ├── kidney_model.pkl                # Chronic kidney disease classifier
+│   ├── liver_model.pkl                 # Hepatic disorder classifier
+│   ├── breast_cancer_model.pkl         # Breast FNA morphometry classifier
+│   ├── thyroid_model.pkl               # Calibrated thyroid dysfunction classifier
+│   ├── ecg_arrhythmia_model.pkl        # Lead II/MLII ECG arrhythmia classifier
+│   ├── malaria_cnn_model_fast.h5       # Thin blood smear malaria CNN
+│   ├── pneumonia_model_new.h5          # Chest radiograph pneumonia CNN
+│   └── ...                             # Extended screening models (retinopathy, melanoma, TB, anemia)
+├── utils/
+│   ├── ai_chat_service.py              # Google GenAI streaming assistant service
+│   ├── appointment_db.py               # Thread-safe SQLite appointment & state-machine store
+│   ├── appointment_notifier.py         # Optional SMTP appointment alerts
+│   ├── auth_audit.py                   # Authentication & role audit helpers
+│   ├── biomarker_normalizer.py         # Clinical synonym & unit conversion engine
+│   ├── calendar_service.py             # RFC 5545 .ics & Google Calendar link builder
+│   ├── clinical_copilot.py             # Clinical reasoning & safety prompts
+│   ├── clinical_validation.py          # Physiological OOD bounds validation
+│   ├── diagnostic_predictor.py         # Tabular/biosignal inference & confidence formatting
+│   ├── disease_router.py               # Condition-to-specialty routing logic
+│   ├── error_audit.py                  # Error telemetry & self-healing center
+│   ├── firebase_service.py             # Optional Firebase Admin / Firestore integration
+│   ├── google_auth_service.py          # Google OAuth 2.0 helpers
+│   ├── hospital_service.py             # 7-tier geocoding & hospital search
+│   ├── inference_service.py            # Unified inference dispatcher
+│   ├── model_explanations.py           # Clinical result summaries & guidance
+│   ├── model_monitoring.py             # Runtime model health monitoring
+│   ├── model_registry.py               # SHA-256 verification & manifest loader
+│   ├── report_scanner.py               # pypdf & pytesseract OCR extraction pipeline
+│   ├── report_verifier.py              # HMAC-SHA256 sealing & QR code generation
+│   ├── signal_processor.py             # Butterworth filter & Pan-Tompkins QRS detector
+│   ├── upload_cleanup.py               # Ephemeral private upload TTL cleanup
+│   └── verified_hospital_registry.py   # Verified hospital directory
+├── templates/                          # Jinja2 templates (Forma UI, 9+ disease modules, scanner, admin)
+├── static/                             # CSS, JS (Three.js anatomy, chatbot, scanner), images, & sample PDFs
+├── training/                           # Model training & benchmarking scripts
+├── scripts/                            # Verification, audit, and synthetic report utilities
+└── tests/                              # Unit and integration test suites
 ```
 
 ---
 
-## 🚀 Quick Start Guide
+## ⚙️ Quick Start & Local Setup
 
-### 1. Prerequisites
-- Python 3.10 to 3.13
-- Pip package manager
-- *(Optional)* Tesseract OCR for physical paper scan extraction
+### Prerequisites
+- **Python 3.10 – 3.13**
+- **Tesseract OCR** *(optional locally, required for image-based OCR in `/scan-report`; pre-installed in `Dockerfile`)*
 
-### 2. Local Installation
+### Installation & Local Execution
 
 ```bash
-# 1. Clone repository and navigate to folder
-git clone https://github.com/DHARSAN23014208/DHARSAN-MediNOVA.git
-cd DHARSAN-MediNOVA
+# 1. Clone the repository
+git clone https://github.com/DHARSAN23014208/MediNova-Healthcare.git
+cd MediNova-Healthcare
 
-# 2. Create and activate virtual environment
+# 2. Create and activate a virtual environment
 python -m venv venv
-# On Windows PowerShell:
+# Windows PowerShell:
 .\venv\Scripts\Activate.ps1
-# On macOS / Linux:
+# macOS / Linux:
 source venv/bin/activate
 
-# 3. Install dependencies
+# 3. Install Python dependencies
 pip install -r requirements.txt
 
-# 4. Configure local environment variables
+# 4. Copy the environment template and configure your local values
 cp .env.example .env
 
-# 5. Start development server
+# 5. Run the Flask development server
 python app.py
 ```
 
-Open your browser at `http://127.0.0.1:5000`.
+The application starts at **`http://127.0.0.1:5000`**.
 
----
-
-## 🧪 Automated Testing
-
-MediNova includes a comprehensive automated regression test suite covering all security, diagnostic, hospital discovery, appointment, and report verification pipelines:
+### Docker Local Execution
 
 ```bash
-# Run all test suites
-python -m unittest discover tests
+docker build -t medinova-clinical-ai .
+docker run -d -p 10000:10000 --env-file .env medinova-clinical-ai
 ```
 
-**Test Execution Summary:**
-```text
-Ran 154 tests in 10.096s
-OK (0 failures, 0 errors, 100% pass rate)
-```
-- **[`tests/test_audit_fixes.py`](tests/test_audit_fixes.py)** (28 tests): Fail-closed secrets, OTP leak-free 2FA, 60s cooldown, 5-attempt lockout, image upload isolation, hospital coordinate limits, state machine transitions, `None` confidence handling, spreadsheet formula injection defense, HMAC report seals, permanent dark theme enforcement (theme switcher removal verification), dedicated `/appointments` route, pre-fill query parameters, hospital selection enforcement, and authoritative hospital lookup API.
-- **[`tests/test_care_network.py`](tests/test_care_network.py)** (8 tests): Pulmonology isolation, rating $> 3.0$ filter, radius auto-expansion, geocoding fallback.
-- **[`tests/test_location_and_navigation.py`](tests/test_location_and_navigation.py)** (9 tests): 7-tier progressive query candidate generation, address normalization, straight-line Haversine calculations, coordinate-first Google Maps directions URL formatting, `ACTIVE_ORIGIN` state transitions, and fail-safe recommendation clearing.
-- **[`tests/test_nextgen_cdss.py`](tests/test_nextgen_cdss.py)** (24 tests): Model registry SHA-256 manifest validation, physiological plausibility envelopes (OOD bounds), Pan-Tompkins QRS beat detection, Butterworth filtering, thyroid model inference, ECG arrhythmia inference, roadmap condition gating (HTTP 403), CSRF protection enforcement, HTTP security headers.
-- **[`tests/test_scanner_pipeline.py`](tests/test_scanner_pipeline.py)** (26 tests): PDF parsing, OCR term matching, unit normalization, instant triage inference, corrupt stream recovery.
-
----
-
-## ⚙️ Configuration & Security
-
-MediNova uses environment variables for session signing, cryptographic report sealing, and optional external integrations. Configure them locally via `.env` (never commit `.env` or real credentials to version control) or via your cloud host's secret manager. See `.env.example` for the list of supported configuration keys.
-
----
-
-## 🐳 Docker Deployment
-
-Build and run using the optimized Docker container:
+### Running Tests
 
 ```bash
-# Build Docker image
-docker build -t medinova:latest .
-
-# Run container with production environment variables from your secret store
-docker run -d -p 5000:5000 --env-file .env medinova:latest
+python -m pytest tests/ -q
 ```
 
 ---
 
-## 🛡️ Clinical & Regulatory Advisory
+## 🔑 Environment Variables
 
-> [!WARNING]
-> **CLINICAL DECISION SUPPORT & SCREENING NOTICE**
-> 
-> MediNova is an artificial intelligence-assisted clinical decision-support and screening platform designed for educational, research, and preliminary risk stratification purposes. It does **not** provide definitive clinical diagnoses, prescribe pharmacological regimens, or supersede clinical judgment by licensed medical practitioners.
-> 
-> For acute, unstable, or life-threatening symptoms (e.g., crushing chest pain, acute respiratory distress, severe trauma, or altered mental status), contact emergency services (**112 / 911 / 108**) or proceed immediately to the nearest emergency medical facility.
+Configure these keys in `.env` locally or in your Render service environment (see [`.env.example`](.env.example) for full details; never commit real secrets):
+
+| Variable | Required | Purpose |
+| :--- | :---: | :--- |
+| `SECRET_KEY` | Production | Flask session signing key (fail-closed in production) |
+| `REPORT_SIGNING_SECRET` | Production | Salt for `HMAC-SHA256` clinical report verification seals |
+| `DEV_ACCESS_KEY` | Production | Master key for `/developer/patient-records` & `/admin` |
+| `AUTHORIZED_DEV_EMAIL` | Optional | Authorized developer email for 2FA OTP access |
+| `GEMINI_API_KEY` | Optional | Google AI Studio API key for the streaming AI Healthcare Assistant |
+| `GEMINI_MODEL` | Optional | Gemini model identifier (configured as `gemini-3.5-flash-lite` in `render.yaml`) |
+| `PUBLIC_BASE_URL` | Optional | Canonical base URL embedded in generated report QR codes |
+| `GOOGLE_CLIENT_ID` | Optional | Google OAuth 2.0 Web Client ID |
+| `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth 2.0 Client Secret |
+| `GOOGLE_OAUTH_REDIRECT_URI` | Optional | OAuth callback URL (e.g., `http://localhost:5000/auth/google/callback`) |
+| `REQUIRE_AUTH_FOR_DIAGNOSIS` | Optional | Set `true` to require login before accessing screening modules (default `false`) |
+| `SMTP_SERVER`, `SMTP_PORT`, `SMTP_USE_TLS`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Optional | SMTP settings for developer 2FA OTPs and appointment alerts |
+| `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`, `FIREBASE_SERVICE_ACCOUNT_KEY` | Optional | Firebase client auth & optional Firestore synchronization |
 
 ---
 
-<p align="center">
-  Developed & Maintained by <strong>DHARSAN KUMAR R</strong>
-</p>
+## 🚀 Render Deployment
+
+Deployment is configured via [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile):
+
+- **Service Type:** Render Web Service (`runtime: docker`, `branch: main`)
+- **Health Check Endpoint:** `/healthz` (plus `/readyz` readiness probe)
+- **Container Entrypoint:** Gunicorn (`gthread`, 1 worker, 6 threads, `--timeout 120`, bound to `0.0.0.0:${PORT:-10000}`) with single-threaded TensorFlow/OMP memory tuning (`TF_CPP_MIN_LOG_LEVEL=2`, `OMP_NUM_THREADS=1`) for free-tier container efficiency.
+- **Auto-Generated Secrets:** `render.yaml` auto-generates `SECRET_KEY`, `REPORT_SIGNING_SECRET`, and `DEV_ACCESS_KEY`; supply `GEMINI_API_KEY`, `AUTHORIZED_DEV_EMAIL`, and optional OAuth/SMTP keys in the Render dashboard.
+
+---
+
+## 🛡️ Security & Responsible AI Disclaimer
+
+- **Security Controls:** Fail-closed production secrets, strict CSRF validation (`X-CSRF-Token` / session token), security response headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`), private upload isolation (`private_uploads/` with 30-minute ephemeral preview tokens), Pillow image verification (`Image.open().verify()`), and SHA-256 model integrity checks.
+- **Non-Diagnostic Advisory:**
+  > ⚠️ **IMPORTANT:** MediNova Healthcare is an experimental software engineering and clinical decision-support showcase intended for **educational, preliminary screening, and triage exploration only**. It is **not** a certified medical device, has **not** undergone clinical trials or regulatory clearance (FDA/CE/CDSCO), and must **never** replace licensed physician judgment, laboratory confirmation, or emergency medical care (`112 / 911 / 102`).
+
+---
+
+## 🖼️ Visual Showcase
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="33%">
+        <img src="static/images/hero_forma_avatar.webp" alt="Forma Design Studio Hero Avatar" width="100%"/>
+        <br/><sub><b>Forma Design Studio Hero</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="static/images/hero_clinical_imaging.jpg" alt="Clinical Imaging Workstation" width="100%"/>
+        <br/><sub><b>Multimodal Clinical Imaging</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="static/images/hero_medical_consult.jpg" alt="Specialist Care Consultation" width="100%"/>
+        <br/><sub><b>Care &amp; Specialist Routing</b></sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
+## 🗺️ Roadmap, Contributing & Contact
+
+### Roadmap
+- [ ] Expand automated test coverage for extended screening modules (`anemia`, `melanoma`, `tuberculosis`, `diabetic_retinopathy`)
+- [ ] Add calibration curves and reliability diagrams across all tabular classifiers
+- [ ] Enhance multi-page PDF batch ingestion in the report scanner workstation
+
+### Contributing
+1. Fork the repository and create a feature branch (`git checkout -b feature/your-feature`).
+2. Keep changes focused and ensure existing tests pass (`python -m pytest tests/ -q`).
+3. Never commit `.env`, credentials, or patient data.
+4. Open a Pull Request describing your changes and verification steps.
+
+### Contact & Author
+- **Author:** Dharsan Kumar R
+- **Repository:** [DHARSAN23014208/MediNova-Healthcare](https://github.com/DHARSAN23014208/MediNova-Healthcare)
+- **Live Platform:** [medinova-healthcare.onrender.com](https://medinova-healthcare.onrender.com/)

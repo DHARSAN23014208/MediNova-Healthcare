@@ -152,6 +152,35 @@ def run_clinical_screening(
             sample_rate = float(payload.get("sample_rate", 360.0))
             res = predict_arrhythmia(signal_input, model_obj, disease_insights, sample_rate)
 
+        elif condition_id == "anemia":
+            required = ['Gender', 'Hemoglobin', 'MCH', 'MCHC', 'MCV']
+            valid, clean_data, val_errs = validate_clinical_inputs(payload, required)
+            if not valid:
+                err = " | ".join(val_errs)
+                record_inference_telemetry(condition_id, (time.perf_counter() - start_time) * 1000.0, False, err)
+                return False, {}, err
+            import pandas as pd
+            X_df = pd.DataFrame(
+                [[
+                    float(clean_data['Gender']),
+                    float(clean_data['Hemoglobin']),
+                    float(clean_data['MCH']),
+                    float(clean_data['MCHC']),
+                    float(clean_data['MCV']),
+                ]],
+                columns=['Gender', 'Hemoglobin', 'MCH', 'MCHC', 'MCV'],
+            )
+            prob = float(model_obj.predict_proba(X_df)[0][1])
+            is_pos = prob >= 0.5
+            conf = round((prob if is_pos else (1.0 - prob)) * 100.0, 1)
+            res = {
+                "prediction": f"Anemia Indicators Detected - {conf:.1f}% Calibrated Confidence" if is_pos else f"Normal CBC Profile - {conf:.1f}% Calibrated Confidence",
+                "is_positive": is_pos,
+                "confidence_score": conf,
+                "calibrated_probability": True,
+                "insights": disease_insights.get("anemia", {}).get("positive" if is_pos else "negative", {}),
+            }
+
         else:
             err = f"No predictor handler implemented for '{condition_id}'."
             record_inference_telemetry(condition_id, 0.0, False, err)

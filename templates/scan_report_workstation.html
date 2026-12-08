@@ -404,104 +404,140 @@
         <div class="workstation-header">
             <div class="workstation-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
-                MediNova Workstation Core • Phase 1
+                MediNova Universal Medical Intelligence Scanner 2.0
             </div>
             <h1 class="workstation-title">Universal Medical Report Scanner</h1>
             <p class="workstation-subtitle">
-                Autonomous multi-disease report ingestion engine. Upload laboratory PDF panels, cellular micrographs, or radiographic scans for instant biomarker normalization and clinical diagnostic routing.
+                Upload almost any readable medical report (lab panels, radiology reports, ECGs, prescriptions, discharge summaries). MediNova extracts structured findings, checks compatibility across all 13 disease modules, and provides safe general guidance when no predictive model applies.
             </p>
         </div>
 
         <!-- Upload Card -->
         <div class="upload-card">
             <div class="dropzone-area" id="dropzone">
-                <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" style="display: none;">
+                <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" multiple style="display: none;">
                 <div class="dropzone-icon">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </div>
-                <div class="dropzone-title">Drag & Drop Clinical Report or Medical Scan</div>
-                <div class="dropzone-hint">Supports PDF, PNG, JPG, JPEG, WebP • Maximum upload size 16 MB</div>
-                <button type="button" class="btn-browse" onclick="document.getElementById('fileInput').click()">
+                <div class="dropzone-title">Drag &amp; Drop One or Multiple Medical Reports</div>
+                <div class="dropzone-hint">Supports multi-page PDF, JPG, JPEG, PNG • Maximum 16 MB per file • Automatic duplicate detection</div>
+                <button type="button" class="btn-browse" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    Browse Local Files
+                    Browse Report Files
                 </button>
             </div>
+            <div id="selectedFilesBar" style="margin-top:0.85rem;font-size:0.84rem;color:#94a3b8;"></div>
 
             <!-- Pre-loaded Synthetic Benchmarks -->
             <div class="sample-reports-bar">
                 <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Load Demo Benchmark:</span>
                 <button type="button" class="sample-pill" onclick="loadSampleReport('diabetes_sample_positive.pdf')">Glycemic Panel (Diabetes)</button>
-                <button type="button" class="sample-pill" onclick="loadSampleReport('kidney_sample_positive.pdf')">Renal & Multi-Organ Panel</button>
+                <button type="button" class="sample-pill" onclick="loadSampleReport('kidney_sample_positive.pdf')">Renal &amp; Multi-Organ Panel</button>
                 <button type="button" class="sample-pill" onclick="loadSampleReport('thyroid_sample_positive.pdf')">Endocrine TSH Panel</button>
-                <button type="button" class="sample-pill" onclick="loadSampleReport('pneumonia_detected.jpeg')">Chest Radiograph CXR</button>
+                <button type="button" class="sample-pill" onclick="loadSampleReport('liver_sample_positive.pdf')">Hepatic Panel (Liver)</button>
             </div>
         </div>
 
         <!-- Processing Loader -->
         <div id="processingIndicator" style="display: none; text-align: center; padding: 3rem 0;">
             <div style="display: inline-block; width: 48px; height: 48px; border: 3px solid rgba(0, 217, 232, 0.2); border-top-color: var(--crimson); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
-            <p style="margin-top: 1rem; color: #cbd5e1; font-weight: 600;">Analyzing Document Layout & Normalizing Biomarkers...</p>
+            <p style="margin-top: 1rem; color: #cbd5e1; font-weight: 600;">Running Native PDF / OCR Extraction, Document Classification &amp; 13-Disease Compatibility Check...</p>
         </div>
 
         <!-- Results Section -->
-        <div id="resultsSection" class="results-container">
+        <div id="resultsSection" class="results-container" style="display:none;">
             <!-- Status Row -->
             <div class="meta-status-bar">
                 <div class="meta-badge">
-                    <span style="color: #64748b;">Document Classification:</span>
-                    <strong id="resDocType" style="color: var(--crimson);">Blood Test Report</strong>
+                    <span style="color: #64748b;">Document Category:</span>
+                    <strong id="resDocType" style="color: var(--crimson);">Unknown</strong>
                 </div>
                 <div class="meta-badge">
-                    <span style="color: #64748b;">Extraction Confidence:</span>
-                    <strong id="resConfidence" style="color: #10b981;">96%</strong>
+                    <span style="color: #64748b;">Pages Scanned:</span>
+                    <strong id="resPages" style="color: #e2e8f0;">1</strong>
                 </div>
                 <div class="meta-badge">
-                    <span style="color: #64748b;">Extraction Engine:</span>
-                    <span id="resEngine" style="color: var(--crimson, #D41514);">Local Layout Engine</span>
+                    <span style="color: #64748b;">OCR Confidence:</span>
+                    <strong id="resConfidence" style="color: #10b981;">95%</strong>
+                </div>
+                <div class="meta-badge">
+                    <span style="color: #64748b;">Routing Path:</span>
+                    <strong id="resRoutingPath" style="color: #38bdf8;">PATH B</strong>
                 </div>
             </div>
 
-            <!-- Comorbidity Notice -->
-            <div id="comorbidityBanner" class="comorbidity-alert" style="display: none;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D41514" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div id="warningsBanner" class="comorbidity-alert" style="display: none; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08);">
                 <div>
-                    <strong style="color: var(--color-text); display: block; margin-bottom: 0.25rem;">Multi-System Comorbidity Indicators Detected</strong>
-                    <p id="comorbidityText" style="color: #cbd5e1; font-size: 0.88rem; line-height: 1.5; margin: 0;"></p>
+                    <strong style="color: #fbbf24; display: block; margin-bottom: 0.25rem;">Extraction &amp; Verification Notices</strong>
+                    <p id="warningsText" style="color: #cbd5e1; font-size: 0.86rem; margin: 0;"></p>
                 </div>
             </div>
 
-            <!-- Normalized Biomarkers Table -->
-            <div class="biomarkers-table-wrapper" id="tableSection">
-                <table class="biomarkers-table">
-                    <thead>
-                        <tr>
-                            <th>Biomarker / Analyte</th>
-                            <th>Standard Value</th>
-                            <th>Original Extracted</th>
-                            <th>Physiological Flag</th>
-                            <th>Reference Interval</th>
-                            <th>Extraction Snippet</th>
-                        </tr>
-                    </thead>
-                    <tbody id="biomarkersBody">
-                        <!-- Populated dynamically -->
-                    </tbody>
-                </table>
+            <!-- Side-by-Side Verification Interface -->
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1.25rem;margin-bottom:2rem;" id="verificationGrid">
+                <div class="biomarkers-table-wrapper" style="padding:1.15rem;margin:0;">
+                    <h3 style="margin:0 0 0.65rem;font-size:1rem;color:#e2e8f0;">Original Extracted Text &amp; Preview</h3>
+                    <pre id="rawTextPreview" style="white-space:pre-wrap;font-family:monospace;font-size:0.78rem;color:#94a3b8;max-height:320px;overflow-y:auto;margin:0;"></pre>
+                </div>
+
+                <div class="biomarkers-table-wrapper" id="tableSection" style="padding:1.15rem;margin:0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;gap:0.5rem;flex-wrap:wrap;">
+                        <h3 style="margin:0;font-size:1rem;color:#e2e8f0;">Verify &amp; Edit Extracted Biomarkers</h3>
+                        <button type="button" id="verifyAndRunBtn" class="btn-browse" style="padding:0.45rem 0.95rem;font-size:0.82rem;" onclick="verifyAndRunModels()">
+                            Confirm &amp; Run Compatible ML Models
+                        </button>
+                    </div>
+                    <table class="biomarkers-table">
+                        <thead>
+                            <tr>
+                                <th>Biomarker</th>
+                                <th>Value (Editable)</th>
+                                <th>Unit (Editable)</th>
+                                <th>Flag</th>
+                                <th>Ref Range</th>
+                                <th>Page / Conf</th>
+                            </tr>
+                        </thead>
+                        <tbody id="biomarkersBody"></tbody>
+                    </table>
+                </div>
             </div>
 
-            <!-- Automatic Disease Routing Section -->
-            <div>
-                <h3 style="font-size: 1.35rem; font-weight: 700; color: var(--color-text); margin-bottom: 0.5rem;">
-                    Autonomous Clinical Disease Routing
+            <!-- Path A: Verified ML Screening Outputs -->
+            <div id="mlResultsSection" style="display:none;margin-bottom:2rem;">
+                <h3 style="font-size: 1.25rem; font-weight: 700; color: #10b981; margin-bottom: 0.75rem;">
+                    Path A — Authoritative MediNova ML Screening Outputs
                 </h3>
-                <p style="font-size: 0.88rem; color: #94a3b8; margin-bottom: 1.25rem;">
-                    Based on detected analytes, the engine matched the report against the following MediNova diagnostic modules:
-                </p>
-
-                <div class="routing-grid" id="routingGrid">
-                    <!-- Populated dynamically -->
-                </div>
+                <div class="routing-grid" id="mlPredictionsGrid"></div>
             </div>
+
+            <!-- Path B / General Report Summary & Safe Recommendations -->
+            <div class="biomarkers-table-wrapper" style="padding:1.35rem;margin-bottom:2rem;" id="recommendationsSection">
+                <h3 style="margin:0 0 0.6rem;font-size:1.2rem;color:#38bdf8;">General Report Summary &amp; Safe Guidance</h3>
+                <p id="recSummary" style="color:#e2e8f0;font-size:0.92rem;line-height:1.55;margin:0 0 0.85rem;"></p>
+                <div id="recDetails" style="font-size:0.86rem;color:#cbd5e1;line-height:1.6;"></div>
+                <div id="recDisclaimer" style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.08);font-size:0.78rem;color:#94a3b8;"></div>
+            </div>
+
+            <!-- Universal 13-Disease Compatibility Matrix -->
+            <div style="margin-bottom:2rem;">
+                <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-text); margin-bottom: 0.45rem;">
+                    Universal 13-Disease Compatibility Matrix
+                </h3>
+                <p style="font-size: 0.86rem; color: #94a3b8; margin-bottom: 1rem;">
+                    Evaluates extracted measurements against all 13 registered MediNova models without fabricating missing inputs.
+                </p>
+                <div class="routing-grid" id="routingGrid"></div>
+            </div>
+        </div>
+
+        <!-- Session Report Scan History (Zero client-side storage PHI) -->
+        <div class="biomarkers-table-wrapper" style="padding:1.25rem;margin-top:2rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <h3 style="margin:0;font-size:1.05rem;color:#e2e8f0;">Session Report Scan History</h3>
+                <button type="button" class="sample-pill" onclick="loadScanHistory()">Refresh History</button>
+            </div>
+            <div id="scanHistoryList" style="font-size:0.84rem;color:#94a3b8;">No scans recorded in this session yet.</div>
         </div>
     </div>
 
@@ -510,6 +546,7 @@
     <script>
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
+    let activeJobData = null;
 
     dropzone.addEventListener('click', () => fileInput.click());
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -518,38 +555,44 @@
         e.preventDefault();
         dropzone.classList.remove('dragover');
         if (e.dataTransfer.files.length) {
-            uploadReport(e.dataTransfer.files[0]);
+            uploadReports(e.dataTransfer.files);
         }
     });
 
     fileInput.addEventListener('change', () => {
         if (fileInput.files.length) {
-            uploadReport(fileInput.files[0]);
+            uploadReports(fileInput.files);
         }
     });
 
-    async function uploadReport(file) {
+    function getCsrfHeaders(extra = {}) {
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        const headers = { ...extra };
+        if (csrfMeta && csrfMeta.content) {
+            headers['X-CSRF-Token'] = csrfMeta.content;
+        }
+        return headers;
+    }
+
+    async function uploadReports(fileList) {
+        const files = Array.from(fileList);
+        document.getElementById('selectedFilesBar').textContent = 'Selected: ' + files.map(f => f.name).join(', ');
+
         const formData = new FormData();
-        formData.append('report_file', file);
+        files.forEach(f => formData.append('report_files', f));
 
         document.getElementById('processingIndicator').style.display = 'block';
         document.getElementById('resultsSection').style.display = 'none';
 
-        // Extract CSRF token if meta tag present
-        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
-        const headers = {};
-        if (csrfMeta && csrfMeta.content) {
-            headers['X-CSRFToken'] = csrfMeta.content;
-        }
-
         try {
-            const res = await fetch('/api/scan-report', {
+            const res = await fetch('/scan-report', {
                 method: 'POST',
-                headers: headers,
+                headers: getCsrfHeaders(),
                 body: formData
             });
             const data = await res.json();
             renderResults(data);
+            loadScanHistory();
         } catch (err) {
             alert('Network or processing error: ' + err.message);
         } finally {
@@ -560,12 +603,11 @@
     async function loadSampleReport(sampleFilename) {
         document.getElementById('processingIndicator').style.display = 'block';
         document.getElementById('resultsSection').style.display = 'none';
-
         try {
             const fileRes = await fetch('/static/samples/' + sampleFilename);
             const blob = await fileRes.blob();
-            const testFile = new File([blob], sampleFilename, { type: blob.type });
-            uploadReport(testFile);
+            const testFile = new File([blob], sampleFilename, { type: blob.type || 'application/pdf' });
+            await uploadReports([testFile]);
         } catch (err) {
             alert('Could not load synthetic sample: ' + err.message);
             document.getElementById('processingIndicator').style.display = 'none';
@@ -577,93 +619,149 @@
             alert('Report Extraction Error: ' + (data.error || 'Failed to process document'));
             return;
         }
+        activeJobData = data;
+        const ext = data.extraction || {};
+        const comp = data.compatibility || {};
+        const recs = data.recommendations || {};
 
         document.getElementById('resultsSection').style.display = 'block';
-        document.getElementById('resDocType').textContent = (data.document_type || 'Unknown').replace(/_/g, ' ').toUpperCase();
-        document.getElementById('resConfidence').textContent = Math.round((data.extraction_confidence || 0.95) * 100) + '%';
-        document.getElementById('resEngine').textContent = data.engine || 'Local Extraction Pipeline';
+        document.getElementById('resDocType').textContent = ext.document_display_type || ext.document_type || 'Medical Document';
+        document.getElementById('resPages').textContent = String(data.page_count || 1);
+        document.getElementById('resConfidence').textContent = Math.round((data.ocr_confidence || 0) * 100) + '%';
+        document.getElementById('resRoutingPath').textContent = comp.routing_path || 'PATH_B_GENERAL_GUIDANCE';
+        document.getElementById('rawTextPreview').textContent = data.raw_text_preview || '(No extractable text found)';
 
-        // Comorbidity banner
-        const comorb = data.routing && data.routing.multi_disease_assessment;
-        const comorbBanner = document.getElementById('comorbidityBanner');
-        if (comorb) {
-            comorbBanner.style.display = 'flex';
-            document.getElementById('comorbidityText').textContent = comorb;
+        const warnings = (ext.extraction_warnings || []).concat(ext.missing_information || []);
+        const warnBanner = document.getElementById('warningsBanner');
+        if (warnings.length) {
+            warnBanner.style.display = 'flex';
+            document.getElementById('warningsText').textContent = warnings.join(' | ');
         } else {
-            comorbBanner.style.display = 'none';
+            warnBanner.style.display = 'none';
         }
 
-        // Biomarkers table
+        // Editable Biomarkers Table
         const tbody = document.getElementById('biomarkersBody');
         tbody.innerHTML = '';
-        const biomarkers = data.biomarkers || [];
-
-        if (biomarkers.length === 0) {
-            document.getElementById('tableSection').style.display = 'none';
+        const biomarkers = ext.biomarkers || [];
+        if (!biomarkers.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="color:#94a3b8;text-align:center;">No structured quantitative biomarkers extracted. See General Summary below.</td></tr>';
         } else {
-            document.getElementById('tableSection').style.display = 'block';
-            biomarkers.forEach(b => {
+            biomarkers.forEach((b, idx) => {
                 const tr = document.createElement('tr');
-                
                 let flagClass = 'flag-normal';
                 if (b.flag === 'HIGH') flagClass = 'flag-high';
                 else if (b.flag === 'LOW') flagClass = 'flag-low';
                 else if (b.flag === 'CRITICAL') flagClass = 'flag-critical';
 
                 tr.innerHTML = `
-                    <td><strong>${escapeHtml(b.name)}</strong></td>
-                    <td><span style="color: var(--crimson); font-weight: 700;">${b.value}</span> <span style="font-size: 0.8rem; color: #94a3b8;">${escapeHtml(b.unit)}</span></td>
-                    <td><span style="color: #cbd5e1;">${b.original_value} ${escapeHtml(b.original_unit)}</span></td>
-                    <td><span class="flag-badge ${flagClass}">${escapeHtml(b.flag)}</span></td>
-                    <td><span style="font-size: 0.82rem; color: #94a3b8;">${escapeHtml(b.reference_range)}</span></td>
-                    <td><span style="font-size: 0.8rem; color: #64748b; font-family: monospace;">${escapeHtml(b.source_text || '')}</span></td>
+                    <td><strong>${escapeHtml(b.name || b.canonical_name)}</strong></td>
+                    <td><input type="text" class="bm-edit-val" data-idx="${idx}" value="${escapeHtml(String(b.value ?? ''))}" style="width:76px;background:rgba(0,0,0,0.4);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:0.25rem 0.4rem;"></td>
+                    <td><input type="text" class="bm-edit-unit" data-idx="${idx}" value="${escapeHtml(b.unit || '')}" style="width:70px;background:rgba(0,0,0,0.4);color:#cbd5e1;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:0.25rem 0.4rem;"></td>
+                    <td><span class="flag-badge ${flagClass}">${escapeHtml(b.flag || 'EXTRACTED')}</span></td>
+                    <td><span style="font-size: 0.8rem; color: #94a3b8;">${escapeHtml(b.reference_range || '—')}</span></td>
+                    <td><span style="font-size: 0.78rem; color: #94a3b8;">P${b.source_page || 1} (${Math.round((b.confidence || 0.9) * 100)}%)</span></td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        // Routing Grid
-        const rGrid = document.getElementById('routingGrid');
-        rGrid.innerHTML = '';
-        const modules = (data.routing && data.routing.matched_modules) || [];
-
-        if (modules.length === 0) {
-            rGrid.innerHTML = '<div style="color: #94a3b8; font-style: italic;">No specific disease module could be deterministically matched.</div>';
+        // Path A ML Predictions
+        const mlSec = document.getElementById('mlResultsSection');
+        const mlGrid = document.getElementById('mlPredictionsGrid');
+        const preds = data.ml_predictions || [];
+        if (preds.length) {
+            mlSec.style.display = 'block';
+            mlGrid.innerHTML = preds.map(p => `
+                <div class="routing-card" style="border-color:rgba(16,185,129,0.45);">
+                    <div class="routing-card-title">${escapeHtml(p.display_name)}</div>
+                    <div style="margin:0.5rem 0;color:${p.is_positive ? '#f87171' : '#10b981'};font-weight:700;">
+                        ${escapeHtml(p.prediction || p.error || 'Evaluated')}
+                    </div>
+                    <div style="font-size:0.8rem;color:#94a3b8;">Specialty: ${escapeHtml(p.specialty_routing || 'General')}</div>
+                </div>
+            `).join('');
         } else {
-            modules.forEach(m => {
-                const card = document.createElement('div');
-                card.className = 'routing-card';
+            mlSec.style.display = 'none';
+        }
 
-                const confPct = Math.round((m.confidence || 0.8) * 100);
+        // Recommendations (Path A + Path B)
+        document.getElementById('recSummary').textContent = recs.summary || '';
+        const details = [];
+        if ((recs.terminology_explanations || []).length) {
+            details.push('<strong>Terminology Notes:</strong> ' + recs.terminology_explanations.map(t => `${escapeHtml(t.term)}: ${escapeHtml(t.explanation)}`).join(' • '));
+        }
+        if ((recs.educational_recommendations || []).length) {
+            details.push('<strong>Guidance:</strong><ul>' + recs.educational_recommendations.map(g => `<li>${escapeHtml(g)}</li>`).join('') + '</ul>');
+        }
+        details.push(`<strong>Suggested Follow-Up:</strong> ${escapeHtml(recs.suggested_specialist || 'Primary Physician')}`);
+        document.getElementById('recDetails').innerHTML = details.join('<br>');
+        document.getElementById('recDisclaimer').textContent = recs.disclaimer || '';
 
-                let missingHtml = '';
-                if (m.missing_required_inputs && m.missing_required_inputs.length > 0) {
-                    missingHtml = `<div style="font-size: 0.78rem; color: #f59e0b; margin-top: 0.5rem;">Pending inputs: ${m.missing_required_inputs.join(', ')}</div>`;
-                }
-
-                card.innerHTML = `
+        // 13-Disease Compatibility Grid
+        const rGrid = document.getElementById('routingGrid');
+        const models = comp.all_13_models || [];
+        rGrid.innerHTML = models.map(m => {
+            const st = m.compatibility_status;
+            const color = st === 'compatible_ready' ? '#10b981' : (st === 'partial_match_missing_inputs' ? '#f59e0b' : '#64748b');
+            const missingHtml = (m.missing_features || []).length
+                ? `<div style="font-size:0.76rem;color:#94a3b8;margin-top:0.35rem;">Missing: ${escapeHtml(m.missing_features.slice(0, 5).join(', '))}</div>`
+                : '';
+            return `
+                <div class="routing-card">
                     <div class="routing-card-header">
                         <div>
                             <div class="routing-card-title">${escapeHtml(m.display_name)}</div>
-                            <div class="routing-card-modality">${escapeHtml(m.modality)}</div>
+                            <div class="routing-card-modality">${escapeHtml(m.modality)} • v${escapeHtml(m.version)}</div>
                         </div>
-                        <div class="confidence-meter">${confPct}% Match</div>
-                    </div>
-                    <div style="font-size: 0.82rem; color: #cbd5e1; margin-top: 0.5rem;">
-                        Matched Biomarkers: <strong>${(m.matched_biomarkers || []).join(', ') || 'Modality'}</strong>
+                        <span style="font-size:0.72rem;font-weight:700;color:${color};">${escapeHtml(st.replace(/_/g, ' ').toUpperCase())}</span>
                     </div>
                     ${missingHtml}
-                    ${m.clinical_note ? `<div style="font-size: 0.78rem; color: var(--crimson, #D41514); margin-top: 0.5rem;">${escapeHtml(m.clinical_note)}</div>` : ''}
-                    <a href="${escapeHtml(m.endpoint)}" class="btn-launch-module">
-                        Launch Diagnostic Module
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                    </a>
-                `;
-                rGrid.appendChild(card);
-            });
-        }
+                    <a href="${escapeHtml(m.route)}" class="btn-launch-module">Open ${escapeHtml(m.display_name)} Module →</a>
+                </div>
+            `;
+        }).join('');
 
         document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function verifyAndRunModels() {
+        if (!activeJobData || !activeJobData.job_id) return;
+        const bms = (activeJobData.extraction && activeJobData.extraction.biomarkers) ? [...activeJobData.extraction.biomarkers] : [];
+        document.querySelectorAll('.bm-edit-val').forEach(inp => {
+            const i = Number(inp.dataset.idx);
+            if (bms[i]) bms[i].value = inp.value;
+        });
+        document.querySelectorAll('.bm-edit-unit').forEach(inp => {
+            const i = Number(inp.dataset.idx);
+            if (bms[i]) bms[i].unit = inp.value;
+        });
+
+        const res = await fetch('/scan-report/verify', {
+            method: 'POST',
+            headers: getCsrfHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ job_id: activeJobData.job_id, biomarkers: bms })
+        });
+        const data = await res.json();
+        renderResults(data);
+    }
+
+    async function loadScanHistory() {
+        try {
+            const res = await fetch('/scan-report/history');
+            const data = await res.json();
+            const listEl = document.getElementById('scanHistoryList');
+            if (!data.success || !(data.history || []).length) {
+                listEl.textContent = 'No scans recorded in this session yet.';
+                return;
+            }
+            listEl.innerHTML = data.history.map(h => `
+                <div style="padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;gap:1rem;">
+                    <span><strong>${escapeHtml(h.job_id)}</strong> — ${escapeHtml((h.filenames || []).join(', '))} (${escapeHtml(h.document_type)})</span>
+                    <span style="color:#38bdf8;">${escapeHtml(h.routing_path)}</span>
+                </div>
+            `).join('');
+        } catch (e) {}
     }
 
     function escapeHtml(str) {
@@ -672,6 +770,8 @@
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
         });
     }
+
+    document.addEventListener('DOMContentLoaded', loadScanHistory);
     </script>
     <script src="{{ url_for('static', filename='js/medinova-ui.js') }}?v=5.1" defer></script>
 </body>

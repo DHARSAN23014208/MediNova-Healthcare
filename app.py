@@ -2584,14 +2584,123 @@ def get_sample_report(sample_type, module_name=None):
     return jsonify({"error": f"Sample report '{sample_type}' not found"}), 404
 
 
-@app.route('/scan-report', methods=['GET'])
+def _get_scanner_owner() -> str:
+    user = session.get('user')
+    if isinstance(user, dict) and user.get('email'):
+        return f"user:{user['email'].lower()}"
+    if '_scanner_owner' not in session:
+        session['_scanner_owner'] = f"sess:{uuid.uuid4().hex}"
+        session.modified = True
+    return session['_scanner_owner']
+
+
+def _is_scanner_admin() -> bool:
+    if session.get('dev_authenticated'):
+        return True
+    user = session.get('user')
+    if isinstance(user, dict) and user.get('email'):
+        return user['email'].strip().lower() in get_authorized_dev_emails()
+    return False
+
+
+@app.route('/scan-report', methods=['GET', 'POST'])
 def scan_report_workstation():
     """
-    Dedicated Full-Screen Clinical Report Scanner Workstation.
-    Empowers clinicians and patients to drop medical reports, visualize
-    normalized biomarkers with physiological flags, and review multi-disease routing.
+    Universal Medical Intelligence Scanner 2.0 Workstation.
+    GET: Renders the workstation UI.
+    POST: Accepts one or multiple medical reports (PDF/JPG/PNG), classifies document type,
+          runs native PDF / OCR extraction, normalizes biomarkers, evaluates 13-disease
+          compatibility, and returns Path A/B guidance with a session-owned job_id.
     """
-    return render_template('scan_report_workstation.html')
+    if request.method == 'GET':
+        return render_template('scan_report_workstation.html')
+
+    uploaded_files = request.files.getlist('report_files') or request.files.getlist('report_file') or request.files.getlist('file')
+    if not uploaded_files:
+        return jsonify({'success': False, 'error': 'No medical report files provided.'}), 400
+
+    allowed_exts = {'.pdf', '.jpg', '.jpeg', '.png'}
+    payload_list = []
+    for idx, f in enumerate(uploaded_files[:10]):
+        fname = secure_filename(f.filename or '') or f"report_{idx + 1}.pdf"
+        _, ext = os.path.splitext(fname.lower())
+        if ext not in allowed_exts:
+            return jsonify({'success': False, 'error': f"Unsupported file type '{ext}'. Allowed: PDF, JPG, JPEG, PNG."}), 400
+        raw = f.read()
+        if not raw:
+            return jsonify({'success': False, 'error': f"File '{fname}' is empty."}), 400
+        if len(raw) > MAX_FILE_SIZE:
+            return jsonify({'success': False, 'error': f"File '{fname}' exceeds maximum allowed size."}), 413
+        payload_list.append((raw, fname))
+
+    try:
+        from services.universal_scanner import run_universal_scan_job
+        res = run_universal_scan_job(payload_list, owner_id=_get_scanner_owner())
+        return jsonify({'success': True, **res}), 200
+    except Exception as exc:
+        app.logger.error(f"[UNIVERSAL SCANNER 2.0 ERROR] {type(exc).__name__}", exc_info=True)
+        return jsonify({'success': False, 'error': 'Document processing failed. Please verify the file is a valid PDF or image.'}), 400
+
+
+@app.route('/scan-report/status/<job_id>', methods=['GET'])
+def scan_report_job_status(job_id):
+    from services.universal_scanner import get_scan_job
+    ok, data, err = get_scan_job(job_id, _get_scanner_owner(), is_admin=_is_scanner_admin())
+    if not ok:
+        code = 403 if 'Forbidden' in err else 404
+        return jsonify({'success': False, 'error': err}), code
+    return jsonify({'success': True, 'job_id': job_id, 'status': data.get('status'), 'verified': data.get('verified', False)}), 200
+
+
+@app.route('/scan-report/result/<job_id>', methods=['GET'])
+def scan_report_job_result(job_id):
+    from services.universal_scanner import get_scan_job
+    ok, data, err = get_scan_job(job_id, _get_scanner_owner(), is_admin=_is_scanner_admin())
+    if not ok:
+        code = 403 if 'Forbidden' in err else 404
+        return jsonify({'success': False, 'error': err}), code
+    return jsonify({'success': True, **data}), 200
+
+
+@app.route('/scan-report/compatibility/<job_id>', methods=['GET'])
+def scan_report_job_compatibility(job_id):
+    from services.universal_scanner import get_scan_job
+    ok, data, err = get_scan_job(job_id, _get_scanner_owner(), is_admin=_is_scanner_admin())
+    if not ok:
+        code = 403 if 'Forbidden' in err else 404
+        return jsonify({'success': False, 'error': err}), code
+    return jsonify({'success': True, 'job_id': job_id, 'compatibility': data.get('compatibility')}), 200
+
+
+@app.route('/scan-report/verify', methods=['POST'])
+def scan_report_verify_and_run():
+    data = request.get_json(silent=True) or {}
+    job_id = str(data.get('job_id') or '').strip()
+    if not job_id:
+        return jsonify({'success': False, 'error': 'job_id is required.'}), 400
+    edited_biomarkers = data.get('biomarkers') if isinstance(data.get('biomarkers'), list) else []
+    patient_context = data.get('patient_context') if isinstance(data.get('patient_context'), dict) else None
+
+    from services.universal_scanner import verify_and_execute_compatible_models
+    ok, updated, err = verify_and_execute_compatible_models(
+        job_id=job_id,
+        owner_id=_get_scanner_owner(),
+        edited_biomarkers=edited_biomarkers,
+        disease_insights=DISEASE_INSIGHTS,
+        patient_context=patient_context,
+        is_admin=_is_scanner_admin(),
+    )
+    if not ok:
+        code = 403 if 'Forbidden' in err else 404
+        return jsonify({'success': False, 'error': err}), code
+    return jsonify({'success': True, **updated}), 200
+
+
+@app.route('/scan-report/history', methods=['GET'])
+def scan_report_history():
+    from services.universal_scanner import list_owner_scan_history
+    items = list_owner_scan_history(_get_scanner_owner())
+    return jsonify({'success': True, 'history': items}), 200
 
 
 @app.route('/api/scan-report', methods=['POST'])

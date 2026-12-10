@@ -297,65 +297,68 @@
         const style = document.createElement('style');
         style.id = 'medinova-ai-chat-styles';
         style.textContent = `
-            /* Floating Action Button Launcher */
+            /* Floating Action Button Launcher — Glowing Robot Orb */
             .mn-ai-fab {
                 position: fixed !important;
                 bottom: 24px !important;
                 right: 24px !important;
                 z-index: 2147483640 !important;
+                width: 62px !important;
+                height: 62px !important;
+                padding: 0 !important;
                 display: flex !important;
                 align-items: center !important;
-                gap: 10px !important;
-                padding: 11px 20px !important;
-                background: #080808 !important;
-                color: #CDCBCA !important;
-                border: 1px solid rgba(205, 203, 202, 0.24) !important;
-                border-radius: 9999px !important;
-                font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif !important;
-                font-size: 13.5px !important;
-                font-weight: 600 !important;
+                justify-content: center !important;
+                background: radial-gradient(circle at 30% 25%, #1d2248 0%, #0b0e1e 75%) !important;
+                color: #FFFFFF !important;
+                border: 1.5px solid rgba(139, 92, 246, 0.72) !important;
+                border-radius: 50% !important;
+                font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif !important;
                 cursor: pointer !important;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
-                transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+                box-shadow: 0 0 26px rgba(139, 92, 246, 0.45), 0 0 12px rgba(56, 189, 248, 0.28), 0 10px 28px rgba(0, 0, 0, 0.75) !important;
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
                 user-select: none !important;
             }
             .mn-ai-fab:hover {
-                transform: translateY(-2px) scale(1.02) !important;
-                background: #121212 !important;
-                border-color: #D41514 !important;
-                box-shadow: 0 14px 38px rgba(212, 21, 20, 0.35) !important;
+                transform: translateY(-3px) scale(1.06) !important;
+                border-color: rgba(167, 139, 250, 0.95) !important;
+                box-shadow: 0 0 34px rgba(139, 92, 246, 0.7), 0 0 16px rgba(56, 189, 248, 0.45), 0 14px 36px rgba(0, 0, 0, 0.85) !important;
             }
             .mn-ai-fab-dot {
-                width: 8px;
-                height: 8px;
+                position: absolute;
+                top: 2px;
+                right: 2px;
+                width: 12px;
+                height: 12px;
                 border-radius: 50%;
-                background: #D41514;
-                box-shadow: 0 0 8px rgba(212, 21, 20, 0.65);
+                background: linear-gradient(135deg, #c084fc, #8b5cf6);
+                border: 2px solid #0b0e1e;
+                box-shadow: 0 0 10px rgba(192, 132, 252, 0.9);
                 animation: mnPulse 2s infinite ease-in-out;
             }
             @keyframes mnPulse {
                 0%, 100% { opacity: 1; transform: scale(1); }
-                50% { opacity: 0.45; transform: scale(0.85); }
+                50% { opacity: 0.65; transform: scale(0.88); }
             }
 
             /* Main Chat Panel Container */
             .mn-ai-panel {
                 position: fixed !important;
-                bottom: 84px !important;
+                bottom: 98px !important;
                 right: 24px !important;
-                width: 440px !important;
+                width: 390px !important;
                 max-width: calc(100vw - 32px) !important;
-                height: 680px !important;
-                max-height: calc(100vh - 110px) !important;
-                background: #080808 !important;
-                border: 1px solid rgba(205, 203, 202, 0.16) !important;
-                border-radius: 20px !important;
+                height: 590px !important;
+                max-height: calc(100vh - 122px) !important;
+                background: linear-gradient(165deg, #10142a 0%, #090b18 58%, #120d26 100%) !important;
+                border: 1px solid rgba(139, 92, 246, 0.28) !important;
+                border-radius: 22px !important;
                 display: flex !important;
                 flex-direction: column !important;
-                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 24px rgba(212, 21, 20, 0.1) !important;
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88), 0 0 40px rgba(99, 102, 241, 0.16) !important;
                 z-index: 2147483641 !important;
                 overflow: hidden !important;
-                font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif !important;
+                font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif !important;
                 opacity: 0;
                 transform: translateY(20px) scale(0.97);
                 pointer-events: none;
@@ -367,9 +370,9 @@
                 pointer-events: auto !important;
             }
             .mn-ai-panel.maximized {
-                width: 860px !important;
-                height: 85vh !important;
-                max-height: 85vh !important;
+                width: 820px !important;
+                height: 84vh !important;
+                max-height: 84vh !important;
             }
 
             /* Header */
@@ -377,22 +380,34 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                padding: 14px 18px;
-                background: #121212;
-                border-bottom: 1px solid rgba(205, 203, 202, 0.12);
+                padding: 15px 18px;
+                background: rgba(16, 20, 42, 0.72);
+                backdrop-filter: blur(12px);
+                border-bottom: 1px solid rgba(148, 163, 184, 0.14);
                 flex-shrink: 0;
             }
             .mn-ai-header-left {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                gap: 11px;
+            }
+            .mn-ai-brand-cross {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                background: radial-gradient(circle at 30% 30%, #60a5fa 0%, #6366f1 55%, #4f46e5 100%);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 0 16px rgba(99, 102, 241, 0.55);
+                flex-shrink: 0;
             }
             .mn-ai-icon-btn {
-                background: rgba(255, 255, 255, 0.06);
-                border: 1px solid rgba(255, 255, 255, 0.12);
-                color: #FFFFFF;
-                width: 32px;
-                height: 32px;
+                background: transparent;
+                border: 1px solid transparent;
+                color: rgba(226, 232, 240, 0.78);
+                width: 30px;
+                height: 30px;
                 border-radius: 9999px;
                 display: inline-flex;
                 align-items: center;
@@ -403,40 +418,42 @@
             }
             .mn-ai-icon-btn:hover {
                 color: #FFFFFF;
-                border-color: rgba(255, 255, 255, 0.25);
-                background: rgba(255, 255, 255, 0.15);
+                border-color: rgba(148, 163, 184, 0.2);
+                background: rgba(255, 255, 255, 0.08);
             }
             .mn-ai-title-wrap {
                 display: flex;
                 flex-direction: column;
-                gap: 2px;
+                gap: 1px;
             }
             .mn-ai-title {
-                font-size: 13.5px;
+                font-size: 15px;
                 font-weight: 700;
                 color: #FFFFFF;
                 letter-spacing: -0.01em;
+                line-height: 1.2;
             }
             .mn-ai-badge {
                 display: inline-flex;
                 align-items: center;
                 gap: 5px;
-                font-size: 11px;
-                color: #8C8A89;
+                font-size: 11.5px;
+                color: #94A3B8;
                 font-family: inherit;
-                letter-spacing: 0.02em;
+                letter-spacing: 0.01em;
             }
             .mn-ai-badge-pulse {
                 width: 6px;
                 height: 6px;
                 border-radius: 50%;
-                background: #D41514;
-                box-shadow: 0 0 6px rgba(212, 21, 20, 0.8);
+                background: #38BDF8;
+                box-shadow: 0 0 6px rgba(56, 189, 248, 0.8);
+                display: none;
             }
             .mn-ai-header-right {
                 display: flex;
                 align-items: center;
-                gap: 6px;
+                gap: 4px;
             }
 
             /* Layout Body (Sidebar + Messages View) */
@@ -445,7 +462,7 @@
                 display: flex;
                 overflow: hidden;
                 position: relative;
-                background: #080808;
+                background: transparent;
             }
 
             /* History Sidebar Drawer */
@@ -550,72 +567,86 @@
                 display: flex;
                 flex-direction: column;
                 overflow-y: auto;
-                padding: 16px;
+                padding: 20px 18px 14px 18px;
                 gap: 16px;
                 scroll-behavior: smooth;
-                background: #080808;
+                background: transparent;
             }
 
-            /* Welcome Screen / Empty State */
+            /* Welcome Screen / Greeting + Action Pills */
             .mn-ai-welcome {
                 display: flex;
                 flex-direction: column;
-                align-items: center;
-                text-align: center;
-                margin: auto 0;
-                padding: 20px 10px;
+                align-items: flex-start;
+                justify-content: flex-start;
+                gap: 18px;
+                padding: 4px 0;
             }
-            .mn-ai-welcome-logo {
-                width: 48px;
-                height: 48px;
-                border-radius: 12px;
-                background: #121212;
-                border: 1px solid rgba(205, 203, 202, 0.16);
+            .mn-ai-greet-row {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                width: 100%;
+            }
+            .mn-ai-bot-avatar {
+                width: 54px;
+                height: 54px;
+                border-radius: 50%;
+                background: radial-gradient(circle at 30% 25%, #232856 0%, #0d1024 78%);
+                border: 1.5px solid rgba(139, 92, 246, 0.65);
+                box-shadow: 0 0 22px rgba(139, 92, 246, 0.42), 0 0 10px rgba(56, 189, 248, 0.22);
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                margin-bottom: 14px;
-                box-shadow: 0 2px 8px rgba(205, 203, 202, 0.08);
+                flex-shrink: 0;
             }
-            .mn-ai-welcome-h3 {
-                color: #CDCBCA;
-                font-size: 17px;
-                font-weight: 700;
-                margin: 0 0 6px 0;
-                font-family: 'Newsreader', Georgia, serif;
-                font-style: italic;
-            }
-            .mn-ai-welcome-p {
-                color: #8C8A89;
-                font-size: 13px;
+            .mn-ai-greet-bubble {
+                position: relative;
+                background: rgba(33, 37, 68, 0.72);
+                border: 1px solid rgba(148, 163, 184, 0.16);
+                border-radius: 16px;
+                padding: 13px 16px;
+                color: #F8FAFC;
+                font-size: 14px;
                 line-height: 1.5;
-                max-width: 320px;
-                margin: 0 0 16px 0;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+                flex: 1;
+            }
+            .mn-ai-greet-bubble strong {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 2px;
             }
             .mn-ai-chips-grid {
                 display: flex;
-                flex-wrap: wrap;
-                gap: 8px;
-                justify-content: center;
-                max-width: 380px;
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+                width: 100%;
+                padding-left: 4px;
             }
             .mn-ai-chip {
-                background: rgba(18, 22, 32, 0.88);
-                border: 1px solid rgba(255, 255, 255, 0.14);
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                background: rgba(22, 26, 50, 0.78);
+                border: 1px solid rgba(148, 163, 184, 0.16);
                 color: #E2E8F0;
                 border-radius: 9999px;
-                padding: 6px 14px;
-                font-size: 12px;
+                padding: 10px 18px;
+                font-size: 13px;
+                font-weight: 500;
                 cursor: pointer;
-                transition: all 0.2s ease;
+                transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
                 user-select: none;
+                text-decoration: none;
             }
             .mn-ai-chip:hover {
-                border-color: #CDCBCA;
-                background: #121212;
+                border-color: rgba(139, 92, 246, 0.65);
+                background: rgba(34, 39, 74, 0.92);
                 color: #FFFFFF;
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+                transform: translateX(3px);
+                box-shadow: 0 4px 16px rgba(99, 102, 241, 0.25);
             }
 
             /* Message Bubbles */
@@ -638,27 +669,27 @@
             }
 
             .mn-ai-bubble-user {
-                background: #D41514;
-                border: 1px solid #D41514;
+                background: linear-gradient(135deg, #3b82f6 0%, #7c3aed 100%);
+                border: 1px solid rgba(167, 139, 250, 0.35);
                 color: #FFFFFF;
                 border-radius: 16px 16px 4px 16px;
                 padding: 10px 15px;
                 font-size: 13.5px;
                 line-height: 1.5;
                 word-break: break-word;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+                box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
             }
 
             .mn-ai-bubble-assistant {
-                background: rgba(18, 22, 32, 0.94);
-                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(24, 28, 52, 0.88);
+                border: 1px solid rgba(139, 92, 246, 0.22);
                 color: #F1F5F9;
                 border-radius: 4px 16px 16px 16px;
-                padding: 14px 16px;
+                padding: 13px 15px;
                 font-size: 13.5px;
                 line-height: 1.6;
                 word-break: break-word;
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
                 position: relative;
             }
 
@@ -859,26 +890,26 @@
             /* Input Zone */
             .mn-ai-input-zone {
                 padding: 12px 16px 14px 16px;
-                background: #080808;
-                border-top: 1px solid rgba(205, 203, 202, 0.12);
+                background: rgba(10, 12, 26, 0.92);
+                border-top: 1px solid rgba(148, 163, 184, 0.12);
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
+                gap: 6px;
                 flex-shrink: 0;
             }
             .mn-ai-input-wrap {
                 display: flex;
-                align-items: flex-end;
+                align-items: center;
                 gap: 8px;
-                background: rgba(18, 22, 32, 0.94);
-                border: 1px solid rgba(255, 255, 255, 0.14);
-                border-radius: 14px;
-                padding: 8px 12px;
+                background: rgba(20, 24, 46, 0.9);
+                border: 1px solid rgba(148, 163, 184, 0.22);
+                border-radius: 9999px;
+                padding: 6px 6px 6px 16px;
                 transition: border-color 0.2s ease, box-shadow 0.2s ease;
             }
             .mn-ai-input-wrap:focus-within {
-                border-color: rgba(56, 189, 248, 0.65);
-                box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+                border-color: rgba(139, 92, 246, 0.72);
+                box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
             }
             .mn-ai-textarea {
                 flex: 1;
@@ -890,19 +921,19 @@
                 font-size: 13.5px;
                 line-height: 1.45;
                 resize: none;
-                max-height: 110px;
+                max-height: 100px;
                 min-height: 22px;
-                padding: 0;
+                padding: 4px 0;
             }
             .mn-ai-textarea::placeholder {
-                color: #8C8A89;
+                color: #94A3B8;
             }
             .mn-ai-send-btn {
-                width: 32px;
-                height: 32px;
-                border-radius: 9999px;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
                 border: none;
-                background: #D41514;
+                background: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 100%);
                 color: #FFFFFF;
                 display: inline-flex;
                 align-items: center;
@@ -910,15 +941,17 @@
                 cursor: pointer;
                 transition: all 0.2s ease;
                 flex-shrink: 0;
+                box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
             }
             .mn-ai-send-btn:disabled {
-                background: rgba(205, 203, 202, 0.12);
-                color: #8C8A89;
+                background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(139, 92, 246, 0.35));
+                color: rgba(255, 255, 255, 0.65);
                 cursor: not-allowed;
+                box-shadow: none;
             }
             .mn-ai-send-btn:not(:disabled):hover {
-                background: #161616;
-                transform: scale(1.05);
+                transform: scale(1.06);
+                box-shadow: 0 0 20px rgba(139, 92, 246, 0.75);
             }
 
             /* Stop Button */
@@ -974,17 +1007,38 @@
        4. CONSTRUCT HTML DOM STRUCTURE
        ========================================================================== */
 
+    const ROBOT_AVATAR_SVG = `
+        <svg viewBox="0 0 64 64" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="mnBotHead" x1="16" y1="14" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="100%" stop-color="#C7D2FE"/>
+                </linearGradient>
+                <linearGradient id="mnBotVisor" x1="20" y1="24" x2="44" y2="38" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#090D1F"/>
+                    <stop offset="100%" stop-color="#171C3A"/>
+                </linearGradient>
+            </defs>
+            <path d="M32 8V14" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="7" r="2.5" fill="#60A5FA"/>
+            <rect x="13" y="26" width="5" height="10" rx="2.5" fill="#A5B4FC"/>
+            <rect x="46" y="26" width="5" height="10" rx="2.5" fill="#A5B4FC"/>
+            <rect x="16" y="14" width="32" height="27" rx="13.5" fill="url(#mnBotHead)"/>
+            <rect x="20" y="20" width="24" height="15" rx="7.5" fill="url(#mnBotVisor)"/>
+            <circle cx="27" cy="27.5" r="2.7" fill="#38BDF8"/>
+            <circle cx="37" cy="27.5" r="2.7" fill="#38BDF8"/>
+            <path d="M22 45C22 42.5 26.5 41 32 41C37.5 41 42 42.5 42 45V53H22V45Z" fill="url(#mnBotHead)"/>
+        </svg>
+    `;
+
     function createDOM() {
-        // FAB Button
+        // FAB Button (Glowing Robot Orb)
         const fab = document.createElement('button');
         fab.className = 'mn-ai-fab';
         fab.setAttribute('aria-label', 'Open MediNova AI Assistant');
         fab.innerHTML = `
             <span class="mn-ai-fab-dot"></span>
-            <span>MediNova AI</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            </svg>
+            ${ROBOT_AVATAR_SVG}
         `;
         document.body.appendChild(fab);
 
@@ -997,38 +1051,40 @@
             <!-- Panel Header -->
             <div class="mn-ai-header">
                 <div class="mn-ai-header-left">
-                    <button type="button" class="mn-ai-icon-btn" id="mnAiSidebarToggle" title="Toggle Chat History">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <div class="mn-ai-brand-cross" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="mn-ai-title-wrap">
+                        <div class="mn-ai-title">MediNova AI</div>
+                        <div class="mn-ai-badge" id="mnAiStatusBadge">
+                            <span class="mn-ai-badge-pulse"></span>
+                            <span id="mnAiModelLabel">Your Medical Assistant</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mn-ai-header-right">
+                    <button type="button" class="mn-ai-icon-btn" id="mnAiSidebarToggle" title="Chat History" style="opacity:0.75;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="3" y1="12" x2="21" y2="12"></line>
                             <line x1="3" y1="6" x2="21" y2="6"></line>
                             <line x1="3" y1="18" x2="21" y2="18"></line>
                         </svg>
                     </button>
-                    <div class="mn-ai-title-wrap">
-                        <div class="mn-ai-title">MediNova AI Assistant</div>
-                        <div class="mn-ai-badge" id="mnAiStatusBadge">
-                            <span class="mn-ai-badge-pulse"></span>
-                            <span id="mnAiModelLabel">Gemini 3.8 Flash</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="mn-ai-header-right">
-                    <button type="button" class="mn-ai-icon-btn" id="mnAiNewChatBtn" title="New Consultation">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <button type="button" class="mn-ai-icon-btn" id="mnAiNewChatBtn" title="New Chat" style="opacity:0.75;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
                     </button>
-                    <button type="button" class="mn-ai-icon-btn" id="mnAiMaximizeBtn" title="Toggle Size">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="15 3 21 3 21 9"></polyline>
-                            <polyline points="9 21 3 21 3 15"></polyline>
-                            <line x1="21" y1="3" x2="14" y2="10"></line>
-                            <line x1="3" y1="21" x2="10" y2="14"></line>
+                    <button type="button" class="mn-ai-icon-btn" id="mnAiMaximizeBtn" title="Minimize">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
                     </button>
                     <button type="button" class="mn-ai-icon-btn" id="mnAiCloseBtn" title="Close Assistant">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
@@ -1069,16 +1125,12 @@
             <!-- Input Zone -->
             <div class="mn-ai-input-zone">
                 <div class="mn-ai-input-wrap">
-                    <textarea class="mn-ai-textarea" id="mnAiTextarea" placeholder="Ask MediNova anything (symptoms, lab report values, medical questions)..." rows="1"></textarea>
+                    <textarea class="mn-ai-textarea" id="mnAiTextarea" placeholder="Type your message..." rows="1"></textarea>
                     <button type="button" class="mn-ai-send-btn" id="mnAiSendBtn" disabled title="Send message">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
                         </svg>
                     </button>
-                </div>
-                <div class="mn-ai-footer-note">
-                    MediNova AI provides educational decision support. Not a doctor. In emergencies call 112 / 911 / 108.
                 </div>
             </div>
         `;
@@ -1116,10 +1168,9 @@
         dom.fab.addEventListener('click', togglePanel);
         dom.closeBtn.addEventListener('click', () => setPanelOpen(false));
 
-        // Maximize toggle
+        // Minimize button collapses panel (or double-click/shift for maximize)
         dom.maximizeBtn.addEventListener('click', () => {
-            isMaximized = !isMaximized;
-            dom.panel.classList.toggle('maximized', isMaximized);
+            setPanelOpen(false);
         });
 
         // Sidebar toggle
@@ -1174,32 +1225,14 @@
             userScrolledUp = distanceFromBottom > 70;
         });
 
-        // Fetch backend AI status
+        // Fetch backend AI status (keep "Your Medical Assistant" subtitle clean)
         fetch('/api/chat/status')
             .then(res => res.json())
             .then(data => {
-                if (data && data.model) {
-                    if (data.has_api_key) {
-                        dom.modelLabel.textContent = data.model;
-                        if (dom.statusBadge) {
-                            dom.statusBadge.title = 'Active Clinical AI Model: ' + data.model;
-                            const pulse = dom.statusBadge.querySelector('.mn-ai-badge-pulse');
-                            if (pulse) {
-                                pulse.style.background = '#D41514';
-                                pulse.style.boxShadow = '0 0 6px #D41514';
-                            }
-                        }
-                    } else {
-                        dom.modelLabel.textContent = (data.model || 'Gemini 3.8 Flash') + ' (Setup Required)';
-                        if (dom.statusBadge) {
-                            dom.statusBadge.title = 'Gemini API key is required in .env';
-                            const pulse = dom.statusBadge.querySelector('.mn-ai-badge-pulse');
-                            if (pulse) {
-                                pulse.style.background = '#F59E0B';
-                                pulse.style.boxShadow = '0 0 6px #F59E0B';
-                            }
-                        }
-                    }
+                if (data && data.model && dom.statusBadge) {
+                    dom.statusBadge.title = data.has_api_key
+                        ? 'Active Clinical AI Model: ' + data.model
+                        : 'Gemini API key required in .env';
                 }
             })
             .catch(() => {});
@@ -1276,26 +1309,55 @@
         const welcome = document.createElement('div');
         welcome.className = 'mn-ai-welcome';
         welcome.innerHTML = `
-            <div class="mn-ai-welcome-logo">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D41514" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M8 12h8"></path>
-                    <path d="M12 8v8"></path>
-                </svg>
+            <div class="mn-ai-greet-row">
+                <div class="mn-ai-bot-avatar" aria-hidden="true">
+                    ${ROBOT_AVATAR_SVG}
+                </div>
+                <div class="mn-ai-greet-bubble">
+                    <strong>Hello! 👋</strong>
+                    How can I help you today?
+                </div>
             </div>
-            <h3 class="mn-ai-welcome-h3">MediNova Clinical AI Assistant</h3>
-            <p class="mn-ai-welcome-p">
-                Real-time clinical intelligence powered by Google Gemini. Ask medical questions, analyze lab biomarkers, or explore our 9 validated screening suites.
-            </p>
             <div class="mn-ai-chips-grid">
-                <button type="button" class="mn-ai-chip" onclick="window.__mnSendPrompt('Can you explain my blood pressure and cardiovascular risk?')">🫀 Chest & Blood Pressure</button>
-                <button type="button" class="mn-ai-chip" onclick="window.__mnSendPrompt('What are normal fasting glucose and HbA1c ranges?')">🩸 Fasting Sugar & HbA1c</button>
-                <button type="button" class="mn-ai-chip" onclick="window.__mnSendPrompt('Explain what serum creatinine and eGFR mean for kidneys.')">🧪 Kidney Biomarkers</button>
-                <button type="button" class="mn-ai-chip" onclick="window.__mnSendPrompt('Explain my latest MediNova test results.')">📊 Explain My Results</button>
+                <button type="button" class="mn-ai-chip" onclick="window.location.href='/features'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    <span>Run Disease Prediction</span>
+                </button>
+                <button type="button" class="mn-ai-chip" onclick="window.location.href='/scan-report'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <span>Scan Medical Report</span>
+                </button>
+                <button type="button" class="mn-ai-chip" onclick="window.location.href='/contact'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E2E8F0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span>Find Hospitals</span>
+                </button>
+                <button type="button" class="mn-ai-chip" onclick="window.__mnFocusQuestion()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>Ask a Question</span>
+                </button>
             </div>
         `;
         dom.messagesWrap.appendChild(welcome);
     }
+
+    window.__mnFocusQuestion = function () {
+        if (dom.textarea) {
+            dom.textarea.focus();
+            dom.textarea.placeholder = 'Ask any medical or lab report question...';
+        }
+    };
 
     window.__mnSendPrompt = function (text) {
         if (dom.textarea) {

@@ -1,25 +1,19 @@
 <div align="center">
 
-<!-- Animated Hero Banner -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:060914,50:0B1F2E,100:0D9488&height=210&section=header&text=MediNova%20Healthcare&fontSize=50&fontColor=E2F8FF&fontAlignY=38&desc=AI-Powered%20Clinical%20Decision%20Support%20%E2%80%A2%20Multimodal%20Screening%20%26%20Care%20Coordination&descSize=16&descAlignY=60&descColor=67E8F9" width="100%" alt="MediNova Healthcare Banner"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:060914,50:0B1F2E,100:0D9488&height=190&section=header&text=MediNova%20Healthcare&fontSize=46&fontColor=E2F8FF&fontAlignY=38&desc=Multimodal%20Clinical%20AI%20%E2%80%A2%20Universal%20Report%20Scanner%202.0%20%E2%80%A2%20Care%20Routing&descSize=15&descAlignY=62&descColor=67E8F9" width="100%" alt="MediNova Healthcare Banner"/>
 
-<!-- Animated Typing SVG Headline -->
 <a href="https://medinova-healthcare.onrender.com/">
-  <img src="https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=700&size=22&duration=3200&pause=900&color=06B6D4&center=true&vCenter=true&width=780&lines=Multimodal+AI+Disease+Screening+%26+Clinical+Triage;Automated+PDF+%26+OCR+Biomarker+Normalization;ECG+Biosignal+DSP+%2B+CNN+Medical+Imaging;HMAC-SHA256+Report+Verification+%26+Care+Routing" alt="MediNova Capabilities" />
+  <img src="https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=700&size=20&duration=3000&pause=900&color=06B6D4&center=true&vCenter=true&width=760&lines=13+ML+%26+Deep+CNN+Disease+Screening+Engines;Universal+Medical+Intelligence+Scanner+2.0+(PDF+%2B+OCR);360+Hz+ECG+Signal+DSP+%2B+Medical+Imaging+Inference;HMAC-SHA256+Signed+Reports+%26+Verified+Hospital+Routing" alt="MediNova Capabilities" />
 </a>
 
-<br/>
-
-<!-- Technology & Deployment Badges -->
 <p>
-  <a href="https://medinova-healthcare.onrender.com/"><img src="https://img.shields.io/badge/Live%20Demo-Render%20Cloud-0D9488?style=for-the-badge&logo=render&logoColor=white" alt="Live Demo"/></a>
-  <img src="https://img.shields.io/badge/Python-3.10%20--%203.13-0F172A?style=for-the-badge&logo=python&logoColor=38BDF8" alt="Python"/>
+  <a href="https://medinova-healthcare.onrender.com/"><img src="https://img.shields.io/badge/Live%20Demo-Render-0D9488?style=for-the-badge&logo=render&logoColor=white" alt="Live Demo"/></a>
+  <img src="https://img.shields.io/badge/Python-3.10--3.13-0F172A?style=for-the-badge&logo=python&logoColor=38BDF8" alt="Python"/>
   <img src="https://img.shields.io/badge/Flask-3.0+-0F172A?style=for-the-badge&logo=flask&logoColor=06B6D4" alt="Flask"/>
-  <img src="https://img.shields.io/badge/TensorFlow-2.15+-0F172A?style=for-the-badge&logo=tensorflow&logoColor=FF6F00" alt="TensorFlow"/>
+  <img src="https://img.shields.io/badge/TensorFlow-CPU%202.15+-0F172A?style=for-the-badge&logo=tensorflow&logoColor=FF6F00" alt="TensorFlow"/>
   <img src="https://img.shields.io/badge/Scikit--Learn-1.3+-0F172A?style=for-the-badge&logo=scikitlearn&logoColor=F7931E" alt="Scikit-Learn"/>
-  <img src="https://img.shields.io/badge/Gemini%20AI-Google%20GenAI-0F172A?style=for-the-badge&logo=googlegemini&logoColor=38BDF8" alt="Google Gemini"/>
-  <img src="https://img.shields.io/badge/Docker-Containerized-0F172A?style=for-the-badge&logo=docker&logoColor=2496ED" alt="Docker"/>
-  <img src="https://img.shields.io/badge/Security-HMAC--SHA256%20%E2%80%A2%20CSRF-0F172A?style=for-the-badge&logo=shield&logoColor=10B981" alt="Security"/>
+  <img src="https://img.shields.io/badge/Gemini-Google%20GenAI-0F172A?style=for-the-badge&logo=googlegemini&logoColor=38BDF8" alt="Google Gemini"/>
+  <img src="https://img.shields.io/badge/Docker-Ready-0F172A?style=for-the-badge&logo=docker&logoColor=2496ED" alt="Docker"/>
 </p>
 
 <!-- Interactive Quick-Jump Navigation -->
@@ -102,7 +96,7 @@ Click any section below to inspect how each subsystem works and which routes or 
 
 ---
 
-## 🔬 Nine Core Disease-Analysis Modules
+## Architecture
 
 Governed by [`models/model_registry.json`](models/model_registry.json) (SHA-256 checksums & schemas) and verified at runtime via [`utils/model_registry.py`](utils/model_registry.py).
 

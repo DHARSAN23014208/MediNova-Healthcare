@@ -5331,3 +5331,33 @@ body.mn-motion-ready .forma-hero-corner--right {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Global Select & Option Dark-Mode Contrast Fix (All Pages)
+   ========================================================================== */
+select {
+  color-scheme: dark;
+}
+
+select option,
+select optgroup {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+select option:checked,
+select option:hover,
+select option:focus {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] select {
+  color-scheme: light;
+}
+
+[data-theme="light"] select option,
+[data-theme="light"] select optgroup {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}

@@ -1090,8 +1090,6 @@
           const r = p.size * (0.25 + 0.75 * t);
           sparkCtx.globalAlpha = t * (p.flash ? 0.95 : 0.78);
           sparkCtx.fillStyle = p.color;
-          sparkCtx.shadowColor = p.color;
-          sparkCtx.shadowBlur = p.flash ? 14 : 8;
 
           if (p.star) {
             sparkCtx.save();
@@ -1125,8 +1123,9 @@
 
       const tick = () => {
         raf = null;
-        root.style.setProperty('--spot-x', `${mx}px`);
-        root.style.setProperty('--spot-y', `${my}px`);
+        const spotTarget = spotlight || root;
+        spotTarget.style.setProperty('--spot-x', `${mx}px`);
+        spotTarget.style.setProperty('--spot-y', `${my}px`);
         if (trail) {
           tx += (mx - tx) * 0.22;
           ty += (my - ty) * 0.22;
@@ -1229,8 +1228,14 @@
         };
         resize();
 
-        const step = () => {
+        let lastStepTime = 0;
+        const step = (now) => {
           if (paused) { rafId = null; return; }
+          if (now - lastStepTime < 33) {
+            rafId = requestAnimationFrame(step);
+            return;
+          }
+          lastStepTime = now;
           ctx.clearRect(0, 0, w, h);
           for (let i = 0; i < nodes.length; i++) {
             const a = nodes[i];

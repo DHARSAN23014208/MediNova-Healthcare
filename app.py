@@ -1,6 +1,7 @@
 import os
 import sys
 import gc
+import gzip
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 try:
@@ -201,6 +202,7 @@ else:
         os.environ['DEV_ACCESS_KEY'] = RAW_DEV_ACCESS_KEY
 
 app = Flask(__name__)
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 86400
 from werkzeug.middleware.proxy_fix import ProxyFix
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 app.secret_key = RAW_SECRET_KEY
@@ -269,6 +271,33 @@ def set_security_headers(response):
     response.headers['Content-Security-Policy'] = csp
     if IS_PRODUCTION:
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+
+    # Cache static assets aggressively so repeat navigations don't re-fetch CSS/JS/images
+    if request.path.startswith('/static/') and response.status_code == 200 and 'Cache-Control' not in response.headers:
+        response.headers['Cache-Control'] = 'public, max-age=86400, stale-while-revalidate=604800'
+
+    # Gzip-compress non-streaming text/JS/CSS/JSON responses > 1KB (cuts Render bandwidth ~75%)
+    if (
+        response.status_code == 200
+        and not response.direct_passthrough
+        and 'Content-Encoding' not in response.headers
+        and 'gzip' in request.headers.get('Accept-Encoding', '').lower()
+    ):
+        mimetype = (response.mimetype or '').lower()
+        if mimetype in (
+            'text/html', 'text/css', 'text/plain', 'text/javascript',
+            'application/javascript', 'application/json', 'image/svg+xml'
+        ):
+            data = response.get_data()
+            if len(data) > 1024:
+                compressed = gzip.compress(data, compresslevel=5)
+                if len(compressed) < len(data):
+                    response.set_data(compressed)
+                    response.headers['Content-Encoding'] = 'gzip'
+                    response.headers['Content-Length'] = str(len(compressed))
+                    vary = response.headers.get('Vary', '')
+                    if 'Accept-Encoding' not in vary:
+                        response.headers['Vary'] = f"{vary}, Accept-Encoding".strip(', ')
     return response
 
 

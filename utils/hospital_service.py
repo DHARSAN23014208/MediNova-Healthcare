@@ -970,6 +970,80 @@ def resolve_any_address(query: str) -> Dict[str, Any]:
 geocode_address = resolve_any_address
 
 
+def autocomplete_addresses(query: str, limit: int = 5) -> List[Dict[str, Any]]:
+    """
+    Lightweight address autocomplete using Nominatim (with Photon fallback).
+    Respects caching and avoids fabricating coordinates.
+    """
+    q = (query or "").strip()
+    if len(q) < 2:
+        return []
+
+    cache_key = f"auto:{q.lower()}:{limit}"
+    now = time.time()
+    if cache_key in _GEO_CACHE:
+        cached_time, cached_val = _GEO_CACHE[cache_key]
+        if now - cached_time < CACHE_TTL_SECONDS:
+            return cached_val
+
+    suggestions: List[Dict[str, Any]] = []
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={"q": q, "format": "jsonv2", "addressdetails": 1, "limit": limit},
+            headers={"User-Agent": USER_AGENT, "Accept-Language": "en"},
+            timeout=5
+        )
+        if resp.status_code == 200:
+            for item in resp.json():
+                lat = float(item.get("lat", 0))
+                lon = float(item.get("lon", 0))
+                addr = item.get("address", {})
+                suggestions.append({
+                    "display_name": item.get("display_name", q),
+                    "latitude": lat,
+                    "longitude": lon,
+                    "city": addr.get("city") or addr.get("town") or addr.get("village") or addr.get("county") or "",
+                    "state": addr.get("state", ""),
+                    "country": addr.get("country", ""),
+                    "pincode": addr.get("postcode", ""),
+                    "source": "Nominatim"
+                })
+    except Exception:
+        pass
+
+    if not suggestions:
+        try:
+            resp = requests.get(
+                "https://photon.komoot.io/api/",
+                params={"q": q, "limit": limit, "lang": "en"},
+                headers={"User-Agent": USER_AGENT},
+                timeout=5
+            )
+            if resp.status_code == 200:
+                for feat in resp.json().get("features", []):
+                    coords = feat.get("geometry", {}).get("coordinates", [])
+                    props = feat.get("properties", {})
+                    if len(coords) >= 2:
+                        parts = [p for p in [props.get("name"), props.get("city") or props.get("county"), props.get("state"), props.get("country")] if p]
+                        suggestions.append({
+                            "display_name": ", ".join(parts) or q,
+                            "latitude": float(coords[1]),
+                            "longitude": float(coords[0]),
+                            "city": props.get("city") or props.get("county") or "",
+                            "state": props.get("state", ""),
+                            "country": props.get("country", ""),
+                            "pincode": props.get("postcode", ""),
+                            "source": "Photon"
+                        })
+        except Exception:
+            pass
+
+    if suggestions:
+        _GEO_CACHE[cache_key] = (now, suggestions)
+    return suggestions
+
+
 def reverse_geocode_coords(latitude: float, longitude: float) -> Optional[str]:
     """Convert (lat, lon) to human-readable label."""
     cache_key = f"rev:{round(latitude, 4)},{round(longitude, 4)}"
@@ -992,6 +1066,163 @@ def reverse_geocode_coords(latitude: float, longitude: float) -> Optional[str]:
     except Exception as e:
         logger.debug(f"[REVERSE GEOCODE FAIL]: {e}")
     return f"{latitude:.4f}, {longitude:.4f}"
+
+
+def query_overpass_hospitals(
+    patient_lat: float,
+    patient_lon: float,
+    radius_km: float,
+    condition_id: str
+) -> List[Dict[str, Any]]:
+    """
+    Query OpenStreetMap Overpass API for real hospitals near (patient_lat, patient_lon)
+    within radius_km. Never fabricates ratings, reviews, phone numbers, or accreditation.
+    """
+    radius_m = int(min(max(radius_km, 1.0), 100.0) * 1000)
+    cache_key = f"overpass:{round(patient_lat, 3)},{round(patient_lon, 3)}:{radius_m}"
+    now = time.time()
+
+    raw_elements: Optional[List[Dict[str, Any]]] = None
+    if cache_key in _GEO_CACHE:
+        cached_time, cached_val = _GEO_CACHE[cache_key]
+        if now - cached_time < CACHE_TTL_SECONDS:
+            raw_elements = cached_val
+
+    if raw_elements is None:
+        overpass_query = (
+            f"[out:json][timeout:8];"
+            f"(node[\"amenity\"=\"hospital\"](around:{radius_m},{patient_lat},{patient_lon});"
+            f"way[\"amenity\"=\"hospital\"](around:{radius_m},{patient_lat},{patient_lon});"
+            f"relation[\"amenity\"=\"hospital\"](around:{radius_m},{patient_lat},{patient_lon});"
+            f");out center tags 60;"
+        )
+        endpoints = [
+            "https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter"
+        ]
+        for ep in endpoints:
+            try:
+                resp = requests.post(
+                    ep,
+                    data={"data": overpass_query},
+                    headers={"User-Agent": USER_AGENT},
+                    timeout=8
+                )
+                if resp.status_code == 200:
+                    raw_elements = resp.json().get("elements", [])
+                    _GEO_CACHE[cache_key] = (now, raw_elements)
+                    break
+            except Exception as exc:
+                logger.debug(f"[OVERPASS FETCH WARN] {ep}: {exc}")
+        if raw_elements is None:
+            raw_elements = []
+
+    mapping = get_specialty_mapping(condition_id)
+    canonical_cond_id = mapping.get("id", condition_id)
+    primary_spec = mapping.get("primary_specialty", "Specialist Care")
+    accepted_specs = [s.lower() for s in mapping.get("accepted_specialties", [])]
+    keywords = [kw.lower() for kw in mapping.get("search_keywords", [])]
+
+    results: List[Dict[str, Any]] = []
+    seen_names: Set[str] = set()
+
+    for el in raw_elements:
+        tags = el.get("tags", {}) or {}
+        name = (tags.get("name") or tags.get("name:en") or "").strip()
+        if not name:
+            continue
+        if is_non_clinical_facility(name, tags, canonical_cond_id):
+            continue
+
+        lat = el.get("lat")
+        lon = el.get("lon")
+        if lat is None or lon is None:
+            center = el.get("center") or {}
+            lat = center.get("lat")
+            lon = center.get("lon")
+        if lat is None or lon is None:
+            continue
+
+        lat_f = float(lat)
+        lon_f = float(lon)
+        dist_km = calculate_haversine_distance(patient_lat, patient_lon, lat_f, lon_f)
+        if dist_km > radius_km:
+            continue
+
+        norm_name = re.sub(r'\s+', ' ', name.lower())
+        if norm_name in seen_names:
+            continue
+        seen_names.add(norm_name)
+
+        addr_parts = [
+            tags.get("addr:housenumber"),
+            tags.get("addr:street"),
+            tags.get("addr:suburb") or tags.get("addr:neighbourhood"),
+            tags.get("addr:city") or tags.get("addr:town") or tags.get("addr:village") or tags.get("addr:district"),
+            tags.get("addr:state"),
+            tags.get("addr:postcode")
+        ]
+        address = ", ".join([str(p).strip() for p in addr_parts if p and str(p).strip()])
+        if not address:
+            address = tags.get("addr:full") or "Address listed in OpenStreetMap directory"
+
+        osm_spec_raw = (tags.get("healthcare:speciality") or tags.get("speciality") or tags.get("specialty") or "").strip()
+        combined_text = f"{name} {osm_spec_raw}".lower()
+        has_spec_tag = any(kw in combined_text for kw in keywords) or any(acc in combined_text for acc in accepted_specs)
+
+        origin_str = f"{float(patient_lat):.6f}%2C{float(patient_lon):.6f}"
+        dest_str = f"{lat_f:.6f}%2C{lon_f:.6f}"
+        directions_url = f"https://www.google.com/maps/dir/?api=1&origin={origin_str}&destination={dest_str}&travelmode=driving"
+        gmap_q = urllib.parse.quote_plus(f"{name} {address}")
+
+        results.append({
+            "id": f"osm-{el.get('type', 'node')}-{el.get('id')}",
+            "name": name,
+            "address": address,
+            "city": tags.get("addr:city") or tags.get("addr:town") or tags.get("addr:village") or "",
+            "state": tags.get("addr:state", ""),
+            "latitude": lat_f,
+            "longitude": lon_f,
+            "distance_km": dist_km,
+            "phone": tags.get("phone") or tags.get("contact:phone") or None,
+            "website_url": tags.get("website") or tags.get("contact:website") or None,
+            "facility_type": "Directory Hospital (OpenStreetMap)",
+            "verification_tier": "directory",
+            "is_verified_registry": False,
+            "data_source": "OpenStreetMap Overpass Directory",
+            "accreditation_status": None,
+            "legal_registration_status": "Unverified Directory Listing",
+            "rating": None,
+            "review_count": 0,
+            "rating_display": "Directory Listing (Unrated)",
+            "specialty_match": has_spec_tag,
+            "specialty_match_type": "directory_specialty" if has_spec_tag else "general_hospital_directory",
+            "display_specialty": osm_spec_raw.replace(";", ", ").title() if osm_spec_raw else f"Hospital Directory ({primary_spec} confirmation advised)",
+            "primary_specialty": primary_spec,
+            "condition_id": canonical_cond_id,
+            "canonical_disease": mapping.get("canonical_name", canonical_cond_id),
+            "specialty_badge_label": f"✓ DIRECTORY SPECIALTY TAG ({primary_spec})" if has_spec_tag else "🏥 GENERAL HOSPITAL DIRECTORY (Confirm Specialty)",
+            "department_evidence_text": (
+                f"OpenStreetMap specialty tag: {osm_spec_raw}"
+                if osm_spec_raw
+                else "Listed as a hospital in OpenStreetMap; confirm department availability before visiting."
+            ),
+            "verified_badges": [
+                {
+                    "key": "osm_directory",
+                    "label": "OpenStreetMap Directory",
+                    "css_class": "badge-directory",
+                    "tooltip": "Live directory entry from OpenStreetMap. Accreditation, ratings, and specialist availability are not independently verified."
+                }
+            ],
+            "telemedicine_available": False,
+            "directions_url": directions_url,
+            "google_maps_search_url": f"https://www.google.com/maps/search/?api=1&query={gmap_q}",
+            "recommendation_score": (400 if has_spec_tag else 200) - int(min(dist_km, 100) * 4),
+        })
+
+    results.sort(key=lambda h: (h.get("distance_km") or 99999.0, -(h.get("recommendation_score") or 0)))
+    return results
 
 
 # ==============================================================================
@@ -1265,7 +1496,9 @@ def discover_hospitals_for_patient(
     radius_km: int = 25,
     min_rating: float = 3.0,
     preferred_mode: str = "all",
-    include_global: bool = False
+    include_global: bool = False,
+    strict_radius: bool = False,
+    include_directory: bool = False
 ) -> Dict[str, Any]:
     """
     Main orchestration function for hospital discovery:
@@ -1339,44 +1572,91 @@ def discover_hospitals_for_patient(
     eligible_results: List[Dict[str, Any]] = []
 
     if has_coords:
-        # Determine starting index in tiers
-        tiers_to_try = [t for t in PROGRESSIVE_RADIUS_TIERS if t >= requested_radius_km]
-        if requested_radius_km not in tiers_to_try:
-            tiers_to_try = [requested_radius_km] + [t for t in PROGRESSIVE_RADIUS_TIERS if t > requested_radius_km]
-
-        for tier in tiers_to_try:
-            results_at_tier = filter_and_rank_hospitals(
+        if strict_radius:
+            # Strict radius mode: ONLY return facilities within the user's selected radius_km
+            eligible_results = filter_and_rank_hospitals(
                 candidates=candidate_pool,
                 condition_id=canonical_cond_id,
                 patient_lat=patient_lat,
                 patient_lon=patient_lon,
-                radius_km=float(tier),
+                radius_km=float(requested_radius_km),
                 min_rating=min_rating,
                 preferred_mode=preferred_mode,
                 patient_address=manual_query or location_label
             )
+            for h in eligible_results:
+                h.setdefault("verification_tier", "verified_registry")
+                h.setdefault("is_verified_registry", True)
+                h.setdefault("data_source", h.get("verification_source") or "MediNova Verified Registry")
 
-            if results_at_tier:
-                eligible_results = results_at_tier
-                effective_radius_km = tier
-                if tier > requested_radius_km:
-                    auto_expanded = True
-                    expansion_message = (
-                        f"No qualifying hospitals were found within {requested_radius_km} km. "
-                        f"Search expanded to {tier} km to find verified {primary_spec} hospitals rated above {min_rating:.1f}."
+            # Merge live OpenStreetMap Overpass directory hospitals within the exact same radius
+            if include_directory and preferred_mode != "telemedicine":
+                osm_hospitals = query_overpass_hospitals(
+                    patient_lat=patient_lat,
+                    patient_lon=patient_lon,
+                    radius_km=float(requested_radius_km),
+                    condition_id=canonical_cond_id
+                )
+                for osm_h in osm_hospitals:
+                    is_dup = any(
+                        calculate_haversine_distance(
+                            osm_h["latitude"], osm_h["longitude"],
+                            ex["latitude"], ex["longitude"]
+                        ) < 0.35
+                        for ex in eligible_results
+                        if ex.get("latitude") and ex.get("longitude")
                     )
-                break
-            else:
-                effective_radius_km = tier
+                    if not is_dup:
+                        eligible_results.append(osm_h)
 
-        # If still 0 results at maximum radius
-        if not eligible_results:
-            effective_radius_km = 100
+            # Sort by nearest distance by default
+            eligible_results.sort(key=lambda h: (h.get("distance_km") if h.get("distance_km") is not None else 99999.0, 0 if h.get("is_verified_registry") else 1))
+            effective_radius_km = requested_radius_km
             auto_expanded = False
-            expansion_message = (
-                f"No verified {primary_spec} hospitals with ratings above {min_rating:.1f} "
-                f"were found within 100 km of {location_label}."
-            )
+            if not eligible_results:
+                expansion_message = (
+                    f"No matching {primary_spec} hospitals were found within {requested_radius_km} km of {location_label}. "
+                    f"Try expanding your search radius to 50 km or 100 km."
+                )
+        else:
+            # Legacy progressive auto-expansion mode (for backward-compatible callers/tests)
+            tiers_to_try = [t for t in PROGRESSIVE_RADIUS_TIERS if t >= requested_radius_km]
+            if requested_radius_km not in tiers_to_try:
+                tiers_to_try = [requested_radius_km] + [t for t in PROGRESSIVE_RADIUS_TIERS if t > requested_radius_km]
+
+            for tier in tiers_to_try:
+                results_at_tier = filter_and_rank_hospitals(
+                    candidates=candidate_pool,
+                    condition_id=canonical_cond_id,
+                    patient_lat=patient_lat,
+                    patient_lon=patient_lon,
+                    radius_km=float(tier),
+                    min_rating=min_rating,
+                    preferred_mode=preferred_mode,
+                    patient_address=manual_query or location_label
+                )
+
+                if results_at_tier:
+                    eligible_results = results_at_tier
+                    effective_radius_km = tier
+                    if tier > requested_radius_km:
+                        auto_expanded = True
+                        expansion_message = (
+                            f"No qualifying hospitals were found within {requested_radius_km} km. "
+                            f"Search expanded to {tier} km to find verified {primary_spec} hospitals rated above {min_rating:.1f}."
+                        )
+                    break
+                else:
+                    effective_radius_km = tier
+
+            # If still 0 results at maximum radius
+            if not eligible_results:
+                effective_radius_km = 100
+                auto_expanded = False
+                expansion_message = (
+                    f"No verified {primary_spec} hospitals with ratings above {min_rating:.1f} "
+                    f"were found within 100 km of {location_label}."
+                )
     else:
         # No coordinates provided yet: return global curated centres if requested
         if include_global:

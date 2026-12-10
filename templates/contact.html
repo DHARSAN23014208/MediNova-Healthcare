@@ -472,12 +472,13 @@
 
                 <!-- Primary Location Search Row -->
                 <div class="discovery-row-main">
-                    <div class="input-location-wrap">
+                    <div class="input-location-wrap" style="position: relative;">
                         <svg class="input-location-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <input type="text" id="manualLocationInput" placeholder="Enter city, locality, or PIN code (e.g. Delhi, Chennai, Saveetha Nagar, 600003)..." value="{{ prefill_location }}" onkeydown="if(event.key==='Enter'){event.preventDefault(); triggerManualLocationSearch();}">
+                        <input type="text" id="manualLocationInput" autocomplete="off" placeholder="Enter city, district, landmark, or PIN code (e.g. Karaikudi, Tamil Nadu, 630001)..." value="{{ prefill_location }}" onkeydown="if(event.key==='Enter'){event.preventDefault(); hideAutocomplete(); triggerManualLocationSearch();}" oninput="handleLocationAutocomplete(this.value)">
+                        <div id="locationAutocompleteList" style="display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:40; background:#0f172a; border:1px solid rgba(148,163,184,0.28); border-radius:10px; box-shadow:0 14px 32px rgba(0,0,0,0.65); overflow:hidden;"></div>
                     </div>
 
                     <button type="button" class="btn-forma-primary" onclick="triggerManualLocationSearch()">
@@ -501,13 +502,32 @@
                     <button type="button" class="metro-chip-btn" onclick="selectQuickCity('Kolkata')">Kolkata</button>
                 </div>
 
-                {% if prefill_condition %}
-                <div style="margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 8px; background: {{ 'rgba(239, 68, 68, 0.12)' if prefill_result == 'positive' else 'rgba(6, 182, 212, 0.10)' }}; border: 1px solid {{ 'rgba(239, 68, 68, 0.35)' if prefill_result == 'positive' else 'rgba(6, 182, 212, 0.3)' }}; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                {% if positive_predictions and positive_predictions|length > 0 %}
+                <div style="margin-bottom: 1rem; padding: 0.85rem 1rem; border-radius: 10px; background: rgba(239, 68, 68, 0.10); border: 1px solid rgba(239, 68, 68, 0.35); display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                        <span style="font-size: 0.85rem; color: var(--text);">
+                            ⚠️ <strong>Positive Screening Context:</strong>
+                            Auto-matched specialty for <strong id="activeDiseaseContextName" style="color: #fff;">{{ (prefill_condition or positive_predictions[0].condition_id)|replace('_', ' ')|title }}</strong>.
+                        </span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">Session ML Screening</span>
+                    </div>
+                    {% if positive_predictions|length > 1 %}
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">Select positive condition:</span>
+                        {% for pred in positive_predictions %}
+                        <button type="button" class="metro-chip-btn {{ 'active' if pred.condition_id == prefill_condition else '' }}" onclick="selectPositiveCondition('{{ pred.condition_id }}', this)">
+                            {{ pred.condition_name }} → {{ pred.specialty }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% elif prefill_condition %}
+                <div style="margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 8px; background: rgba(6, 182, 212, 0.10); border: 1px solid rgba(6, 182, 212, 0.3); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                     <span style="font-size: 0.85rem; color: var(--text);">
-                        {{ '⚠️ Positive Screening Match:' if prefill_result == 'positive' else '🩺 Active Screening Context:' }}
-                        Showing verified specialist hospitals for <strong style="color: #fff;">{{ prefill_condition|replace('_', ' ')|title }}</strong>.
+                        🩺 Active Specialty Filter: <strong style="color: #fff;">{{ prefill_condition|replace('_', ' ')|title }}</strong>.
                     </span>
-                    <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">Auto-selected from diagnostic result</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">Manual override available below</span>
                 </div>
                 {% endif %}
 
@@ -555,8 +575,8 @@
                         </select>
 
                         <select id="sortFilterSelect" style="padding: 6px 10px; background: var(--bg-surface-elevated); border: 1px solid var(--border-glass); border-radius: 6px; color: var(--text); font-size: 0.85rem;" onchange="applyFiltersAndRender()">
-                            <option value="recommended">Relevance &amp; Rating</option>
-                            <option value="distance">Distance (Closest)</option>
+                            <option value="distance" selected>Distance (Closest)</option>
+                            <option value="recommended">Relevance &amp; Verification</option>
                             <option value="rating">Highest Rating</option>
                         </select>
                     </div>
@@ -664,26 +684,102 @@
 
     <!-- Hospital Discovery Core Script -->
     <script>
-        // State variables
+        // State variables (never hardcode Chennai/Delhi coordinates by default)
         let ALL_DISCOVERED_HOSPITALS = [];
         let CURRENT_SELECTED_HOSPITAL = null;
         let CURRENT_CONDITION = "{{ prefill_condition or 'heart' }}";
         let SEARCH_RADIUS_KM = 25;
-        let ACTIVE_COORDS = { lat: 28.6139, lng: 77.2090 }; // Default: Delhi NCR
-        let ACTIVE_LOCATION_LABEL = "{{ prefill_location or 'New Delhi, Delhi, India' }}";
-        let LEAFLET_MAP = null;
-        let MAP_MARKERS = [];
+        let ACTIVE_COORDS = null;
+        let ACTIVE_LOCATION_LABEL = "{{ prefill_location }}".trim();
+        let AUTOCOMPLETE_TIMER = null;
+        let CURRENT_PAGE = 1;
+        const PAGE_SIZE = 10;
 
         document.addEventListener('DOMContentLoaded', function() {
-            initMap();
             const prefillLoc = "{{ prefill_location }}".trim();
             if (prefillLoc) {
                 document.getElementById('manualLocationInput').value = prefillLoc;
                 triggerManualLocationSearch();
             } else {
-                selectQuickCity('Delhi');
+                const pill = document.getElementById('activeLocationPill');
+                if (pill) {
+                    pill.textContent = '📍 Enter your city, district, PIN code, or click Use My GPS to search nearby hospitals.';
+                }
+                const container = document.getElementById('hospitalResultsList');
+                if (container) {
+                    container.innerHTML = `
+                        <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:12px; padding:2.5rem; text-align:center;">
+                            <h4 style="color:var(--text-heading); margin:0 0 0.5rem 0;">Set Your Current Location</h4>
+                            <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">Enter your town or address above (e.g. <strong>Karaikudi, Tamil Nadu</strong>) or click <strong>📍 Use My GPS</strong> to find specialist hospitals within ${SEARCH_RADIUS_KM} km.</p>
+                        </div>
+                    `;
+                }
             }
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.input-location-wrap')) hideAutocomplete();
+            });
         });
+
+        function selectPositiveCondition(condId, btn) {
+            CURRENT_CONDITION = condId;
+            const sel = document.getElementById('conditionSelect');
+            if (sel) sel.value = condId;
+            const nameEl = document.getElementById('activeDiseaseContextName');
+            if (nameEl) nameEl.textContent = condId.replace(/_/g, ' ');
+            document.querySelectorAll('.metro-chip-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            updateGoogleMapsSearchLink();
+            if (ACTIVE_COORDS) fetchHospitals();
+        }
+
+        function hideAutocomplete() {
+            const list = document.getElementById('locationAutocompleteList');
+            if (list) list.style.display = 'none';
+        }
+
+        function handleLocationAutocomplete(val) {
+            clearTimeout(AUTOCOMPLETE_TIMER);
+            const q = (val || '').trim();
+            if (q.length < 2) {
+                hideAutocomplete();
+                return;
+            }
+            AUTOCOMPLETE_TIMER = setTimeout(async () => {
+                try {
+                    const resp = await fetch(`/api/hospitals/autocomplete?query=${encodeURIComponent(q)}`);
+                    const data = await resp.json();
+                    const list = document.getElementById('locationAutocompleteList');
+                    if (!list) return;
+                    const items = (data.suggestions || []);
+                    if (!items.length) {
+                        hideAutocomplete();
+                        return;
+                    }
+                    list.innerHTML = items.map((s, idx) => `
+                        <button type="button" onclick="selectAutocompleteSuggestion(${idx})" style="display:block; width:100%; text-align:left; padding:10px 14px; background:transparent; border:none; border-bottom:1px solid rgba(148,163,184,0.12); color:#f8fafc; font-size:0.86rem; cursor:pointer;" onmouseover="this.style.background='rgba(56,189,248,0.12)'" onmouseout="this.style.background='transparent'">
+                            📍 ${escapeHtml(s.display_name)}
+                        </button>
+                    `).join('');
+                    window.__MN_AUTOCOMPLETE_ITEMS = items;
+                    list.style.display = 'block';
+                } catch (e) {
+                    hideAutocomplete();
+                }
+            }, 320);
+        }
+
+        window.selectAutocompleteSuggestion = function(idx) {
+            const items = window.__MN_AUTOCOMPLETE_ITEMS || [];
+            const item = items[idx];
+            if (!item) return;
+            hideAutocomplete();
+            document.getElementById('manualLocationInput').value = item.display_name;
+            ACTIVE_COORDS = { lat: item.latitude, lng: item.longitude };
+            ACTIVE_LOCATION_LABEL = item.display_name;
+            CURRENT_PAGE = 1;
+            document.getElementById('activeLocationPill').textContent = `📍 Searching specialist hospitals near ${ACTIVE_LOCATION_LABEL}.`;
+            fetchHospitals();
+        };
 
         function initMap() {
             // Leaflet map disabled per design specification
@@ -695,8 +791,11 @@
 
         function handleConditionChange(cond) {
             CURRENT_CONDITION = cond;
+            CURRENT_PAGE = 1;
             updateGoogleMapsSearchLink();
-            fetchHospitals();
+            if (ACTIVE_COORDS) {
+                fetchHospitals();
+            }
         }
 
         function updateGoogleMapsSearchLink() {
@@ -711,9 +810,12 @@
 
         function setRadius(km, elem) {
             SEARCH_RADIUS_KM = km;
+            CURRENT_PAGE = 1;
             document.querySelectorAll('.radius-pill-item').forEach(b => b.classList.remove('active'));
             if (elem) elem.classList.add('active');
-            fetchHospitals();
+            if (ACTIVE_COORDS) {
+                fetchHospitals();
+            }
         }
 
         const METRO_COORDS = {
@@ -728,13 +830,15 @@
         function selectQuickCity(city) {
             const data = METRO_COORDS[city];
             if (!data) return;
+            hideAutocomplete();
             document.getElementById('manualLocationInput').value = city;
             document.querySelectorAll('.metro-chip-btn').forEach(b => {
                 b.classList.toggle('active', b.textContent.includes(city));
             });
             ACTIVE_COORDS = { lat: data.lat, lng: data.lng };
             ACTIVE_LOCATION_LABEL = data.label;
-            document.getElementById('activeLocationPill').textContent = `📍 Active Search: ${data.label}`;
+            CURRENT_PAGE = 1;
+            document.getElementById('activeLocationPill').textContent = `📍 Searching specialist hospitals near ${data.label}.`;
             updateGoogleMapsSearchLink();
             fetchHospitals();
         }
@@ -742,9 +846,10 @@
         async function triggerManualLocationSearch() {
             const val = document.getElementById('manualLocationInput').value.trim();
             if (!val) {
-                alert('Please enter a city or address to search.');
+                document.getElementById('activeLocationPill').textContent = '⚠️ Please enter a city, town, district, or PIN code.';
                 return;
             }
+            hideAutocomplete();
             document.querySelectorAll('.metro-chip-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('activeLocationPill').textContent = `⏳ Resolving coordinates for "${val}"...`;
 
@@ -755,37 +860,64 @@
                     const loc = data.location;
                     ACTIVE_COORDS = { lat: loc.latitude, lng: loc.longitude };
                     ACTIVE_LOCATION_LABEL = loc.resolvedAddress || loc.display_name || val;
-                    document.getElementById('activeLocationPill').textContent = `📍 Active Search: ${ACTIVE_LOCATION_LABEL} (${loc.latitude.toFixed(4)}, ${loc.longitude.toFixed(4)})`;
+                    CURRENT_PAGE = 1;
+                    document.getElementById('activeLocationPill').textContent = `📍 Searching specialist hospitals near ${ACTIVE_LOCATION_LABEL}.`;
                     fetchHospitals();
                 } else {
-                    document.getElementById('activeLocationPill').textContent = `⚠️ Location not resolved. Searching fallback centers...`;
-                    fetchHospitals();
+                    ACTIVE_COORDS = null;
+                    ACTIVE_LOCATION_LABEL = '';
+                    ALL_DISCOVERED_HOSPITALS = [];
+                    document.getElementById('activeLocationPill').textContent = `⚠️ Could not locate "${val}". Please enter a valid city, district, or PIN code.`;
+                    document.getElementById('resultsCountBadge').textContent = '(0 found)';
+                    document.getElementById('hospitalResultsList').innerHTML = `
+                        <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:12px; padding:2.5rem; text-align:center;">
+                            <h4 style="color:var(--text-heading); margin:0 0 0.5rem 0;">Location Not Found</h4>
+                            <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">We could not resolve "${escapeHtml(val)}" to exact coordinates. Try adding the state (e.g. "Karaikudi, Tamil Nadu") or use GPS.</p>
+                        </div>
+                    `;
                 }
             } catch (err) {
-                console.error('Geocode error:', err);
-                fetchHospitals();
+                ACTIVE_COORDS = null;
+                document.getElementById('activeLocationPill').textContent = '⚠️ Geocoding service unreachable. Please try again or use GPS.';
             }
         }
 
         function requestBrowserGeolocation() {
             if (!navigator.geolocation) {
-                alert('Geolocation is not supported by your browser.');
+                document.getElementById('activeLocationPill').textContent = '⚠️ Geolocation is not supported by your browser. Please enter your city manually.';
                 return;
             }
-            document.getElementById('activeLocationPill').textContent = '📡 Detecting GPS location...';
+            hideAutocomplete();
+            document.querySelectorAll('.metro-chip-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('activeLocationPill').textContent = '📡 Detecting your current GPS location...';
             navigator.geolocation.getCurrentPosition(
                 async (pos) => {
                     ACTIVE_COORDS = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                    ACTIVE_LOCATION_LABEL = `GPS (${ACTIVE_COORDS.lat.toFixed(4)}, ${ACTIVE_COORDS.lng.toFixed(4)})`;
-                    document.getElementById('manualLocationInput').value = ACTIVE_LOCATION_LABEL;
-                    document.getElementById('activeLocationPill').textContent = `📍 Active Search: My GPS Location (${ACTIVE_COORDS.lat.toFixed(4)}, ${ACTIVE_COORDS.lng.toFixed(4)})`;
+                    const accMeters = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : null;
+                    let readable = `${ACTIVE_COORDS.lat.toFixed(4)}, ${ACTIVE_COORDS.lng.toFixed(4)}`;
+                    try {
+                        const revResp = await fetch(`/api/hospitals/reverse-geocode?lat=${ACTIVE_COORDS.lat}&lon=${ACTIVE_COORDS.lng}`);
+                        const revData = await revResp.json();
+                        if (revResp.ok && revData.display_name) {
+                            readable = revData.display_name;
+                        }
+                    } catch (e) {}
+                    ACTIVE_LOCATION_LABEL = readable;
+                    CURRENT_PAGE = 1;
+                    document.getElementById('manualLocationInput').value = readable;
+                    const accText = accMeters ? ` (±${accMeters}m accuracy)` : '';
+                    document.getElementById('activeLocationPill').textContent = `📍 Searching specialist hospitals near ${readable}${accText}.`;
                     fetchHospitals();
                 },
                 (err) => {
-                    alert('Could not access GPS location. Please enter your city manually.');
-                    document.getElementById('activeLocationPill').textContent = '⚠️ GPS permission denied. Enter city manually.';
+                    ACTIVE_COORDS = null;
+                    ACTIVE_LOCATION_LABEL = '';
+                    let reason = 'GPS unavailable.';
+                    if (err && err.code === 1) reason = 'GPS permission denied.';
+                    else if (err && err.code === 3) reason = 'GPS request timed out.';
+                    document.getElementById('activeLocationPill').textContent = `⚠️ ${reason} Please enter your city or address manually.`;
                 },
-                { enableHighAccuracy: true, timeout: 8000 }
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         }
 
@@ -800,8 +932,8 @@
                 </div>
             `;
 
-            let url = `/api/hospitals/search?condition=${encodeURIComponent(CURRENT_CONDITION)}&radius_km=${SEARCH_RADIUS_KM}&min_rating=3.0`;
-            if (ACTIVE_COORDS && ACTIVE_COORDS.lat) {
+            let url = `/api/hospitals/search?condition=${encodeURIComponent(CURRENT_CONDITION)}&radius_km=${SEARCH_RADIUS_KM}&min_rating=3.0&strict_radius=true&include_directory=true&per_page=50`;
+            if (ACTIVE_COORDS && ACTIVE_COORDS.lat !== null && ACTIVE_COORDS.lng !== null) {
                 url += `&lat=${ACTIVE_COORDS.lat}&lon=${ACTIVE_COORDS.lng}`;
             }
 
@@ -864,43 +996,62 @@
         function renderHospitalCards(hospitals) {
             const container = document.getElementById('hospitalResultsList');
             if (!hospitals || hospitals.length === 0) {
+                const expandTargets = [10, 25, 50, 100].filter(r => r > SEARCH_RADIUS_KM);
+                const expandBtns = expandTargets.map(r =>
+                    `<button type="button" class="radius-pill-item" onclick="expandRadiusTo(${r})" style="margin:0 4px;">Expand to ${r} km</button>`
+                ).join('');
                 container.innerHTML = `
                     <div style="background:var(--bg-surface); border:1px solid var(--border-glass); border-radius:12px; padding:3rem; text-align:center;">
-                        <h4 style="color:var(--text-heading); margin-bottom:0.5rem;">No Facilities Found</h4>
-                        <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">Try increasing the search radius or selecting a Quick Metro city above.</p>
+                        <h4 style="color:var(--text-heading); margin-bottom:0.5rem;">No Matching Hospitals Found Within ${SEARCH_RADIUS_KM} km</h4>
+                        <p style="color:var(--text-muted); font-size:0.88rem; margin:0 0 1.25rem 0;">No specialist hospitals matched your criteria within <strong>${SEARCH_RADIUS_KM} km</strong> of ${escapeHtml(ACTIVE_LOCATION_LABEL || 'the selected location')}.</p>
+                        ${expandBtns ? `<div style="display:flex; justify-content:center; flex-wrap:wrap; gap:8px;">${expandBtns}</div>` : ''}
                     </div>
                 `;
                 return;
             }
 
+            const totalPages = Math.max(1, Math.ceil(hospitals.length / PAGE_SIZE));
+            if (CURRENT_PAGE > totalPages) CURRENT_PAGE = 1;
+            const pageItems = hospitals.slice((CURRENT_PAGE - 1) * PAGE_SIZE, CURRENT_PAGE * PAGE_SIZE);
+
             let html = '';
-            hospitals.forEach(h => {
-                const distLabel = h.distance_km ? `~${h.distance_km.toFixed(1)} km (straight-line)` : 'Regional Apex Centre';
-                const rating = h.rating ? h.rating.toFixed(1) : '4.5';
-                const reviews = h.review_count ? h.review_count.toLocaleString() : '350+';
+            pageItems.forEach(h => {
+                const distLabel = (h.distance_km !== null && h.distance_km !== undefined) ? `~${Number(h.distance_km).toFixed(1)} km away` : 'Regional Centre';
+                const isVerified = Boolean(h.is_verified_registry);
                 const isApex = (h.facility_type || '').includes('Apex');
+                const hasRating = (h.rating !== null && h.rating !== undefined && !isNaN(Number(h.rating)));
+                const ratingHtml = hasRating
+                    ? `<div style="font-family:var(--font-mono); font-size:1rem; font-weight:700; color:#fbbf24;">★ ${Number(h.rating).toFixed(1)}</div>
+                       <div style="font-size:0.75rem; color:var(--text-subtle);">${h.review_count ? Number(h.review_count).toLocaleString() + ' reviews' : 'Verified score'}</div>`
+                    : `<div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-subtle);">Directory Listing</div>`;
+
+                const badgeHtml = isVerified
+                    ? `<span class="hosp-badge-tag verified">✓ Verified Registry</span>
+                       ${isApex ? '<span class="hosp-badge-tag apex">Apex Institute</span>' : ''}
+                       ${h.accreditation_status ? `<span class="hosp-badge-tag">${escapeHtml(h.accreditation_status)}</span>` : ''}`
+                    : `<span class="hosp-badge-tag">OpenStreetMap Directory</span>`;
+
+                const phoneHtml = h.phone ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">📞 ${escapeHtml(h.phone)}</div>` : '';
 
                 html += `
                     <div class="hospital-card-item" data-id="${h.id}">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:0.75rem;">
                             <div>
-                                <div style="margin-bottom:6px;">
-                                    <span class="hosp-badge-tag verified">✓ Legally Verified</span>
-                                    ${isApex ? '<span class="hosp-badge-tag apex">Apex Institute</span>' : ''}
-                                    <span class="hosp-badge-tag">${escapeHtml(h.accreditation_status || 'NABH Accredited')}</span>
+                                <div style="margin-bottom:6px; display:flex; flex-wrap:wrap; gap:6px;">
+                                    ${badgeHtml}
                                 </div>
                                 <h4 style="font-size:1.15rem; font-weight:600; color:var(--text-heading); margin:0 0 4px 0;">${escapeHtml(h.name)}</h4>
                                 <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">${escapeHtml(h.address || h.city || '')}</p>
+                                ${phoneHtml}
                             </div>
                             <div style="text-align:right; flex-shrink:0;">
-                                <div style="font-family:var(--font-mono); font-size:1rem; font-weight:700; color:#fbbf24;">★ ${rating}</div>
-                                <div style="font-size:0.75rem; color:var(--text-subtle);">${reviews} reviews</div>
+                                ${ratingHtml}
                             </div>
                         </div>
 
                         <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-glass); border-radius:8px; padding:10px 14px; margin-bottom:1.25rem;">
-                            <div style="font-size:0.78rem; text-transform:uppercase; font-weight:600; color:var(--text-subtle); font-family:var(--font-mono); margin-bottom:2px;">Specialty Department Match:</div>
-                            <div style="font-size:0.88rem; font-weight:500; color:var(--text-heading);">${escapeHtml(h.primary_specialty || h.specialty_badge_label || 'Specialist Medicine')}</div>
+                            <div style="font-size:0.78rem; text-transform:uppercase; font-weight:600; color:var(--text-subtle); font-family:var(--font-mono); margin-bottom:2px;">Specialty Match:</div>
+                            <div style="font-size:0.88rem; font-weight:500; color:var(--text-heading);">${escapeHtml(h.display_specialty || h.primary_specialty || 'Hospital Directory')}</div>
                             ${h.department_evidence_text ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px; line-height:1.4;">${escapeHtml(h.department_evidence_text)}</div>` : ''}
                         </div>
 
@@ -925,7 +1076,28 @@
                 `;
             });
 
+            if (totalPages > 1) {
+                html += `
+                    <div style="display:flex; justify-content:center; align-items:center; gap:12px; margin-top:1.25rem;">
+                        <button type="button" class="btn-forma-secondary" ${CURRENT_PAGE <= 1 ? 'disabled' : ''} onclick="changeHospitalPage(${CURRENT_PAGE - 1})">← Prev</button>
+                        <span style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">Page ${CURRENT_PAGE} of ${totalPages}</span>
+                        <button type="button" class="btn-forma-secondary" ${CURRENT_PAGE >= totalPages ? 'disabled' : ''} onclick="changeHospitalPage(${CURRENT_PAGE + 1})">Next →</button>
+                    </div>
+                `;
+            }
+
             container.innerHTML = html;
+        }
+
+        function expandRadiusTo(km) {
+            const btn = Array.from(document.querySelectorAll('.radius-pill-item')).find(b => b.textContent.trim().startsWith(km + ' '));
+            setRadius(km, btn || null);
+        }
+
+        function changeHospitalPage(nextPage) {
+            CURRENT_PAGE = nextPage;
+            applyFiltersAndRender();
+            document.getElementById('hospitalResultsList').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function getDirectionsUrl(h) {
@@ -948,7 +1120,9 @@
             document.getElementById('modalHospAddress').textContent = h.address || h.city || 'Verified Address';
             document.getElementById('modalHospSpecialty').textContent = h.primary_specialty || 'General Specialist Medicine';
             document.getElementById('modalHospEvidence').textContent = h.department_evidence_text || 'Accredited clinical department verified via medical registry.';
-            document.getElementById('modalHospRating').textContent = `★ ${h.rating ? h.rating.toFixed(1) : '4.5'} (${h.review_count || '350+'} reviews)`;
+            document.getElementById('modalHospRating').textContent = (h.rating !== null && h.rating !== undefined)
+                ? `★ ${Number(h.rating).toFixed(1)} (${h.review_count ? Number(h.review_count).toLocaleString() : '0'} reviews)`
+                : 'Unrated Directory Listing';
             document.getElementById('modalHospDistance').textContent = h.distance_km ? `~${h.distance_km.toFixed(1)} km straight-line` : 'Regional Apex Centre';
 
             const dirBtn = document.getElementById('modalDirectionsBtn');

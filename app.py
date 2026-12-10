@@ -73,6 +73,8 @@ from utils.hospital_service import (
     get_specialty_mapping,
     discover_hospitals_for_patient,
     resolve_any_address,
+    autocomplete_addresses,
+    reverse_geocode_coords,
     geocode_address,
     calculate_haversine_distance,
     get_hospital_by_id
@@ -1885,12 +1887,32 @@ def contact():
     tracking_ref = request.args.get('track', '').strip().upper()
 
     last_diag = session.get('last_diagnosis') or {}
-    if not raw_cond and isinstance(last_diag, dict) and last_diag.get('route'):
+    pos_list = list(session.get('positive_predictions') or [])
+
+    # Sync latest positive diagnosis from session into positive_predictions list (session-isolated)
+    if isinstance(last_diag, dict) and last_diag.get('is_positive') and last_diag.get('route'):
+        diag_cond = last_diag['route'].lstrip('/').strip().lower()
+        diag_spec = get_specialty_mapping(diag_cond)
+        if diag_cond and not any(p.get('condition_id') == diag_spec.get('id', diag_cond) for p in pos_list):
+            pos_list.insert(0, {
+                'condition_id': diag_spec.get('id', diag_cond),
+                'condition_name': last_diag.get('condition') or diag_spec.get('canonical_name', diag_cond),
+                'specialty': diag_spec.get('primary_specialty', 'Specialist Care'),
+                'confidence_score': last_diag.get('confidence_score')
+            })
+            session['positive_predictions'] = pos_list[:6]
+            session.modified = True
+
+    if not raw_cond and isinstance(last_diag, dict) and last_diag.get('is_positive') and last_diag.get('route'):
         raw_cond = last_diag['route'].lstrip('/').strip().lower()
         if not prefill_result:
-            prefill_result = 'positive' if last_diag.get('is_positive') else 'negative'
+            prefill_result = 'positive'
+    elif not raw_cond and pos_list:
+        raw_cond = pos_list[0].get('condition_id', '')
+        if not prefill_result:
+            prefill_result = 'positive'
 
-    prefill_condition = get_specialty_mapping(raw_cond).get('id', 'heart') if raw_cond else ''
+    prefill_condition = get_specialty_mapping(raw_cond).get('id', '') if raw_cond else ''
     return render_template(
         'contact.html',
         prefill_condition=prefill_condition,
@@ -1898,6 +1920,7 @@ def contact():
         prefill_location=prefill_location,
         tracking_ref=tracking_ref,
         last_diagnosis=last_diag if isinstance(last_diag, dict) else None,
+        positive_predictions=pos_list,
         active_page='contact'
     )
 
@@ -1967,8 +1990,36 @@ def api_hospital_geocode():
         return jsonify({"status": "success", "location": res})
     return jsonify({
         "status": "not_found",
-        "message": res.get("error", "Location not found. Please refine your search or select a Quick Metro above.") if res else "Location not found."
+        "message": res.get("error", "Location not found. Please refine your search.") if res else "Location not found."
     }), 404
+
+
+@app.route('/api/hospitals/autocomplete', methods=['GET'])
+def api_hospital_autocomplete():
+    """Address autocomplete suggestions for manual city, district, landmark, or PIN entry."""
+    raw_query = request.args.get('query', '').strip()
+    if len(raw_query) < 2:
+        return jsonify({"status": "success", "suggestions": []})
+    suggestions = autocomplete_addresses(raw_query, limit=5)
+    return jsonify({"status": "success", "suggestions": suggestions})
+
+
+@app.route('/api/hospitals/reverse-geocode', methods=['GET'])
+def api_hospital_reverse_geocode():
+    """Convert browser GPS coordinates to a readable city/district address."""
+    lat_val = request.args.get('lat')
+    lon_val = request.args.get('lon')
+    if lat_val is None or lon_val is None:
+        return jsonify({"status": "error", "message": "Latitude and longitude are required."}), 400
+    try:
+        lat = float(lat_val)
+        lon = float(lon_val)
+    except (ValueError, TypeError):
+        return jsonify({"status": "error", "message": "Invalid coordinate format."}), 400
+    if not (-90.0 <= lat <= 90.0) or not (-180.0 <= lon <= 180.0):
+        return jsonify({"status": "error", "message": "Coordinates out of bounds."}), 400
+    label = reverse_geocode_coords(lat, lon)
+    return jsonify({"status": "success", "display_name": label})
 
 @app.route('/api/hospitals/search', methods=['GET'])
 def api_hospital_search():
@@ -2044,6 +2095,11 @@ def api_hospital_search():
     has_location_input = bool((lat is not None and lon is not None) or query)
     default_include_global = 'false' if has_location_input else 'true'
     include_global = request.args.get('include_global', default_include_global).lower() in ['true', '1', 'yes']
+    strict_radius = request.args.get('strict_radius', 'true').lower() in ['true', '1', 'yes']
+    include_directory = request.args.get('include_directory', 'true').lower() in ['true', '1', 'yes']
+
+    page = max(1, request.args.get('page', default=1, type=int) or 1)
+    per_page = min(50, max(1, request.args.get('per_page', default=20, type=int) or 20))
 
     try:
         results = discover_hospitals_for_patient(
@@ -2054,11 +2110,24 @@ def api_hospital_search():
             radius_km=radius_km,
             min_rating=min_rating,
             preferred_mode=mode,
-            include_global=include_global
+            include_global=include_global,
+            strict_radius=strict_radius,
+            include_directory=include_directory
         )
+        all_recs = results.get("recommendations", [])
+        total_items = len(all_recs)
+        total_pages = max(1, (total_items + per_page - 1) // per_page)
+        start_idx = (page - 1) * per_page
+        results["recommendations"] = all_recs[start_idx:start_idx + per_page]
+        results["pagination"] = {
+            "page": page,
+            "per_page": per_page,
+            "total": total_items,
+            "total_pages": total_pages
+        }
         return jsonify(results)
     except Exception as e:
-        app.logger.error(f"[HOSPITAL SEARCH ERROR]: {e}")
+        app.logger.error(f"[HOSPITAL SEARCH ERROR]: {type(e).__name__}")
         return jsonify({
             "status": "error",
             "message": "Failed to discover facilities. Please refine location."

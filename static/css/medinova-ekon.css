@@ -4,6 +4,9 @@
 
 :root {
   color-scheme: dark;
+  accent-color: #00D9E8;
+  --scrollbar-track: #0c0d12;
+  --scrollbar-thumb: #6b7280;
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
@@ -16,8 +19,8 @@
   --bg-surface: var(--obsidian-lift, #121212);
   --bg-surface-elevated: var(--obsidian-surface, #161616);
   --bg-glass: var(--obsidian-glass, rgba(8, 8, 8, 0.88));
-  --border-glass: var(--chrome-12, rgba(205, 203, 202, 0.12));
-  --border-glass-hover: var(--crimson-border, rgba(212, 21, 20, 0.4));
+  --border-glass: var(--chrome-12, rgba(205, 203, 202, 0.22));
+  --border-glass-hover: var(--crimson-border, rgba(212, 21, 20, 0.48));
 
   --mn-bg: var(--obsidian, #080808);
   --mn-surface: var(--obsidian-lift, #121212);
@@ -39,16 +42,16 @@
   --mn-accent-soft: var(--crimson-subtle, rgba(212, 21, 20, 0.1));
   --mn-amethyst-soft: rgba(205, 203, 202, 0.08);
 
-  /* Text Hierarchy */
-  --text: var(--chrome, #CDCBCA);
+  /* Text Hierarchy (WCAG AA >= 4.5:1) */
+  --text: var(--chrome, #E2E1E0);
   --text-heading: var(--chrome-bright, #FFFFFF);
-  --text-muted: var(--chrome-muted, #8C8A89);
-  --text-subtle: var(--chrome-subtle, #5C5B5A);
-  --mn-text: var(--chrome, #CDCBCA);
-  --mn-text-soft: var(--chrome-muted, #8C8A89);
-  --mn-text-muted: #AAAAB8;
-  --mn-text-subtle: #777987;
-  --mn-muted: #777987;
+  --text-muted: var(--chrome-muted, #A8A6A5);
+  --text-subtle: var(--chrome-subtle, #9B9998);
+  --mn-text: var(--chrome, #E2E1E0);
+  --mn-text-soft: var(--chrome-muted, #A8A6A5);
+  --mn-text-muted: #B4B5C4;
+  --mn-text-subtle: #9497A6;
+  --mn-muted: #9497A6;
 
   /* Clinical Status Accents (Restrained) */
   --success: #10B981;
@@ -84,11 +87,11 @@
 
   /* Form & Interactive Controls */
   --input-bg: #111218;
-  --input-border: #292A35;
+  --input-border: #3E4154;
   --input-text: #F2F1F7;
-  --input-label: #AAAAB8;
+  --input-label: #B4B5C4;
   --input-hint: #00D9E8;
-  --input-placeholder: #777987;
+  --input-placeholder: #9497A6;
 
   /* Buttons */
   --btn-primary-bg: #F2F1F7;
@@ -5360,4 +5363,76 @@ select option:focus {
 [data-theme="light"] select optgroup {
   background-color: #ffffff !important;
   color: #0f172a !important;
+}
+
+/* ==========================================================================
+   Modern Scrollbar & Color Accessibility (Standard + Fallbacks)
+   ========================================================================== */
+html {
+  scrollbar-color: var(--scrollbar-thumb, #6b7280) var(--scrollbar-track, #0c0d12);
+  scrollbar-width: auto;
+}
+
+[data-theme="light"] {
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: #64748b;
+  accent-color: #0284c7;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: #ffffff;
+    --scrollbar-track: #000000;
+    --border-glass: rgba(255, 255, 255, 0.55);
+    --input-border: rgba(255, 255, 255, 0.7);
+    --text-muted: #e5e7eb;
+    --text-subtle: #d1d5db;
+  }
+
+  [data-theme="light"] {
+    --scrollbar-thumb: #000000;
+    --scrollbar-track: #ffffff;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --bg-main: Canvas;
+    --bg-surface: Canvas;
+    --text: CanvasText;
+    --text-heading: CanvasText;
+    --border-glass: ButtonBorder;
+  }
+
+  a {
+    color: LinkText;
+  }
+
+  button,
+  .btn-forma-primary,
+  .btn-forma-secondary {
+    border: 1px solid ButtonBorder !important;
+    color: ButtonText !important;
+    background: ButtonFace !important;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  html {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track, #0c0d12);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb, #6b7280);
+    border-radius: 6px;
+  }
 }

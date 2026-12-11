@@ -42,23 +42,39 @@
         outline-offset: 2px;
     }
 
-    /* Scrollbars */
-    ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
+    /* Scrollbars (Modern Standard + Legacy Fallback) */
+    html {
+        --scrollbar-thumb: #6b7280;
+        --scrollbar-track: #0c0d12;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+        scrollbar-width: auto;
     }
 
-    ::-webkit-scrollbar-track {
-        background: var(--obsidian, #080808);
+    @media (prefers-contrast: more) {
+        html {
+            --scrollbar-thumb: #ffffff;
+            --scrollbar-track: #000000;
+        }
     }
 
-    ::-webkit-scrollbar-thumb {
-        background: rgba(205, 203, 202, 0.2);
-        border-radius: 4px;
-    }
+    @supports not (scrollbar-color: auto) {
+        html {
+            scrollbar-width: auto;
+        }
 
-    ::-webkit-scrollbar-thumb:hover {
-        background: rgba(205, 203, 202, 0.4);
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 6px;
+        }
     }
 
     /* Typography Defaults */

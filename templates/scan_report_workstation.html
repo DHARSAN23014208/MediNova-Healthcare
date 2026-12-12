@@ -670,17 +670,56 @@
         const mlSec = document.getElementById('mlResultsSection');
         const mlGrid = document.getElementById('mlPredictionsGrid');
         const preds = data.ml_predictions || [];
+        const condMap = {
+            heart_disease: 'heart',
+            kidney_disease: 'kidney',
+            liver_disease: 'liver',
+            breast_cancer: 'cancer'
+        };
+        const patientLoc = (ext.patient_details && (ext.patient_details.city || ext.patient_details.location || ext.patient_details.address)) || '';
+        const buildHospitalUrl = (did) => {
+            const c = condMap[(did || '').toLowerCase()] || (did || 'heart').toLowerCase();
+            let u = `/contact?condition=${encodeURIComponent(c)}&result=positive`;
+            if (patientLoc) u += `&location=${encodeURIComponent(patientLoc)}`;
+            return u;
+        };
+
         if (preds.length) {
             mlSec.style.display = 'block';
-            mlGrid.innerHTML = preds.map(p => `
-                <div class="routing-card" style="border-color:rgba(16,185,129,0.45);">
-                    <div class="routing-card-title">${escapeHtml(p.display_name)}</div>
-                    <div style="margin:0.5rem 0;color:${p.is_positive ? '#f87171' : '#10b981'};font-weight:700;">
-                        ${escapeHtml(p.prediction || p.error || 'Evaluated')}
+            const posPreds = preds.filter(p => p.is_positive);
+            const bannerHtml = posPreds.length ? `
+                <div style="grid-column:1 / -1; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.45); border-radius:14px; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <div style="font-size:0.95rem; font-weight:700; color:#fca5a5;">⚠️ Positive Screening Match Detected: ${escapeHtml(posPreds.map(p => p.display_name).join(', '))}</div>
+                        <div style="font-size:0.82rem; color:#e2e8f0; margin-top:2px;">Click below to find specialist hospitals auto-filled for <strong>${escapeHtml(posPreds[0].specialty_routing || posPreds[0].display_name)}</strong>.</div>
                     </div>
-                    <div style="font-size:0.8rem;color:#94a3b8;">Specialty: ${escapeHtml(p.specialty_routing || 'General')}</div>
+                    <a href="${buildHospitalUrl(posPreds[0].disease_id)}" class="btn-verify-run" style="background:linear-gradient(135deg,#ef4444,#dc2626); text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                        <span>🚨 Find Nearest Specialist Hospital</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
                 </div>
-            `).join('');
+            ` : '';
+
+            mlGrid.innerHTML = bannerHtml + preds.map(p => {
+                const hospBtn = p.is_positive
+                    ? `<a href="${buildHospitalUrl(p.disease_id)}" class="btn-launch-module" style="margin-top:0.75rem; background:rgba(239,68,68,0.16); border-color:rgba(239,68,68,0.45); color:#fecaca;">🏥 Find Nearest ${escapeHtml(p.specialty_routing || 'Specialist')} Hospital →</a>`
+                    : '';
+                return `
+                    <div class="routing-card" style="border-color:${p.is_positive ? 'rgba(239,68,68,0.55)' : 'rgba(16,185,129,0.45)'};">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <div class="routing-card-title">${escapeHtml(p.display_name)}</div>
+                            <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:${p.is_positive ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)'}; color:${p.is_positive ? '#fca5a5' : '#6ee7b7'};">
+                                ${p.is_positive ? 'POSITIVE' : 'LOW RISK'}
+                            </span>
+                        </div>
+                        <div style="margin:0.5rem 0;color:${p.is_positive ? '#f87171' : '#10b981'};font-weight:700;">
+                            ${escapeHtml(p.prediction || p.error || 'Evaluated')}
+                        </div>
+                        <div style="font-size:0.8rem;color:#94a3b8;">Specialty: ${escapeHtml(p.specialty_routing || 'General')}</div>
+                        ${hospBtn}
+                    </div>
+                `;
+            }).join('');
         } else {
             mlSec.style.display = 'none';
         }

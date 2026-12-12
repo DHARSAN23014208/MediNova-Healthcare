@@ -21,6 +21,7 @@ GENERAL_ANALYTE_PATTERNS = [
     ("platelet_count", "Platelet Count", "10^3/uL", r"\bplatelets?(?:\s+count)?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(10\^3/uL|lakhs?/cumm|cells/uL)?"),
     ("vitamin_d", "Vitamin D (25-OH)", "ng/mL", r"\b(?:vitamin\s*d|25[\-\s]*oh\s*vitamin\s*d)\b\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(ng/mL|nmol/L)?"),
     ("vitamin_b12", "Vitamin B12", "pg/mL", r"\bvitamin\s*b12\b\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(pg/mL|pmol/L)?"),
+    ("bmi", "Body Mass Index (BMI)", "kg/m2", r"(?:body\s+mass\s+index\s*(?:\(bmi\))?|\bbmi\b)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(kg/m2|kg/m²)?"),
 ]
 
 
@@ -84,19 +85,32 @@ def extract_medical_document(
         if not p_text.strip():
             continue
 
-        # Parse candidate "Name: Value Unit (Ref: ...)" lines
-        for line in p_text.splitlines():
-            line_s = line.strip()
-            if not line_s:
-                continue
+        # Parse candidate "Name: Value Unit (Ref: ...)" lines AND multi-line PDF table rows
+        p_lines = [ln.strip() for ln in p_text.splitlines() if ln.strip()]
+        for idx, line_s in enumerate(p_lines):
+            raw_name = raw_val_str = raw_unit = ref_range = None
             m = re.match(
                 r"^([A-Za-z][A-Za-z0-9\s/\-\(\)\.]{1,50}?)\s*[:\-]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z%µ/0-9\^\*]+)?(?:\s*(?:\(|\[)?(?:ref|normal|range)?[:\s]*(\d+(?:\.\d+)?\s*[\-\–]\s*\d+(?:\.\d+)?)\)?)?",
                 line_s,
                 re.IGNORECASE,
             )
-            if not m:
+            if m:
+                raw_name, raw_val_str, raw_unit, ref_range = m.groups()
+            elif idx + 1 < len(p_lines) and re.match(r"^\d+(?:\.\d+)?$", p_lines[idx + 1]):
+                # Multi-line table layout: line[i]=Biomarker, line[i+1]=Value, line[i+2]=Unit?, line[i+3]=Ref?
+                cand_name = re.sub(r"\([^)]*\)", "", line_s).strip()
+                if _normalizer.resolve_canonical_name(line_s) or _normalizer.resolve_canonical_name(cand_name):
+                    raw_name = line_s if _normalizer.resolve_canonical_name(line_s) else cand_name
+                    raw_val_str = p_lines[idx + 1]
+                    if idx + 2 < len(p_lines) and re.match(r"^[a-zA-Z%µ/0-9\^\*\-]{1,15}$", p_lines[idx + 2]) and not p_lines[idx + 2].lower().startswith("ref"):
+                        raw_unit = p_lines[idx + 2]
+                    if idx + 3 < len(p_lines) and "ref" in p_lines[idx + 3].lower():
+                        rm = re.search(r"(\d+(?:\.\d+)?\s*[\-\–]\s*\d+(?:\.\d+)?)", p_lines[idx + 3])
+                        if rm:
+                            ref_range = rm.group(1)
+
+            if not raw_name or not raw_val_str:
                 continue
-            raw_name, raw_val_str, raw_unit, ref_range = m.groups()
             canon = _normalizer.resolve_canonical_name(raw_name.strip())
             if not canon or canon in seen_canonical:
                 continue
@@ -186,6 +200,20 @@ def extract_medical_document(
     clinical_findings = _extract_section_lines(text, ("findings", "observations", "clinical findings", "impression", "conclusion"))
     recommendations_in_source = _extract_section_lines(text, ("recommendation", "recommendations", "advice", "plan", "follow up", "follow-up"))
 
+    # Extract basic demographics (age, gender) from report header when present
+    patient_details = dict(classification.get("patient_details") or {})
+    age_m = re.search(r"\b(?:age|demographics)\s*[:\-]?\s*(\d{1,3})\s*(?:yrs?|years?)?\b", text or "", re.IGNORECASE)
+    if age_m and not patient_details.get("age"):
+        try:
+            age_v = int(age_m.group(1))
+            if 1 <= age_v <= 120:
+                patient_details["age"] = age_v
+        except ValueError:
+            pass
+    sex_m = re.search(r"\b(male|female)\b", text or "", re.IGNORECASE)
+    if sex_m and not patient_details.get("gender"):
+        patient_details["gender"] = sex_m.group(1).capitalize()
+
     missing_info: List[str] = []
     if not classification.get("report_date"):
         missing_info.append("Report date not detected")
@@ -194,6 +222,7 @@ def extract_medical_document(
 
     return {
         **classification,
+        "patient_details": patient_details,
         "biomarkers": biomarkers,
         "qualitative_findings": qualitative_findings,
         "clinical_findings": clinical_findings,

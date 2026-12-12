@@ -263,8 +263,8 @@ def set_security_headers(response):
     csp = (
         "default-src 'self'; "
         "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://accounts.google.com/gsi/client; "
-        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://accounts.google.com/gsi/style; "
-        "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
+        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://api.fontshare.com https://accounts.google.com/gsi/style; "
+        "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.fontshare.com https://api.fontshare.com; "
         "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.googleusercontent.com; "
         "connect-src 'self' https://accounts.google.com/ https://oauth2.googleapis.com; "
         "frame-src 'self' https://accounts.google.com/; "
@@ -1879,6 +1879,19 @@ def features():
     return render_template('features.html')
 
 @app.route('/hospitals')
+@app.route('/favicon.ico')
+def favicon():
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+        '<rect width="32" height="32" rx="8" fill="#080b14"/>'
+        '<path d="M16 6v20M6 16h20" stroke="#00D9E8" stroke-width="4" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    resp = Response(svg, mimetype='image/svg+xml')
+    resp.headers['Cache-Control'] = 'public, max-age=86400'
+    return resp
+
+
 @app.route('/contact')
 def contact():
     raw_cond = (request.args.get('condition') or request.args.get('specialty') or '').strip().lower()
@@ -2791,6 +2804,34 @@ def scan_report_verify_and_run():
     if not ok:
         code = 403 if 'Forbidden' in err else 404
         return jsonify({'success': False, 'error': err}), code
+
+    # Sync any positive ML predictions into session so /contact auto-fills them
+    pos_preds = [p for p in (updated.get('ml_predictions') or []) if p.get('is_positive')]
+    if pos_preds:
+        existing_pos = list(session.get('positive_predictions') or [])
+        for p in pos_preds:
+            did = p.get('disease_id') or ''
+            spec = get_specialty_mapping(did)
+            cid = spec.get('id', did)
+            if cid and not any(item.get('condition_id') == cid for item in existing_pos):
+                existing_pos.insert(0, {
+                    'condition_id': cid,
+                    'condition_name': p.get('display_name') or spec.get('canonical_name', cid),
+                    'specialty': p.get('specialty_routing') or spec.get('primary_specialty', 'Specialist Care'),
+                    'confidence_score': p.get('confidence_score'),
+                })
+        session['positive_predictions'] = existing_pos[:6]
+        first_p = pos_preds[0]
+        first_cid = get_specialty_mapping(first_p.get('disease_id') or '').get('id', first_p.get('disease_id') or '')
+        session['last_diagnosis'] = to_python_type({
+            'condition': first_p.get('display_name') or first_cid,
+            'route': f'/{first_cid}',
+            'prediction': first_p.get('prediction') or 'Positive',
+            'is_positive': True,
+            'confidence_score': first_p.get('confidence_score'),
+        })
+        session.modified = True
+
     return jsonify({'success': True, **updated}), 200
 
 

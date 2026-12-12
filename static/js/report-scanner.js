@@ -1069,7 +1069,17 @@
                     <button type="button" class="btn btn-outline open-health-passport-btn">
                         <span>📋 View My Health Passport</span>
                     </button>
-                    ${isPositive ? '<a href="/contact" class="btn btn-danger"><span>🚨 Find Nearest Specialist / Hospital</span></a>' : ''}
+                    ${isPositive ? (() => {
+                        const modNormMap = {
+                            heart_disease: 'heart',
+                            kidney_disease: 'kidney',
+                            liver_disease: 'liver',
+                            breast_cancer: 'cancer'
+                        };
+                        const rawMod = (typeof activeModule !== 'undefined' ? activeModule : 'heart').toLowerCase();
+                        const contactCond = modNormMap[rawMod] || rawMod;
+                        return `<a href="/contact?condition=${encodeURIComponent(contactCond)}&result=positive" class="btn btn-danger"><span>🚨 Find Nearest Specialist / Hospital</span></a>`;
+                    })() : ''}
                 </div>
             </div>
 

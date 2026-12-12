@@ -173,6 +173,8 @@ def evaluate_13_disease_compatibility(
 
         # Map patient context (Age, Gender) if available
         for add_feat in rules.get("additional_required_inputs", []):
+            if add_feat in matched_features:
+                continue
             low = add_feat.lower()
             if low == "age" and "age" in ctx:
                 matched_features[add_feat] = {"value": ctx["age"], "unit": "years", "source": "document_header"}

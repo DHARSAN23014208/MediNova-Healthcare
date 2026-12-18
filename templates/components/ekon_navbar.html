@@ -1,163 +1,97 @@
-<!-- ========================================================================= -->
-<!-- MEDINOVA FORMA DESIGN STUDIO TOP INFORMATION ROW & MENU OVERLAY             -->
-<!-- Starburst ✳ MEDINOVA | Platform Metadata | Contact | Registry | [ ≡ MENU ] -->
-<!-- ========================================================================= -->
+<!-- MediNova Hybrid Master Design System — Shared Theme Shell & Navigation -->
+{% set _mn_path = request.path if request else '/' %}
+{% set _mn_dark = _mn_path.startswith(('/dashboard', '/scan-report', '/admin', '/dev-access', '/developer', '/heart', '/diabetes', '/kidney', '/liver', '/breast_cancer', '/breast-cancer', '/thyroid', '/anemia', '/arrhythmia', '/malaria', '/pneumonia', '/diabetic_retinopathy', '/melanoma', '/tuberculosis')) %}
+<script>
+  (function () {
+    var mode = {{ 'true' if _mn_dark else 'false' }};
+    var cls = mode ? 'mn-theme-dark' : 'mn-theme-light';
+    var other = mode ? 'mn-theme-light' : 'mn-theme-dark';
+    var root = document.documentElement;
+    root.classList.remove(other);
+    root.classList.add(cls);
+    root.setAttribute('data-theme', mode ? 'dark' : 'light');
+    if (document.body) {
+      document.body.classList.remove(other);
+      document.body.classList.add(cls);
+    } else {
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.classList.remove(other);
+        document.body.classList.add(cls);
+      }, { once: true });
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-hybrid.css') }}?v=1.1">
 
-<header class="forma-header" role="banner">
-    <div class="forma-top-nav">
-        <!-- Brand Wordmark with Geometric 8-Point Asterisk Starburst -->
-        <a href="/" class="forma-brand" aria-label="MediNova Clinical AI Home">
-            <span class="forma-brand-asterisk" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                    <line x1="12" y1="2" x2="12" y2="22"></line>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                    <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
-                </svg>
-            </span>
-            <span class="forma-brand-wordmark">MEDINOVA</span>
-        </a>
+<header class="mh-navbar" id="mhNavbar" role="banner">
+  <div class="mh-nav-inner">
+    <a href="/" class="mh-brand" aria-label="MediNova Home">
+      <span class="mh-brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </span>
+      <span>MediNova</span>
+    </a>
 
-        <!-- Metadata Column 1: Platform Architecture -->
-        <div class="forma-top-meta-col forma-hide-mobile">
-            <span class="forma-meta-label">Clinical Platform</span>
-            <span class="forma-meta-value">Deterministic AI</span>
-        </div>
-
-        <!-- Metadata Column 2: Emergency & Support Lines -->
-        <div class="forma-top-meta-col forma-hide-mobile">
-            <span class="forma-meta-label">Emergency: 112 / 911</span>
-            <a href="mailto:support@medinova.ai" class="forma-meta-link">support@medinova.ai</a>
-        </div>
-
-        <!-- Metadata Column 3: Guidelines & Registry External Pointers -->
-        <div class="forma-top-meta-col forma-hide-mobile">
-            <a href="/features" class="forma-meta-sublink">Clinical Guidelines ↗</a>
-            <a href="/contact" class="forma-meta-sublink">Specialist Registry ↗</a>
-        </div>
-
-        <!-- Far Right: Forma Signature Pill MENU Trigger Button -->
-        <div class="forma-top-actions">
-            {% if session and session.get('user') %}
-            <a href="/dashboard" class="forma-console-pill" aria-label="Open Clinical Dashboard">
-                <span>Console</span>
-            </a>
-            {% else %}
-            <a href="/login" class="forma-signin-pill" aria-label="Sign In">
-                <span>Sign In</span>
-            </a>
-            {% endif %}
-
-            <button id="formaMenuOpenBtn" class="forma-menu-trigger" type="button" aria-expanded="false" aria-controls="formaMenuOverlay" aria-label="Open Navigation Menu">
-                <span class="forma-menu-bars" aria-hidden="true">
-                    <span></span>
-                    <span></span>
-                </span>
-                <span class="forma-menu-label">MENU</span>
-            </button>
-        </div>
-    </div>
-</header>
-
-<!-- ========================================================================= -->
-<!-- FORMA FULL-SCREEN NAVIGATION OVERLAY DRAWER                                 -->
-<!-- ========================================================================= -->
-<div id="formaMenuOverlay" class="forma-menu-overlay" role="dialog" aria-modal="true" aria-label="Main Navigation Menu" aria-hidden="true">
-    <!-- Overlay Top Bar -->
-    <div class="forma-overlay-top">
-        <a href="/" class="forma-brand" aria-label="MediNova Home">
-            <span class="forma-brand-asterisk" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                    <line x1="12" y1="2" x2="12" y2="22"></line>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                    <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
-                </svg>
-            </span>
-            <span class="forma-brand-wordmark">MEDINOVA</span>
-        </a>
-
-        <div class="forma-overlay-center-tag">
-            <span>[ NAVIGATION DIRECTORY ]</span>
-        </div>
-
-        <button id="formaMenuCloseBtn" class="forma-overlay-close-btn" type="button" aria-label="Close Navigation Menu">
-            <span>CLOSE</span>
-            <span class="forma-close-icon" aria-hidden="true">✕</span>
-        </button>
-    </div>
-
-    <!-- Overlay Primary Nav Links (Oversized Editorial Typography) -->
-    <nav class="forma-overlay-nav" role="navigation" aria-label="Full Menu">
-        <ul class="forma-nav-list">
-            <li class="forma-nav-item">
-                <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">
-                    <span class="forma-nav-num">01</span>
-                    <span class="forma-nav-text">Home</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
-                </a>
-            </li>
-            <li class="forma-nav-item">
-                <a href="/features" class="nav-link {% if active_page == 'features' %}active{% endif %}">
-                    <span class="forma-nav-num">02</span>
-                    <span class="forma-nav-text">Disease Prediction</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
-                </a>
-            </li>
-            <li class="forma-nav-item">
-                <a href="/features#scanner" class="nav-link">
-                    <span class="forma-nav-num">03</span>
-                    <span class="forma-nav-text">Lab Report Scanner</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
-                </a>
-            </li>
-            <li class="forma-nav-item">
-                <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">
-                    <span class="forma-nav-num">04</span>
-                    <span class="forma-nav-text">Find Specialist Hospitals</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
-                </a>
-            </li>
-            <li class="forma-nav-item">
-                <a href="/appointments" class="nav-link {% if active_page == 'appointments' %}active{% endif %}">
-                    <span class="forma-nav-num">05</span>
-                    <span class="forma-nav-text">Appointments &amp; Tracking</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
-                </a>
-            </li>
-            <li class="forma-nav-item">
-                <a href="/#how-it-works" class="nav-link">
-                    <span class="forma-nav-num">06</span>
-                    <span class="forma-nav-text">How It Works</span>
-                    <span class="forma-nav-arrow" aria-hidden="true">↗</span>
-                </a>
-            </li>
-        </ul>
+    <nav class="mh-nav-links" aria-label="Primary Navigation">
+      <a href="/#platform" class="mh-nav-link {% if active_page == 'home' %}active{% endif %}">Platform</a>
+      <a href="/features" class="mh-nav-link {% if active_page == 'features' %}active{% endif %}">Screening</a>
+      <a href="/#how-it-works" class="mh-nav-link">How it works</a>
+      <a href="/scan-report" class="mh-nav-link {% if active_page == 'scan' %}active{% endif %}">Report Scanner</a>
+      <a href="/contact" class="mh-nav-link {% if active_page == 'contact' %}active{% endif %}">Hospitals</a>
+      <a href="/appointments" class="mh-nav-link {% if active_page == 'appointments' %}active{% endif %}">Appointments</a>
     </nav>
 
-    <!-- Overlay Bottom Footer Strip: Emergency Hotline, Guidelines, Direct CTA -->
-    <div class="forma-overlay-bottom">
-        <div class="forma-overlay-contact-group">
-            <span class="forma-overlay-subhead">System Mode</span>
-            <div class="forma-overlay-contact-lines">
-                <span>Clinical OS: <strong>High-Contrast Obsidian</strong></span>
-                <span style="color: #10b981; font-size: 0.8rem;">● Verified Deterministic Pipeline</span>
-            </div>
-        </div>
-
-        <div class="forma-overlay-contact-group">
-            <span class="forma-overlay-subhead">Clinical Emergency Support</span>
-            <div class="forma-overlay-contact-lines">
-                <span>National Emergency: <strong>112 / 911</strong></span>
-                <a href="mailto:support@medinova.ai">support@medinova.ai</a>
-            </div>
-        </div>
-
-        <div class="forma-overlay-cta-group">
-            <a href="/features" class="forma-overlay-action-btn">
-                <span>Start Clinical Consultation</span>
-                <span class="forma-action-arrow" aria-hidden="true">→</span>
-            </a>
-        </div>
+    <div class="mh-nav-actions">
+      {% if session.get('user_id') %}
+      <a href="/dashboard" class="mh-btn-ghost">Dashboard</a>
+      <a href="/logout" class="mh-btn-ghost">Sign out</a>
+      {% else %}
+      <a href="/login" class="mh-btn-ghost">Sign in</a>
+      {% endif %}
+      <a href="/features" class="mh-btn-primary">
+        <span>Get started</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <button type="button" class="mh-mobile-toggle" id="formaMenuOpenBtn" onclick="var d=document.getElementById('mhMobileDrawer');if(d){d.classList.add('is-open');this.setAttribute('aria-expanded','true');}" aria-label="Open Navigation Menu" aria-expanded="false">
+        <span>Menu</span>
+      </button>
     </div>
+  </div>
+</header>
+
+<!-- Mobile Navigation Drawer -->
+<div class="mh-mobile-drawer" id="mhMobileDrawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" onclick="if(event.target===this){this.classList.remove('is-open');var b=document.getElementById('formaMenuOpenBtn');if(b)b.setAttribute('aria-expanded','false');}">
+  <div class="mh-mobile-sheet">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:0.85rem; border-bottom:1px solid var(--mh-border);">
+      <span style="display:inline-flex; align-items:center; gap:8px; font-family:var(--mh-font-heading); font-weight:700; font-size:1.05rem; color:var(--mh-text);">
+        <span class="mh-brand-mark" style="width:26px;height:26px;border-radius:8px;" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        MediNova
+      </span>
+      <button type="button" id="formaMenuCloseBtn" onclick="var d=document.getElementById('mhMobileDrawer');if(d)d.classList.remove('is-open');var b=document.getElementById('formaMenuOpenBtn');if(b)b.setAttribute('aria-expanded','false');" style="background:var(--mh-surface-subtle); color:var(--mh-text); border:1px solid var(--mh-border); border-radius:8px; padding:0.35rem 0.65rem; font-weight:600; cursor:pointer;" aria-label="Close Navigation Menu">✕</button>
+    </div>
+    <a href="/" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Home</a>
+    <a href="/features" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Disease Screening Hub</a>
+    <a href="/scan-report" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Medical Report Scanner</a>
+    <a href="/contact" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Find Specialist Hospitals</a>
+    <a href="/appointments" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Appointments</a>
+    <a href="/dashboard" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Patient Dashboard</a>
+    <a href="/verify-report" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Verify Report (QR)</a>
+    <a href="/admin" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Admin &amp; Telemetry</a>
+    <div style="margin-top:auto; padding-top:1rem; border-top:1px solid var(--mh-border); display:flex; flex-direction:column; gap:0.65rem;">
+      {% if session.get('user_id') %}
+      <a href="/dashboard" class="mh-btn-primary" style="justify-content:center;">Open Dashboard</a>
+      <a href="/logout" class="mh-btn-ghost" style="text-align:center; border:1px solid var(--mh-border);">Sign out</a>
+      {% else %}
+      <a href="/login" class="mh-btn-ghost" style="text-align:center; border:1px solid var(--mh-border);">Sign in</a>
+      <a href="/features" class="mh-btn-primary" style="justify-content:center;">Get started →</a>
+      {% endif %}
+    </div>
+  </div>
 </div>

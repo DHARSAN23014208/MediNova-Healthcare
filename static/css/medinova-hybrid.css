@@ -1,0 +1,828 @@
+/* ==========================================================================
+   MEDINOVA HYBRID MASTER DESIGN SYSTEM
+   Apple-Inspired Minimalism (Public Light) + Futuristic HealthTech (Patient Dark)
+   Derived from Stitch Project: projects/12446893752782290406
+   - Public Light: assets/6291630294335815781
+   - Patient Dark: assets/14351326359156289230
+   ========================================================================== */
+
+:root {
+  --mh-font-heading: 'Plus Jakarta Sans', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mh-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mh-font-serif: 'DM Serif Display', Georgia, serif;
+  --mh-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mh-radius-sm: 8px;
+  --mh-radius-md: 12px;
+  --mh-radius-lg: 16px;
+  --mh-radius-pill: 9999px;
+}
+
+/* --------------------------------------------------------------------------
+   1. PUBLIC LIGHT THEME (/, /features, /contact, /appointments, /login, /verify-report)
+   -------------------------------------------------------------------------- */
+:root,
+html.mn-theme-light,
+body.mn-theme-light {
+  color-scheme: light !important;
+  accent-color: #0D9488 !important;
+
+  --mh-bg: #F7FAFC;
+  --mh-surface: #FFFFFF;
+  --mh-surface-subtle: #ECF5F4;
+  --mh-surface-elevated: #FFFFFF;
+  --mh-border: #E2E8F0;
+  --mh-border-strong: #CBD5E1;
+
+  --mh-text: #102A35;
+  --mh-text-secondary: #64748B;
+  --mh-text-muted: #64748B;
+  --mh-accent: #0D9488;
+  --mh-accent-hover: #0F766E;
+  --mh-accent-2: #99F6E4;
+  --mh-accent-soft: #ECF5F4;
+  --mh-nav-bg: rgba(255, 255, 255, 0.88);
+  --mh-shadow-sm: 0 1px 3px rgba(16, 42, 53, 0.05);
+  --mh-shadow-md: 0 16px 40px -16px rgba(16, 42, 53, 0.10);
+
+  /* Legacy variable mapping */
+  --bg-main: #F7FAFC !important;
+  --bg-surface: #FFFFFF !important;
+  --bg-surface-elevated: #ECF5F4 !important;
+  --bg-glass: rgba(255, 255, 255, 0.90) !important;
+  --border-glass: #E2E8F0 !important;
+  --border-glass-hover: #99F6E4 !important;
+  --text: #102A35 !important;
+  --text-heading: #102A35 !important;
+  --text-muted: #475569 !important;
+  --text-subtle: #64748B !important;
+  --primary: #0D9488 !important;
+  --primary-light: #14B8A6 !important;
+  --primary-dark: #0F766E !important;
+  --accent: #0D9488 !important;
+  --input-bg: #FFFFFF !important;
+  --input-border: #CBD5E1 !important;
+  --input-text: #102A35 !important;
+  --input-label: #102A35 !important;
+  --input-placeholder: #64748B !important;
+  --scrollbar-track: #EEF2F6 !important;
+  --scrollbar-thumb: #64748B !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. PATIENT DARK CLINICAL THEME (/dashboard, /scan-report, 13 disease modules, /admin)
+   -------------------------------------------------------------------------- */
+html.mn-theme-dark,
+body.mn-theme-dark {
+  color-scheme: dark !important;
+  accent-color: #2DD4BF !important;
+
+  --mh-bg: #080D12;
+  --mh-sidebar: #0D151D;
+  --mh-surface: #111C26;
+  --mh-surface-subtle: #0D151D;
+  --mh-surface-elevated: #172532;
+  --mh-border: #263746;
+  --mh-border-strong: #334A5E;
+
+  --mh-text: #F1F5F9;
+  --mh-text-secondary: #94A3B8;
+  --mh-text-muted: #94A3B8;
+  --mh-accent: #2DD4BF;
+  --mh-accent-hover: #5EEAD4;
+  --mh-accent-2: #38BDF8;
+  --mh-accent-soft: rgba(45, 212, 191, 0.12);
+  --mh-nav-bg: rgba(8, 13, 18, 0.88);
+  --mh-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --mh-shadow-md: 0 20px 50px -18px rgba(0, 0, 0, 0.65);
+
+  /* Legacy variable mapping */
+  --bg-main: #080D12 !important;
+  --bg-surface: #111C26 !important;
+  --bg-surface-elevated: #172532 !important;
+  --bg-glass: rgba(17, 28, 38, 0.88) !important;
+  --border-glass: #263746 !important;
+  --border-glass-hover: rgba(45, 212, 191, 0.45) !important;
+  --obsidian: #080D12 !important;
+  --obsidian-lift: #111C26 !important;
+  --obsidian-surface: #172532 !important;
+  --text: #F1F5F9 !important;
+  --text-heading: #F1F5F9 !important;
+  --text-muted: #94A3B8 !important;
+  --text-subtle: #94A3B8 !important;
+  --primary: #2DD4BF !important;
+  --primary-light: #5EEAD4 !important;
+  --primary-dark: #14B8A6 !important;
+  --accent: #38BDF8 !important;
+  --input-bg: #172532 !important;
+  --input-border: #263746 !important;
+  --input-text: #F1F5F9 !important;
+  --input-label: #E2E8F0 !important;
+  --input-placeholder: #94A3B8 !important;
+  --scrollbar-track: #080D12 !important;
+  --scrollbar-thumb: #475569 !important;
+}
+
+/* Base Canvas */
+html, body {
+  background-color: var(--mh-bg) !important;
+  background-image: none !important;
+  color: var(--mh-text) !important;
+  font-family: var(--mh-font-body) !important;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--mh-font-heading);
+  color: var(--mh-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  text-shadow: none !important;
+}
+
+.mh-serif { font-family: var(--mh-font-serif) !important; }
+.mh-mono { font-family: var(--mh-font-mono) !important; }
+
+/* Disable heavy legacy ambient canvases for 60fps performance */
+.animated-bg,
+#mnParticleCanvas,
+#mnSparkTrailCanvas,
+#mnCursorSpotlight,
+#mnCursorTrail,
+#mn-constellation-canvas,
+.starfield-canvas {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. HYBRID NAVIGATION & FOOTER
+   -------------------------------------------------------------------------- */
+.mh-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: var(--mh-nav-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--mh-border);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.mh-navbar.is-scrolled {
+  box-shadow: var(--mh-shadow-md);
+}
+
+.mh-nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.mh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--mh-text) !important;
+  font-family: var(--mh-font-heading);
+  font-weight: 700;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+}
+
+.mh-brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--mh-accent);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html.mn-theme-dark .mh-brand-mark {
+  color: #080D12;
+}
+
+.mh-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.mh-nav-link {
+  position: relative;
+  text-decoration: none;
+  color: var(--mh-text-secondary) !important;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 4px 0;
+  transition: color 0.2s ease;
+}
+
+.mh-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--mh-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.26s var(--mh-ease);
+}
+
+.mh-nav-link:hover,
+.mh-nav-link.active {
+  color: var(--mh-text) !important;
+}
+
+.mh-nav-link:hover::after,
+.mh-nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.mh-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.mh-btn-ghost {
+  text-decoration: none;
+  color: var(--mh-text-secondary) !important;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.48rem 0.95rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.mh-btn-ghost:hover {
+  color: var(--mh-text) !important;
+  background: var(--mh-accent-soft);
+  border-color: var(--mh-border);
+}
+
+.mh-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  background: var(--mh-accent);
+  color: #FFFFFF !important;
+  border: 1px solid var(--mh-accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.55rem 1.2rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: transform 0.2s var(--mh-ease), background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.mn-theme-dark .mh-btn-primary {
+  color: #080D12 !important;
+}
+
+.mh-btn-primary:hover {
+  background: var(--mh-accent-hover);
+  border-color: var(--mh-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -8px rgba(13, 148, 136, 0.45);
+}
+
+.mh-mobile-toggle {
+  display: none;
+  background: var(--mh-surface);
+  color: var(--mh-text);
+  border: 1px solid var(--mh-border);
+  border-radius: 8px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .mh-nav-links { display: none; }
+  .mh-mobile-toggle { display: inline-flex; align-items: center; gap: 6px; }
+}
+
+.mh-mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(8, 13, 18, 0.45);
+  backdrop-filter: blur(4px);
+  display: none;
+  justify-content: flex-end;
+}
+
+.mh-mobile-drawer.is-open { display: flex; }
+
+.mh-mobile-sheet {
+  width: min(360px, 88vw);
+  height: 100%;
+  background: var(--mh-surface);
+  color: var(--mh-text);
+  border-left: 1px solid var(--mh-border);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  overflow-y: auto;
+}
+
+.mh-footer {
+  background: var(--mh-surface-subtle);
+  border-top: 1px solid var(--mh-border);
+  padding: 3.75rem 1.5rem 2.25rem;
+  color: var(--mh-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   4. UNIFIED SURFACES, CARDS, FORMS, BUTTONS & TABLES (ADAPTS TO THEME)
+   -------------------------------------------------------------------------- */
+.form-card,
+.glassmorphic-scanner-card,
+.clinical-card,
+.result-card,
+.upload-card,
+.routing-card,
+.biomarkers-table-wrapper,
+.patient-data-table-wrapper,
+.clinical-disclaimer-card,
+.hospital-card-item,
+.dev-auth-card,
+.dev-panel-card,
+.stat-card,
+.data-table-wrapper,
+.auth-card,
+.login-card,
+.protocol-card,
+.glass-card,
+.status-ribbon,
+.raw-text-box,
+.rec-card,
+.ekon-module-card,
+.consolidated-sandbox-toolbar,
+.verify-card,
+.mn-auth-card {
+  background: var(--mh-surface) !important;
+  background-color: var(--mh-surface) !important;
+  border: 1px solid var(--mh-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--mh-shadow-sm) !important;
+  color: var(--mh-text) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.critical-alert-card {
+  background: rgba(220, 38, 38, 0.08) !important;
+  border: 1px solid rgba(220, 38, 38, 0.35) !important;
+  border-radius: 14px !important;
+  color: var(--mh-text) !important;
+}
+
+.safe-alert-card {
+  background: rgba(13, 148, 136, 0.09) !important;
+  border: 1px solid rgba(13, 148, 136, 0.35) !important;
+  border-radius: 14px !important;
+  color: var(--mh-text) !important;
+}
+
+/* Form Elements */
+.form-card label,
+.form-label-row label,
+.clinical-3col-grid label,
+.med-form-group label,
+.form-group label {
+  color: var(--mh-text) !important;
+  font-weight: 600 !important;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="date"],
+input[type="search"],
+textarea,
+select,
+.clinical-input,
+.clinical-select,
+.filter-select {
+  background: var(--input-bg) !important;
+  background-color: var(--input-bg) !important;
+  color: var(--input-text) !important;
+  border: 1px solid var(--input-border) !important;
+  border-radius: 8px !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none !important;
+  border-color: var(--mh-accent) !important;
+  box-shadow: 0 0 0 3px var(--mh-accent-soft) !important;
+}
+
+html.mn-theme-light select,
+html.mn-theme-light select option {
+  color-scheme: light !important;
+  background-color: #FFFFFF !important;
+  color: #102A35 !important;
+}
+
+html.mn-theme-dark select,
+html.mn-theme-dark select option {
+  color-scheme: dark !important;
+  background-color: #172532 !important;
+  color: #F1F5F9 !important;
+}
+
+/* Field Containers inside Diagnosis Forms */
+html.mn-theme-dark .clinical-3col-grid .form-group {
+  background: #172532 !important;
+  border: 1px solid #263746 !important;
+  border-radius: 12px !important;
+  padding: 0.9rem 1rem !important;
+}
+
+html.mn-theme-dark .clinical-3col-grid .form-group:focus-within {
+  border-color: #2DD4BF !important;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14) !important;
+}
+
+/* Dropzones */
+.scanner-drop-zone,
+.file-upload-area,
+.upload-zone,
+.drop-zone {
+  background: var(--mh-surface-elevated) !important;
+  border: 1.5px dashed var(--mh-border-strong) !important;
+  border-radius: 14px !important;
+  color: var(--mh-text) !important;
+}
+
+.scanner-drop-zone:hover,
+.file-upload-area:hover,
+.upload-zone:hover,
+.drop-zone:hover {
+  border-color: var(--mh-accent) !important;
+  background: var(--mh-accent-soft) !important;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-forma-primary,
+.btn-verify-run,
+.btn-browse-files,
+.btn-autofill {
+  background: var(--mh-accent) !important;
+  border: 1px solid var(--mh-accent) !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+}
+
+html.mn-theme-dark .btn-primary,
+html.mn-theme-dark .btn-forma-primary,
+html.mn-theme-dark .btn-verify-run,
+html.mn-theme-dark .btn-browse-files,
+html.mn-theme-dark .btn-autofill {
+  color: #080D12 !important;
+}
+
+.btn-secondary,
+.btn-outline,
+.btn-forma-secondary,
+.back-button,
+.sample-pill,
+.metro-chip-btn,
+.radius-pill-item,
+.btn-sandbox-pill,
+.btn-passport-pill,
+.btn-camera-capture,
+.btn-instant-predict {
+  background: var(--mh-surface) !important;
+  color: var(--mh-text) !important;
+  border: 1px solid var(--mh-border) !important;
+  border-radius: 9999px !important;
+  font-weight: 500 !important;
+}
+
+.metro-chip-btn.active,
+.radius-pill-item.active,
+.filter-pill.active {
+  background: var(--mh-accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--mh-accent) !important;
+}
+
+html.mn-theme-dark .metro-chip-btn.active,
+html.mn-theme-dark .radius-pill-item.active {
+  color: #080D12 !important;
+}
+
+/* Badges & Tables */
+.normal-range-badge,
+.feature-badge,
+.hosp-badge-tag {
+  background: var(--mh-accent-soft) !important;
+  color: var(--mh-accent) !important;
+  border: 1px solid var(--mh-border) !important;
+  border-radius: 9999px !important;
+}
+
+table th {
+  background: var(--mh-surface-subtle) !important;
+  color: var(--mh-text-secondary) !important;
+  border-bottom: 1px solid var(--mh-border) !important;
+}
+
+table td {
+  color: var(--mh-text) !important;
+  border-bottom: 1px solid var(--mh-border) !important;
+}
+
+/* Auth Page (Public Light Polish) */
+body.mn-auth-canvas {
+  background: #F7FAFC !important;
+  color: #102A35 !important;
+}
+
+.mn-auth-title { color: #102A35 !important; }
+.mn-auth-subtitle { color: #64748B !important; }
+.google-continue-btn {
+  background: #FFFFFF !important;
+  color: #102A35 !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 9999px !important;
+}
+.google-continue-btn:hover {
+  background: #ECF5F4 !important;
+  border-color: #0D9488 !important;
+}
+
+/* Verify Report Page (Public Light Polish) */
+html.mn-theme-light .verify-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #102A35 !important;
+  box-shadow: 0 20px 44px -20px rgba(16, 42, 53, 0.14) !important;
+}
+html.mn-theme-light .verify-badge-header {
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+html.mn-theme-light .verify-main-heading {
+  color: #102A35 !important;
+}
+html.mn-theme-light .verify-field {
+  background: #F7FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+}
+html.mn-theme-light .verify-audit-box {
+  background: #ECF5F4 !important;
+  border-left: 4px solid #0D9488 !important;
+}
+html.mn-theme-light .btn-back-suite {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .btn-back-suite:hover {
+  background: #ECF5F4 !important;
+  border-color: #0D9488 !important;
+  color: #0F766E !important;
+}
+html.mn-theme-light .btn-return-dashboard {
+  background: #0D9488 !important;
+  border: 1px solid #0D9488 !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+}
+html.mn-theme-light .verify-label { color: #64748B !important; }
+html.mn-theme-light .verify-value { color: #102A35 !important; }
+html.mn-theme-light .mono-val { color: #0D9488 !important; }
+html.mn-theme-light .verify-audit-text { color: #334155 !important; }
+html.mn-theme-light .verify-card p { color: #334155 !important; }
+html.mn-theme-light .verify-card p strong,
+html.mn-theme-light .verify-card code {
+  color: #0F766E !important;
+  font-family: var(--mh-font-mono);
+}
+html.mn-theme-light .features-search-bar {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 2px 8px rgba(16, 42, 53, 0.04) !important;
+}
+html.mn-theme-light .features-search-bar .features-search-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .features-search-bar .features-search-input:focus {
+  border: none !important;
+  box-shadow: none !important;
+}
+html.mn-theme-light .tag-scanner {
+  background: #ECF5F4 !important;
+  color: #0F766E !important;
+  border: 1px solid #99F6E4 !important;
+}
+html.mn-theme-light .tag-direct {
+  background: #EEF2FF !important;
+  color: #4338CA !important;
+  border: 1px solid #C7D2FE !important;
+}
+
+/* Auth Page Alerts & Chrome (Public Light Polish) */
+html.mn-theme-light .mn-auth-canvas::before {
+  background: radial-gradient(circle, rgba(153, 246, 228, 0.35) 0%, rgba(247, 250, 252, 0) 70%) !important;
+}
+html.mn-theme-light .mn-auth-badge {
+  color: #0F766E !important;
+  background: #ECF5F4 !important;
+  border: 1px solid #99F6E4 !important;
+}
+html.mn-theme-light .mn-auth-alert--error {
+  background: #FEF2F2 !important;
+  border: 1px solid #FECACA !important;
+  color: #991B1B !important;
+}
+html.mn-theme-light .mn-auth-alert--info {
+  background: #ECF5F4 !important;
+  border: 1px solid #99F6E4 !important;
+  color: #0F766E !important;
+}
+html.mn-theme-light .mn-auth-alert--success {
+  background: #F0FDF4 !important;
+  border: 1px solid #BBF7D0 !important;
+  color: #166534 !important;
+}
+html.mn-theme-light .mn-auth-footer-links,
+html.mn-theme-light .mn-auth-footer-links a {
+  color: #64748B !important;
+}
+html.mn-theme-light .mn-auth-footer-links a:hover {
+  color: #0D9488 !important;
+}
+
+/* Features & Care Network Public Light Polish */
+html.mn-theme-light .filter-pill {
+  background: #FFFFFF !important;
+  color: #334155 !important;
+  border: 1px solid #E2E8F0 !important;
+}
+html.mn-theme-light .filter-pill:hover {
+  background: #ECF5F4 !important;
+  border-color: #0D9488 !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .filter-pill.active {
+  background: #0D9488 !important;
+  border-color: #0D9488 !important;
+  color: #FFFFFF !important;
+}
+html.mn-theme-light .clinical-modal-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #102A35 !important;
+  box-shadow: 0 25px 50px -12px rgba(16, 42, 53, 0.22) !important;
+}
+html.mn-theme-light .forma-page-tag {
+  background: #ECF5F4 !important;
+  border: 1px solid #99F6E4 !important;
+  color: #0F766E !important;
+}
+html.mn-theme-light #locationAutocompleteList {
+  background: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+}
+html.mn-theme-light .appointments-hero-section,
+html.mn-theme-light .hospitals-hero-section,
+html.mn-theme-light .features-hero-wrap {
+  color: #102A35 !important;
+}
+html.mn-theme-light .tab-btn,
+html.mn-theme-light .appt-tab-btn {
+  color: #475569 !important;
+}
+html.mn-theme-light .tab-btn.active,
+html.mn-theme-light .appt-tab-btn.active {
+  background: #0D9488 !important;
+  color: #FFFFFF !important;
+  border-color: #0D9488 !important;
+}
+
+/* Ensure readable text on Patient Dark screening & scanner pages */
+html.mn-theme-dark .consolidated-sandbox-toolbar,
+html.mn-theme-dark .form-card,
+html.mn-theme-dark .glassmorphic-scanner-card {
+  color: #F1F5F9 !important;
+}
+html.mn-theme-dark .form-label-row label,
+html.mn-theme-dark .scanner-drop-zone h3,
+html.mn-theme-dark .scanner-drop-zone h4 {
+  color: #F1F5F9 !important;
+}
+html.mn-theme-dark .scanner-drop-zone p,
+html.mn-theme-dark .form-subtitle,
+html.mn-theme-dark .field-hint {
+  color: #94A3B8 !important;
+}
+html.mn-theme-dark .mh-navbar .mh-btn-ghost {
+  color: #CBD5E1 !important;
+}
+html.mn-theme-dark .mh-navbar .mh-btn-ghost:hover {
+  color: #F1F5F9 !important;
+}
+html.mn-theme-dark .workstation-container {
+  margin: 0 auto !important;
+}
+html.mn-theme-dark .workstation-badge {
+  background: rgba(45, 212, 191, 0.12) !important;
+  border: 1px solid rgba(45, 212, 191, 0.35) !important;
+  color: #2DD4BF !important;
+}
+html.mn-theme-dark .upload-card::before {
+  background: linear-gradient(90deg, #2DD4BF, #38BDF8) !important;
+}
+html.mn-theme-dark .dropzone-icon {
+  color: #2DD4BF !important;
+  background: rgba(45, 212, 191, 0.10) !important;
+  border: 1px solid rgba(45, 212, 191, 0.28) !important;
+}
+html.mn-theme-dark .dropzone-area:hover,
+html.mn-theme-dark .dropzone-area.dragover {
+  border-color: #2DD4BF !important;
+  background: rgba(45, 212, 191, 0.05) !important;
+}
+html.mn-theme-dark .btn-browse {
+  background: #2DD4BF !important;
+  border: 1px solid #2DD4BF !important;
+  color: #080D12 !important;
+  border-radius: 9999px !important;
+}
+html.mn-theme-dark .btn-browse:hover {
+  background: #5EEAD4 !important;
+  box-shadow: 0 0 22px rgba(45, 212, 191, 0.35) !important;
+}
+
+/* Dark Workspace Dashboard Shell */
+html.mn-theme-dark body.clinical-dashboard-body {
+  background: #080D12 !important;
+  color: #F1F5F9 !important;
+}
+html.mn-theme-dark .glass-tablet-shell {
+  background: #111C26 !important;
+  border: 1px solid #263746 !important;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7) !important;
+}
+html.mn-theme-dark .glass-sidebar-rail {
+  background: #0D151D !important;
+  border-right: 1px solid #263746 !important;
+}
+html.mn-theme-dark .rail-icon-btn.active {
+  background: rgba(45, 212, 191, 0.16) !important;
+  color: #2DD4BF !important;
+  border-color: rgba(45, 212, 191, 0.35) !important;
+}
+html.mn-theme-dark .raw-text-box pre {
+  color: #E2E8F0 !important;
+}
+
+/* Accessible Scrollbar Fallback & High Contrast */
+@media (prefers-contrast: more) {
+  html.mn-theme-light { --scrollbar-thumb: #000000 !important; --scrollbar-track: #FFFFFF !important; }
+  html.mn-theme-dark { --scrollbar-thumb: #FFFFFF !important; --scrollbar-track: #000000 !important; }
+}
+
+@supports not (scrollbar-color: auto) {
+  html { scrollbar-width: auto; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
+}
+
+/* Motion Helper Defaults */
+.mh-reveal { will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-reveal, .mh-hero-stagger { opacity: 1 !important; transform: none !important; }
+}

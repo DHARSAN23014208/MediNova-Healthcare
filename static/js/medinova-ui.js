@@ -976,8 +976,10 @@
       if (btn && !e.defaultPrevented) btn.classList.add('mn-shimmer');
     });
 
-    // 2, 4, 17: Desktop-only Cursor Spotlight, Magnetic Buttons & Cursor Trail
-    if (finePointer && !reduce) {
+    const isV2 = Boolean(document.querySelector('link[href*="medinova-hybrid.css"], link[href*="medinova-2.css"]'));
+
+    // 2, 4, 17: Desktop-only Cursor Spotlight, Magnetic Buttons & Cursor Trail (disabled in MediNova 2.0)
+    if (!isV2 && finePointer && !reduce) {
       let spotlight = document.getElementById('mnCursorSpotlight');
       if (!spotlight) {
         spotlight = document.createElement('div');
@@ -1196,8 +1198,8 @@
       }, { once: true });
     }
 
-    // 10. Interactive Particle Network (paused when tab hidden, reduced on mobile)
-    if (!reduce && !document.getElementById('mnParticleCanvas')) {
+    // 10. Interactive Particle Network (disabled in MediNova 2.0 to eliminate idle GPU/CPU lag)
+    if (!isV2 && !reduce && !document.getElementById('mnParticleCanvas')) {
       const canvas = document.createElement('canvas');
       canvas.id = 'mnParticleCanvas';
       canvas.setAttribute('aria-hidden', 'true');

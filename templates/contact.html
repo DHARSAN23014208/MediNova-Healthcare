@@ -8,10 +8,11 @@
     <title>Find Specialist Hospitals — MediNova Clinical AI</title>
     <meta name="description" content="Discover verified healthcare facilities, accredited apex specialty centres, and disease-specific clinics tailored to your clinical screening.">
 
-    <!-- Permanent Dark Theme Enforcement (Zero Flash) -->
+    <!-- Public Light Theme Default (Zero Flash) -->
     <script>
         (function() {
-            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.documentElement.classList.add('mn-theme-light');
             try { localStorage.removeItem('medinova_theme'); } catch (e) {}
         })();
     </script>
@@ -478,7 +479,7 @@
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
                         <input type="text" id="manualLocationInput" autocomplete="off" placeholder="Enter city, district, landmark, or PIN code (e.g. Karaikudi, Tamil Nadu, 630001)..." value="{{ prefill_location }}" onkeydown="if(event.key==='Enter'){event.preventDefault(); hideAutocomplete(); triggerManualLocationSearch();}" oninput="handleLocationAutocomplete(this.value)">
-                        <div id="locationAutocompleteList" style="display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:40; background:#0f172a; border:1px solid rgba(148,163,184,0.28); border-radius:10px; box-shadow:0 14px 32px rgba(0,0,0,0.65); overflow:hidden;"></div>
+                        <div id="locationAutocompleteList" style="display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:40; background:#FFFFFF; border:1px solid #E5E7EB; border-radius:10px; box-shadow:0 14px 32px rgba(17,24,39,0.12); overflow:hidden;"></div>
                     </div>
 
                     <button type="button" class="btn-forma-primary" onclick="triggerManualLocationSearch()">
@@ -756,7 +757,7 @@
                         return;
                     }
                     list.innerHTML = items.map((s, idx) => `
-                        <button type="button" onclick="selectAutocompleteSuggestion(${idx})" style="display:block; width:100%; text-align:left; padding:10px 14px; background:transparent; border:none; border-bottom:1px solid rgba(148,163,184,0.12); color:#f8fafc; font-size:0.86rem; cursor:pointer;" onmouseover="this.style.background='rgba(56,189,248,0.12)'" onmouseout="this.style.background='transparent'">
+                        <button type="button" onclick="selectAutocompleteSuggestion(${idx})" style="display:block; width:100%; text-align:left; padding:10px 14px; background:transparent; border:none; border-bottom:1px solid #F1F5F9; color:#111827; font-size:0.86rem; cursor:pointer;" onmouseover="this.style.background='#EFF6FF'" onmouseout="this.style.background='transparent'">
                             📍 ${escapeHtml(s.display_name)}
                         </button>
                     `).join('');

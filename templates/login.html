@@ -7,10 +7,11 @@
     <title>Sign In - MediNova Clinical AI</title>
     <meta name="description" content="Secure Google authentication for MediNova Clinical AI platform. Access protected clinical workflows, diagnostic history, and decision-support telemetry.">
 
-    <!-- Permanent Dark Theme Enforcement -->
+    <!-- Public Light Theme Default (Zero Flash) -->
     <script>
         (function() {
-            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.documentElement.classList.add('mn-theme-light');
             try { localStorage.removeItem('medinova_theme'); } catch (e) {}
         })();
     </script>

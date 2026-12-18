@@ -1,6 +1,7 @@
 /* MediNova Prediction Pages — Subtle Constellation Mesh & Glass Spotlight */
 (function () {
   if (!document.body || !document.body.classList.contains('mn-prediction-page')) return;
+  if (document.querySelector('link[href*="medinova-hybrid.css"], link[href*="medinova-2.css"]')) return;
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;

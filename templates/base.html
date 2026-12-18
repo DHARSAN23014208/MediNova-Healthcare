@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="dark light">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
-    <meta name="description" content="MediNova Clinical OS — Advanced AI-native Clinical Decision Support System. Multi-modal risk assessment across 9 specialized diagnostic engines.">
-    <meta name="theme-color" content="#080808">
+    <meta name="description" content="MediNova 2.0 — Intelligent Clinical Screening, Medical Report OCR, and Connected Healthcare.">
+    <meta name="theme-color" content="#FFFFFF">
 
     <title>{% block title %}MediNova Clinical OS{% endblock %}</title>
 
@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=11.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=11.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-hybrid.css') }}?v=1.1">
 
     {% block head %}{% endblock %}
 </head>

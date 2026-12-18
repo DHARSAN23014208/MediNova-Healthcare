@@ -544,7 +544,8 @@ FILENAME_TO_CONDITION = {
     'liver_model.pkl': 'liver_disease',
     'breast_cancer_model.pkl': 'breast_cancer',
     'thyroid_model.pkl': 'thyroid',
-    'ecg_arrhythmia_model.pkl': 'arrhythmia'
+    'ecg_arrhythmia_model.pkl': 'arrhythmia',
+    'anemia_model.pkl': 'anemia'
 }
 
 def load_pkl_model(filename):
@@ -2129,6 +2130,19 @@ def api_hospital_search():
         )
         all_recs = results.get("recommendations", [])
         total_items = len(all_recs)
+        loc_meta = results.get("location")
+        if (
+            total_items == 0
+            and radius_km >= 100
+            and isinstance(loc_meta, dict)
+            and "Try expanding your search radius" in str(loc_meta.get("expansion_message", ""))
+        ):
+            spec_label = (results.get("condition") or {}).get("primary_specialty") or "specialist"
+            loc_label = loc_meta.get("display_name") or query or "this location"
+            loc_meta["expansion_message"] = (
+                f"No matching {spec_label} hospitals were found within the maximum 100 km search radius "
+                f"of {loc_label}. Try broadening the specialty or searching a nearby district hub or major metro."
+            )
         total_pages = max(1, (total_items + per_page - 1) // per_page)
         start_idx = (page - 1) * per_page
         results["recommendations"] = all_recs[start_idx:start_idx + per_page]
@@ -2284,7 +2298,13 @@ def heart():
                     return jsonify({"success": False, "error": err_msg}), 503
                 return render_template('heart.html', error=err_msg)
             
+            _t0 = time.perf_counter()
             res = predict_heart(req_data, heart_model, DISEASE_INSIGHTS, is_scanner=False)
+            try:
+                from utils.model_monitoring import record_inference_telemetry
+                record_inference_telemetry('heart_disease', (time.perf_counter() - _t0) * 1000.0, True)
+            except Exception:
+                pass
             
             # Normalize confidence, percent, risk_label, probability, and feature contributions
             conf_val = res.get("confidence_score") or res.get("confidence") or res.get("percent")
@@ -2380,7 +2400,13 @@ def diabetes():
                     return jsonify({"success": False, "error": err_msg}), 503
                 return render_template('diabetes.html', error=err_msg)
             
+            _t0 = time.perf_counter()
             res = predict_diabetes(req_data, diabetes_model, DISEASE_INSIGHTS, is_scanner=False)
+            try:
+                from utils.model_monitoring import record_inference_telemetry
+                record_inference_telemetry('diabetes', (time.perf_counter() - _t0) * 1000.0, True)
+            except Exception:
+                pass
             
             session['last_diagnosis'] = to_python_type({
                 'condition': 'Diabetes',

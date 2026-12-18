@@ -973,7 +973,13 @@
         var statusClass = isPositive ? 'critical-alert-card' : 'safe-alert-card';
         var iconDanger = isPositive ? 'danger' : 'safe';
         var iconSymbol = isPositive ? '🚨' : '🛡️';
-        var scoreText = data.confidence_score ? `${Math.round(data.confidence_score)}%` : (isPositive ? '88%' : '12%');
+        var hasScore = data.confidence_score !== undefined && data.confidence_score !== null && data.confidence_score !== '' && !isNaN(Number(data.confidence_score));
+        var clampedScore = hasScore ? Math.min(100, Math.max(0, Number(data.confidence_score))) : 0;
+        var scoreRounded = (clampedScore % 1 !== 0) ? Math.round(clampedScore * 10) / 10 : Math.round(clampedScore);
+        var scoreText = hasScore ? (scoreRounded + '%') : 'N/A';
+
+        // Build Visual Risk Summary Header (SVG radial gauge + Nano Banana slot)
+        var vizSummaryHtml = buildRiskSummaryHeaderHTML(data.confidence_score, isPositive, activeModule, data.prediction);
 
         // Build Gauges HTML
         var gaugesHtml = buildBiomarkerGaugesHTML(data.biomarker_gauges || []);
@@ -1029,20 +1035,20 @@
                 </div>
 
                 <!-- Scanner Audit Badge & Integrity Seal -->
-                <div class="scanner-integrity-seal-bar" style="margin-top: 1rem; padding: 0.6rem 1rem; background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                <div class="scanner-integrity-seal-bar mn-viz-seal-bar" style="margin-top: 1rem; padding: 0.6rem 1rem; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <span class="scanner-audit-badge" style="background: #0891b2; color: #ffffff; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;">🔬 Extracted via AI Lab Report Scanner</span>
-                        <span style="font-family: monospace; font-size: 0.85rem; color: var(--text);">Report ID: <strong>${reportId}</strong></span>
+                        <span class="scanner-audit-badge" style="font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;">🔬 Extracted via AI Lab Report Scanner</span>
+                        <span style="font-family: monospace; font-size: 0.85rem; color: #102A35;">Report ID: <strong>${reportId}</strong></span>
                     </div>
                     <div>
-                        <a href="/verify-report/${reportId}" target="_blank" style="color: #06b6d4; font-size: 0.8rem; text-decoration: underline; font-weight: 600;">Verify Cryptographic Seal ↗</a>
+                        <a href="/verify-report/${reportId}" target="_blank" style="font-size: 0.8rem; text-decoration: underline; font-weight: 600;">Verify Cryptographic Seal ↗</a>
                     </div>
                 </div>
 
                 <!-- Multilingual Translation Selector Toolbar -->
-                <div class="language-selector-wrapper" style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; background: rgba(255, 255, 255, 0.04); padding: 0.5rem 1rem; border-radius: 8px;">
-                    <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">🌐 Multilingual Patient Summary:</span>
-                    <div class="language-btn-group" style="display: flex; gap: 0.3rem;">
+                <div class="language-selector-wrapper" style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 1rem; border-radius: 10px;">
+                    <span style="font-size: 0.82rem; color: #64748B; font-weight: 600;">🌐 Multilingual Patient Summary:</span>
+                    <div class="language-btn-group" style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
                         <button type="button" class="lang-btn ${currentLanguage === 'en' ? 'active' : ''}" data-lang="en">English</button>
                         <button type="button" class="lang-btn ${currentLanguage === 'ta' ? 'active' : ''}" data-lang="ta">தமிழ் (Tamil)</button>
                         <button type="button" class="lang-btn ${currentLanguage === 'hi' ? 'active' : ''}" data-lang="hi">हिंदी (Hindi)</button>
@@ -1050,15 +1056,9 @@
                     </div>
                 </div>
 
-                <!-- Risk Severity Gauge -->
-                <div class="risk-meter-wrapper" style="margin-top: 1.2rem;">
-                    <div class="risk-meter-header">
-                        <span>Confidence & Risk Severity Index</span>
-                        <span><strong>${scoreText}</strong></span>
-                    </div>
-                    <div class="risk-meter-track">
-                        <div class="risk-meter-fill ${iconDanger}" style="width: ${scoreText};"></div>
-                    </div>
+                <!-- Visual Risk Summary Header (SVG Radial Probability Gauge + Imagery Slot) -->
+                <div style="margin-top: 1.15rem;">
+                    ${vizSummaryHtml}
                 </div>
 
                 <!-- Action Toolbar -->
@@ -1149,57 +1149,202 @@
     }
 
     /**
-     * Builds horizontal biomarker range gauges
+     * Resolves Nano Banana visualization image asset per diagnostic module.
+     */
+    function getVizImageForModule(mod) {
+        var m = String(mod || '').toLowerCase();
+        if (m.indexOf('heart') !== -1 || m.indexOf('cardio') !== -1 || m.indexOf('arrhythmia') !== -1) {
+            return 'cardio_viz.jpg';
+        }
+        if (m.indexOf('diabetes') !== -1 || m.indexOf('kidney') !== -1 || m.indexOf('liver') !== -1 || m.indexOf('thyroid') !== -1 || m.indexOf('anemia') !== -1) {
+            return 'metabolic_viz.jpg';
+        }
+        return 'diagnostic_viz.jpg';
+    }
+
+    function getConditionLabelForModule(mod) {
+        var labels = {
+            heart: 'Cardiovascular',
+            heart_disease: 'Cardiovascular',
+            diabetes: 'Diabetes & Metabolic',
+            kidney: 'Renal Function',
+            kidney_disease: 'Renal Function',
+            liver: 'Hepatic Function',
+            liver_disease: 'Hepatic Function',
+            breast_cancer: 'Breast Cytology',
+            thyroid: 'Thyroid Function',
+            anemia: 'Hematologic',
+            arrhythmia: 'ECG Rhythm'
+        };
+        var key = String(mod || '').toLowerCase();
+        return labels[key] || 'Diagnostic Screening';
+    }
+
+    /**
+     * Builds the Visual Risk Summary Header with SVG Radial Probability Gauge
+     * (strictly uses actual model probability — never invents placeholder values).
+     */
+    function buildRiskSummaryHeaderHTML(confidenceScore, isPositive, moduleKey, predictionText) {
+        var hasScore = confidenceScore !== undefined && confidenceScore !== null && confidenceScore !== '' && !isNaN(Number(confidenceScore));
+        var clamped = hasScore ? Math.min(100, Math.max(0, Number(confidenceScore))) : 0;
+        var scoreDisp = hasScore ? ((clamped % 1 !== 0) ? (Math.round(clamped * 10) / 10) : Math.round(clamped)) : 'N/A';
+        var circ = 314.16;
+        var offset = hasScore ? (circ * (1 - (clamped / 100))).toFixed(2) : circ.toFixed(2);
+        var stateCls = isPositive ? 'is-positive' : 'is-optimal';
+        var arcCls = hasScore ? stateCls : 'is-neutral';
+        var condLabel = getConditionLabelForModule(moduleKey);
+        var vizImg = getVizImageForModule(moduleKey);
+
+        var subtitleHtml = hasScore
+            ? 'Trained model output confidence is <strong>' + escapeHtml(String(scoreDisp)) + '%</strong>'
+                + (predictionText ? ' for <em>' + escapeHtml(String(predictionText)) + '</em>' : '')
+                + '. Compare individual biomarkers below against standard clinical intervals.'
+            : 'Visual risk breakdown for ' + escapeHtml(condLabel) + '. Probability readout is unavailable for this run.';
+
+        return ''
+            + '<div class="mn-viz-summary ' + stateCls + '" role="region" aria-label="' + escapeHtml(condLabel) + ' Probability Summary">'
+            + '  <div class="mn-viz-gauge-wrap">'
+            + '    <div class="mn-radial-gauge" aria-label="Model Probability ' + escapeHtml(String(scoreDisp)) + (hasScore ? '%' : '') + '">'
+            + '      <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">'
+            + '        <circle class="mn-radial-track" cx="60" cy="60" r="50"></circle>'
+            + '        <circle class="mn-radial-arc ' + arcCls + '" cx="60" cy="60" r="50" stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '"></circle>'
+            + '      </svg>'
+            + '      <div class="mn-radial-center">'
+            + '        <span class="mn-radial-pct">' + escapeHtml(String(scoreDisp)) + (hasScore ? '%' : '') + '</span>'
+            + '        <span class="mn-radial-label">' + (hasScore ? 'Model Conf.' : 'Pending') + '</span>'
+            + '      </div>'
+            + '    </div>'
+            + '    <div class="mn-viz-summary-copy">'
+            + '      <span class="mn-viz-kicker ' + stateCls + '">' + (isPositive ? 'Elevated Risk Signal' : 'Optimal / Low Risk Signal') + '</span>'
+            + '      <h4 class="mn-viz-title">' + escapeHtml(condLabel) + ' Screening Summary</h4>'
+            + '      <p class="mn-viz-subtitle">' + subtitleHtml + '</p>'
+            + '    </div>'
+            + '  </div>'
+            + '  <div class="mn-viz-media-slot">'
+            + '    <img src="/static/images/viz/' + escapeHtml(vizImg) + '" alt="' + escapeHtml(condLabel) + ' diagnostic visualization" loading="lazy" onerror="this.parentElement.style.display=\'none\';">'
+            + '  </div>'
+            + '</div>';
+    }
+
+    function formatGaugeBound(n) {
+        if (!isFinite(n)) return '';
+        return (n < 10 && n % 1 !== 0) ? (Math.round(n * 10) / 10).toString() : Math.round(n).toString();
+    }
+
+    /**
+     * Builds horizontal biomarker range gauges with mathematically accurate target bands.
      */
     function buildBiomarkerGaugesHTML(gauges) {
         if (!gauges || gauges.length === 0) return '';
 
         var itemsHtml = gauges.map(function (g) {
-            var posPercent = Math.min(Math.max(g.percent, 3), 97);
-            var colorClass = (g.status === 'optimal') ? 'gauge-optimal' : (g.status === 'borderline' ? 'gauge-borderline' : 'gauge-elevated');
-            var statusLabel = (g.status === 'optimal') ? 'Optimal' : (g.status === 'borderline' ? 'Borderline' : 'Elevated');
+            var name = g.analyte || g.name || 'Biomarker';
+            var unit = g.unit || '';
+            var rawStatus = String(g.status || 'optimal').toLowerCase();
+            var hasBounds = g.low !== undefined && g.low !== null && g.high !== undefined && g.high !== null && !isNaN(Number(g.low)) && !isNaN(Number(g.high));
 
-            return `
-                <div class="biomarker-gauge-row">
-                    <div class="gauge-info-col">
-                        <div class="gauge-analyte-name">${escapeHtml(g.analyte)}</div>
-                        <div class="gauge-analyte-val">
-                            <strong>${g.value}</strong> <span class="gauge-unit">${escapeHtml(g.unit)}</span>
-                            <span class="gauge-status-badge ${colorClass}">${statusLabel}</span>
-                        </div>
-                    </div>
-                    <div class="gauge-bar-col">
-                        <div class="gauge-track">
-                            <div class="gauge-zone zone-optimal" style="left: 20%; width: 50%;"></div>
-                            <div class="gauge-zone zone-elevated" style="left: 70%; width: 30%;"></div>
-                            <div class="gauge-needle ${colorClass}" style="left: ${posPercent}%;">
-                                <div class="gauge-pin"></div>
-                            </div>
-                        </div>
-                        <div class="gauge-labels-row">
-                            <span>Target: ${g.low} - ${g.high} ${escapeHtml(g.unit)}</span>
-                            <span class="gauge-note">Informational Reference Interval</span>
-                        </div>
-                    </div>
-                </div>
-            `;
+            if (hasBounds) {
+                var val = Number(g.value);
+                var low = Number(g.low);
+                var high = Number(g.high);
+                var span = (high > low) ? (high - low) : 1;
+                var minCand = Math.min(low - (span * 0.8), val - (span * 0.3));
+                var scaleMin = minCand < 0 ? 0 : minCand;
+                var maxCand = Math.max(high + (span * 1.4), high * 1.25, val * 1.15);
+                var scaleMax = (maxCand > scaleMin) ? maxCand : (scaleMin + 1);
+                var scaleSpan = scaleMax - scaleMin;
+
+                var optLeft = Math.min(96, Math.max(0, ((low - scaleMin) / scaleSpan) * 100));
+                var optRight = Math.min(100, Math.max(optLeft + 2, ((high - scaleMin) / scaleSpan) * 100));
+                var optWidth = optRight - optLeft;
+                var needlePct = Math.min(97.5, Math.max(2.5, ((val - scaleMin) / scaleSpan) * 100));
+
+                var colorClass = 'gauge-optimal';
+                var statusLabel = 'Within Target';
+                if (val < low) {
+                    statusLabel = 'Low';
+                    colorClass = (rawStatus === 'borderline') ? 'gauge-borderline' : 'gauge-low';
+                } else if (val > high) {
+                    statusLabel = (rawStatus === 'borderline') ? 'Borderline High' : 'Elevated';
+                    colorClass = (rawStatus === 'borderline') ? 'gauge-borderline' : 'gauge-elevated';
+                }
+
+                var optClass = 'gauge-zone zone-optimal' + (optLeft <= 0.5 ? ' is-full-left' : '') + (optRight >= 99.5 ? ' is-full-right' : '');
+                var zonesHtml = (optLeft > 0.5 ? '<div class="gauge-zone zone-low" style="left: 0%; width: ' + optLeft.toFixed(1) + '%;"></div>' : '')
+                    + '<div class="' + optClass + '" style="left: ' + optLeft.toFixed(1) + '%; width: ' + optWidth.toFixed(1) + '%;"></div>'
+                    + (optRight < 99.5 ? '<div class="gauge-zone zone-elevated" style="left: ' + optRight.toFixed(1) + '%; width: ' + (100 - optRight).toFixed(1) + '%;"></div>' : '');
+
+                return ''
+                    + '<div class="biomarker-gauge-row">'
+                    + '  <div class="gauge-info-col">'
+                    + '    <div class="gauge-analyte-name">' + escapeHtml(name) + '</div>'
+                    + '    <div class="gauge-analyte-val">'
+                    + '      <strong>' + escapeHtml(String(g.value)) + '</strong>'
+                    + (unit ? ' <span class="gauge-unit">' + escapeHtml(unit) + '</span>' : '')
+                    + '      <span class="gauge-status-badge ' + colorClass + '">' + escapeHtml(statusLabel) + '</span>'
+                    + '    </div>'
+                    + '  </div>'
+                    + '  <div class="gauge-bar-col">'
+                    + '    <div class="gauge-track">'
+                    + zonesHtml
+                    + '      <div class="gauge-needle ' + colorClass + '" style="left: ' + needlePct.toFixed(1) + '%;">'
+                    + '        <div class="gauge-pin"></div>'
+                    + '      </div>'
+                    + '    </div>'
+                    + '    <div class="gauge-labels-row">'
+                    + '      <span class="gauge-scale-edge">' + escapeHtml(formatGaugeBound(scaleMin)) + '</span>'
+                    + '      <span class="gauge-target-label">Target: ' + escapeHtml(String(g.low)) + ' – ' + escapeHtml(String(g.high)) + (unit ? ' ' + escapeHtml(unit) : '') + '</span>'
+                    + '      <span class="gauge-scale-edge">' + escapeHtml(formatGaugeBound(scaleMax)) + (unit ? ' ' + escapeHtml(unit) : '') + '</span>'
+                    + '    </div>'
+                    + '  </div>'
+                    + '</div>';
+            }
+
+            var rawPos = (g.position_pct !== undefined && g.position_pct !== null) ? g.position_pct : ((g.percent !== undefined && g.percent !== null) ? g.percent : 50);
+            var posPercent = Math.min(97.5, Math.max(2.5, Number(rawPos) || 50));
+            var fbColor = (rawStatus === 'optimal') ? 'gauge-optimal' : (rawStatus === 'borderline' ? 'gauge-borderline' : 'gauge-elevated');
+            var fbLabel = g.status_label || ((rawStatus === 'optimal') ? 'Within Target' : (rawStatus === 'borderline' ? 'Borderline' : 'Elevated'));
+
+            return ''
+                + '<div class="biomarker-gauge-row">'
+                + '  <div class="gauge-info-col">'
+                + '    <div class="gauge-analyte-name">' + escapeHtml(name) + '</div>'
+                + '    <div class="gauge-analyte-val">'
+                + '      <strong>' + escapeHtml(String(g.value)) + '</strong>'
+                + (unit ? ' <span class="gauge-unit">' + escapeHtml(unit) + '</span>' : '')
+                + '      <span class="gauge-status-badge ' + fbColor + '">' + escapeHtml(fbLabel) + '</span>'
+                + '    </div>'
+                + '  </div>'
+                + '  <div class="gauge-bar-col">'
+                + '    <div class="gauge-track">'
+                + '      <div class="gauge-simple-fill status-' + escapeHtml(rawStatus) + '" style="width: ' + posPercent.toFixed(1) + '%;"></div>'
+                + '      <div class="gauge-needle ' + fbColor + '" style="left: ' + posPercent.toFixed(1) + '%;">'
+                + '        <div class="gauge-pin"></div>'
+                + '      </div>'
+                + '    </div>'
+                + '    <div class="gauge-labels-row">'
+                + '      <span class="gauge-target-label">Target: ' + escapeHtml(g.reference_interval || 'Standard Range') + '</span>'
+                + '      <span class="gauge-note">Informational Reference Interval</span>'
+                + '    </div>'
+                + '  </div>'
+                + '</div>';
         }).join('');
 
-        return `
-            <div class="biomarker-gauges-panel glass-card" style="margin-top: 1.5rem; padding: 1.2rem;">
-                <div class="panel-header" style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.5rem;">
-                    <h3 style="font-size: 1.1rem; color: var(--text); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                        <span>📊</span> Measured Biomarker Physiological Range Indicators
-                    </h3>
-                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
-                        Comparison against standard laboratory physiological intervals. Reference intervals may vary by laboratory methodology and demographic characteristics.
-                    </p>
-                </div>
-                <div class="gauges-list">
-                    ${itemsHtml}
-                </div>
-            </div>
-        `;
+        return ''
+            + '<div class="biomarker-gauges-panel" role="region" aria-label="Measured Biomarker Physiological Range Indicators">'
+            + '  <div class="panel-header">'
+            + '    <div class="panel-header-top">'
+            + '      <h3><span aria-hidden="true">📊</span> Measured Biomarker Physiological Range Indicators</h3>'
+            + '      <div class="mn-viz-legend" aria-hidden="true">'
+            + '        <span class="mn-legend-item"><span class="mn-legend-dot optimal"></span>Target</span>'
+            + '        <span class="mn-legend-item"><span class="mn-legend-dot borderline"></span>Borderline</span>'
+            + '        <span class="mn-legend-item"><span class="mn-legend-dot elevated"></span>Out of Range</span>'
+            + '      </div>'
+            + '    </div>'
+            + '    <p>Comparison against standard laboratory physiological intervals. Reference intervals may vary by laboratory methodology and demographic characteristics.</p>'
+            + '  </div>'
+            + '  <div class="gauges-list">' + itemsHtml + '</div>'
+            + '</div>';
     }
 
     /**
@@ -1209,36 +1354,40 @@
         if (!factors || factors.length === 0) return '';
 
         var itemsHtml = factors.map(function (f) {
-            var weightPercent = Math.round(f.weight * 100);
-            return `
-                <div class="factor-row" style="margin-bottom: 0.8rem;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem;">
-                        <span style="font-weight: 600; color: var(--text);">${escapeHtml(f.feature_name)}</span>
-                        <span style="color: var(--text-muted); font-size: 0.8rem;">Relative Model Importance: ${weightPercent}%</span>
-                    </div>
-                    <div style="height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden;">
-                        <div style="height: 100%; width: ${weightPercent}%; background: linear-gradient(90deg, #06b6d4, #3b82f6); border-radius: 3px;"></div>
-                    </div>
-                    <p style="font-size: 0.78rem; color: var(--text-subtle); margin: 0.2rem 0 0 0;">${escapeHtml(f.clinical_context)}</p>
-                </div>
-            `;
+            var hasWeight = (f.percent !== undefined && f.percent !== null) || (f.weight !== undefined && f.weight !== null);
+            var weightPercent = hasWeight
+                ? Math.min(100, Math.max(0, Math.round((f.percent !== undefined && f.percent !== null) ? Number(f.percent) : (Number(f.weight) * 100))))
+                : 0;
+            var fname = f.feature_name || f.label || f.feature || 'Clinical Biomarker';
+            var ctx = f.clinical_context || f.benchmark || '';
+            var badgeHtml = hasWeight
+                ? '<span class="factor-pct-badge">' + weightPercent + '% Weight</span>'
+                : ((f.value !== undefined && f.value !== null) ? '<span class="factor-pct-badge">Observed: ' + escapeHtml(String(f.value)) + '</span>' : '');
+            var barHtml = hasWeight
+                ? '<div class="factor-bar-track" aria-hidden="true"><div class="factor-bar-fill" style="width: ' + weightPercent + '%;"></div></div>'
+                : '';
+
+            return ''
+                + '<div class="factor-row">'
+                + '  <div class="factor-header">'
+                + '    <span class="factor-name">' + escapeHtml(fname) + '</span>'
+                + badgeHtml
+                + '  </div>'
+                + barHtml
+                + (ctx ? '<p class="factor-context">' + escapeHtml(ctx) + '</p>' : '')
+                + '</div>';
         }).join('');
 
-        return `
-            <div class="risk-factors-panel glass-card" style="margin-top: 1.5rem; padding: 1.2rem;">
-                <div class="panel-header" style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.5rem;">
-                    <h3 style="font-size: 1.1rem; color: var(--text); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                        <span>⚖️</span> Model Feature Weight & Clinical Attribution
-                    </h3>
-                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
-                        Trained Random Forest global feature importance for the active diagnostic model. Reflects model architectural weighting, not arbitrary fabricated percentages.
-                    </p>
-                </div>
-                <div class="factors-list">
-                    ${itemsHtml}
-                </div>
-            </div>
-        `;
+        return ''
+            + '<div class="risk-factors-panel" role="region" aria-label="Model Feature Weight & Clinical Attribution">'
+            + '  <div class="panel-header">'
+            + '    <div class="panel-header-top">'
+            + '      <h3><span aria-hidden="true">⚖️</span> Model Feature Weight &amp; Clinical Attribution</h3>'
+            + '    </div>'
+            + '    <p>Trained model global feature importance weighting. Reflects relative architectural contribution rather than arbitrary percentages.</p>'
+            + '  </div>'
+            + '  <div class="factors-list">' + itemsHtml + '</div>'
+            + '</div>';
     }
 
     /**

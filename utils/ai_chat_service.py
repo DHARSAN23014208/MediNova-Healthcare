@@ -1,6 +1,6 @@
 """
 MediNova Real-Time AI Chat Assistant Service
-Integrated with Official Google GenAI SDK (gemini-3.8-flash)
+Integrated with Official Google GenAI SDK (default: gemini-3.5-flash-lite)
 Provides streaming responses, multi-turn clinical reasoning, biomarker explanations,
 and safety red-flag triage protocols.
 """

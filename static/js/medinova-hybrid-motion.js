@@ -1,20 +1,62 @@
 /**
- * MediNova Hybrid Motion System (Immersive, Lightweight, Accessible)
- * Uses vendored GSAP + ScrollTrigger + Lenis. Zero idle canvas loops.
+ * MediNova Hybrid Motion System (Immersive, Lightweight, Native 60fps Scroll)
+ * Uses vendored GSAP + ScrollTrigger with pure native scrolling. Zero Lenis hijacking, zero idle rAF loops.
  */
 (function () {
   'use strict';
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-  let lenis = null;
 
-  function initNav() {
+  function initScrollChrome() {
     const nav = document.getElementById('mhNavbar');
-    if (!nav) return;
-    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 10);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    const bar = document.getElementById('mhScrollBar');
+    if (!nav && !bar) return;
+
+    let rafId = null;
+    let lastScrolled = null;
+    let lastProgress = -1;
+
+    const update = () => {
+      rafId = null;
+      const y = window.scrollY || window.pageYOffset || 0;
+
+      if (nav) {
+        const scrolled = y > 10;
+        if (scrolled !== lastScrolled) {
+          lastScrolled = scrolled;
+          nav.classList.toggle('is-scrolled', scrolled);
+        }
+      }
+
+      if (bar) {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = maxScroll > 0 ? Math.max(0, Math.min(1, y / maxScroll)) : 0;
+        if (Math.abs(progress - lastProgress) > 0.0005) {
+          lastProgress = progress;
+          bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+        }
+      }
+    };
+
+    const schedule = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('pagehide', () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    }, { once: true });
+
+    update();
   }
 
   function initMotion() {
@@ -51,22 +93,13 @@
       );
     }
 
-    // Scroll progress bar
-    const bar = document.getElementById('mhScrollBar');
-    if (bar && window.ScrollTrigger) {
-      gsap.to(bar, {
-        scaleX: 1, ease: 'none',
-        scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: true }
-      });
-    }
-
-    // Scroll reveals (keep legible above/below viewport; animate subtle lift)
+    // Scroll reveals (keep legible above/below viewport; animate subtle lift once)
     if (window.ScrollTrigger) {
       document.querySelectorAll('.mh-reveal').forEach((el) => {
         gsap.fromTo(el,
           { y: 18, opacity: 0.92 },
           {
-            y: 0, opacity: 1, duration: 0.62, ease: 'power3.out', clearProps: 'transform,opacity',
+            y: 0, opacity: 1, duration: 0.56, ease: 'power3.out', clearProps: 'transform,opacity',
             scrollTrigger: { trigger: el, start: 'top 92%', once: true }
           }
         );
@@ -75,7 +108,7 @@
       const heroCard = document.getElementById('mhHeroVisual');
       if (heroCard) {
         gsap.to(heroCard, {
-          yPercent: -6, ease: 'none',
+          yPercent: -5, ease: 'none',
           scrollTrigger: { trigger: heroCard, start: 'top bottom', end: 'bottom top', scrub: true }
         });
       }
@@ -94,31 +127,35 @@
       } catch (e) {}
     });
 
-    // Magnetic primary CTAs (desktop)
+    // Magnetic primary CTAs (desktop, cached rect + quickTo to avoid layout thrashing)
     if (finePointer) {
+      const hasQuickTo = typeof gsap.quickTo === 'function';
       document.querySelectorAll('.mh-btn-primary').forEach((btn) => {
-        btn.addEventListener('pointermove', (e) => {
-          const r = btn.getBoundingClientRect();
-          gsap.to(btn, {
-            x: (e.clientX - (r.left + r.width / 2)) * 0.14,
-            y: (e.clientY - (r.top + r.height / 2)) * 0.14,
-            duration: 0.25, ease: 'power2.out'
-          });
-        });
-        btn.addEventListener('pointerleave', () => {
-          gsap.to(btn, { x: 0, y: 0, duration: 0.35, ease: 'elastic.out(1, 0.5)' });
-        });
-      });
-    }
+        let rect = null;
+        const xTo = hasQuickTo ? gsap.quickTo(btn, 'x', { duration: 0.22, ease: 'power2.out' }) : null;
+        const yTo = hasQuickTo ? gsap.quickTo(btn, 'y', { duration: 0.22, ease: 'power2.out' }) : null;
 
-    // Smooth scrolling via Lenis on desktop
-    if (typeof window.Lenis !== 'undefined' && window.innerWidth >= 960) {
-      try {
-        lenis = new window.Lenis({ duration: 1.0, smoothWheel: true });
-        if (window.ScrollTrigger) lenis.on('scroll', window.ScrollTrigger.update);
-        const tick = (t) => { if (!lenis) return; lenis.raf(t); requestAnimationFrame(tick); };
-        requestAnimationFrame(tick);
-      } catch (e) {}
+        btn.addEventListener('pointerenter', () => {
+          rect = btn.getBoundingClientRect();
+        }, { passive: true });
+
+        btn.addEventListener('pointermove', (e) => {
+          if (!rect) rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.14;
+          if (xTo && yTo) {
+            xTo(dx);
+            yTo(dy);
+          } else {
+            gsap.to(btn, { x: dx, y: dy, duration: 0.22, ease: 'power2.out' });
+          }
+        }, { passive: true });
+
+        btn.addEventListener('pointerleave', () => {
+          rect = null;
+          gsap.to(btn, { x: 0, y: 0, duration: 0.35, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' });
+        }, { passive: true });
+      });
     }
   }
 
@@ -135,7 +172,7 @@
           const show = p.getAttribute('data-mh-panel') === target;
           p.style.display = show ? 'block' : 'none';
           if (show && !reduceMotion && typeof window.gsap !== 'undefined') {
-            window.gsap.fromTo(p, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' });
+            window.gsap.fromTo(p, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power2.out', clearProps: 'transform,opacity' });
           }
         });
       });
@@ -143,15 +180,14 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initNav();
+    initScrollChrome();
     initMotion();
     initTabs();
   });
 
   window.addEventListener('pagehide', () => {
-    if (lenis && typeof lenis.destroy === 'function') {
-      lenis.destroy();
-      lenis = null;
+    if (window.ScrollTrigger && typeof window.ScrollTrigger.getAll === 'function') {
+      window.ScrollTrigger.getAll().forEach((st) => st.kill());
     }
   }, { once: true });
 })();

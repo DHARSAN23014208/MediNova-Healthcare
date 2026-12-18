@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=11.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=12.0">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=5.1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prediction-viz.css') }}?v=1.1">
 
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -134,6 +135,7 @@
         {% endif %}
 
         {% if prediction %}
+        {% from 'components/prediction_viz.html' import risk_summary_header, biomarker_gauges_panel, feature_attribution_panel %}
         <!-- ================================================================= -->
         <!-- RHYTHM STRIP & ARRHYTHMIA ASSESSMENT SUITE                         -->
         <!-- ================================================================= -->
@@ -165,6 +167,11 @@
                     </div>
                 </div>
                 {% endif %}
+
+                <!-- Visual Risk Summary Header (SVG Radial Probability Gauge + Imagery) -->
+                <div style="margin-top: 1.15rem;">
+                    {{ risk_summary_header(confidence_score if confidence_score is defined else none, is_positive, 'ECG Rhythm', 'cardio_viz.jpg', prediction) }}
+                </div>
 
                 <!-- Interactive Rhythm Strip Canvas -->
                 <div style="margin-top: 1.5rem;">
@@ -198,37 +205,9 @@
                 </div>
             </div>
 
-            {% if biomarker_gauges %}
-            <!-- Biomarker Gauges Panel -->
-            <div class="biomarker-gauges-panel glass-card" style="margin-top: 1.5rem; padding: 1.2rem;">
-                <div class="panel-header" style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.5rem;">
-                    <h3 style="font-size: 1.1rem; color: var(--text); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                        <span>💓</span> Electrophysiological Rhythm Metrics
-                    </h3>
-                </div>
-                <div class="gauges-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
-                    {% for g in biomarker_gauges %}
-                    <div class="gauge-card" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 0.9rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text);">{{ g.name }}</span>
-                            <span class="rhythm-status-badge status-{{ g.status }}">
-                                {{ g.status_label }}
-                            </span>
-                        </div>
-                        <div style="font-size: 1.3rem; font-weight: 500; color: var(--text); margin-bottom: 0.4rem;">
-                            {{ g.value }} <span style="font-size: 0.85rem; font-weight: 400; color: var(--text-muted);">{{ g.unit }}</span>
-                        </div>
-                        <div style="background: rgba(255, 255, 255, 0.1); height: 6px; border-radius: 3px; position: relative; margin-bottom: 0.4rem;">
-                            <div class="rhythm-bar-fill status-{{ g.status }}" data-fill="{{ g.position_pct }}"></div>
-                        </div>
-                        <div style="font-size: 0.72rem; color: var(--text-muted);">
-                            Normal Target: <strong>{{ g.reference_interval }}</strong>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
+            {{ biomarker_gauges_panel(biomarker_gauges, heading='Electrophysiological Rhythm Metrics', subtitle='Key ECG interval and autonomic variability metrics measured from the filtered Lead II rhythm strip.') }}
+
+            {{ feature_attribution_panel(top_risk_factors, heading='Rhythm Feature Attribution', subtitle='Biosignal features driving the ECG arrhythmia screening classification.') }}
 
             <!-- Clinical Protocol Guidance -->
             <div class="protocol-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">

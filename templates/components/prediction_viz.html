@@ -1,0 +1,203 @@
+{# Shared Post-Prediction Visualization Macros (Light Homepage Theme) #}
+
+{% macro risk_summary_header(confidence_score, is_positive, condition_label, viz_image='diagnostic_viz.jpg', prediction_text='') %}
+    {%- set has_score = confidence_score is not none and (confidence_score | string | trim) != '' -%}
+    {%- if has_score -%}
+        {%- set raw_score = confidence_score | float -%}
+        {%- set clamped_score = [[raw_score, 0.0] | max, 100.0] | min -%}
+        {%- set score_display = (clamped_score | round(1)) if (clamped_score % 1 != 0) else (clamped_score | round | int) -%}
+        {%- set dash_circ = 314.16 -%}
+        {%- set dash_offset = (dash_circ * (1.0 - (clamped_score / 100.0))) | round(2) -%}
+    {%- else -%}
+        {%- set clamped_score = 0.0 -%}
+        {%- set score_display = 'N/A' -%}
+        {%- set dash_circ = 314.16 -%}
+        {%- set dash_offset = 314.16 -%}
+    {%- endif -%}
+    {%- set state_cls = 'is-positive' if is_positive else 'is-optimal' -%}
+    {%- set arc_cls = ('is-positive' if is_positive else 'is-optimal') if has_score else 'is-neutral' -%}
+    <div class="mn-viz-summary {{ state_cls }}" role="region" aria-label="{{ condition_label }} Probability Summary">
+        <div class="mn-viz-gauge-wrap">
+            <div class="mn-radial-gauge" aria-label="Model Probability {{ score_display }}{{ '%' if has_score else '' }}">
+                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
+                    <circle class="mn-radial-track" cx="60" cy="60" r="50"></circle>
+                    <circle
+                        class="mn-radial-arc {{ arc_cls }}"
+                        cx="60"
+                        cy="60"
+                        r="50"
+                        stroke-dasharray="{{ dash_circ }}"
+                        stroke-dashoffset="{{ dash_offset }}"></circle>
+                </svg>
+                <div class="mn-radial-center">
+                    <span class="mn-radial-pct">{{ score_display }}{{ '%' if has_score else '' }}</span>
+                    <span class="mn-radial-label">{{ 'Model Conf.' if has_score else 'Pending' }}</span>
+                </div>
+            </div>
+            <div class="mn-viz-summary-copy">
+                <span class="mn-viz-kicker {{ state_cls }}">
+                    {{ 'Elevated Risk Signal' if is_positive else 'Optimal / Low Risk Signal' }}
+                </span>
+                <h4 class="mn-viz-title">{{ condition_label }} Screening Summary</h4>
+                <p class="mn-viz-subtitle">
+                    {% if has_score %}
+                        Trained model output confidence is <strong>{{ score_display }}%</strong>{% if prediction_text %} for <em>{{ prediction_text }}</em>{% endif %}. Compare individual biomarkers below against standard clinical intervals.
+                    {% else %}
+                        Visual risk breakdown for {{ condition_label }}. Probability readout is unavailable for this run.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div class="mn-viz-media-slot">
+            <img
+                src="/static/images/viz/{{ viz_image }}"
+                alt="{{ condition_label }} diagnostic visualization"
+                loading="lazy"
+                onerror="this.parentElement.style.display='none';">
+        </div>
+    </div>
+{% endmacro %}
+
+
+{% macro biomarker_gauges_panel(biomarker_gauges, heading='Measured Biomarker Physiological Range Indicators', subtitle='Comparison against standard laboratory physiological intervals. Reference intervals may vary by laboratory methodology and demographic characteristics.') %}
+{% if biomarker_gauges %}
+<div class="biomarker-gauges-panel" role="region" aria-label="{{ heading }}">
+    <div class="panel-header">
+        <div class="panel-header-top">
+            <h3><span aria-hidden="true">📊</span> {{ heading }}</h3>
+            <div class="mn-viz-legend" aria-hidden="true">
+                <span class="mn-legend-item"><span class="mn-legend-dot optimal"></span>Target</span>
+                <span class="mn-legend-item"><span class="mn-legend-dot borderline"></span>Borderline</span>
+                <span class="mn-legend-item"><span class="mn-legend-dot elevated"></span>Out of Range</span>
+            </div>
+        </div>
+        {% if subtitle %}
+        <p>{{ subtitle }}</p>
+        {% endif %}
+    </div>
+    <div class="gauges-list">
+        {% for g in biomarker_gauges %}
+            {%- set has_bounds = (g.low is defined and g.low is not none and g.high is defined and g.high is not none) -%}
+            {%- set raw_status = (g.status | default('optimal') | lower) -%}
+            {%- if has_bounds -%}
+                {%- set g_val = g.value | float -%}
+                {%- set g_low = g.low | float -%}
+                {%- set g_high = g.high | float -%}
+                {%- set span = (g_high - g_low) if (g_high > g_low) else 1.0 -%}
+                {%- set min_cand = [g_low - (span * 0.8), g_val - (span * 0.3)] | min -%}
+                {%- set scale_min = 0.0 if (min_cand < 0.0) else min_cand -%}
+                {%- set max_cand = [g_high + (span * 1.4), g_high * 1.25, g_val * 1.15] | max -%}
+                {%- set scale_max = max_cand if (max_cand > scale_min) else (scale_min + 1.0) -%}
+                {%- set scale_span = scale_max - scale_min -%}
+                {%- set opt_left = [[((g_low - scale_min) / scale_span) * 100.0, 0.0] | max, 96.0] | min -%}
+                {%- set opt_right = [[((g_high - scale_min) / scale_span) * 100.0, opt_left + 2.0] | max, 100.0] | min -%}
+                {%- set opt_width = opt_right - opt_left -%}
+                {%- set needle_pct = [[((g_val - scale_min) / scale_span) * 100.0, 2.5] | max, 97.5] | min -%}
+                {%- if g_val < g_low -%}
+                    {%- set pill_text = 'Low' -%}
+                    {%- set pill_cls = 'gauge-borderline' if raw_status == 'borderline' else 'gauge-low' -%}
+                {%- elif g_val > g_high -%}
+                    {%- set pill_text = 'Borderline High' if raw_status == 'borderline' else 'Elevated' -%}
+                    {%- set pill_cls = 'gauge-borderline' if raw_status == 'borderline' else 'gauge-elevated' -%}
+                {%- else -%}
+                    {%- set pill_text = 'Within Target' -%}
+                    {%- set pill_cls = 'gauge-optimal' -%}
+                {%- endif -%}
+                {%- set min_lbl = (scale_min | round(1)) if (scale_min < 10 and (scale_min % 1 != 0)) else (scale_min | round | int) -%}
+                {%- set max_lbl = (scale_max | round(1)) if (scale_max < 10 and (scale_max % 1 != 0)) else (scale_max | round | int) -%}
+            {%- else -%}
+                {%- set needle_pct = [[(g.position_pct if g.position_pct is defined else (g.percent if g.percent is defined else 50)) | float, 2.5] | max, 97.5] | min -%}
+                {%- set pill_cls = 'gauge-optimal' if raw_status == 'optimal' else ('gauge-borderline' if raw_status == 'borderline' else 'gauge-elevated') -%}
+                {%- set pill_text = g.status_label if (g.status_label is defined and g.status_label) else (raw_status | capitalize) -%}
+            {%- endif -%}
+            <div class="biomarker-gauge-row">
+                <div class="gauge-info-col">
+                    <div class="gauge-analyte-name">{{ g.analyte or g.name }}{% if g.field is defined and g.field and (g.field | lower) not in ((g.analyte or g.name) | lower) %} <span class="gauge-analyte-meta">({{ g.field }})</span>{% endif %}</div>
+                    <div class="gauge-analyte-val">
+                        <strong>{{ g.value }}</strong>
+                        {% if g.unit %}<span class="gauge-unit">{{ g.unit }}</span>{% endif %}
+                        <span class="gauge-status-badge {{ pill_cls }}">{{ pill_text }}</span>
+                    </div>
+                </div>
+                <div class="gauge-bar-col">
+                    {% if has_bounds %}
+                    <div class="gauge-track" aria-label="{{ g.analyte or g.name }} value {{ g.value }} {{ g.unit }}, target {{ g.low }} to {{ g.high }} {{ g.unit }}">
+                        {% if opt_left > 0.5 %}
+                        <div class="gauge-zone zone-low" {{ ('style="left: 0%; width: ' ~ (opt_left | round(1)) ~ '%;"') | safe }}></div>
+                        {% endif %}
+                        <div class="gauge-zone zone-optimal{% if opt_left <= 0.5 %} is-full-left{% endif %}{% if opt_right >= 99.5 %} is-full-right{% endif %}" {{ ('style="left: ' ~ (opt_left | round(1)) ~ '%; width: ' ~ (opt_width | round(1)) ~ '%;"') | safe }}></div>
+                        {% if opt_right < 99.5 %}
+                        <div class="gauge-zone zone-elevated" {{ ('style="left: ' ~ (opt_right | round(1)) ~ '%; width: ' ~ ((100.0 - opt_right) | round(1)) ~ '%;"') | safe }}></div>
+                        {% endif %}
+                        <div class="gauge-needle {{ pill_cls }}" {{ ('style="left: ' ~ (needle_pct | round(1)) ~ '%;"') | safe }}>
+                            <div class="gauge-pin"></div>
+                        </div>
+                    </div>
+                    <div class="gauge-labels-row">
+                        <span class="gauge-scale-edge">{{ min_lbl }}</span>
+                        <span class="gauge-target-label">Target: {{ g.low }} – {{ g.high }}{% if g.unit %} {{ g.unit }}{% endif %}</span>
+                        <span class="gauge-scale-edge">{{ max_lbl }}{% if g.unit %} {{ g.unit }}{% endif %}</span>
+                    </div>
+                    {% else %}
+                    <div class="gauge-track">
+                        <div class="gauge-simple-fill status-{{ raw_status }}" {{ ('style="width: ' ~ (needle_pct | round(1)) ~ '%;"') | safe }}></div>
+                        <div class="gauge-needle {{ pill_cls }}" {{ ('style="left: ' ~ (needle_pct | round(1)) ~ '%;"') | safe }}>
+                            <div class="gauge-pin"></div>
+                        </div>
+                    </div>
+                    <div class="gauge-labels-row">
+                        <span class="gauge-target-label">Target: {{ g.reference_interval }}</span>
+                        <span class="gauge-note">Informational Reference Interval</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+
+{% macro feature_attribution_panel(top_risk_factors, heading='Model Feature Weight & Clinical Attribution', subtitle='Trained model global feature importance weighting. Reflects relative architectural contribution rather than arbitrary percentages.') %}
+{% if top_risk_factors %}
+<div class="risk-factors-panel" role="region" aria-label="{{ heading }}">
+    <div class="panel-header">
+        <div class="panel-header-top">
+            <h3><span aria-hidden="true">⚖️</span> {{ heading }}</h3>
+        </div>
+        {% if subtitle %}
+        <p>{{ subtitle }}</p>
+        {% endif %}
+    </div>
+    <div class="factors-list">
+        {% for f in top_risk_factors %}
+            {%- set has_weight = (f.percent is defined and f.percent is not none) or (f.weight is defined and f.weight is not none) -%}
+            {%- if has_weight -%}
+                {%- set pct_val = (f.percent | round | int) if (f.percent is defined and f.percent is not none) else ((f.weight * 100) | round | int) -%}
+                {%- set pct_clamped = [[pct_val, 0] | max, 100] | min -%}
+            {%- endif -%}
+            <div class="factor-row">
+                <div class="factor-header">
+                    <span class="factor-name">{{ f.feature_name or f.label or f.feature or 'Clinical Biomarker' }}</span>
+                    {% if has_weight %}
+                    <span class="factor-pct-badge">{{ pct_clamped }}% Weight</span>
+                    {% elif f.value is defined and f.value is not none %}
+                    <span class="factor-pct-badge">Observed: {{ f.value }}</span>
+                    {% endif %}
+                </div>
+                {% if has_weight %}
+                <div class="factor-bar-track" aria-hidden="true">
+                    <div class="factor-bar-fill" {{ ('style="width: ' ~ pct_clamped ~ '%;"') | safe }}></div>
+                </div>
+                {% endif %}
+                {% set ctx_text = f.clinical_context or f.benchmark or '' %}
+                {% if ctx_text %}
+                <p class="factor-context">{{ ctx_text }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endmacro %}

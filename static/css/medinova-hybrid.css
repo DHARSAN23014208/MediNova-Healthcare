@@ -41,7 +41,7 @@ body.mn-theme-light {
   --mh-accent-hover: #0F766E;
   --mh-accent-2: #99F6E4;
   --mh-accent-soft: #ECF5F4;
-  --mh-nav-bg: rgba(255, 255, 255, 0.88);
+  --mh-nav-bg: rgba(255, 255, 255, 0.96);
   --mh-shadow-sm: 0 1px 3px rgba(16, 42, 53, 0.05);
   --mh-shadow-md: 0 16px 40px -16px rgba(16, 42, 53, 0.10);
 
@@ -92,7 +92,7 @@ body.mn-theme-dark {
   --mh-accent-hover: #5EEAD4;
   --mh-accent-2: #38BDF8;
   --mh-accent-soft: rgba(45, 212, 191, 0.12);
-  --mh-nav-bg: rgba(8, 13, 18, 0.88);
+  --mh-nav-bg: rgba(8, 13, 18, 0.96);
   --mh-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --mh-shadow-md: 0 20px 50px -18px rgba(0, 0, 0, 0.65);
 
@@ -123,14 +123,19 @@ body.mn-theme-dark {
   --scrollbar-thumb: #475569 !important;
 }
 
-/* Base Canvas */
+/* Base Canvas — enforce native instant scroll & prevent competing scroll containers */
+html {
+  scroll-behavior: auto !important;
+  scroll-padding-top: 80px;
+}
+
 html, body {
   background-color: var(--mh-bg) !important;
   background-image: none !important;
   color: var(--mh-text) !important;
   font-family: var(--mh-font-body) !important;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip !important;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: auto;
 }
@@ -165,10 +170,10 @@ h1, h2, h3, h4, h5, h6 {
   top: 0;
   z-index: 1000;
   background: var(--mh-nav-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border-bottom: 1px solid var(--mh-border);
-  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .mh-navbar.is-scrolled {
@@ -320,12 +325,44 @@ html.mn-theme-dark .mh-btn-primary {
   .mh-mobile-toggle { display: inline-flex; align-items: center; gap: 6px; }
 }
 
+@media (max-width: 520px) {
+  .mh-nav-inner {
+    padding: 0 0.85rem;
+    gap: 0.5rem;
+    height: 60px;
+    box-sizing: border-box;
+  }
+  .mh-brand {
+    font-size: 1rem;
+    gap: 7px;
+    min-width: 0;
+  }
+  .mh-nav-actions {
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+  .mh-nav-actions .mh-btn-ghost {
+    display: none;
+  }
+  .mh-nav-actions .mh-btn-primary {
+    padding: 0.42rem 0.8rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+  .mh-mobile-toggle {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+}
+
 .mh-mobile-drawer {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(8, 13, 18, 0.45);
-  backdrop-filter: blur(4px);
+  background: rgba(8, 13, 18, 0.52);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   display: none;
   justify-content: flex-end;
 }
@@ -731,81 +768,420 @@ html.mn-theme-light .appt-tab-btn.active {
   border-color: #0D9488 !important;
 }
 
-/* Ensure readable text on Patient Dark screening & scanner pages */
-html.mn-theme-dark .consolidated-sandbox-toolbar,
-html.mn-theme-dark .form-card,
-html.mn-theme-dark .glassmorphic-scanner-card {
-  color: #F1F5F9 !important;
-}
-html.mn-theme-dark .form-label-row label,
-html.mn-theme-dark .scanner-drop-zone h3,
-html.mn-theme-dark .scanner-drop-zone h4 {
-  color: #F1F5F9 !important;
-}
-html.mn-theme-dark .scanner-drop-zone p,
-html.mn-theme-dark .form-subtitle,
-html.mn-theme-dark .field-hint {
-  color: #94A3B8 !important;
-}
-html.mn-theme-dark .mh-navbar .mh-btn-ghost {
-  color: #CBD5E1 !important;
-}
-html.mn-theme-dark .mh-navbar .mh-btn-ghost:hover {
-  color: #F1F5F9 !important;
-}
-html.mn-theme-dark .workstation-container {
-  margin: 0 auto !important;
-}
-html.mn-theme-dark .workstation-badge {
-  background: rgba(45, 212, 191, 0.12) !important;
-  border: 1px solid rgba(45, 212, 191, 0.35) !important;
-  color: #2DD4BF !important;
-}
-html.mn-theme-dark .upload-card::before {
-  background: linear-gradient(90deg, #2DD4BF, #38BDF8) !important;
-}
-html.mn-theme-dark .dropzone-icon {
-  color: #2DD4BF !important;
-  background: rgba(45, 212, 191, 0.10) !important;
-  border: 1px solid rgba(45, 212, 191, 0.28) !important;
-}
-html.mn-theme-dark .dropzone-area:hover,
-html.mn-theme-dark .dropzone-area.dragover {
-  border-color: #2DD4BF !important;
-  background: rgba(45, 212, 191, 0.05) !important;
-}
-html.mn-theme-dark .btn-browse {
-  background: #2DD4BF !important;
-  border: 1px solid #2DD4BF !important;
-  color: #080D12 !important;
-  border-radius: 9999px !important;
-}
-html.mn-theme-dark .btn-browse:hover {
-  background: #5EEAD4 !important;
-  box-shadow: 0 0 22px rgba(45, 212, 191, 0.35) !important;
+/* Unified Public Light overrides for Screening Modules, Scanner Workstation, Results & Dashboard */
+html.mn-theme-light body,
+html.mn-theme-light body.mn-prediction-page,
+html.mn-theme-light body.clinical-dashboard-body,
+html.mn-theme-light body.clinical-os-shell,
+html.mn-theme-light .page-container,
+html.mn-theme-light .content-wrapper {
+  background-color: #F7FAFC !important;
+  background-image: none !important;
+  color: #102A35 !important;
 }
 
-/* Dark Workspace Dashboard Shell */
-html.mn-theme-dark body.clinical-dashboard-body {
-  background: #080D12 !important;
-  color: #F1F5F9 !important;
+/* Force crisp light surfaces on legacy dark inline bars & disclaimer cards */
+html.mn-theme-light .clinical-disclaimer-card,
+html.mn-theme-light .consolidated-sandbox-toolbar,
+html.mn-theme-light .sample-bar,
+html.mn-theme-light .language-selector-wrapper,
+html.mn-theme-light .medinova-scanner-container,
+html.mn-theme-light .lab-scanner-container,
+html.mn-theme-light .glassmorphic-scanner-card,
+html.mn-theme-light .scanner-summary-card,
+html.mn-theme-light .scanner-file-preview,
+html.mn-theme-light .upload-card,
+html.mn-theme-light .meta-status-bar,
+html.mn-theme-light .biomarkers-table-wrapper,
+html.mn-theme-light .routing-card,
+html.mn-theme-light .glass-tablet-shell,
+html.mn-theme-light .floating-glass-card,
+html.mn-theme-light div[style*="background: #111114"],
+html.mn-theme-light div[style*="background:#111114"] {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #102A35 !important;
+  box-shadow: 0 10px 28px -18px rgba(16, 42, 53, 0.12), 0 1px 3px rgba(16, 42, 53, 0.04) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
-html.mn-theme-dark .glass-tablet-shell {
-  background: #111C26 !important;
-  border: 1px solid #263746 !important;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7) !important;
+
+html.mn-theme-light .medinova-scanner-container::before,
+html.mn-theme-light .lab-scanner-container::before,
+html.mn-theme-light .scanner-ambient-glow,
+html.mn-theme-light .upload-card::before {
+  background: linear-gradient(90deg, #0D9488, #99F6E4, #0D9488) !important;
+  opacity: 0.7 !important;
 }
-html.mn-theme-dark .glass-sidebar-rail {
-  background: #0D151D !important;
-  border-right: 1px solid #263746 !important;
+
+/* Scanner Panel (shared across all 13 disease pages) */
+html.mn-theme-light .scanner-main-title,
+html.mn-theme-light .scanner-main-title span,
+html.mn-theme-light .drop-zone-title,
+html.mn-theme-light .drop-zone-title strong,
+html.mn-theme-light .scanner-filename,
+html.mn-theme-light .scanner-summary-header strong {
+  color: #102A35 !important;
 }
-html.mn-theme-dark .rail-icon-btn.active {
-  background: rgba(45, 212, 191, 0.16) !important;
-  color: #2DD4BF !important;
-  border-color: rgba(45, 212, 191, 0.35) !important;
+html.mn-theme-light .scanner-description,
+html.mn-theme-light .drop-zone-subtitle,
+html.mn-theme-light .scanner-filesize,
+html.mn-theme-light .scanner-progress-msg {
+  color: #64748B !important;
 }
-html.mn-theme-dark .raw-text-box pre {
-  color: #E2E8F0 !important;
+html.mn-theme-light .scanner-ai-badge,
+html.mn-theme-light .scanner-secure-tag,
+html.mn-theme-light .scanner-engine-badge,
+html.mn-theme-light .scanner-ready-badge,
+html.mn-theme-light .form-badge-count,
+html.mn-theme-light .workstation-badge {
+  background: #ECF5F4 !important;
+  border: 1px solid #99F6E4 !important;
+  color: #0F766E !important;
+}
+html.mn-theme-light .scanner-ai-dot,
+html.mn-theme-light .scanner-summary-dot {
+  background: #0D9488 !important;
+  box-shadow: none !important;
+}
+html.mn-theme-light .scanner-icon-bubble,
+html.mn-theme-light .drop-zone-icon-glow,
+html.mn-theme-light .dropzone-icon {
+  background: #FFFFFF !important;
+  border: 1px solid #99F6E4 !important;
+  color: #0D9488 !important;
+  box-shadow: none !important;
+}
+html.mn-theme-light .btn-scanner-browse,
+html.mn-theme-light .btn-scanner-autofill,
+html.mn-theme-light .btn-browse,
+html.mn-theme-light .btn-launch-module {
+  background: #0D9488 !important;
+  background-image: none !important;
+  border: 1px solid #0D9488 !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+html.mn-theme-light .btn-scanner-browse:hover,
+html.mn-theme-light .btn-scanner-autofill:hover:not(:disabled),
+html.mn-theme-light .btn-browse:hover,
+html.mn-theme-light .btn-launch-module:hover {
+  background: #0F766E !important;
+  border-color: #0F766E !important;
+  color: #FFFFFF !important;
+}
+html.mn-theme-light .btn-scanner-camera,
+html.mn-theme-light .btn-scanner-predict,
+html.mn-theme-light .btn-remove-file,
+html.mn-theme-light .btn-ekon-secondary {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #102A35 !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+html.mn-theme-light .btn-scanner-camera:hover,
+html.mn-theme-light .btn-scanner-predict:hover:not(:disabled),
+html.mn-theme-light .btn-ekon-secondary:hover {
+  background: #ECF5F4 !important;
+  border-color: #0D9488 !important;
+  color: #0F766E !important;
+}
+html.mn-theme-light .btn-scanner-action:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+html.mn-theme-light .scanner-progress-bar-track {
+  background: #E2E8F0 !important;
+}
+html.mn-theme-light .scanner-progress-bar-fill {
+  background: linear-gradient(90deg, #0D9488, #14B8A6) !important;
+}
+
+/* Report Scanner Workstation (/scan-report) */
+html.mn-theme-light .workstation-container {
+  margin: 0 auto !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .workstation-title,
+html.mn-theme-light .dropzone-title,
+html.mn-theme-light .routing-card-title {
+  color: #102A35 !important;
+}
+html.mn-theme-light .workstation-subtitle,
+html.mn-theme-light .dropzone-hint,
+html.mn-theme-light .routing-card-modality {
+  color: #64748B !important;
+}
+html.mn-theme-light .dropzone-area {
+  background: #ECF5F4 !important;
+  border: 1.5px dashed #5EEAD4 !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .dropzone-area:hover,
+html.mn-theme-light .dropzone-area.dragover {
+  border-color: #0D9488 !important;
+  background: #E2F2F0 !important;
+}
+html.mn-theme-light .meta-badge {
+  background: #ECF5F4 !important;
+  border: 1px solid #99F6E4 !important;
+  color: #0F766E !important;
+}
+html.mn-theme-light .biomarkers-table th {
+  background: #ECF5F4 !important;
+  color: #102A35 !important;
+  border-bottom: 1px solid #CBD5E1 !important;
+}
+html.mn-theme-light .biomarkers-table td {
+  color: #102A35 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+html.mn-theme-light .biomarkers-table tr:hover td {
+  background: #F7FAFC !important;
+}
+html.mn-theme-light .raw-text-box,
+html.mn-theme-light .raw-text-box pre {
+  background: #F7FAFC !important;
+  color: #102A35 !important;
+  border-color: #E2E8F0 !important;
+}
+html.mn-theme-light .sample-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .sample-pill:hover {
+  background: #ECF5F4 !important;
+  border-color: #0D9488 !important;
+  color: #0F766E !important;
+}
+html.mn-theme-light .routing-card:hover {
+  border-color: #0D9488 !important;
+}
+
+/* Prediction Form Fields, Inline Overrides & Results */
+html.mn-theme-light .form-section-title,
+html.mn-theme-light .form-label-row label,
+html.mn-theme-light .form-header-row h2,
+html.mn-theme-light .result-title,
+html.mn-theme-light .protocol-title,
+html.mn-theme-light .clinical-disclaimer-title {
+  color: #102A35 !important;
+}
+html.mn-theme-light .form-section-subtitle,
+html.mn-theme-light .form-subtitle,
+html.mn-theme-light .field-hint,
+html.mn-theme-light .result-subtitle,
+html.mn-theme-light .protocol-list li,
+html.mn-theme-light .clinical-disclaimer-card p {
+  color: #475569 !important;
+}
+html.mn-theme-light .scanner-integrity-seal-bar {
+  background: #ECF5F4 !important;
+  border: 1px solid #99F6E4 !important;
+  color: #0F766E !important;
+}
+html.mn-theme-light .scanner-audit-badge {
+  background: #0D9488 !important;
+  color: #FFFFFF !important;
+}
+html.mn-theme-light .clinical-3col-grid .form-group {
+  background: #F7FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  padding: 0.9rem 1rem !important;
+}
+html.mn-theme-light .clinical-3col-grid .form-group:focus-within {
+  border-color: #0D9488 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12) !important;
+}
+html.mn-theme-light body.mn-prediction-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html.mn-theme-light body.mn-prediction-page select,
+html.mn-theme-light body.mn-prediction-page textarea {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #102A35 !important;
+  border: 1px solid #CBD5E1 !important;
+  color-scheme: light !important;
+}
+html.mn-theme-light button[style*="color: #fda4af"] {
+  color: #B91C1C !important;
+  border-color: #FCA5A5 !important;
+  background: #FEF2F2 !important;
+}
+html.mn-theme-light button[style*="color: #fda4af"]:hover {
+  background: #FEE2E2 !important;
+  border-color: #DC2626 !important;
+}
+html.mn-theme-light body.mn-prediction-page span[style*="color: rgba(255, 255, 255"],
+html.mn-theme-light body.mn-prediction-page p[style*="color: #94a3b8"] {
+  color: #475569 !important;
+}
+
+/* Fix #heartForm high-specificity dark-mode ID rules (overrides heart.html <style>) */
+html.mn-theme-light #heartForm label,
+html.mn-theme-light .form-card label,
+html.mn-theme-light .form-card .clinical-3col-grid label,
+html.mn-theme-light .form-card .form-label-row label,
+html.mn-theme-light .form-card .form-label-row > span:first-child,
+html.mn-theme-light .form-card .clinical-3col-grid .form-label-row > span:not(.normal-range-badge) {
+  color: #102A35 !important;
+}
+html.mn-theme-light #heartForm input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html.mn-theme-light #heartForm select,
+html.mn-theme-light #heartForm textarea,
+html.mn-theme-light .form-card .clinical-3col-grid input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html.mn-theme-light .form-card .clinical-3col-grid select {
+  background-color: #FFFFFF !important;
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #102A35 !important;
+  color-scheme: light !important;
+  box-shadow: none !important;
+}
+html.mn-theme-light #heartForm select,
+html.mn-theme-light .form-card .clinical-3col-grid select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23475569' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.85rem center !important;
+  background-size: 1.1rem !important;
+  padding-right: 2.5rem !important;
+}
+html.mn-theme-light #heartForm select option,
+html.mn-theme-light .form-card .clinical-3col-grid select option {
+  background-color: #FFFFFF !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light #heartForm input:focus,
+html.mn-theme-light #heartForm select:focus,
+html.mn-theme-light #heartForm textarea:focus,
+html.mn-theme-light .form-card .clinical-3col-grid input:focus,
+html.mn-theme-light .form-card .clinical-3col-grid select:focus {
+  border-color: #0D9488 !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16) !important;
+}
+
+/* Fix unreadable pale sample pill buttons on /anemia, /malaria, /pneumonia, /diabetic_retinopathy, /melanoma, /tuberculosis */
+html.mn-theme-light .btn-sample-pos,
+html.mn-theme-light body.mn-prediction-page .btn-sample-pos {
+  background: #FEF2F2 !important;
+  border: 1px solid #FECACA !important;
+  color: #9F1239 !important;
+  font-weight: 600 !important;
+}
+html.mn-theme-light .btn-sample-pos:hover,
+html.mn-theme-light body.mn-prediction-page .btn-sample-pos:hover {
+  background: #FEE2E2 !important;
+  border-color: #DC2626 !important;
+  color: #7F1D1D !important;
+}
+html.mn-theme-light .btn-sample-neg,
+html.mn-theme-light body.mn-prediction-page .btn-sample-neg {
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+  color: #065F46 !important;
+  font-weight: 600 !important;
+}
+html.mn-theme-light .btn-sample-neg:hover,
+html.mn-theme-light body.mn-prediction-page .btn-sample-neg:hover {
+  background: #D1FAE5 !important;
+  border-color: #059669 !important;
+  color: #064E3B !important;
+}
+
+/* Fix faint sandbox title & align primary analysis CTAs to homepage teal */
+html.mn-theme-light .sandbox-title,
+html.mn-theme-light .sample-bar-title,
+html.mn-theme-light .sample-bar-title span {
+  color: #102A35 !important;
+}
+html.mn-theme-light .sandbox-group-label,
+html.mn-theme-light .sandbox-subtitle {
+  color: #475569 !important;
+}
+html.mn-theme-light body.mn-prediction-page button[type="submit"].btn-primary,
+html.mn-theme-light body.mn-prediction-page .btn-primary.btn-large {
+  background: #0D9488 !important;
+  background-image: none !important;
+  border: 1px solid #0D9488 !important;
+  color: #FFFFFF !important;
+}
+html.mn-theme-light body.mn-prediction-page button[type="submit"].btn-primary:hover,
+html.mn-theme-light body.mn-prediction-page .btn-primary.btn-large:hover {
+  background: #0F766E !important;
+  border-color: #0F766E !important;
+}
+html.mn-theme-light body.mn-prediction-page .critical-alert-card {
+  background: #FEF2F2 !important;
+  border: 1px solid #FECACA !important;
+  border-left: 4px solid #DC2626 !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light body.mn-prediction-page .safe-alert-card {
+  background: #ECF5F4 !important;
+  border: 1px solid #99F6E4 !important;
+  border-left: 4px solid #0D9488 !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .critical-alert-card .rec-card,
+html.mn-theme-light .safe-alert-card .rec-card,
+html.mn-theme-light .critical-alert-card .protocol-card,
+html.mn-theme-light .safe-alert-card .protocol-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #102A35 !important;
+}
+
+/* Light Workspace Dashboard Shell (/dashboard) */
+html.mn-theme-light .glass-sidebar-rail {
+  background: #ECF5F4 !important;
+  border-right: 1px solid #E2E8F0 !important;
+}
+html.mn-theme-light .glass-tablet-main {
+  background: #F7FAFC !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .tablet-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #475569 !important;
+}
+html.mn-theme-light .tablet-pill.active {
+  background: #0D9488 !important;
+  border-color: #0D9488 !important;
+  color: #FFFFFF !important;
+}
+html.mn-theme-light .tablet-search-box {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+}
+html.mn-theme-light .tablet-search-input {
+  background: transparent !important;
+  border: none !important;
+  color: #102A35 !important;
+  box-shadow: none !important;
+}
+html.mn-theme-light .rail-icon-btn {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #102A35 !important;
+}
+html.mn-theme-light .rail-icon-btn.active {
+  background: #0D9488 !important;
+  color: #FFFFFF !important;
+  border-color: #0D9488 !important;
+}
+html.mn-theme-light .dashboard-tile,
+html.mn-theme-light .stat-tile,
+html.mn-theme-light .organ-selector-rail {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #102A35 !important;
 }
 
 /* Accessible Scrollbar Fallback & High Contrast */
@@ -821,8 +1197,38 @@ html.mn-theme-dark .raw-text-box pre {
   ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
 }
 
-/* Motion Helper Defaults */
-.mh-reveal { will-change: transform, opacity; }
+/* Motion Helper Defaults & 60fps Scroll Performance Overrides */
+.mh-reveal { will-change: auto; }
+
+/* Neutralize expensive legacy full-width/repeated backdrop blurs & ambient filter blurs */
+.navbar.mn-nav-wrap,
+.mobile-nav-drawer,
+.clinical-nav-header,
+.clinical-mobile-bottom-bar,
+.forma-grid-item,
+.forma-founder-badge-overlay,
+.mn-liquid-glass,
+.sample-bar,
+.back-button {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.mn-prediction-page .animated-bg .gradient-orb.orb-1,
+body.mn-prediction-page .animated-bg .gradient-orb.orb-2 {
+  display: none !important;
+  filter: none !important;
+}
+
+/* Avoid permanent GPU compositor layer spam from legacy stylesheets */
+.forma-avatar-media,
+.forma-grid-item,
+.forma-grid-plus,
+.mn-magnetic-btn {
+  will-change: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mh-reveal, .mh-hero-stagger { opacity: 1 !important; transform: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
 }

@@ -112,9 +112,9 @@
     /* Floating Clinical Telemetry Preview Card */
     .mh-visual-stack { position: relative; }
     .mh-visual-glow {
-      position: absolute; inset: 8% -4% -6% 6%;
-      background: radial-gradient(circle, rgba(153, 246, 228, 0.55) 0%, rgba(13, 148, 136, 0.08) 55%, transparent 72%);
-      filter: blur(22px); z-index: 0; pointer-events: none;
+      position: absolute; inset: 4% -6% -8% 2%;
+      background: radial-gradient(circle at 55% 48%, rgba(153, 246, 228, 0.42) 0%, rgba(13, 148, 136, 0.10) 42%, transparent 70%);
+      z-index: 0; pointer-events: none;
     }
     .mh-preview-shell {
       position: relative; z-index: 1;
@@ -150,11 +150,69 @@
       margin-bottom: 0.65rem;
     }
     .mh-live-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 8px; border-radius: 9999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 9px; border-radius: 9999px;
       background: rgba(45, 212, 191, 0.14); color: #2DD4BF;
       border: 1px solid rgba(45, 212, 191, 0.35);
       font-weight: 600;
+    }
+    .mh-live-dot {
+      width: 6px; height: 6px; border-radius: 9999px;
+      background: #2DD4BF;
+      box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.65);
+      animation: mhLivePulse 1.6s ease-out infinite;
+    }
+    @keyframes mhLivePulse {
+      0% { transform: scale(0.95); opacity: 1; box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.65); }
+      70% { transform: scale(1.1); opacity: 0.9; box-shadow: 0 0 0 6px rgba(45, 212, 191, 0); }
+      100% { transform: scale(0.95); opacity: 1; box-shadow: 0 0 0 0 rgba(45, 212, 191, 0); }
+    }
+    .mh-ecg-viewport {
+      position: relative;
+      width: 100%;
+      height: 96px;
+      overflow: hidden;
+      background-image:
+        linear-gradient(to bottom, rgba(148,163,184,0.10) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148,163,184,0.10) 1px, transparent 1px);
+      background-size: 42px 24px;
+    }
+    .mh-ecg-viewport::before,
+    .mh-ecg-viewport::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 28px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .mh-ecg-viewport::before {
+      left: 0;
+      background: linear-gradient(to right, #080D12 0%, rgba(8, 13, 18, 0) 100%);
+    }
+    .mh-ecg-viewport::after {
+      right: 0;
+      background: linear-gradient(to left, #080D12 0%, rgba(8, 13, 18, 0) 100%);
+    }
+    .mh-ecg-track {
+      display: flex;
+      width: 200%;
+      height: 100%;
+      animation: mhEcgBeatScroll 4.6s linear infinite;
+      transform: translate3d(0, 0, 0);
+    }
+    .mh-ecg-track svg {
+      flex: 0 0 50%;
+      width: 50%;
+      height: 100%;
+      display: block;
+    }
+    @keyframes mhEcgBeatScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mh-ecg-track, .mh-live-dot { animation: none; }
     }
     .mh-kpi-row {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem;
@@ -292,15 +350,16 @@
     /* Scan Demo Beam */
     .mh-scan-box { position: relative; overflow: hidden; border-radius: 12px; background: #0D151D; border: 1px solid #263746; padding: 1.15rem; }
     .mh-scan-beam {
-      position: absolute; left: 0; right: 0; height: 2px;
+      position: absolute; left: 0; right: 0; top: 0; height: 2px;
       background: linear-gradient(90deg, transparent, #2DD4BF, #38BDF8, transparent);
+      transform: translateY(16px);
       animation: mhBeam 3.2s ease-in-out infinite;
     }
     @keyframes mhBeam {
-      0%, 100% { top: 10%; opacity: 0.4; }
-      50% { top: 88%; opacity: 1; }
+      0%, 100% { transform: translateY(16px); opacity: 0.4; }
+      50% { transform: translateY(148px); opacity: 1; }
     }
-    @media (prefers-reduced-motion: reduce) { .mh-scan-beam { animation: none; top: 50%; } }
+    @media (prefers-reduced-motion: reduce) { .mh-scan-beam { animation: none; transform: translateY(80px); } }
 
     .mh-bio-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -402,26 +461,30 @@
             <div class="mh-ecg-panel">
               <div class="mh-ecg-top">
                 <span>LEAD II • RHYTHM PREVIEW</span>
-                <span class="mh-live-pill">● TELEMETRY</span>
+                <span class="mh-live-pill"><span class="mh-live-dot" aria-hidden="true"></span>TELEMETRY</span>
               </div>
-              <svg viewBox="0 0 420 96" width="100%" height="96" role="img" aria-label="Illustrative ECG waveform">
-                <defs>
-                  <linearGradient id="mhEcgGrad" x1="0" x2="1" y1="0" y2="0">
-                    <stop offset="0%" stop-color="#2DD4BF"/>
-                    <stop offset="100%" stop-color="#38BDF8"/>
-                  </linearGradient>
-                </defs>
-                <g stroke="rgba(148,163,184,0.12)" stroke-width="1">
-                  <line x1="0" y1="24" x2="420" y2="24"/>
-                  <line x1="0" y1="48" x2="420" y2="48"/>
-                  <line x1="0" y1="72" x2="420" y2="72"/>
-                  <line x1="84" y1="0" x2="84" y2="96"/>
-                  <line x1="168" y1="0" x2="168" y2="96"/>
-                  <line x1="252" y1="0" x2="252" y2="96"/>
-                  <line x1="336" y1="0" x2="336" y2="96"/>
-                </g>
-                <path class="mh-draw-line" d="M0 52 L38 52 L48 44 L56 52 L72 52 L80 62 L90 14 L100 82 L109 52 L124 52 L134 40 L146 52 L192 52 L202 44 L210 52 L226 52 L234 62 L244 16 L254 80 L263 52 L278 52 L288 40 L300 52 L346 52 L356 44 L364 52 L380 52 L388 62 L398 18 L408 78 L420 52" fill="none" stroke="url(#mhEcgGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+              <div class="mh-ecg-viewport" role="img" aria-label="Continuously moving illustrative ECG waveform">
+                <div class="mh-ecg-track">
+                  <svg viewBox="0 0 420 96" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="mhEcgGradA" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0%" stop-color="#2DD4BF"/>
+                        <stop offset="100%" stop-color="#38BDF8"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M0 52 L28 52 L38 43 L46 52 L62 52 L70 62 L80 14 L90 82 L99 52 L114 52 L124 39 L136 52 L168 52 L178 43 L186 52 L202 52 L210 62 L220 16 L230 80 L239 52 L254 52 L264 39 L276 52 L308 52 L318 43 L326 52 L342 52 L350 62 L360 18 L370 78 L379 52 L394 52 L404 39 L416 52 L420 52" fill="none" stroke="url(#mhEcgGradA)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <svg viewBox="0 0 420 96" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="mhEcgGradB" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0%" stop-color="#38BDF8"/>
+                        <stop offset="100%" stop-color="#2DD4BF"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M0 52 L28 52 L38 43 L46 52 L62 52 L70 62 L80 14 L90 82 L99 52 L114 52 L124 39 L136 52 L168 52 L178 43 L186 52 L202 52 L210 62 L220 16 L230 80 L239 52 L254 52 L264 39 L276 52 L308 52 L318 43 L326 52 L342 52 L350 62 L360 18 L370 78 L379 52 L394 52 L404 39 L416 52 L420 52" fill="none" stroke="url(#mhEcgGradB)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
             </div>
 
             <div class="mh-kpi-row">
@@ -738,8 +801,7 @@
 
   <script src="{{ url_for('static', filename='vendor/gsap.min.js') }}"></script>
   <script src="{{ url_for('static', filename='vendor/ScrollTrigger.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='vendor/lenis.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/medinova-hybrid-motion.js') }}?v=1.1"></script>
+  <script src="{{ url_for('static', filename='js/medinova-hybrid-motion.js') }}?v=1.2"></script>
   <script src="{{ url_for('static', filename='chatbot.js') }}?v=6" defer></script>
 </body>
 </html>

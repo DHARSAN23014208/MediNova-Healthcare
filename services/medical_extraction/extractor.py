@@ -3,26 +3,43 @@
 import re
 from typing import Any, Dict, List, Optional
 
-from utils.biomarker_normalizer import BiomarkerNormalizer, REFERENCE_INTERVALS
+from utils.biomarker_normalizer import (
+    BiomarkerNormalizer,
+    REFERENCE_INTERVALS,
+    clean_ocr_numeric,
+    enrich_biomarker_patient_fields,
+    build_patient_summary,
+)
 from utils.document_classifier import classify_medical_document
 
 _normalizer = BiomarkerNormalizer()
 
-# Additional common panels (Lipid, CBC, Electrolytes, Vitamins, Urine) for general extraction
+# Additional common panels (Lipid, CBC, Electrolytes, Vitamins, Thyroid, Metabolic) for general extraction
+_OCR_NUM = r"([+\-]?[0-9OoIl|]+(?:[ \t]*[.,][ \t]*[0-9OoIl|]+)?)"
 GENERAL_ANALYTE_PATTERNS = [
-    ("total_cholesterol", "Total Cholesterol", "mg/dL", r"(?:total\s+cholesterol|cholesterol\s+total)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(mg/dL|mmol/L)?"),
-    ("hdl", "HDL Cholesterol", "mg/dL", r"\bhdl(?:\s+cholesterol)?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(mg/dL|mmol/L)?"),
-    ("ldl", "LDL Cholesterol", "mg/dL", r"\bldl(?:\s+cholesterol)?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(mg/dL|mmol/L)?"),
-    ("triglycerides", "Triglycerides", "mg/dL", r"\btriglycerides?\b\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(mg/dL|mmol/L)?"),
-    ("hemoglobin", "Hemoglobin", "g/dL", r"\b(?:hemoglobin|haemoglobin|hb)\b(?!\s*a1c)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(g/dL|g/L)?"),
-    ("mcv", "MCV", "fL", r"\bmcv\b\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(fL)?"),
-    ("mch", "MCH", "pg", r"\bmch\b(?!c)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(pg)?"),
-    ("mchc", "MCHC", "g/dL", r"\bmchc\b\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(g/dL|%)?"),
-    ("platelet_count", "Platelet Count", "10^3/uL", r"\bplatelets?(?:\s+count)?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(10\^3/uL|lakhs?/cumm|cells/uL)?"),
-    ("vitamin_d", "Vitamin D (25-OH)", "ng/mL", r"\b(?:vitamin\s*d|25[\-\s]*oh\s*vitamin\s*d)\b\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(ng/mL|nmol/L)?"),
-    ("vitamin_b12", "Vitamin B12", "pg/mL", r"\bvitamin\s*b12\b\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(pg/mL|pmol/L)?"),
-    ("bmi", "Body Mass Index (BMI)", "kg/m2", r"(?:body\s+mass\s+index\s*(?:\(bmi\))?|\bbmi\b)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(kg/m2|kg/m²)?"),
+    ("total_cholesterol", "Total Cholesterol", "mg/dL", rf"(?:total\s+cholesterol|cholesterol\s+total|\btc\b)\s*[:\-|\t]?\s*{_OCR_NUM}\s*(mg/dL|mmol/L)?"),
+    ("hdl", "HDL Cholesterol", "mg/dL", rf"\bhdl(?:\s+cholesterol|[\-\s]*c)?\s*[:\-|\t]?\s*{_OCR_NUM}\s*(mg/dL|mmol/L)?"),
+    ("ldl", "LDL Cholesterol", "mg/dL", rf"\bldl(?:\s+cholesterol|[\-\s]*c)?\s*[:\-|\t]?\s*{_OCR_NUM}\s*(mg/dL|mmol/L)?"),
+    ("triglycerides", "Triglycerides", "mg/dL", rf"\b(?:triglycerides?|tg)\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(mg/dL|mmol/L)?"),
+    ("hemoglobin", "Hemoglobin", "g/dL", rf"\b(?:hemoglobin|haemoglobin|hgb|hb)\b(?!\s*a1c)\s*[:\-|\t]?\s*{_OCR_NUM}\s*(g/dL|g/L|mmol/L)?"),
+    ("mcv", "MCV", "fL", rf"\bmcv\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(fL)?"),
+    ("mch", "MCH", "pg", rf"\bmch\b(?!c)\s*[:\-|\t]?\s*{_OCR_NUM}\s*(pg)?"),
+    ("mchc", "MCHC", "g/dL", rf"\bmchc\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(g/dL|%)?"),
+    ("wbc", "White Blood Cell Count (WBC)", "cells/µL", rf"\b(?:wbc(?:\s+count)?|tlc|total\s+leukocyte\s+count)\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(cells/[uµ]L|10\^3/[uµ]L|k/[uµ]L|/cumm)?"),
+    ("platelet_count", "Platelet Count", "10^3/µL", rf"\b(?:platelets?(?:\s+count)?|plt)\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(10\^3/[uµ]L|lakhs?/cumm|cells/[uµ]L)?"),
+    ("total_t3", "Total Triiodothyronine (TT3)", "nmol/L", rf"(?<!free\s)\b(?:total\s*t3|tt3|t3\s*total)\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(nmol/L|ng/dL)?"),
+    ("total_t4", "Total Thyroxine (TT4)", "nmol/L", rf"(?<!free\s)\b(?:total\s*t4|tt4|t4\s*total)\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(nmol/L|[uµ]g/dL|mcg/dL)?"),
+    ("vitamin_d", "Vitamin D (25-OH)", "ng/mL", rf"\b(?:vitamin\s*d|25[\-\s]*oh\s*vitamin\s*d)\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(ng/mL|nmol/L)?"),
+    ("vitamin_b12", "Vitamin B12", "pg/mL", rf"\bvitamin\s*b12\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(pg/mL|pmol/L)?"),
+    ("sodium", "Serum Sodium (Na+)", "mEq/L", rf"\b(?:serum\s+)?sodium\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(mEq/L|mmol/L)?"),
+    ("potassium", "Serum Potassium (K+)", "mEq/L", rf"\b(?:serum\s+)?potassium\b\s*[:\-|\t]?\s*{_OCR_NUM}\s*(mEq/L|mmol/L)?"),
+    ("bmi", "Body Mass Index (BMI)", "kg/m2", rf"(?:body\s+mass\s+index\s*(?:\(bmi\))?|\bbmi\b)\s*[:\-|\t]?\s*{_OCR_NUM}\s*(kg/m2|kg/m²)?"),
 ]
+
+# Value token regex allowing OCR-damaged digits (O/o/l/I/|), stray spaces around decimals/commas, or spaced digits
+_VAL_TOKEN_RE = r"([0-9OoIl|]+(?:[ \t]*[.,][ \t]*[0-9OoIl|]+|[ \t]+[0-9OoIl|](?=[ \t]+[0-9OoIl|]|\b))*)"
+_UNIT_TOKEN_RE = r"([a-zA-Z%µ/0-9\^\*]+)"
+_REF_OPT_RE = r"(?:\s*(?:\(|\[)?(?:ref|normal|range)?[:\s]*(\d+(?:\.\d+)?\s*[\-\–]\s*\d+(?:\.\d+)?)\)?)?"
 
 
 def _extract_section_lines(text: str, section_headers: tuple) -> List[str]:
@@ -85,43 +102,104 @@ def extract_medical_document(
         if not p_text.strip():
             continue
 
-        # Parse candidate "Name: Value Unit (Ref: ...)" lines AND multi-line PDF table rows
+        # Parse candidate "Name: Value Unit (Ref: ...)", pipe/tab/colon-less rows, combined BP, AND multi-line PDF table rows
         p_lines = [ln.strip() for ln in p_text.splitlines() if ln.strip()]
         for idx, line_s in enumerate(p_lines):
-            raw_name = raw_val_str = raw_unit = ref_range = None
-            m = re.match(
-                r"^([A-Za-z][A-Za-z0-9\s/\-\(\)\.]{1,50}?)\s*[:\-]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z%µ/0-9\^\*]+)?(?:\s*(?:\(|\[)?(?:ref|normal|range)?[:\s]*(\d+(?:\.\d+)?\s*[\-\–]\s*\d+(?:\.\d+)?)\)?)?",
+            # Special combined blood pressure pattern: e.g. "Blood Pressure: 138/86 mmHg" or "BP 138/86"
+            bp_m = re.search(
+                r"\b(?:blood\s+pressure|bp)\b\s*[:\-|\t]?\s*(\d{2,3})\s*/\s*(\d{2,3})\s*(mmhg)?",
                 line_s,
                 re.IGNORECASE,
             )
-            if m:
-                raw_name, raw_val_str, raw_unit, ref_range = m.groups()
-            elif idx + 1 < len(p_lines) and re.match(r"^\d+(?:\.\d+)?$", p_lines[idx + 1]):
-                # Multi-line table layout: line[i]=Biomarker, line[i+1]=Value, line[i+2]=Unit?, line[i+3]=Ref?
-                cand_name = re.sub(r"\([^)]*\)", "", line_s).strip()
-                if _normalizer.resolve_canonical_name(line_s) or _normalizer.resolve_canonical_name(cand_name):
-                    raw_name = line_s if _normalizer.resolve_canonical_name(line_s) else cand_name
-                    raw_val_str = p_lines[idx + 1]
-                    if idx + 2 < len(p_lines) and re.match(r"^[a-zA-Z%µ/0-9\^\*\-]{1,15}$", p_lines[idx + 2]) and not p_lines[idx + 2].lower().startswith("ref"):
-                        raw_unit = p_lines[idx + 2]
-                    if idx + 3 < len(p_lines) and "ref" in p_lines[idx + 3].lower():
-                        rm = re.search(r"(\d+(?:\.\d+)?\s*[\-\–]\s*\d+(?:\.\d+)?)", p_lines[idx + 3])
-                        if rm:
-                            ref_range = rm.group(1)
+            if bp_m:
+                sys_v, dia_v = float(bp_m.group(1)), float(bp_m.group(2))
+                if 50 <= sys_v <= 280 and 30 <= dia_v <= 180:
+                    for bp_canon, bp_label, bp_val in (
+                        ("systolic_bp", "Systolic Blood Pressure", sys_v),
+                        ("diastolic_bp", "Diastolic Blood Pressure", dia_v),
+                    ):
+                        if bp_canon not in seen_canonical:
+                            bp_norm = _normalizer.normalize_biomarker(
+                                bp_label, bp_val, "mmHg", source_text=line_s, confidence=p_conf
+                            )
+                            if bp_norm:
+                                seen_canonical.add(bp_canon)
+                                b_item = bp_norm.to_dict()
+                                b_item["original_name"] = bp_label
+                                b_item["source_page"] = p_num
+                                b_item["verification_status"] = "needs_review" if p_conf < 0.85 else "extracted"
+                                biomarkers.append(enrich_biomarker_patient_fields(b_item))
+                    continue
+
+            raw_name = raw_val_str = raw_unit = ref_range = None
+            # (a) Pipe/tab delimited table row: "HbA1c | 6.2 | % | 4.0-5.6"
+            if "|" in line_s or "\t" in line_s:
+                cols = [c.strip() for c in re.split(r"\s*[|\t]+\s*", line_s) if c.strip()]
+                if len(cols) >= 2:
+                    c_val, _, _ = clean_ocr_numeric(cols[1])
+                    if c_val is not None and _normalizer.resolve_canonical_name(cols[0]):
+                        raw_name, raw_val_str = cols[0], cols[1]
+                        if len(cols) >= 3 and re.match(r"^[a-zA-Z%µ/0-9\^\*\-]{1,18}$", cols[2]) and not re.match(r"^\d", cols[2]):
+                            raw_unit = cols[2]
+                            if len(cols) >= 4:
+                                rm = re.search(r"(\d+(?:\.\d+)?\s*[\-\–]\s*\d+(?:\.\d+)?)", cols[3])
+                                if rm:
+                                    ref_range = rm.group(1)
+                        elif len(cols) >= 3:
+                            rm = re.search(r"(\d+(?:\.\d+)?\s*[\-\–]\s*\d+(?:\.\d+)?)", cols[2])
+                            if rm:
+                                ref_range = rm.group(1)
+
+            # (b) Standard "Name: Value Unit (Ref: ...)" or colon-less "Name   Value Unit"
+            if not raw_name:
+                m = re.match(
+                    rf"^([A-Za-z][A-Za-z0-9\s/\-\(\)\.]+?)\s*[:\-]\s*{_VAL_TOKEN_RE}\s*{_UNIT_TOKEN_RE}?{_REF_OPT_RE}",
+                    line_s,
+                    re.IGNORECASE,
+                )
+                if m and _normalizer.resolve_canonical_name(m.group(1).strip()):
+                    raw_name, raw_val_str, raw_unit, ref_range = m.groups()
+                else:
+                    # Colon-less tabular spacing (2+ spaces, or label followed directly by numeric + optional unit)
+                    m2 = re.match(
+                        rf"^([A-Za-z][A-Za-z0-9\s/\-\(\)\.]{{1,48}}?)\s{{1,}}{_VAL_TOKEN_RE}\s*{_UNIT_TOKEN_RE}?{_REF_OPT_RE}",
+                        line_s,
+                        re.IGNORECASE,
+                    )
+                    if m2 and _normalizer.resolve_canonical_name(m2.group(1).strip()):
+                        raw_name, raw_val_str, raw_unit, ref_range = m2.groups()
+
+            # (c) Multi-line table layout: line[i]=Biomarker, line[i+1]=Value, line[i+2]=Unit?, line[i+3]=Ref?
+            if not raw_name and idx + 1 < len(p_lines):
+                next_val, _, _ = clean_ocr_numeric(p_lines[idx + 1])
+                if next_val is not None:
+                    cand_name = re.sub(r"\([^)]*\)", "", line_s).strip()
+                    if _normalizer.resolve_canonical_name(line_s) or _normalizer.resolve_canonical_name(cand_name):
+                        raw_name = line_s if _normalizer.resolve_canonical_name(line_s) else cand_name
+                        raw_val_str = p_lines[idx + 1]
+                        if idx + 2 < len(p_lines) and re.match(r"^[a-zA-Z%µ/0-9\^\*\-]{1,18}$", p_lines[idx + 2]) and not p_lines[idx + 2].lower().startswith("ref"):
+                            raw_unit = p_lines[idx + 2]
+                        if idx + 3 < len(p_lines) and ("ref" in p_lines[idx + 3].lower() or re.match(r"^\(?\d+(?:\.\d+)?\s*[\-\–]\s*\d+", p_lines[idx + 3])):
+                            rm = re.search(r"(\d+(?:\.\d+)?\s*[\-\–]\s*\d+(?:\.\d+)?)", p_lines[idx + 3])
+                            if rm:
+                                ref_range = rm.group(1)
 
             if not raw_name or not raw_val_str:
                 continue
             canon = _normalizer.resolve_canonical_name(raw_name.strip())
             if not canon or canon in seen_canonical:
                 continue
-            try:
-                raw_val = float(raw_val_str)
-            except ValueError:
+            # Avoid extracting "(ref" etc. as unit
+            if raw_unit and raw_unit.lower() in ("ref", "normal", "range", "high", "low", "h", "l"):
+                raw_unit = None
+
+            cleaned_val, ocr_fixed, _ = clean_ocr_numeric(raw_val_str)
+            if cleaned_val is None:
                 continue
 
             norm_res = _normalizer.normalize_biomarker(
                 raw_name.strip(),
-                raw_val,
+                raw_val_str,
                 raw_unit or "",
                 raw_reference=ref_range,
                 source_text=line_s,
@@ -132,8 +210,15 @@ def extract_medical_document(
                 item = norm_res.to_dict()
                 item["original_name"] = raw_name.strip()
                 item["source_page"] = p_num
-                item["verification_status"] = "needs_review" if p_conf < 0.85 or item.get("conversion_note") else "extracted"
-                biomarkers.append(item)
+                if ocr_fixed:
+                    item["ocr_corrected"] = True
+                    item["original_value_raw"] = raw_val_str.strip()
+                item["verification_status"] = (
+                    "needs_review"
+                    if p_conf < 0.85 or ocr_fixed or item.get("conversion_note")
+                    else "extracted"
+                )
+                biomarkers.append(enrich_biomarker_patient_fields(item))
 
     # Stage B: Scan general panels for additional analytes not matched line-by-line
     for canon, display_name, default_unit, pat in GENERAL_ANALYTE_PATTERNS:
@@ -141,9 +226,9 @@ def extract_medical_document(
             continue
         m = re.search(pat, text or "", re.IGNORECASE)
         if m:
-            try:
-                val = float(m.group(1))
-            except ValueError:
+            raw_num_str = m.group(1)
+            val, ocr_fixed, _ = clean_ocr_numeric(raw_num_str)
+            if val is None:
                 continue
             unit = (m.group(2) or default_unit).strip()
             src_page = _find_source_page(m.group(0), pages_list)
@@ -152,35 +237,42 @@ def extract_medical_document(
             norm_unit = unit
             abnormal_flag = "UNKNOWN"
             conv_warning = None
+            conv_applied = False
+            eff_conf = round(min(ocr_confidence, 0.78) if ocr_fixed else ocr_confidence, 3)
 
             if ref_meta:
                 res_obj = _normalizer.normalize_biomarker(
-                    display_name, val, unit, source_text=m.group(0), confidence=ocr_confidence
+                    display_name, raw_num_str, unit, source_text=m.group(0), confidence=ocr_confidence
                 )
                 if res_obj:
                     norm_val = res_obj.value
                     norm_unit = res_obj.unit
                     abnormal_flag = res_obj.flag
                     conv_warning = res_obj.conversion_note
+                    conv_applied = res_obj.conversion_applied
+                    eff_conf = res_obj.confidence
 
             seen_canonical.add(canon)
-            biomarkers.append(
-                {
-                    "canonical_name": canon,
-                    "name": display_name,
-                    "original_name": m.group(0).split(":")[0].strip(),
-                    "value": norm_val,
-                    "unit": norm_unit,
-                    "original_value": val,
-                    "original_unit": unit,
-                    "flag": abnormal_flag,
-                    "reference_range": f"{ref_meta['normal_low']}–{ref_meta['normal_high']} {ref_meta['standard_unit']}" if ref_meta else None,
-                    "source_page": src_page,
-                    "confidence": round(ocr_confidence, 3),
-                    "conversion_warning": conv_warning,
-                    "verification_status": "needs_review" if ocr_confidence < 0.85 or conv_warning else "extracted",
-                }
-            )
+            b_item = {
+                "canonical_name": canon,
+                "name": display_name,
+                "original_name": re.split(r"[:\-|\t]", m.group(0), maxsplit=1)[0].strip(),
+                "value": norm_val,
+                "unit": norm_unit,
+                "original_value": val,
+                "original_value_raw": raw_num_str.strip(),
+                "original_unit": unit,
+                "flag": abnormal_flag,
+                "reference_range": f"{ref_meta['normal_low']}–{ref_meta['normal_high']} {ref_meta['standard_unit']}" if ref_meta else None,
+                "source_page": src_page,
+                "source_text": m.group(0).strip(),
+                "confidence": eff_conf,
+                "conversion_applied": conv_applied,
+                "conversion_warning": conv_warning,
+                "ocr_corrected": ocr_fixed,
+                "verification_status": "needs_review" if eff_conf < 0.85 or ocr_fixed or conv_warning else "extracted",
+            }
+            biomarkers.append(enrich_biomarker_patient_fields(b_item))
 
     # Qualitative findings (Positive/Negative/Reactive/Trace)
     qualitative_findings: List[Dict[str, Any]] = []
@@ -220,6 +312,11 @@ def extract_medical_document(
     if not biomarkers and not clinical_findings and not qualitative_findings:
         missing_info.append("No structured quantitative biomarkers or labeled clinical findings detected")
 
+    patient_summary = build_patient_summary(
+        biomarkers,
+        doc_type=classification.get("document_type"),
+    )
+
     return {
         **classification,
         "patient_details": patient_details,
@@ -229,4 +326,5 @@ def extract_medical_document(
         "recommendations_in_source": recommendations_in_source,
         "missing_information": missing_info,
         "extraction_warnings": warnings,
+        "patient_summary": patient_summary,
     }

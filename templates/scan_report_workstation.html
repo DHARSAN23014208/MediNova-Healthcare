@@ -4,496 +4,210 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
-    <title>Universal Medical Report Scanner — MediNova Clinical Workstation</title>
-    
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
+    <title>Universal Medical Report Scanner — MediNova</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=10.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=6.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}?v=6.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v=6.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=6.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=6.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=6.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=5.1">
-    <!-- Fonts: Geist, Bricolage Grotesque & Inter (BioGen Design System) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/report-scanner.css') }}?v=2.1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@300..700&family=Geist:wght@300..800&family=Inter:wght@300..700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/stillroom.css') }}?v=4.0">
-<style>
-    /* ========================================================================= */
-    /* MEDINOVA CLINICAL WORKSTATION - INTELLIGENT SCANNER STYLES                */
-    /* ========================================================================= */
-    body {
-        background-color: var(--color-bg);
-        color: var(--color-text);
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        margin: 0;
-        padding: 0;
-        min-height: 100vh;
-    }
-
-    .workstation-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 6rem 1.5rem 5rem 1.5rem;
-        position: relative;
-        z-index: 2;
-    }
-
-    .workstation-header {
-        margin-bottom: 2.5rem;
-        text-align: center;
-    }
-
-    .workstation-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.35rem 0.9rem;
-        background: rgba(212, 21, 20, 0.12);
-        border: 1px solid rgba(212, 21, 20, 0.35);
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: var(--crimson, #D41514);
-        text-transform: uppercase;
-        margin-bottom: 1rem;
-    }
-
-    .workstation-title {
-        font-size: 2.5rem;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: var(--color-text);
-        margin-bottom: 0.75rem;
-        line-height: 1.2;
-    }
-
-    .workstation-subtitle {
-        font-size: 1.05rem;
-        color: #94a3b8;
-        max-width: 720px;
-        margin: 0 auto;
-        line-height: 1.6;
-    }
-
-    /* Glassmorphic Upload Card */
-    .upload-card {
-        background: rgba(15, 23, 42, 0.65);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 1.5rem;
-        padding: 2.5rem;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        margin-bottom: 2.5rem;
-        position: relative;
-        overflow: hidden;
-        transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .upload-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 2px;
-        background: linear-gradient(90deg, var(--crimson), var(--crimson-hover));
-    }
-
-    .dropzone-area {
-        border: 2px dashed var(--chrome-24, rgba(205, 203, 202, 0.24));
-        border-radius: 1rem;
-        padding: 3.5rem 2rem;
-        text-align: center;
-        background: rgba(10, 15, 30, 0.4);
-        cursor: pointer;
-        transition: all 0.25s ease;
-    }
-
-    .dropzone-area:hover, .dropzone-area.dragover {
-        border-color: var(--crimson);
-        background: rgba(0, 217, 232, 0.04);
-        box-shadow: 0 0 30px rgba(0, 217, 232, 0.12);
-    }
-
-    .dropzone-icon {
-        width: 64px;
-        height: 64px;
-        margin: 0 auto 1.25rem auto;
-        color: var(--crimson);
-        background: rgba(0, 217, 232, 0.1);
-        border-radius: 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(0, 217, 232, 0.25);
-    }
-
-    .dropzone-title {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--color-text);
-        margin-bottom: 0.5rem;
-    }
-
-    .dropzone-hint {
-        font-size: 0.85rem;
-        color: #64748b;
-        margin-bottom: 1.5rem;
-    }
-
-    .btn-browse {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.65rem 1.5rem;
-        background: linear-gradient(135deg, var(--crimson), var(--crimson-active));
-        border: 1px solid rgba(167, 139, 250, 0.3);
-        color: var(--color-text);
-        border-radius: 0.75rem;
-        font-weight: 600;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .btn-browse:hover {
-        box-shadow: 0 0 20px rgba(212, 21, 20, 0.4);
-        transform: translateY(-1px);
-    }
-
-    /* Sample Quick Actions */
-    .sample-reports-bar {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-        margin-top: 1.5rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .sample-pill {
-        padding: 0.35rem 0.8rem;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 0.5rem;
-        font-size: 0.78rem;
-        color: #cbd5e1;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        text-decoration: none;
-    }
-
-    .sample-pill:hover {
-        background: rgba(0, 217, 232, 0.1);
-        border-color: rgba(0, 217, 232, 0.4);
-        color: var(--crimson);
-    }
-
-    /* Results Section */
-    .results-container {
-        display: none;
-        margin-top: 2rem;
-    }
-
-    .meta-status-bar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1rem;
-        background: rgba(15, 23, 42, 0.7);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 1rem;
-        padding: 1rem 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .meta-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        font-size: 0.85rem;
-        color: #e2e8f0;
-    }
-
-    /* Table Styles */
-    .biomarkers-table-wrapper {
-        overflow-x: auto;
-        border-radius: 1rem;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(10, 15, 30, 0.6);
-        margin-bottom: 2.5rem;
-    }
-
-    .biomarkers-table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-        font-size: 0.9rem;
-    }
-
-    .biomarkers-table th {
-        background: rgba(15, 23, 42, 0.9);
-        padding: 1rem 1.25rem;
-        color: #94a3b8;
-        font-weight: 700;
-        text-transform: uppercase;
-        font-size: 0.75rem;
-        letter-spacing: 0.05em;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .biomarkers-table td {
-        padding: 1rem 1.25rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-        color: #e2e8f0;
-    }
-
-    .biomarkers-table tr:hover {
-        background: rgba(255, 255, 255, 0.02);
-    }
-
-    /* Physiological Flags */
-    .flag-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.25rem 0.65rem;
-        border-radius: 0.375rem;
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-
-    .flag-normal {
-        background: rgba(16, 185, 129, 0.15);
-        color: #10b981;
-        border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-
-    .flag-high {
-        background: rgba(244, 63, 94, 0.15);
-        color: #f43f5e;
-        border: 1px solid rgba(244, 63, 94, 0.3);
-    }
-
-    .flag-low {
-        background: rgba(245, 158, 11, 0.15);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-
-    .flag-critical {
-        background: rgba(239, 68, 68, 0.25);
-        color: #ef4444;
-        border: 1px solid rgba(239, 68, 68, 0.6);
-        box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
-        animation: criticalPulse 2s infinite ease-in-out;
-    }
-
-    @keyframes criticalPulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.7; }
-    }
-
-    /* Module Routing Cards */
-    .routing-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 1.5rem;
-        margin-top: 1.5rem;
-    }
-
-    .routing-card {
-        background: rgba(15, 23, 42, 0.65);
-        backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 1.25rem;
-        padding: 1.75rem;
-        position: relative;
-        transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .routing-card:hover {
-        transform: translateY(-3px);
-        border-color: rgba(0, 217, 232, 0.4);
-    }
-
-    .routing-card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 1rem;
-    }
-
-    .routing-card-title {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: var(--color-text);
-    }
-
-    .routing-card-modality {
-        font-size: 0.78rem;
-        color: var(--crimson);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        font-weight: 600;
-        margin-top: 0.2rem;
-    }
-
-    .confidence-meter {
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: var(--crimson, #D41514);
-        padding: 0.25rem 0.6rem;
-        background: rgba(212, 21, 20, 0.12);
-        border-radius: 0.5rem;
-        border: 1px solid rgba(212, 21, 20, 0.3);
-    }
-
-    .btn-launch-module {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        width: 100%;
-        margin-top: 1.25rem;
-        padding: 0.75rem 1rem;
-        background: linear-gradient(135deg, var(--crimson), var(--crimson-hover));
-        color: #000000;
-        font-weight: 700;
-        font-size: 0.88rem;
-        border-radius: 0.75rem;
-        text-decoration: none;
-        transition: all 0.2s ease;
-    }
-
-    .btn-launch-module:hover {
-        box-shadow: 0 0 20px rgba(0, 217, 232, 0.4);
-        transform: translateY(-1px);
-    }
-
-    /* Multi-disease Alert Banner */
-    .comorbidity-alert {
-        background: rgba(212, 21, 20, 0.08);
-        border: 1px solid rgba(212, 21, 20, 0.35);
-        border-radius: 1rem;
-        padding: 1.25rem 1.5rem;
-        margin-bottom: 2rem;
-        display: flex;
-        gap: 1rem;
-        align-items: flex-start;
-    }
-
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Geist+Mono:wght@400..600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="srw-body">
     {% include 'components/ekon_navbar.html' %}
 
-    <div class="workstation-container">
-        <!-- Header -->
-        <div class="workstation-header">
-            <div class="workstation-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
-                MediNova Universal Medical Intelligence Scanner 2.0
-            </div>
-            <h1 class="workstation-title">Universal Medical Report Scanner</h1>
-            <p class="workstation-subtitle">
-                Upload almost any readable medical report (lab panels, radiology reports, ECGs, prescriptions, discharge summaries). MediNova extracts structured findings, checks compatibility across all 13 disease modules, and provides safe general guidance when no predictive model applies.
-            </p>
-        </div>
-
-        <!-- Upload Card -->
-        <div class="upload-card">
-            <div class="dropzone-area" id="dropzone">
-                <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" multiple style="display: none;">
-                <div class="dropzone-icon">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <main class="srw-container">
+        <!-- 1. Two-Column Hero + Nano Banana Illustration -->
+        <section class="srw-hero" id="srwHero">
+            <div>
+                <div class="srw-eyebrow">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg>
+                    Universal Report Scanner 2.0
                 </div>
-                <div class="dropzone-title">Drag &amp; Drop One or Multiple Medical Reports</div>
-                <div class="dropzone-hint">Supports multi-page PDF, JPG, JPEG, PNG • Maximum 16 MB per file • Automatic duplicate detection</div>
-                <button type="button" class="btn-browse" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    Browse Report Files
-                </button>
-            </div>
-            <div id="selectedFilesBar" style="margin-top:0.85rem;font-size:0.84rem;color:#94a3b8;"></div>
-
-            <!-- Pre-loaded Synthetic Benchmarks -->
-            <div class="sample-reports-bar">
-                <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Load Demo Benchmark:</span>
-                <button type="button" class="sample-pill" onclick="loadSampleReport('diabetes_sample_positive.pdf')">Glycemic Panel (Diabetes)</button>
-                <button type="button" class="sample-pill" onclick="loadSampleReport('kidney_sample_positive.pdf')">Renal &amp; Multi-Organ Panel</button>
-                <button type="button" class="sample-pill" onclick="loadSampleReport('thyroid_sample_positive.pdf')">Endocrine TSH Panel</button>
-                <button type="button" class="sample-pill" onclick="loadSampleReport('liver_sample_positive.pdf')">Hepatic Panel (Liver)</button>
-            </div>
-        </div>
-
-        <!-- Processing Loader -->
-        <div id="processingIndicator" style="display: none; text-align: center; padding: 3rem 0;">
-            <div style="display: inline-block; width: 48px; height: 48px; border: 3px solid rgba(0, 217, 232, 0.2); border-top-color: var(--crimson); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
-            <p style="margin-top: 1rem; color: #cbd5e1; font-weight: 600;">Running Native PDF / OCR Extraction, Document Classification &amp; 13-Disease Compatibility Check...</p>
-        </div>
-
-        <!-- Results Section -->
-        <div id="resultsSection" class="results-container" style="display:none;">
-            <!-- Status Row -->
-            <div class="meta-status-bar">
-                <div class="meta-badge">
-                    <span style="color: #64748b;">Document Category:</span>
-                    <strong id="resDocType" style="color: var(--crimson);">Unknown</strong>
-                </div>
-                <div class="meta-badge">
-                    <span style="color: #64748b;">Pages Scanned:</span>
-                    <strong id="resPages" style="color: #e2e8f0;">1</strong>
-                </div>
-                <div class="meta-badge">
-                    <span style="color: #64748b;">OCR Confidence:</span>
-                    <strong id="resConfidence" style="color: #10b981;">95%</strong>
-                </div>
-                <div class="meta-badge">
-                    <span style="color: #64748b;">Routing Path:</span>
-                    <strong id="resRoutingPath" style="color: #38bdf8;">PATH B</strong>
+                <h1 class="srw-hero-title">Understand Your Medical Report in Seconds</h1>
+                <p class="srw-hero-subtitle">
+                    Upload a lab panel, scan, or PDF. MediNova reads your values, explains them in plain English, checks compatibility across 13 health screenings, and highlights what to ask your doctor.
+                </p>
+                <div class="srw-doc-pills" aria-label="Supported report types">
+                    <span class="srw-doc-pill">🩸 Blood / Lab PDF</span>
+                    <span class="srw-doc-pill">🫁 Radiology</span>
+                    <span class="srw-doc-pill">💓 ECG</span>
+                    <span class="srw-doc-pill">💊 Prescription</span>
+                    <span class="srw-doc-pill">📄 Multi-page</span>
                 </div>
             </div>
+            <div class="srw-hero-visual" id="srwHeroVisual">
+                <img
+                    src="/static/images/viz/scanner_hero_viz.jpg"
+                    alt="Clean medical report scanning and biomarker summary illustration"
+                    loading="eager"
+                    onerror="this.parentElement.style.display='none'; document.getElementById('srwHero').classList.add('no-media');">
+            </div>
+        </section>
 
-            <div id="warningsBanner" class="comorbidity-alert" style="display: none; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08);">
-                <div>
-                    <strong style="color: #fbbf24; display: block; margin-bottom: 0.25rem;">Extraction &amp; Verification Notices</strong>
-                    <p id="warningsText" style="color: #cbd5e1; font-size: 0.86rem; margin: 0;"></p>
+        <!-- 2. Upload Dropzone & Demo Benchmarks -->
+        <section class="srw-upload-card" aria-label="Upload medical reports">
+            <div class="srw-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload one or more medical report files">
+                <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple style="display: none;">
+                <input type="file" id="cameraFallbackInput" accept="image/*" capture="environment" style="display: none;">
+                <div class="srw-dropzone-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </div>
+                <div class="srw-dropzone-title">Drop Your Medical Report Here</div>
+                <div class="srw-dropzone-hint">Multi-page PDF, JPG, JPEG, PNG or WEBP &bull; Up to 16 MB per file &bull; Processed securely in memory</div>
+                <div class="srw-upload-actions">
+                    <button type="button" class="srw-btn-primary" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Choose Report Files
+                    </button>
+                    <button type="button" class="srw-btn-secondary" onclick="event.stopPropagation(); document.getElementById('cameraFallbackInput').click()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        Take Photo
+                    </button>
+                </div>
+            </div>
+            <div id="selectedFilesBar" class="srw-selected-files" aria-live="polite"></div>
+
+            <div class="srw-samples-bar">
+                <span class="srw-samples-label">Try a Sample Report:</span>
+                <button type="button" class="srw-sample-pill" onclick="loadSampleReport('diabetes_sample_positive.pdf')">Sample Diabetes Report</button>
+                <button type="button" class="srw-sample-pill" onclick="loadSampleReport('heart_sample_positive.pdf')">Sample Heart Report</button>
+                <button type="button" class="srw-sample-pill" onclick="loadSampleReport('kidney_sample_positive.pdf')">Sample Kidney Report</button>
+                <button type="button" class="srw-sample-pill" onclick="loadSampleReport('thyroid_sample_positive.pdf')">Sample Thyroid Report</button>
+                <button type="button" class="srw-sample-pill" onclick="loadSampleReport('liver_sample_positive.pdf')">Sample Liver Report</button>
+            </div>
+        </section>
+
+        <!-- 3. Animated 4-Step Scanning Progress Stepper -->
+        <section id="processingIndicator" class="srw-stepper-card" aria-live="polite" aria-label="Scanning progress">
+            <div class="srw-stepper-head">
+                <h2 class="srw-stepper-title" id="stepperHeadline">Reading your medical report...</h2>
+                <span class="srw-stepper-pct" id="stepperPct">Step 1 of 4</span>
+            </div>
+            <div class="srw-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="srwProgressBar">
+                <div class="srw-progress-fill" id="srwProgressFill"></div>
+            </div>
+            <div class="srw-steps-grid">
+                <div class="srw-step is-active" data-step="1">
+                    <span class="srw-step-num">1</span>
+                    <span>Reading file</span>
+                </div>
+                <div class="srw-step" data-step="2">
+                    <span class="srw-step-num">2</span>
+                    <span>Extracting lab values</span>
+                </div>
+                <div class="srw-step" data-step="3">
+                    <span class="srw-step-num">3</span>
+                    <span>Checking 13 screenings</span>
+                </div>
+                <div class="srw-step" data-step="4">
+                    <span class="srw-step-num">4</span>
+                    <span>Preparing easy summary</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Container -->
+        <div id="resultsSection" style="display: none;">
+            <!-- Compact Scan Status Strip -->
+            <div class="srw-meta-bar">
+                <div class="srw-meta-item">
+                    <span class="srw-meta-label">Document Type</span>
+                    <span class="srw-meta-val" id="resDocType">Medical Document</span>
+                </div>
+                <div class="srw-meta-item">
+                    <span class="srw-meta-label">Pages Read</span>
+                    <span class="srw-meta-val" id="resPages">1</span>
+                </div>
+                <div class="srw-meta-item">
+                    <span class="srw-meta-label">Read Confidence</span>
+                    <span class="srw-meta-val" id="resConfidence">—</span>
+                </div>
+                <div class="srw-meta-item">
+                    <span class="srw-meta-label">Screening Mode</span>
+                    <span class="srw-meta-val" id="resRoutingPath">Review Ready</span>
                 </div>
             </div>
 
-            <!-- Side-by-Side Verification Interface -->
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1.25rem;margin-bottom:2rem;" id="verificationGrid">
-                <div class="biomarkers-table-wrapper" style="padding:1.15rem;margin:0;">
-                    <h3 style="margin:0 0 0.65rem;font-size:1rem;color:#e2e8f0;">Original Extracted Text &amp; Preview</h3>
-                    <pre id="rawTextPreview" style="white-space:pre-wrap;font-family:monospace;font-size:0.78rem;color:#94a3b8;max-height:320px;overflow-y:auto;margin:0;"></pre>
-                </div>
+            <div id="warningsBanner" class="srw-warning-banner" role="status">
+                <strong>Heads-up on readability &amp; missing items</strong>
+                <span id="warningsText"></span>
+            </div>
 
-                <div class="biomarkers-table-wrapper" id="tableSection" style="padding:1.15rem;margin:0;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;gap:0.5rem;flex-wrap:wrap;">
-                        <h3 style="margin:0;font-size:1rem;color:#e2e8f0;">Verify &amp; Edit Extracted Biomarkers</h3>
-                        <button type="button" id="verifyAndRunBtn" class="btn-browse" style="padding:0.45rem 0.95rem;font-size:0.82rem;" onclick="verifyAndRunModels()">
-                            Confirm &amp; Run Compatible ML Models
+            <!-- 4. Patient-Friendly Summary Card -->
+            <section class="srw-summary-card tone-info" id="patientSummaryCard" aria-label="Plain-English report summary">
+                <div class="srw-summary-banner">
+                    <div class="srw-summary-copy">
+                        <span class="srw-tone-pill" id="psTonePill">Easy Summary</span>
+                        <h2 class="srw-summary-headline" id="psHeadline">Your report has been read and organized</h2>
+                        <div class="srw-count-pills">
+                            <span class="srw-count-pill" id="psCountTotal">0 Total Found</span>
+                            <span class="srw-count-pill is-ok" id="psCountOk">0 Within Target</span>
+                            <span class="srw-count-pill is-flagged" id="psCountFlagged">0 Flagged</span>
+                        </div>
+                    </div>
+                    <div class="srw-summary-visual" id="psVisualSlot">
+                        <img
+                            src="/static/images/viz/patient_clarity_viz.jpg"
+                            alt="Patient-friendly health summary illustration"
+                            loading="lazy"
+                            onerror="this.parentElement.style.display='none';">
+                    </div>
+                </div>
+                <div class="srw-summary-body">
+                    <div class="srw-summary-col">
+                        <h4>Key Takeaways</h4>
+                        <ul class="srw-summary-list" id="psTakeaways"></ul>
+                    </div>
+                    <div class="srw-summary-col">
+                        <h4>Suggested Next Steps</h4>
+                        <ul class="srw-summary-list" id="psNextSteps"></ul>
+                    </div>
+                    <div class="srw-not-dx" id="psDisclaimer">
+                        <strong>Not a medical diagnosis:</strong> MediNova organizes values found in your report to help you prepare for a conversation with a licensed clinician. Always confirm abnormal or unclear results with your doctor.
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Visual Biomarker Cards + Editable Table Toggle + Collapsible Raw Text -->
+            <section class="srw-section-card" id="tableSection" aria-label="Extracted biomarkers">
+                <div class="srw-section-head">
+                    <div>
+                        <h2 class="srw-section-title">Your Lab Values Explained</h2>
+                        <p class="srw-section-sub">Switch to <strong>Edit Table</strong> to fix any OCR typo and re-run compatible screenings.</p>
+                    </div>
+                    <div class="srw-head-actions">
+                        <div class="srw-view-toggle" role="tablist" aria-label="Biomarker display mode">
+                            <button type="button" class="srw-toggle-btn is-active" id="btnViewCards" role="tab" aria-selected="true" onclick="switchBiomarkerView('cards')">Easy Cards</button>
+                            <button type="button" class="srw-toggle-btn" id="btnViewTable" role="tab" aria-selected="false" onclick="switchBiomarkerView('table')">Edit Table</button>
+                        </div>
+                        <button type="button" id="verifyAndRunBtn" class="srw-btn-primary" onclick="verifyAndRunModels()">
+                            Run Compatible Screenings
                         </button>
                     </div>
-                    <table class="biomarkers-table">
+                </div>
+
+                <!-- Card Grid View (Default) -->
+                <div id="biomarkerCardsView" class="srw-bm-grid"></div>
+
+                <!-- Editable Table View -->
+                <div id="biomarkerTableView" class="srw-table-wrap" style="display: none;">
+                    <table class="srw-table">
                         <thead>
                             <tr>
                                 <th>Biomarker</th>
                                 <th>Value (Editable)</th>
                                 <th>Unit (Editable)</th>
-                                <th>Flag</th>
+                                <th>Status</th>
                                 <th>Ref Range</th>
                                 <th>Page / Conf</th>
                             </tr>
@@ -501,88 +215,198 @@
                         <tbody id="biomarkersBody"></tbody>
                     </table>
                 </div>
-            </div>
 
-            <!-- Path A: Verified ML Screening Outputs -->
-            <div id="mlResultsSection" style="display:none;margin-bottom:2rem;">
-                <h3 style="font-size: 1.25rem; font-weight: 700; color: #10b981; margin-bottom: 0.75rem;">
-                    Path A — Authoritative MediNova ML Screening Outputs
-                </h3>
-                <div class="routing-grid" id="mlPredictionsGrid"></div>
-            </div>
+                <!-- Collapsible Original Extracted Text -->
+                <details class="srw-raw-details">
+                    <summary>
+                        <span>View Original Extracted Text</span>
+                        <span aria-hidden="true">▾</span>
+                    </summary>
+                    <pre id="rawTextPreview">(No extractable text found)</pre>
+                </details>
+            </section>
 
-            <!-- Path B / General Report Summary & Safe Recommendations -->
-            <div class="biomarkers-table-wrapper" style="padding:1.35rem;margin-bottom:2rem;" id="recommendationsSection">
-                <h3 style="margin:0 0 0.6rem;font-size:1.2rem;color:#38bdf8;">General Report Summary &amp; Safe Guidance</h3>
-                <p id="recSummary" style="color:#e2e8f0;font-size:0.92rem;line-height:1.55;margin:0 0 0.85rem;"></p>
-                <div id="recDetails" style="font-size:0.86rem;color:#cbd5e1;line-height:1.6;"></div>
-                <div id="recDisclaimer" style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.08);font-size:0.78rem;color:#94a3b8;"></div>
-            </div>
+            <!-- 6a. Instant Screening Results (Real SVG Radial Probability Gauge) -->
+            <section class="srw-section-card" id="mlResultsSection" style="display: none;" aria-label="Instant screening results">
+                <div class="srw-section-head">
+                    <div>
+                        <h2 class="srw-section-title">Instant Screening Results</h2>
+                        <p class="srw-section-sub">Generated using MediNova's trained models from your verified report values.</p>
+                    </div>
+                </div>
+                <div class="srw-cards-grid" id="mlPredictionsGrid"></div>
+            </section>
 
-            <!-- Universal 13-Disease Compatibility Matrix -->
-            <div style="margin-bottom:2rem;">
-                <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-text); margin-bottom: 0.45rem;">
-                    Universal 13-Disease Compatibility Matrix
-                </h3>
-                <p style="font-size: 0.86rem; color: #94a3b8; margin-bottom: 1rem;">
-                    Evaluates extracted measurements against all 13 registered MediNova models without fabricating missing inputs.
-                </p>
-                <div class="routing-grid" id="routingGrid"></div>
-            </div>
+            <!-- 6b. 13-Disease Compatibility Cards -->
+            <section class="srw-section-card" aria-label="Disease screening compatibility">
+                <div class="srw-section-head">
+                    <div>
+                        <h2 class="srw-section-title">Compatibility Across All 13 Screenings</h2>
+                        <p class="srw-section-sub">Only screenings with your real report values show <strong>Ready to Screen</strong>. Missing inputs are never fabricated.</p>
+                    </div>
+                </div>
+                <div class="srw-cards-grid" id="routingGrid"></div>
+            </section>
+
+            <!-- General Report Guidance (Kept for completeness & existing IDs) -->
+            <section class="srw-section-card" id="recommendationsSection" aria-label="General report guidance">
+                <div class="srw-section-head">
+                    <div>
+                        <h2 class="srw-section-title">Additional Clinical Context &amp; Terminology</h2>
+                    </div>
+                </div>
+                <p id="recSummary" style="color: #102A35; font-size: 0.94rem; line-height: 1.55; margin: 0 0 0.85rem;"></p>
+                <div id="recDetails" style="font-size: 0.88rem; color: #334155; line-height: 1.6;"></div>
+                <div id="recDisclaimer" style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #E2E8F0; font-size: 0.78rem; color: #64748B;"></div>
+            </section>
         </div>
 
-        <!-- Session Report Scan History (Zero client-side storage PHI) -->
-        <div class="biomarkers-table-wrapper" style="padding:1.25rem;margin-top:2rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-                <h3 style="margin:0;font-size:1.05rem;color:#e2e8f0;">Session Report Scan History</h3>
-                <button type="button" class="sample-pill" onclick="loadScanHistory()">Refresh History</button>
+        <!-- Session Report Scan History -->
+        <section class="srw-section-card" aria-label="Session scan history">
+            <div class="srw-section-head" style="margin-bottom: 0.65rem;">
+                <h2 class="srw-section-title" style="font-size: 1.02rem;">Session Report History</h2>
+                <button type="button" class="srw-sample-pill" onclick="loadScanHistory()">Refresh</button>
             </div>
-            <div id="scanHistoryList" style="font-size:0.84rem;color:#94a3b8;">No scans recorded in this session yet.</div>
-        </div>
-    </div>
+            <div id="scanHistoryList" style="font-size: 0.84rem; color: #64748B;">No scans recorded in this session yet.</div>
+        </section>
+    </main>
 
     {% include 'components/ekon_footer.html' %}
 
     <script>
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
+    const cameraFallbackInput = document.getElementById('cameraFallbackInput');
     let activeJobData = null;
+    let stepperTimers = [];
+
+    // Friendly client-side fallback dictionary when backend fields are absent
+    const PLAIN_BIOMARKER_INFO = {
+        hba1c: { name: 'HbA1c (3-Month Avg Blood Sugar)', exp: 'Shows your average blood sugar level over roughly the past 2 to 3 months.' },
+        glucose: { name: 'Blood Glucose', exp: 'Measures the sugar currently circulating in your bloodstream for energy.' },
+        blood_glucose: { name: 'Blood Glucose', exp: 'Measures the sugar currently circulating in your bloodstream for energy.' },
+        bmi: { name: 'Body Mass Index (BMI)', exp: 'Estimates body weight relative to height as a general metabolic indicator.' },
+        cholesterol: { name: 'Total Cholesterol', exp: 'Total amount of lipid fats in your blood affecting heart and vessel health.' },
+        ldl: { name: 'LDL ("Bad") Cholesterol', exp: 'Lipoprotein that can build up along artery walls when levels remain elevated.' },
+        hdl: { name: 'HDL ("Good") Cholesterol', exp: 'Helps carry excess cholesterol away from arteries back to the liver.' },
+        triglycerides: { name: 'Triglycerides', exp: 'A type of blood fat stored for energy; high levels raise metabolic and heart risk.' },
+        creatinine: { name: 'Serum Creatinine', exp: 'A waste marker cleared by your kidneys; used to check kidney filtration.' },
+        urea: { name: 'Blood Urea (BUN)', exp: 'Measures protein-breakdown waste filtered out by healthy kidneys.' },
+        egfr: { name: 'eGFR (Kidney Filter Rate)', exp: 'Estimates how efficiently your kidneys filter waste from your blood.' },
+        tsh: { name: 'TSH (Thyroid Signal)', exp: 'Pituitary hormone that tells your thyroid gland how actively to work.' },
+        t3: { name: 'T3 (Thyroid Hormone)', exp: 'Active thyroid hormone that helps regulate metabolism and energy.' },
+        t4: { name: 'T4 (Thyroxine)', exp: 'Main hormone produced by your thyroid gland to guide metabolic pace.' },
+        tt4: { name: 'Total T4 (Thyroxine)', exp: 'Main hormone produced by your thyroid gland to guide metabolic pace.' },
+        hemoglobin: { name: 'Hemoglobin', exp: 'Iron-rich protein in red blood cells that carries oxygen throughout your body.' },
+        hemo: { name: 'Hemoglobin', exp: 'Iron-rich protein in red blood cells that carries oxygen throughout your body.' },
+        mcv: { name: 'MCV (Red Cell Size)', exp: 'Measures the average size of your red blood cells.' },
+        mch: { name: 'MCH (Hemoglobin per Cell)', exp: 'Average amount of oxygen-carrying hemoglobin inside each red blood cell.' },
+        mchc: { name: 'MCHC (Hemoglobin Concentration)', exp: 'Concentration of hemoglobin inside a given volume of red blood cells.' },
+        rbc: { name: 'Red Blood Cells (RBC)', exp: 'Cells responsible for carrying oxygen from your lungs to body tissues.' },
+        wbc: { name: 'White Blood Cells (WBC)', exp: 'Immune cells that help protect your body against infection and inflammation.' },
+        platelet: { name: 'Platelets', exp: 'Cell fragments that help your blood clot properly after an injury.' },
+        bilirubin: { name: 'Bilirubin', exp: 'A yellow pigment processed by your liver as old red blood cells break down.' },
+        ast: { name: 'AST / SGOT (Liver Enzyme)', exp: 'An enzyme released when liver or muscle cells experience stress.' },
+        sgot: { name: 'AST / SGOT (Liver Enzyme)', exp: 'An enzyme released when liver or muscle cells experience stress.' },
+        alt: { name: 'ALT / SGPT (Liver Enzyme)', exp: 'An enzyme closely tied to liver cell health and inflammation.' },
+        sgpt: { name: 'ALT / SGPT (Liver Enzyme)', exp: 'An enzyme closely tied to liver cell health and inflammation.' },
+        alp: { name: 'Alkaline Phosphatase (ALP)', exp: 'Enzyme linked to bile ducts, liver function, and bone turnover.' },
+        albumin: { name: 'Serum Albumin', exp: 'Main liver-made protein that maintains fluid balance and carries nutrients.' },
+        bp: { name: 'Blood Pressure', exp: 'Measures the force of blood pushing against artery walls as your heart beats.' },
+        sodium: { name: 'Sodium', exp: 'Key electrolyte that helps balance body fluids, nerves, and muscles.' },
+        potassium: { name: 'Potassium', exp: 'Essential electrolyte supporting healthy heart rhythm and muscle function.' },
+        age: { name: 'Patient Age', exp: 'Used alongside lab measurements to place screening risk in context.' }
+    };
 
     dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+        }
+    });
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
     dropzone.addEventListener('drop', (e) => {
         e.preventDefault();
         dropzone.classList.remove('dragover');
-        if (e.dataTransfer.files.length) {
-            uploadReports(e.dataTransfer.files);
-        }
+        if (e.dataTransfer.files.length) uploadReports(e.dataTransfer.files);
     });
-
     fileInput.addEventListener('change', () => {
-        if (fileInput.files.length) {
-            uploadReports(fileInput.files);
-        }
+        if (fileInput.files.length) uploadReports(fileInput.files);
     });
+    if (cameraFallbackInput) {
+        cameraFallbackInput.addEventListener('change', () => {
+            if (cameraFallbackInput.files.length) uploadReports(cameraFallbackInput.files);
+        });
+    }
 
     function getCsrfHeaders(extra = {}) {
         const csrfMeta = document.querySelector('meta[name="csrf-token"]');
         const headers = { ...extra };
-        if (csrfMeta && csrfMeta.content) {
-            headers['X-CSRF-Token'] = csrfMeta.content;
-        }
+        if (csrfMeta && csrfMeta.content) headers['X-CSRF-Token'] = csrfMeta.content;
         return headers;
+    }
+
+    // 4-Step GPU-composited Progress Stepper
+    function startStepper() {
+        stopStepper();
+        const card = document.getElementById('processingIndicator');
+        card.style.display = 'block';
+        setStep(1, 'Reading your medical report...', 0.24);
+        stepperTimers.push(setTimeout(() => setStep(2, 'Extracting lab values & units...', 0.52), 450));
+        stepperTimers.push(setTimeout(() => setStep(3, 'Checking compatibility across 13 screenings...', 0.78), 1150));
+        stepperTimers.push(setTimeout(() => setStep(4, 'Preparing your easy-to-read summary...', 0.92), 1900));
+    }
+
+    function setStep(activeNum, headline, scaleX) {
+        document.getElementById('stepperHeadline').textContent = headline;
+        document.getElementById('stepperPct').textContent = `Step ${activeNum} of 4`;
+        document.getElementById('srwProgressFill').style.transform = `scaleX(${scaleX})`;
+        document.getElementById('srwProgressBar').setAttribute('aria-valuenow', String(Math.round(scaleX * 100)));
+        document.querySelectorAll('#processingIndicator .srw-step').forEach(el => {
+            const n = Number(el.dataset.step);
+            el.classList.remove('is-active', 'is-done');
+            if (n < activeNum) el.classList.add('is-done');
+            else if (n === activeNum) el.classList.add('is-active');
+        });
+    }
+
+    function stopStepper() {
+        stepperTimers.forEach(t => clearTimeout(t));
+        stepperTimers = [];
+    }
+
+    function finishStepper() {
+        stopStepper();
+        setStep(4, 'Done! Summary ready.', 1.0);
+        setTimeout(() => {
+            document.getElementById('processingIndicator').style.display = 'none';
+        }, 180);
+    }
+
+    function switchBiomarkerView(mode) {
+        const cardsView = document.getElementById('biomarkerCardsView');
+        const tableView = document.getElementById('biomarkerTableView');
+        const btnCards = document.getElementById('btnViewCards');
+        const btnTable = document.getElementById('btnViewTable');
+        const showCards = mode !== 'table';
+        cardsView.style.display = showCards ? 'grid' : 'none';
+        tableView.style.display = showCards ? 'none' : 'block';
+        btnCards.classList.toggle('is-active', showCards);
+        btnTable.classList.toggle('is-active', !showCards);
+        btnCards.setAttribute('aria-selected', showCards ? 'true' : 'false');
+        btnTable.setAttribute('aria-selected', showCards ? 'false' : 'true');
     }
 
     async function uploadReports(fileList) {
         const files = Array.from(fileList);
         document.getElementById('selectedFilesBar').textContent = 'Selected: ' + files.map(f => f.name).join(', ');
-
         const formData = new FormData();
         files.forEach(f => formData.append('report_files', f));
 
-        document.getElementById('processingIndicator').style.display = 'block';
         document.getElementById('resultsSection').style.display = 'none';
+        startStepper();
 
         try {
             const res = await fetch('/scan-report', {
@@ -591,27 +415,205 @@
                 body: formData
             });
             const data = await res.json();
+            finishStepper();
             renderResults(data);
             loadScanHistory();
         } catch (err) {
-            alert('Network or processing error: ' + err.message);
-        } finally {
+            stopStepper();
             document.getElementById('processingIndicator').style.display = 'none';
+            alert('Network or processing error: ' + err.message);
         }
     }
 
     async function loadSampleReport(sampleFilename) {
-        document.getElementById('processingIndicator').style.display = 'block';
         document.getElementById('resultsSection').style.display = 'none';
+        startStepper();
         try {
             const fileRes = await fetch('/static/samples/' + sampleFilename);
+            if (!fileRes.ok) throw new Error('Sample file unavailable (' + fileRes.status + ')');
             const blob = await fileRes.blob();
             const testFile = new File([blob], sampleFilename, { type: blob.type || 'application/pdf' });
             await uploadReports([testFile]);
         } catch (err) {
-            alert('Could not load synthetic sample: ' + err.message);
+            stopStepper();
             document.getElementById('processingIndicator').style.display = 'none';
+            alert('Could not load sample report: ' + err.message);
         }
+    }
+
+    function lookupPlainInfo(rawName) {
+        const key = String(rawName || '').toLowerCase().replace(/[^a-z0-9_]/g, '_');
+        for (const k of Object.keys(PLAIN_BIOMARKER_INFO)) {
+            if (key.includes(k)) return PLAIN_BIOMARKER_INFO[k];
+        }
+        return null;
+    }
+
+    function deriveStatus(b) {
+        if (b.status_label) {
+            const lbl = String(b.status_label);
+            const low = lbl.toLowerCase();
+            if (low.includes('within') || low.includes('target') || low.includes('normal')) return { label: lbl, cls: 'is-target', card: 'status-target', pin: 'pin-target' };
+            if (low.includes('borderline')) return { label: lbl, cls: 'is-borderline', card: 'status-borderline', pin: 'pin-borderline' };
+            if (low.includes('low')) return { label: lbl, cls: 'is-low', card: 'status-low', pin: 'pin-low' };
+            if (low.includes('elevated') || low.includes('high') || low.includes('critical')) return { label: lbl, cls: 'is-elevated', card: 'status-elevated', pin: 'pin-elevated' };
+            return { label: lbl, cls: 'is-review', card: 'status-review', pin: 'pin-target' };
+        }
+        const fl = String(b.flag || '').toUpperCase();
+        if (fl === 'NORMAL' || fl === 'OPTIMAL') return { label: 'Within Target', cls: 'is-target', card: 'status-target', pin: 'pin-target' };
+        if (fl === 'BORDERLINE') return { label: 'Borderline', cls: 'is-borderline', card: 'status-borderline', pin: 'pin-borderline' };
+        if (fl === 'HIGH' || fl === 'CRITICAL' || b.abnormal === true) return { label: 'Elevated', cls: 'is-elevated', card: 'status-elevated', pin: 'pin-elevated' };
+        if (fl === 'LOW') return { label: 'Low', cls: 'is-low', card: 'status-low', pin: 'pin-low' };
+        return { label: 'Needs Review', cls: 'is-review', card: 'status-review', pin: 'pin-target' };
+    }
+
+    function parseReferenceRange(refStr) {
+        if (!refStr) return null;
+        const s = String(refStr).replace(/,/g, '').replace(/[–—]/g, '-').trim();
+        let m = s.match(/(-?\d+(?:\.\d+)?)\s*(?:-|to)\s*(-?\d+(?:\.\d+)?)/i);
+        if (m) {
+            const lo = Number(m[1]), hi = Number(m[2]);
+            if (isFinite(lo) && isFinite(hi) && hi > lo) return { lo, hi };
+        }
+        m = s.match(/(?:<=|<|up to|under)\s*(\d+(?:\.\d+)?)/i);
+        if (m) {
+            const hi = Number(m[1]);
+            if (isFinite(hi) && hi > 0) return { lo: 0, hi };
+        }
+        m = s.match(/(?:>=|>|at least|above)\s*(\d+(?:\.\d+)?)/i);
+        if (m) {
+            const lo = Number(m[1]);
+            if (isFinite(lo) && lo >= 0) return { lo, hi: lo * 1.8 || 100 };
+        }
+        return null;
+    }
+
+    function buildRangeBarHTML(b, statusObj) {
+        const val = Number(String(b.value ?? '').replace(/[^0-9.\-]/g, ''));
+        const parsed = parseReferenceRange(b.reference_range);
+        if (!isFinite(val) || !parsed) {
+            if (!b.reference_range) return '';
+            return `<div class="srw-range-labels"><span>Reference: ${escapeHtml(b.reference_range)}</span></div>`;
+        }
+        const span = Math.max(parsed.hi - parsed.lo, 0.001);
+        const sMin = Math.max(0, Math.min(parsed.lo - span * 0.65, val - span * 0.25));
+        const sMax = Math.max(parsed.hi + span * 1.1, val * 1.12, sMin + 1);
+        const sSpan = sMax - sMin;
+        const bLeft = Math.min(95, Math.max(0, ((parsed.lo - sMin) / sSpan) * 100));
+        const bRight = Math.min(100, Math.max(bLeft + 4, ((parsed.hi - sMin) / sSpan) * 100));
+        const pLeft = Math.min(97, Math.max(3, ((val - sMin) / sSpan) * 100));
+        const fmt = (n) => (n < 10 && n % 1 !== 0) ? (Math.round(n * 10) / 10) : Math.round(n);
+        return `
+            <div class="srw-range-wrap" aria-label="Target range ${escapeHtml(String(b.reference_range))}">
+                <div class="srw-range-track">
+                    <div class="srw-range-band" style="left:${bLeft.toFixed(1)}%;width:${(bRight - bLeft).toFixed(1)}%;"></div>
+                    <div class="srw-range-pin ${statusObj.pin}" style="left:${pLeft.toFixed(1)}%;"></div>
+                </div>
+                <div class="srw-range-labels">
+                    <span>${fmt(sMin)}</span>
+                    <strong>Target: ${escapeHtml(String(b.reference_range))}</strong>
+                    <span>${fmt(sMax)}</span>
+                </div>
+            </div>
+        `;
+    }
+
+    function buildMiniGaugeSVG(confScore, isPositive) {
+        const hasScore = confScore !== undefined && confScore !== null && confScore !== '' && isFinite(Number(confScore));
+        const clamped = hasScore ? Math.min(100, Math.max(0, Number(confScore))) : 0;
+        const disp = hasScore ? ((clamped % 1 !== 0) ? (Math.round(clamped * 10) / 10) + '%' : Math.round(clamped) + '%') : 'N/A';
+        const circ = 201.06; // 2 * pi * 32
+        const offset = hasScore ? (circ * (1 - clamped / 100)).toFixed(2) : circ.toFixed(2);
+        const arcCls = hasScore ? (isPositive ? 'is-positive' : 'is-optimal') : 'is-neutral';
+        return `
+            <div class="srw-mini-gauge" aria-label="Model confidence ${disp}">
+                <svg viewBox="0 0 80 80" aria-hidden="true">
+                    <circle class="srw-mini-track" cx="40" cy="40" r="32"></circle>
+                    <circle class="srw-mini-arc ${arcCls}" cx="40" cy="40" r="32" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+                </svg>
+                <div class="srw-mini-center">
+                    <span class="srw-mini-pct">${disp}</span>
+                    <span class="srw-mini-lbl">${hasScore ? 'Conf.' : 'Pending'}</span>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderPatientSummary(data, biomarkers, recs) {
+        const ps = data.patient_summary || (data.extraction && data.extraction.patient_summary) || null;
+        let total = biomarkers.length;
+        let okCount = 0;
+        let flaggedCount = 0;
+        const flaggedNames = [];
+
+        biomarkers.forEach(b => {
+            const st = deriveStatus(b);
+            if (st.cls === 'is-target') okCount++;
+            else if (st.cls === 'is-elevated' || st.cls === 'is-low' || st.cls === 'is-borderline') {
+                flaggedCount++;
+                flaggedNames.push(`${b.plain_name || b.name || b.canonical_name} (${b.value}${b.unit ? ' ' + b.unit : ''})`);
+            }
+        });
+
+        let tone = 'info';
+        let headline = 'Your report has been read and organized';
+        let takeaways = [];
+        let nextSteps = [];
+        let disclaimer = 'MediNova organizes values found in your report to help you prepare for a conversation with a licensed clinician. It is not a medical diagnosis.';
+
+        if (ps && typeof ps === 'object') {
+            tone = ['good', 'caution', 'attention', 'info'].includes(ps.tone) ? ps.tone : 'info';
+            if (typeof ps.total_found === 'number') total = ps.total_found;
+            if (typeof ps.within_target_count === 'number') okCount = ps.within_target_count;
+            if (typeof ps.flagged_count === 'number') flaggedCount = ps.flagged_count;
+            if (ps.headline) headline = ps.headline;
+            if (Array.isArray(ps.key_takeaways) && ps.key_takeaways.length) takeaways = ps.key_takeaways;
+            if (Array.isArray(ps.next_steps) && ps.next_steps.length) nextSteps = ps.next_steps;
+            if (ps.disclaimer) disclaimer = ps.disclaimer;
+        } else {
+            if (total === 0) {
+                tone = 'info';
+                headline = 'Text extracted — review summary below';
+                takeaways = ['No structured numeric lab values were detected in this file. Check the original extracted text or upload a clearer photo/PDF.'];
+            } else if (flaggedCount === 0) {
+                tone = 'good';
+                headline = 'All detected lab values appear within target';
+                takeaways = [`We read ${total} measurement${total === 1 ? '' : 's'} from your report and none were flagged outside their reference range.`];
+            } else if (flaggedCount <= 2) {
+                tone = 'caution';
+                headline = `${flaggedCount} value${flaggedCount === 1 ? '' : 's'} may be worth reviewing with your doctor`;
+                takeaways = [`Flagged measurements: ${flaggedNames.join(', ')}.`];
+            } else {
+                tone = 'attention';
+                headline = `${flaggedCount} values fell outside target ranges`;
+                takeaways = [`Attention items: ${flaggedNames.slice(0, 4).join(', ')}${flaggedNames.length > 4 ? ` (+${flaggedNames.length - 4} more)` : ''}.`];
+            }
+            if (recs && recs.summary) takeaways.push(recs.summary);
+        }
+
+        if (!nextSteps.length) {
+            if (Array.isArray(recs && recs.educational_recommendations) && recs.educational_recommendations.length) {
+                nextSteps = recs.educational_recommendations.slice(0, 3);
+            } else {
+                nextSteps = [
+                    flaggedCount > 0 ? 'Share this report and any flagged values with a licensed physician for confirmation.' : 'Keep this report for your health records and routine check-ups.',
+                    'Run any compatible MediNova screening below that shows "Ready to Screen".'
+                ];
+            }
+        }
+
+        const toneLabels = { good: 'Looks Within Target', caution: 'Worth Reviewing', attention: 'Needs Doctor Follow-Up', info: 'Easy Summary' };
+        const card = document.getElementById('patientSummaryCard');
+        card.className = `srw-summary-card tone-${tone}`;
+        document.getElementById('psTonePill').textContent = toneLabels[tone] || 'Easy Summary';
+        document.getElementById('psHeadline').textContent = headline;
+        document.getElementById('psCountTotal').textContent = `${total} Total Found`;
+        document.getElementById('psCountOk').textContent = `${okCount} Within Target`;
+        document.getElementById('psCountFlagged').textContent = `${flaggedCount} Flagged`;
+
+        document.getElementById('psTakeaways').innerHTML = takeaways.map(t => `<li>${escapeHtml(String(t))}</li>`).join('');
+        document.getElementById('psNextSteps').innerHTML = nextSteps.map(s => `<li>${escapeHtml(String(s))}</li>`).join('');
+        document.getElementById('psDisclaimer').innerHTML = `<strong>Not a medical diagnosis:</strong> ${escapeHtml(String(disclaimer))}`;
     }
 
     function renderResults(data) {
@@ -623,50 +625,90 @@
         const ext = data.extraction || {};
         const comp = data.compatibility || {};
         const recs = data.recommendations || {};
+        const biomarkers = ext.biomarkers || [];
 
         document.getElementById('resultsSection').style.display = 'block';
         document.getElementById('resDocType').textContent = ext.document_display_type || ext.document_type || 'Medical Document';
         document.getElementById('resPages').textContent = String(data.page_count || 1);
-        document.getElementById('resConfidence').textContent = Math.round((data.ocr_confidence || 0) * 100) + '%';
-        document.getElementById('resRoutingPath').textContent = comp.routing_path || 'PATH_B_GENERAL_GUIDANCE';
+        document.getElementById('resConfidence').textContent = (data.ocr_confidence !== undefined && data.ocr_confidence !== null)
+            ? Math.round(Number(data.ocr_confidence) * 100) + '%'
+            : '—';
+        document.getElementById('resRoutingPath').textContent = (comp.routing_path || 'PATH_B_GENERAL_GUIDANCE').replace(/_/g, ' ');
         document.getElementById('rawTextPreview').textContent = data.raw_text_preview || '(No extractable text found)';
 
         const warnings = (ext.extraction_warnings || []).concat(ext.missing_information || []);
         const warnBanner = document.getElementById('warningsBanner');
         if (warnings.length) {
-            warnBanner.style.display = 'flex';
-            document.getElementById('warningsText').textContent = warnings.join(' | ');
+            warnBanner.style.display = 'block';
+            document.getElementById('warningsText').textContent = warnings.join(' · ');
         } else {
             warnBanner.style.display = 'none';
         }
 
-        // Editable Biomarkers Table
+        // 4. Patient-Friendly Summary
+        renderPatientSummary(data, biomarkers, recs);
+
+        // 5a. Visual Biomarker Cards
+        const cardsEl = document.getElementById('biomarkerCardsView');
+        if (!biomarkers.length) {
+            cardsEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#64748B;padding:1.5rem 0;">No structured lab values found in this document. Check <strong>View Original Extracted Text</strong> below.</div>`;
+        } else {
+            cardsEl.innerHTML = biomarkers.map(b => {
+                const rawName = b.name || b.canonical_name || 'Lab Marker';
+                const info = lookupPlainInfo(b.canonical_name || rawName);
+                const displayName = b.plain_name || (info ? info.name : rawName);
+                const explanation = b.plain_explanation || (info ? info.exp : 'Extracted directly from your uploaded report.');
+                const st = deriveStatus(b);
+                const confNum = (b.confidence !== undefined && b.confidence !== null) ? Math.round(Number(b.confidence) * 100) : null;
+                const confCls = confNum === null ? '' : (confNum >= 85 ? '' : (confNum >= 60 ? 'conf-med' : 'conf-low'));
+                const confText = confNum === null ? 'Extracted' : `${confNum}% read conf.`;
+                return `
+                    <article class="srw-bm-card ${st.card}">
+                        <div class="srw-bm-top">
+                            <div>
+                                <div class="srw-bm-name">${escapeHtml(displayName)}</div>
+                                ${displayName.toLowerCase() !== rawName.toLowerCase() ? `<span class="srw-bm-raw-name">In report: ${escapeHtml(rawName)}</span>` : ''}
+                            </div>
+                            <span class="srw-status-pill ${st.cls}">${escapeHtml(st.label)}</span>
+                        </div>
+                        <div class="srw-bm-value-row">
+                            <div>
+                                <span class="srw-bm-val">${escapeHtml(String(b.value ?? '—'))}</span>
+                                ${b.unit ? `<span class="srw-bm-unit">${escapeHtml(b.unit)}</span>` : ''}
+                            </div>
+                            <span class="srw-conf-dot ${confCls}">${escapeHtml(confText)}</span>
+                        </div>
+                        ${b.ocr_corrected && b.original_value_raw ? `<div style="font-size:0.72rem;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:0.28rem 0.55rem;">OCR cleaned from raw text: <strong>${escapeHtml(String(b.original_value_raw))}</strong> — please verify</div>` : ''}
+                        ${buildRangeBarHTML(b, st)}
+                        <p class="srw-bm-explain">${escapeHtml(explanation)}</p>
+                        ${b.patient_tip ? `<p class="srw-bm-tip">${escapeHtml(b.patient_tip)}</p>` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 5b. Editable Biomarkers Table
         const tbody = document.getElementById('biomarkersBody');
         tbody.innerHTML = '';
-        const biomarkers = ext.biomarkers || [];
         if (!biomarkers.length) {
-            tbody.innerHTML = '<tr><td colspan="6" style="color:#94a3b8;text-align:center;">No structured quantitative biomarkers extracted. See General Summary below.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" style="color:#64748B;text-align:center;">No structured quantitative biomarkers extracted.</td></tr>';
         } else {
             biomarkers.forEach((b, idx) => {
+                const st = deriveStatus(b);
                 const tr = document.createElement('tr');
-                let flagClass = 'flag-normal';
-                if (b.flag === 'HIGH') flagClass = 'flag-high';
-                else if (b.flag === 'LOW') flagClass = 'flag-low';
-                else if (b.flag === 'CRITICAL') flagClass = 'flag-critical';
-
                 tr.innerHTML = `
-                    <td><strong>${escapeHtml(b.name || b.canonical_name)}</strong></td>
-                    <td><input type="text" class="bm-edit-val" data-idx="${idx}" value="${escapeHtml(String(b.value ?? ''))}" style="width:76px;background:rgba(0,0,0,0.4);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:0.25rem 0.4rem;"></td>
-                    <td><input type="text" class="bm-edit-unit" data-idx="${idx}" value="${escapeHtml(b.unit || '')}" style="width:70px;background:rgba(0,0,0,0.4);color:#cbd5e1;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:0.25rem 0.4rem;"></td>
-                    <td><span class="flag-badge ${flagClass}">${escapeHtml(b.flag || 'EXTRACTED')}</span></td>
-                    <td><span style="font-size: 0.8rem; color: #94a3b8;">${escapeHtml(b.reference_range || '—')}</span></td>
-                    <td><span style="font-size: 0.78rem; color: #94a3b8;">P${b.source_page || 1} (${Math.round((b.confidence || 0.9) * 100)}%)</span></td>
+                    <td><strong>${escapeHtml(b.plain_name || b.name || b.canonical_name)}</strong></td>
+                    <td><input type="text" class="bm-edit-val" data-idx="${idx}" value="${escapeHtml(String(b.value ?? ''))}" aria-label="Edit value for ${escapeHtml(b.name || 'biomarker')}"></td>
+                    <td><input type="text" class="bm-edit-unit" data-idx="${idx}" value="${escapeHtml(b.unit || '')}" aria-label="Edit unit for ${escapeHtml(b.name || 'biomarker')}"></td>
+                    <td><span class="srw-status-pill ${st.cls}">${escapeHtml(st.label)}</span></td>
+                    <td><span style="font-size:0.8rem;color:#64748B;">${escapeHtml(b.reference_range || '—')}</span></td>
+                    <td><span style="font-size:0.78rem;color:#64748B;">P${b.source_page || 1} (${Math.round((b.confidence || 0.9) * 100)}%)</span></td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        // Path A ML Predictions
+        // 6a. Instant Screening Results (Real SVG Radial Probability Gauge)
         const mlSec = document.getElementById('mlResultsSection');
         const mlGrid = document.getElementById('mlPredictionsGrid');
         const preds = data.ml_predictions || [];
@@ -688,83 +730,99 @@
             mlSec.style.display = 'block';
             const posPreds = preds.filter(p => p.is_positive);
             const bannerHtml = posPreds.length ? `
-                <div style="grid-column:1 / -1; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.45); border-radius:14px; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <div class="srw-pos-banner">
                     <div>
-                        <div style="font-size:0.95rem; font-weight:700; color:#fca5a5;">⚠️ Positive Screening Match Detected: ${escapeHtml(posPreds.map(p => p.display_name).join(', '))}</div>
-                        <div style="font-size:0.82rem; color:#e2e8f0; margin-top:2px;">Click below to find specialist hospitals auto-filled for <strong>${escapeHtml(posPreds[0].specialty_routing || posPreds[0].display_name)}</strong>.</div>
+                        <div style="font-size:0.96rem;font-weight:700;">Elevated Screening Signal: ${escapeHtml(posPreds.map(p => p.display_name).join(', '))}</div>
+                        <div style="font-size:0.82rem;color:#7F1D1D;margin-top:2px;">Connect with a nearby <strong>${escapeHtml(posPreds[0].specialty_routing || 'specialist')}</strong> to confirm with a clinical exam.</div>
                     </div>
-                    <a href="${buildHospitalUrl(posPreds[0].disease_id)}" class="btn-verify-run" style="background:linear-gradient(135deg,#ef4444,#dc2626); text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
-                        <span>🚨 Find Nearest Specialist Hospital</span>
-                        <span aria-hidden="true">→</span>
+                    <a href="${buildHospitalUrl(posPreds[0].disease_id)}" class="srw-btn-danger">
+                        Find Nearest Specialist →
                     </a>
                 </div>
             ` : '';
 
             mlGrid.innerHTML = bannerHtml + preds.map(p => {
+                const stateCls = p.is_positive ? 'is-positive' : 'is-optimal';
                 const hospBtn = p.is_positive
-                    ? `<a href="${buildHospitalUrl(p.disease_id)}" class="btn-launch-module" style="margin-top:0.75rem; background:rgba(239,68,68,0.16); border-color:rgba(239,68,68,0.45); color:#fecaca;">🏥 Find Nearest ${escapeHtml(p.specialty_routing || 'Specialist')} Hospital →</a>`
+                    ? `<a href="${buildHospitalUrl(p.disease_id)}" class="srw-btn-danger">Find Nearest ${escapeHtml(p.specialty_routing || 'Specialist')} →</a>`
                     : '';
                 return `
-                    <div class="routing-card" style="border-color:${p.is_positive ? 'rgba(239,68,68,0.55)' : 'rgba(16,185,129,0.45)'};">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <div class="routing-card-title">${escapeHtml(p.display_name)}</div>
-                            <span style="font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:${p.is_positive ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)'}; color:${p.is_positive ? '#fca5a5' : '#6ee7b7'};">
-                                ${p.is_positive ? 'POSITIVE' : 'LOW RISK'}
+                    <article class="srw-model-card ${stateCls}">
+                        <div class="srw-model-head">
+                            <div>
+                                <div class="srw-model-title">${escapeHtml(p.display_name)}</div>
+                                <div class="srw-model-meta">${escapeHtml(p.specialty_routing || 'General Screening')}</div>
+                            </div>
+                            <span class="srw-status-pill ${p.is_positive ? 'is-elevated' : 'is-target'}">
+                                ${p.is_positive ? 'Elevated Signal' : 'Low Risk'}
                             </span>
                         </div>
-                        <div style="margin:0.5rem 0;color:${p.is_positive ? '#f87171' : '#10b981'};font-weight:700;">
-                            ${escapeHtml(p.prediction || p.error || 'Evaluated')}
+                        <div class="srw-pred-row">
+                            ${buildMiniGaugeSVG(p.confidence_score, !!p.is_positive)}
+                            <div>
+                                <div class="srw-pred-text">${escapeHtml(p.prediction || p.error || 'Evaluated')}</div>
+                                <div class="srw-pred-sub">${p.is_positive ? 'Recommended: schedule a clinician review.' : 'No strong risk signal detected from these values.'}</div>
+                            </div>
                         </div>
-                        <div style="font-size:0.8rem;color:#94a3b8;">Specialty: ${escapeHtml(p.specialty_routing || 'General')}</div>
-                        ${hospBtn}
-                    </div>
+                        <div class="srw-card-actions">${hospBtn}</div>
+                    </article>
                 `;
             }).join('');
         } else {
             mlSec.style.display = 'none';
         }
 
-        // Recommendations (Path A + Path B)
-        document.getElementById('recSummary').textContent = recs.summary || '';
-        const details = [];
-        if ((recs.terminology_explanations || []).length) {
-            details.push('<strong>Terminology Notes:</strong> ' + recs.terminology_explanations.map(t => `${escapeHtml(t.term)}: ${escapeHtml(t.explanation)}`).join(' • '));
-        }
-        if ((recs.educational_recommendations || []).length) {
-            details.push('<strong>Guidance:</strong><ul>' + recs.educational_recommendations.map(g => `<li>${escapeHtml(g)}</li>`).join('') + '</ul>');
-        }
-        details.push(`<strong>Suggested Follow-Up:</strong> ${escapeHtml(recs.suggested_specialist || 'Primary Physician')}`);
-        document.getElementById('recDetails').innerHTML = details.join('<br>');
-        document.getElementById('recDisclaimer').textContent = recs.disclaimer || '';
-
-        // 13-Disease Compatibility Grid
+        // 6b. 13-Disease Compatibility Grid
         const rGrid = document.getElementById('routingGrid');
         const models = comp.all_13_models || [];
         rGrid.innerHTML = models.map(m => {
             const st = m.compatibility_status;
-            const color = st === 'compatible_ready' ? '#10b981' : (st === 'partial_match_missing_inputs' ? '#f59e0b' : '#64748b');
-            const missingHtml = (m.missing_features || []).length
-                ? `<div style="font-size:0.76rem;color:#94a3b8;margin-top:0.35rem;">Missing: ${escapeHtml(m.missing_features.slice(0, 5).join(', '))}</div>`
+            const isReady = st === 'compatible_ready';
+            const isPartial = st === 'partial_match_missing_inputs';
+            const missingCount = (m.missing_features || []).length;
+            const pillCls = isReady ? 'ready' : (isPartial ? 'partial' : 'missing');
+            const pillText = isReady ? 'Ready to Screen' : (missingCount ? `Needs ${missingCount} more` : 'Not in report');
+            const missingHtml = missingCount
+                ? `<div class="srw-model-missing">Needs: ${escapeHtml(m.missing_features.slice(0, 4).join(', '))}${missingCount > 4 ? ` (+${missingCount - 4})` : ''}</div>`
+                : `<div class="srw-model-missing">All required inputs found in your report.</div>`;
+            const runBtn = isReady
+                ? `<button type="button" class="srw-btn-primary" onclick="verifyAndRunModels(true)">Run Screening →</button>`
                 : '';
             return `
-                <div class="routing-card">
-                    <div class="routing-card-header">
+                <article class="srw-model-card ${isReady ? 'is-ready' : ''}">
+                    <div class="srw-model-head">
                         <div>
-                            <div class="routing-card-title">${escapeHtml(m.display_name)}</div>
-                            <div class="routing-card-modality">${escapeHtml(m.modality)} • v${escapeHtml(m.version)}</div>
+                            <div class="srw-model-title">${escapeHtml(m.display_name)}</div>
+                            <div class="srw-model-meta">${escapeHtml(m.modality)}</div>
                         </div>
-                        <span style="font-size:0.72rem;font-weight:700;color:${color};">${escapeHtml(st.replace(/_/g, ' ').toUpperCase())}</span>
+                        <span class="srw-ready-pill ${pillCls}">${escapeHtml(pillText)}</span>
                     </div>
                     ${missingHtml}
-                    <a href="${escapeHtml(m.route)}" class="btn-launch-module">Open ${escapeHtml(m.display_name)} Module →</a>
-                </div>
+                    <div class="srw-card-actions">
+                        ${runBtn}
+                        <a href="${escapeHtml(m.route)}" class="srw-btn-secondary">Open ${escapeHtml(m.display_name)}</a>
+                    </div>
+                </article>
             `;
         }).join('');
 
-        document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        // Additional clinical context
+        document.getElementById('recSummary').textContent = recs.summary || '';
+        const details = [];
+        if ((recs.terminology_explanations || []).length) {
+            details.push('<strong>Terminology Notes:</strong> ' + recs.terminology_explanations.map(t => `${escapeHtml(t.term)}: ${escapeHtml(t.explanation)}`).join(' · '));
+        }
+        if ((recs.educational_recommendations || []).length) {
+            details.push('<strong>Helpful Tips:</strong><ul style="margin:0.4rem 0 0;padding-left:1.2rem;">' + recs.educational_recommendations.map(g => `<li>${escapeHtml(g)}</li>`).join('') + '</ul>');
+        }
+        details.push(`<strong>Suggested Specialist:</strong> ${escapeHtml(recs.suggested_specialist || 'Primary Care Physician')}`);
+        document.getElementById('recDetails').innerHTML = details.join('<br>');
+        document.getElementById('recDisclaimer').textContent = recs.disclaimer || '';
+
+        document.getElementById('resultsSection').scrollIntoView({ behavior: 'auto', block: 'start' });
     }
 
-    async function verifyAndRunModels() {
+    async function verifyAndRunModels(scrollToPreds = false) {
         if (!activeJobData || !activeJobData.job_id) return;
         const bms = (activeJobData.extraction && activeJobData.extraction.biomarkers) ? [...activeJobData.extraction.biomarkers] : [];
         document.querySelectorAll('.bm-edit-val').forEach(inp => {
@@ -776,13 +834,25 @@
             if (bms[i]) bms[i].unit = inp.value;
         });
 
-        const res = await fetch('/scan-report/verify', {
-            method: 'POST',
-            headers: getCsrfHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify({ job_id: activeJobData.job_id, biomarkers: bms })
-        });
-        const data = await res.json();
-        renderResults(data);
+        const btn = document.getElementById('verifyAndRunBtn');
+        const origText = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = 'Running screenings...'; }
+        try {
+            const res = await fetch('/scan-report/verify', {
+                method: 'POST',
+                headers: getCsrfHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ job_id: activeJobData.job_id, biomarkers: bms })
+            });
+            const data = await res.json();
+            renderResults(data);
+            if (scrollToPreds && document.getElementById('mlResultsSection').style.display !== 'none') {
+                document.getElementById('mlResultsSection').scrollIntoView({ behavior: 'auto', block: 'start' });
+            }
+        } catch (err) {
+            alert('Error running screenings: ' + err.message);
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = origText; }
+        }
     }
 
     async function loadScanHistory() {
@@ -795,16 +865,16 @@
                 return;
             }
             listEl.innerHTML = data.history.map(h => `
-                <div style="padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;gap:1rem;">
+                <div class="srw-history-row">
                     <span><strong>${escapeHtml(h.job_id)}</strong> — ${escapeHtml((h.filenames || []).join(', '))} (${escapeHtml(h.document_type)})</span>
-                    <span style="color:#38bdf8;">${escapeHtml(h.routing_path)}</span>
+                    <span style="color:#0F766E;font-weight:600;">${escapeHtml(String(h.routing_path || '').replace(/_/g, ' '))}</span>
                 </div>
             `).join('');
         } catch (e) {}
     }
 
     function escapeHtml(str) {
-        if (!str) return '';
+        if (str === undefined || str === null) return '';
         return String(str).replace(/[&<>"']/g, function(m) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
         });

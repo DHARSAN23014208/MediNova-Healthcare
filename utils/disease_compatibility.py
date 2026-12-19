@@ -63,9 +63,9 @@ MODEL_COMPATIBILITY_RULES: Dict[str, Dict[str, Any]] = {
         "supported_report_categories": {"thyroid_function", "general_health_checkup"},
         "required_biomarkers": ["tsh"],
         "feature_map": {
-            "TSH": ("tsh", "uIU/mL"),
-            "T3": ("free_t3", "pg/mL"),
-            "TT4": ("free_t4", "ng/dL"),
+            "TSH": ("tsh", "mIU/L"),
+            "T3": ("total_t3", "nmol/L"),
+            "TT4": ("total_t4", "nmol/L"),
         },
         "additional_required_inputs": ["age", "T4U", "FTI"],
         "requires_image_upload": False,
@@ -159,15 +159,26 @@ def evaluate_13_disease_compatibility(
 
         # Map available normalized biomarkers
         for model_feat, (canon_key, expected_unit) in fmap.items():
-            if canon_key in bm_by_canon:
-                bm = bm_by_canon[canon_key]
-                matched_features[model_feat] = {
-                    "value": bm.get("value"),
-                    "unit": bm.get("unit"),
+            chosen_bm = bm_by_canon.get(canon_key)
+            source_note = None
+            # For diabetes glucose, fall back safely to random or post-prandial glucose if fasting is absent
+            if not chosen_bm and disease_id == "diabetes" and model_feat == "blood_glucose_level":
+                for alt_key in ("glucose_random", "glucose_postprandial"):
+                    if alt_key in bm_by_canon:
+                        chosen_bm = bm_by_canon[alt_key]
+                        source_note = f"Mapped from {alt_key}"
+                        break
+            if chosen_bm:
+                entry_feat = {
+                    "value": chosen_bm.get("value"),
+                    "unit": chosen_bm.get("unit"),
                     "expected_unit": expected_unit,
-                    "source_page": bm.get("source_page", 1),
-                    "confidence": bm.get("confidence", 0.0),
+                    "source_page": chosen_bm.get("source_page", 1),
+                    "confidence": chosen_bm.get("confidence", 0.0),
                 }
+                if source_note:
+                    entry_feat["source_note"] = source_note
+                matched_features[model_feat] = entry_feat
             else:
                 missing_features.append(f"{model_feat} ({canon_key})")
 
@@ -179,7 +190,11 @@ def evaluate_13_disease_compatibility(
             if low == "age" and "age" in ctx:
                 matched_features[add_feat] = {"value": ctx["age"], "unit": "years", "source": "document_header"}
             elif low == "gender" and "gender" in ctx:
-                g_val = 1 if str(ctx["gender"]).lower().startswith("f") else 0
+                # predict_liver encodes Male=1, Female=0; Anemia CBC dataset encodes Female=1, Male=0
+                if disease_id == "liver_disease":
+                    g_val = 1 if str(ctx["gender"]).lower().startswith("m") else 0
+                else:
+                    g_val = 1 if str(ctx["gender"]).lower().startswith("f") else 0
                 matched_features[add_feat] = {"value": g_val, "unit": "encoded", "source": "document_header"}
             elif low == "sex" and "gender" in ctx:
                 s_val = 1 if str(ctx["gender"]).lower().startswith("m") else 0
@@ -188,6 +203,9 @@ def evaluate_13_disease_compatibility(
                 missing_features.append(add_feat)
 
         req_bm_hits = sum(1 for k in req_bms if k in bm_by_canon)
+        if disease_id == "diabetes" and req_bm_hits == 0:
+            if "glucose_random" in bm_by_canon or "glucose_postprandial" in bm_by_canon:
+                req_bm_hits = 1
         cat_match = doc_type in rules.get("supported_report_categories", set())
 
         if not avail:

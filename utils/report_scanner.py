@@ -29,7 +29,14 @@ SUPPORTED_MODULES = {"diabetes", "heart", "kidney", "liver", "breast_cancer", "t
 MAX_FILE_SIZE = int(os.environ.get("MAX_SCANNER_FILE_SIZE", 16 * 1024 * 1024))
 
 # Phase 1: Intelligent Multimodal Medical Report Scanner utilities
-from utils.biomarker_normalizer import BiomarkerNormalizer, NormalizedBiomarker, NAME_ALIASES
+from utils.biomarker_normalizer import (
+    BiomarkerNormalizer,
+    NormalizedBiomarker,
+    NAME_ALIASES,
+    clean_ocr_numeric,
+    enrich_biomarker_patient_fields,
+    build_patient_summary,
+)
 from utils.disease_router import DiseaseRouter, RoutingResult, MatchedModule
 # Maximum PDF pages to process to preserve RAM
 MAX_PDF_PAGES = int(os.environ.get("MAX_PDF_PAGES", 3))
@@ -1229,8 +1236,9 @@ def _extract_numeric_with_reference_filtering(
     masked_text = re.sub(r"\(\s*\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?\s*\)", " [REF_RANGE] ", text, flags=re.IGNORECASE)
     masked_text = re.sub(r"(?:ref|reference|normal|norm|range|interval|target)\s*:?\s*[<>]?\s*\d+(?:\.\d+)?(?:\s*(?:-|–|to)\s*\d+(?:\.\d+)?)?", " [REF_LABEL] ", masked_text, flags=re.IGNORECASE)
 
-    # 2. Extract numbers with optional decimal comma replacement (e.g. 7,8 -> 7.8)
-    clean_text = masked_text.replace(",", ".")
+    # 2. Extract numbers safely: remove thousands commas (8,500 -> 8500) and convert decimal commas (7,8 -> 7.8)
+    clean_text = re.sub(r"(\d),(\d{3})\b", r"\1\2", masked_text)
+    clean_text = re.sub(r"(\d)\s*,\s*(\d{1,2})\b", r"\1.\2", clean_text)
     # Match numbers that may have a decimal point
     num_matches = list(re.finditer(r"(?<![A-Za-z0-9_])(\d+(?:\.\d+)?)(?![A-Za-z0-9_])", clean_text))
 
@@ -1507,51 +1515,77 @@ def extract_all_biomarkers_from_text(text: str) -> List[NormalizedBiomarker]:
     """
     raw_findings: List[Dict[str, Any]] = []
     lines = [l.strip() for l in text.splitlines() if l.strip()]
+    sorted_aliases = sorted(NAME_ALIASES.keys(), key=len, reverse=True)
 
-    # 1. Tabular column sequence parser (Analyte Name -> Value -> Unit -> Reference Range)
+    # 1. Tabular column sequence parser (Analyte Name -> Value -> Unit -> Reference Range) & pipe/tab rows & combined BP
     for i in range(len(lines)):
         line = lines[i]
-        canonical = BiomarkerNormalizer.resolve_canonical_name(line)
-        if canonical and (i + 1 < len(lines)):
-            val_match = re.search(r'[-+]?\d*\.?\d+', lines[i + 1])
-            if val_match:
-                try:
-                    val = float(val_match.group())
-                    unit = lines[i + 2] if i + 2 < len(lines) and len(lines[i + 2]) < 18 and not any(c.isdigit() for c in lines[i + 2]) else ""
-                    ref = lines[i + 3] if i + 3 < len(lines) and ("ref" in lines[i + 3].lower() or "-" in lines[i + 3]) else ""
+        bp_m = re.search(r"\b(?:blood\s+pressure|bp)\b\s*[:\-|\t]?\s*(\d{2,3})\s*/\s*(\d{2,3})\s*(mmhg)?", line, re.IGNORECASE)
+        if bp_m:
+            sys_v, dia_v = float(bp_m.group(1)), float(bp_m.group(2))
+            if 50 <= sys_v <= 280 and 30 <= dia_v <= 180:
+                raw_findings.append({"name": "systolic bp", "value": sys_v, "unit": "mmHg", "source_text": line, "confidence": 0.94})
+                raw_findings.append({"name": "diastolic bp", "value": dia_v, "unit": "mmHg", "source_text": line, "confidence": 0.94})
+                continue
+
+        if "|" in line or "\t" in line:
+            cols = [c.strip() for c in re.split(r"\s*[|\t]+\s*", line) if c.strip()]
+            if len(cols) >= 2 and BiomarkerNormalizer.resolve_canonical_name(cols[0]):
+                val_num, ocr_fixed, _ = clean_ocr_numeric(cols[1])
+                if val_num is not None:
+                    unit = cols[2] if len(cols) >= 3 and len(cols[2]) < 18 and not re.match(r"^\d", cols[2]) else ""
+                    ref = cols[3] if len(cols) >= 4 and "-" in cols[3] else ""
                     raw_findings.append({
-                        "name": line,
-                        "value": val,
+                        "name": cols[0],
+                        "value": cols[1],
                         "unit": unit,
                         "reference_range": ref,
-                        "source_text": f"{line}: {val} {unit}".strip(),
-                        "confidence": 0.95
+                        "source_text": line,
+                        "confidence": 0.78 if ocr_fixed else 0.95
                     })
-                except (ValueError, TypeError):
-                    pass
+                    continue
 
-    # 2. Dense line-by-line regex scanning across all clinical aliases
-    unit_pattern = r'(?:mg/dl|mmol/l|g/dl|g/l|%|uiu/ml|µiu/ml|miu/l|umol/l|µmol/l|ng/ml|pg/ml|u/l|meq/l|m/µl|cells/cu\.mm|mmhg)'
+        canonical = BiomarkerNormalizer.resolve_canonical_name(line)
+        if canonical and (i + 1 < len(lines)):
+            val_num, ocr_fixed, _ = clean_ocr_numeric(lines[i + 1])
+            if val_num is not None:
+                unit = lines[i + 2] if i + 2 < len(lines) and len(lines[i + 2]) < 18 and not re.match(r"^\d", lines[i + 2]) else ""
+                ref = lines[i + 3] if i + 3 < len(lines) and ("ref" in lines[i + 3].lower() or "-" in lines[i + 3]) else ""
+                raw_findings.append({
+                    "name": line,
+                    "value": lines[i + 1],
+                    "unit": unit,
+                    "reference_range": ref,
+                    "source_text": f"{line}: {lines[i + 1]} {unit}".strip(),
+                    "confidence": 0.78 if ocr_fixed else 0.95
+                })
+
+    # 2. Dense line-by-line regex scanning across all clinical aliases (longest-first to avoid shadowing)
+    unit_pattern = r'(?:mg/dl|mmol/l|mmol/mol|g/dl|g/l|%|uiu/ml|µiu/ml|miu/l|umol/l|µmol/l|ug/dl|µg/dl|ng/ml|ng/dl|pg/ml|nmol/l|pmol/l|u/l|meq/l|m/µl|cells/µl|cells/cu\.mm|10\^3/[uµ]l|lakhs?/cumm|kg/m2|mmhg|fl|pg)'
     for line in lines:
-        for alias in NAME_ALIASES.keys():
+        matched_spans: List[Tuple[int, int]] = []
+        for alias in sorted_aliases:
             if len(alias) < 3:
                 continue
-            pattern = rf'\b{re.escape(alias)}\b[:\s\-]*([0-9]+\.?[0-9]*)\s*({unit_pattern})?'
+            pattern = rf'\b{re.escape(alias)}\b\s*[:\-|\t]?\s*([0-9OoIl|]+(?:[ \t]*[.,][ \t]*[0-9OoIl|]+)?)\s*({unit_pattern})?'
             m = re.search(pattern, line, re.IGNORECASE)
             if m:
-                try:
-                    val = float(m.group(1))
-                    unit = m.group(2) or ""
-                    raw_findings.append({
-                        "name": alias,
-                        "value": val,
-                        "unit": unit,
-                        "reference_range": "",
-                        "source_text": line,
-                        "confidence": 0.90
-                    })
-                except (ValueError, TypeError):
-                    pass
+                span = m.span()
+                if any(not (span[1] <= s[0] or span[0] >= s[1]) for s in matched_spans):
+                    continue
+                val_num, ocr_fixed, _ = clean_ocr_numeric(m.group(1))
+                if val_num is None:
+                    continue
+                matched_spans.append(span)
+                unit = m.group(2) or ""
+                raw_findings.append({
+                    "name": alias,
+                    "value": m.group(1),
+                    "unit": unit,
+                    "reference_range": "",
+                    "source_text": line,
+                    "confidence": 0.78 if ocr_fixed else 0.90
+                })
 
     # Stage 2: Biomarker Normalization & Deduplication
     return BiomarkerNormalizer.normalize_batch(raw_findings)
@@ -1664,26 +1698,29 @@ def process_universal_report(
         filename=clean_name
     )
 
-    # Format biomarkers matching the Directive Phase 1 JSON schema:
+    # Format biomarkers matching the Directive Phase 1 JSON schema (+ backwards-compatible patient-friendly fields):
     biomarkers_json = [
-        {
+        enrich_biomarker_patient_fields({
             "name": b.name,
             "canonical_name": b.canonical_name,
             "value": b.value,
             "unit": b.unit,
             "original_value": b.original_value,
+            "original_value_raw": b.original_value_raw,
             "original_unit": b.original_unit,
             "reference_range": b.reference_range,
             "flag": b.flag,
             "source_text": b.source_text,
             "confidence": b.confidence,
             "conversion_applied": b.conversion_applied,
-            "conversion_note": b.conversion_note
-        }
+            "conversion_note": b.conversion_note,
+            "ocr_corrected": b.ocr_corrected,
+        })
         for b in normalized_biomarkers
     ]
 
     extraction_conf = 0.95 if normalized_biomarkers else (0.50 if raw_text else 0.0)
+    patient_summary = build_patient_summary(biomarkers_json, doc_type=routing_result.document_type)
 
     warnings = []
     if not normalized_biomarkers and not routing_result.is_multimodal_vision:
@@ -1699,6 +1736,7 @@ def process_universal_report(
         "is_multimodal_vision": routing_result.is_multimodal_vision,
         "biomarkers": biomarkers_json,
         "routing": routing_result.to_dict(),
+        "patient_summary": patient_summary,
         "raw_text_snippet": raw_text[:500] if raw_text else "",
         "warnings": warnings
     }

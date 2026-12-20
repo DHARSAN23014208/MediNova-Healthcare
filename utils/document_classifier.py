@@ -251,3 +251,85 @@ def classify_medical_document(
         "evidence": top["evidence"],
         "message": msg,
     }
+
+
+def detect_medical_image_modality(file_bytes: bytes, filename: str = "") -> Optional[Dict[str, Any]]:
+    """
+    Fast heuristic check (~5 ms, zero external API) when a patient uploads a PNG/JPG/WEBP
+    with 0 extracted lab biomarkers onto a tabular lab-report page (e.g. Chest X-Ray on /kidney).
+    """
+    if not file_bytes:
+        return None
+    ext = ("." + filename.rsplit(".", 1)[-1].lower()) if "." in (filename or "") else ""
+    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+        return None
+
+    try:
+        import io
+        import numpy as np
+        from PIL import Image
+
+        img = Image.open(io.BytesIO(file_bytes)).convert("RGB")
+        img.thumbnail((160, 160))
+        arr = np.asarray(img, dtype=np.float32)
+
+        r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+        # Colorfulness metric (near-0 for grayscale X-rays)
+        rg_diff = float(np.mean(np.abs(r - g)))
+        rb_diff = float(np.mean(np.abs(r - b)))
+        gb_diff = float(np.mean(np.abs(g - b)))
+        mean_chroma = (rg_diff + rb_diff + gb_diff) / 3.0
+
+        gray = (r + g + b) / 3.0
+        mean_lum = float(np.mean(gray))
+        std_lum = float(np.std(gray))
+
+        # Border darkness vs center brightness
+        h, w = gray.shape
+        border_mask = np.zeros_like(gray, dtype=bool)
+        bw = max(2, min(h, w) // 10)
+        border_mask[:bw, :] = True
+        border_mask[-bw:, :] = True
+        border_mask[:, :bw] = True
+        border_mask[:, -bw:] = True
+        border_lum = float(np.mean(gray[border_mask]))
+        center_lum = float(np.mean(gray[~border_mask]))
+
+        # Chest X-Ray: very low color saturation, meaningful anatomical contrast, not pure white document
+        if mean_chroma < 8.5 and std_lum > 32.0 and mean_lum < 190.0:
+            return {
+                "is_mismatch": True,
+                "detected_module": "pneumonia",
+                "detected_title": "Chest X-Ray (Pneumonia / Tuberculosis)",
+                "redirect_url": "/pneumonia",
+                "alternate_module": "tuberculosis",
+                "alternate_title": "Tuberculosis Chest X-Ray",
+                "alternate_url": "/tuberculosis",
+                "universal_scanner_url": "/scan-report",
+                "confidence": 0.84,
+                "matched_signals": ["Grayscale Radiograph Profile", "No Lab Biomarker Text"],
+                "message": (
+                    "This image looks like a Chest X-Ray radiograph rather than a numeric lab report. "
+                    "Please upload it on the Pneumonia Radiography or Tuberculosis Chest X-Ray portal."
+                ),
+            }
+
+        # Retinal fundus: dark corners with warm orange/red circular center
+        if border_lum < 45.0 and center_lum > 70.0 and float(np.mean(r[~border_mask]) - np.mean(b[~border_mask])) > 35.0:
+            return {
+                "is_mismatch": True,
+                "detected_module": "diabetic_retinopathy",
+                "detected_title": "Retinal Fundus Image (Diabetic Retinopathy)",
+                "redirect_url": "/diabetic_retinopathy",
+                "universal_scanner_url": "/scan-report",
+                "confidence": 0.80,
+                "matched_signals": ["Retinal Fundus Color Profile", "No Lab Biomarker Text"],
+                "message": (
+                    "This image looks like a Retinal Fundus photograph rather than a lab report. "
+                    "Please upload it on the Diabetic Retinopathy screening portal."
+                ),
+            }
+    except Exception:
+        return None
+    return None
+

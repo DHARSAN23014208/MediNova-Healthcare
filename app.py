@@ -3187,25 +3187,36 @@ def scan_report(module_name):
     # Fast Hybrid Document Classification & Wrong-Disease-Report Guard
     _t_cls = _t.perf_counter()
     try:
-        from utils.document_classifier import classify_medical_document
+        from utils.document_classifier import classify_medical_document, detect_medical_image_modality
         raw_text_for_check = (
             str(scan_res.get('raw_text') or '') + ' ' +
             str(scan_res.get('extracted_text') or '') + ' ' +
             str(scan_res.get('document_summary') or '')
         ).strip()
+        # Only pass ACTUALLY extracted fields (NEVER baseline-imputed defaults!)
+        real_extracted_only = {
+            k: scan_res['values'][k]
+            for k in (scan_res.get('extracted_keys') or [])
+            if k in (scan_res.get('values') or {})
+        }
         cls_res = classify_medical_document(
             raw_text=raw_text_for_check,
             filename=clean_filename,
             expected_module=module_name,
-            extracted_values=scan_res.get('values') or {},
+            extracted_values=real_extracted_only,
         )
         scan_res['document_classification'] = cls_res
         _cls_ms = round((_t.perf_counter() - _t_cls) * 1000, 2)
-        if cls_res.get('is_mismatch'):
-            scan_res['mismatch'] = {
+
+        # If text didn't catch a mismatch and 0 real lab biomarkers were found on an image,
+        # run the fast visual medical-image modality detector (e.g. Chest X-Ray on /kidney)
+        visual_mm = None
+        if not cls_res.get('is_mismatch') and len(real_extracted_only) == 0:
+            visual_mm = detect_medical_image_modality(file_bytes, filename=clean_filename)
+
+        if cls_res.get('is_mismatch') or visual_mm:
+            mm_src = visual_mm if visual_mm else {
                 'is_mismatch': True,
-                'expected_module': module_name,
-                'expected_title': module_name.replace('_', ' ').title(),
                 'detected_module': cls_res.get('primary_module'),
                 'detected_title': cls_res.get('primary_title'),
                 'redirect_url': cls_res.get('redirect_url'),
@@ -3214,6 +3225,9 @@ def scan_report(module_name):
                 'matched_signals': cls_res.get('evidence', [])[:6],
                 'message': cls_res.get('message'),
             }
+            mm_src['expected_module'] = module_name
+            mm_src['expected_title'] = module_name.replace('_', ' ').title()
+            scan_res['mismatch'] = mm_src
             scan_res['can_predict'] = False
             scan_res['stage_timings_ms'] = {
                 'ocr_and_extract_ms': _extract_ms,
@@ -3221,7 +3235,7 @@ def scan_report(module_name):
                 'prediction_ms': 0.0,
                 'total_ms': round((_t.perf_counter() - _t_start) * 1000, 2),
             }
-            scan_res.setdefault('warnings', []).insert(0, cls_res['message'])
+            scan_res.setdefault('warnings', []).insert(0, mm_src['message'])
             return jsonify(scan_res), 200
     except Exception as mm_err:
         _cls_ms = round((_t.perf_counter() - _t_cls) * 1000, 2)

@@ -823,6 +823,7 @@
                 signalHtml +
                 '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">' +
                   '<a href="' + redirectUrl + '" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:6px;background:#FF5A2B;color:#FFFFFF;font-weight:600;font-size:0.88rem;text-decoration:none;">Open ' + detectedTitle + ' Portal &rarr;</a>' +
+                  (mismatch.alternate_url ? '<a href="' + esc(mismatch.alternate_url) + '" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:6px;background:#14124A;color:#FFFFFF;font-weight:600;font-size:0.88rem;text-decoration:none;">Open ' + esc(mismatch.alternate_title || 'Alternative') + ' &rarr;</a>' : '') +
                   '<a href="' + universalUrl + '" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:6px;background:#FFFFFF;border:1px solid #D3C8BF;color:#14124A;font-weight:600;font-size:0.88rem;text-decoration:none;">Use Universal Scanner</a>' +
                   '<button type="button" class="mn-mismatch-cancel" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:6px;background:transparent;border:1px solid #D3C8BF;color:#4A496B;font-weight:600;font-size:0.88rem;cursor:pointer;">Cancel &amp; Upload Another</button>' +
                 '</div>' +
@@ -1003,7 +1004,10 @@
         var engineText = engineNames[data.engine] || '🔬 Local Optical Extraction Engine';
         if (engineBadge) engineBadge.textContent = engineText;
 
-        var extractedCount = Object.keys(data.values || {}).length;
+        var extractedKeys = Array.isArray(data.extracted_keys) ? data.extracted_keys : null;
+        var extractedCount = (typeof data.extracted_count === 'number')
+            ? data.extracted_count
+            : (extractedKeys ? extractedKeys.length : Object.keys(data.values || {}).length);
         var defaultedCount = (data.defaulted_fields || []).length;
         var missingCount = (data.missing_fields || []).length;
 
@@ -1020,17 +1024,20 @@
             var fieldMeta = data.field_metadata || {};
 
             for (var f in data.values) {
+                if (extractedKeys && extractedKeys.indexOf(f) === -1) continue;
                 var meta = fieldMeta[f] || {};
                 var confText = meta.confidence ? ' (' + Math.round(meta.confidence * 100) + '%)' : '';
-                tagsHtml += `<span class="badge-tag badge-tag-extracted" title="${escapeHtml(meta.original_text || '')}">✓ ${f}: ${data.values[f]}${confText}</span>`;
+                tagsHtml += `<span class="badge-tag badge-tag-extracted" title="${escapeHtml(meta.original_text || '')}">✓ ${escapeHtml(f)}: ${escapeHtml(data.values[f])}${confText}</span>`;
             }
 
             (data.defaulted_fields || []).forEach(function (def) {
-                tagsHtml += `<span class="badge-tag badge-tag-defaulted" title="${escapeHtml(def.reason || '')}">⚠️ ${def.field}: ${def.imputed_value} (imputed)</span>`;
+                var defVal = (def.value !== undefined) ? def.value : (def.imputed_value !== undefined ? def.imputed_value : '');
+                tagsHtml += `<span class="badge-tag badge-tag-defaulted" title="${escapeHtml(def.reason || '')}">⚠️ ${escapeHtml(def.label || def.field)}: ${escapeHtml(defVal)} (imputed)</span>`;
             });
 
             (data.missing_fields || []).forEach(function (mf) {
-                tagsHtml += `<span class="badge-tag badge-tag-missing">✕ ${mf} (required)</span>`;
+                var mfLabel = (mf && typeof mf === 'object') ? (mf.label || mf.field || 'Unknown field') : String(mf);
+                tagsHtml += `<span class="badge-tag badge-tag-missing">✕ ${escapeHtml(mfLabel)} (required)</span>`;
             });
 
             tagsContainer.innerHTML = tagsHtml;

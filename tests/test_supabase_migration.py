@@ -192,7 +192,7 @@ class TestSupabaseMigration(unittest.TestCase):
 
             with self.client.session_transaction() as sess:
                 sess["dev_authenticated"] = True
-                sess["dev_email"] = "admin@example.com"
+                sess["dev_email"] = "dharshankumarkumar3@gmail.com"
             admin_resp = self.client.get("/dev-access")
             self.assertEqual(admin_resp.status_code, 200)
             ahtml = admin_resp.get_data(as_text=True)

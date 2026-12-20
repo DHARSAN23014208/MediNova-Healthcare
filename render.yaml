@@ -25,6 +25,8 @@ services:
         generateValue: true
       - key: DEV_ACCESS_KEY
         generateValue: true
+      - key: MEDINOVA_SUPER_ADMIN_EMAIL
+        sync: false
       - key: AUTHORIZED_DEV_EMAIL
         sync: false
       - key: GEMINI_API_KEY

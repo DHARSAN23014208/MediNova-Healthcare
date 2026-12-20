@@ -364,15 +364,71 @@ def validate_csrf():
                 return jsonify({'success': False, 'error': err_msg}), 403
             return f"<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><h3>403 Forbidden</h3><p>{err_msg}</p></body></html>", 403
 
-# Developer Master Gate Configuration (Strictly restricted to authorized developer email)
-def get_authorized_dev_emails() -> set:
-    """Returns the set of all emails authorized for developer & admin access."""
-    raw = os.environ.get('AUTHORIZED_DEV_EMAIL', '') + ',' + os.environ.get('ADMIN_EMAILS', '')
-    emails = {e.strip().lower() for e in raw.split(',') if e.strip()}
-    emails.add('dharshankumarkumar3@gmail.com')
-    return emails
+# Super Admin Master Gate (STRICTLY ONE AUTHORIZED DEVELOPER EMAIL)
+_DEFAULT_SUPER_ADMIN_EMAIL = 'dharshankumarkumar3@gmail.com'
 
-AUTHORIZED_DEV_EMAIL = os.environ.get('AUTHORIZED_DEV_EMAIL', 'dharshankumarkumar3@gmail.com').strip().lower()
+def get_super_admin_email() -> str:
+    """Returns the single authorized Super Admin email (never trusts client input or wildcards)."""
+    raw = (
+        os.environ.get('MEDINOVA_SUPER_ADMIN_EMAIL', '').strip().lower()
+        or _DEFAULT_SUPER_ADMIN_EMAIL
+    )
+    # Reject wildcards, comma-separated lists, or malformed values — fail closed to single identity
+    if not raw or ',' in raw or '*' in raw or '@' not in raw:
+        return _DEFAULT_SUPER_ADMIN_EMAIL
+    return raw
+
+def get_authorized_dev_emails() -> set:
+    """Returns strictly a 1-element set containing only the single authorized Super Admin email."""
+    return {get_super_admin_email()}
+
+AUTHORIZED_DEV_EMAIL = get_super_admin_email()
+
+
+def is_developer_authenticated() -> bool:
+    """
+    Centralized Super Admin authorization check (single identity: MEDINOVA_SUPER_ADMIN_EMAIL).
+    - Validates authenticated server-side session and verified Google identity.
+    - Rejects missing, empty, unverified, or unauthorized emails (fails closed).
+    """
+    super_admin = get_super_admin_email()
+
+    # 1. Verified Google Sign-In session matching the single Super Admin email
+    user = session.get('user')
+    if user and isinstance(user, dict):
+        user_email = str(user.get('email') or '').strip().lower()
+        raw_ev = user.get('email_verified')
+        if raw_ev is False:
+            email_verified = False
+        elif raw_ev is True:
+            email_verified = True
+        else:
+            # Strict fail-closed in production/staging; allow omitted field only in TESTING
+            email_verified = bool(app.config.get('TESTING', False) and not app.config.get('ENFORCE_TESTING_AUTH'))
+
+        if user_email == super_admin and email_verified:
+            session['dev_authenticated'] = True
+            session['dev_email'] = user_email
+            return True
+
+    # 2. Existing developer authenticated session (MUST carry exact non-empty Super Admin email)
+    if session.get('dev_authenticated') is True:
+        dev_email = str(session.get('dev_email') or '').strip().lower()
+        if dev_email == super_admin:
+            return True
+
+    return False
+
+
+def require_developer(f):
+    """Reusable decorator enforcing single-Super-Admin authorization on backend routes."""
+    from functools import wraps
+    @wraps(f)
+    def _wrapped(*args, **kwargs):
+        if not is_developer_authenticated():
+            return jsonify({"success": False, "message": "403 Forbidden: Authorized Super Admin access required."}), 403
+        return f(*args, **kwargs)
+    return _wrapped
 DEV_ACCESS_KEY = RAW_DEV_ACCESS_KEY
 
 # Thread-safe in-memory OTP storage for developer two-factor authentication
@@ -3505,10 +3561,9 @@ def api_catalog():
     return jsonify(get_catalog_summary()), 200
 
 @app.route('/api/monitoring', methods=['GET'])
+@require_developer
 def api_monitoring():
-    """Returns runtime telemetry, latency, error rates, and system resource metrics (admin-only)."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "error": "Forbidden: authorized administrator access required."}), 403
+    """Returns runtime telemetry, latency, error rates, and system resource metrics (Super Admin only)."""
     from utils.model_monitoring import get_system_telemetry
     return jsonify(get_system_telemetry()), 200
 
@@ -4383,38 +4438,8 @@ def api_chat_reset():
 # ============================================================================
 # DEVELOPER-ONLY PORTAL & CLINICAL AUDIT GATEWAY
 # Strict Security Access: dharshankumarkumar3@gmail.com Only
+# (is_developer_authenticated and @require_developer are defined near top of app.py)
 # ============================================================================
-
-def is_developer_authenticated() -> bool:
-    """Check if current session has authenticated as an authorized developer or admin."""
-    authorized = get_authorized_dev_emails()
-
-    # 1. Seamless Google Sign-In access:
-    # If the user is currently signed in via Google with an authorized admin email AND email_verified is True (P2-1)
-    user = session.get('user')
-    if user and isinstance(user, dict):
-        user_email = user.get('email', '').strip().lower()
-        raw_ev = user.get('email_verified')
-        if raw_ev is False:
-            email_verified = False
-        elif raw_ev is True:
-            email_verified = True
-        else:
-            # Fallback only for mock test fixtures where email_verified was omitted
-            email_verified = bool(app.config.get('TESTING', False))
-
-        if user_email in authorized and email_verified:
-            session['dev_authenticated'] = True
-            session['dev_email'] = user_email
-            return True
-
-    # 2. Existing developer authenticated session
-    if session.get('dev_authenticated') is True:
-        dev_email = session.get('dev_email', '').strip().lower()
-        if not dev_email or dev_email in authorized:
-            return True
-
-    return False
 
 
 @app.route('/admin', methods=['GET', 'POST'])
@@ -4696,10 +4721,9 @@ def developer_logout():
 
 
 @app.route('/api/admin/appointments', methods=['GET'])
+@require_developer
 def api_admin_list_appointments():
     """Retrieve appointment records for authenticated clinic administrators."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Authorized developer session required."}), 403
     status = request.args.get('status')
     condition = request.args.get('condition')
     appointments = list_appointments_admin(status_filter=status, condition_filter=condition)
@@ -4707,10 +4731,9 @@ def api_admin_list_appointments():
 
 
 @app.route('/api/admin/appointments/update-status', methods=['POST'])
+@require_developer
 def api_admin_update_status():
     """Perform an authenticated status transition on an appointment record with an audit entry."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Authorized developer session required."}), 403
     data = request.get_json(silent=True) or {}
     ref_id = data.get('reference_id', '').strip().upper()
     new_status = data.get('status', '').strip()
@@ -4952,10 +4975,9 @@ def api_report_error():
 
 
 @app.route('/api/admin/errors/execute-fix', methods=['POST'])
+@require_developer
 def api_admin_execute_fix():
     """Executes an autonomous fix upon administrator permission approval."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
     data = request.get_json(silent=True) or {}
     error_id = data.get('error_id')
     action_type = data.get('action_type', 'generic_resolve')
@@ -4969,20 +4991,18 @@ def api_admin_execute_fix():
 
 
 @app.route('/api/admin/errors/scan-now', methods=['POST'])
+@require_developer
 def api_admin_scan_errors():
     """Runs an immediate diagnostic error sweep across all subsystems."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
     from utils.error_audit import run_live_system_diagnostic_scan
     scan_results = run_live_system_diagnostic_scan()
     return jsonify({"success": True, "scan": scan_results})
 
 
 @app.route('/api/admin/errors/simulate-auto-heal', methods=['POST'])
+@require_developer
 def api_admin_simulate_auto_heal():
     """Simulates a non-breaking error to test automatic self-healing."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
     from utils.error_audit import record_system_error
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     err_id = record_system_error(
@@ -5003,10 +5023,9 @@ def api_admin_simulate_auto_heal():
 
 
 @app.route('/api/admin/errors/simulate-critical', methods=['POST'])
+@require_developer
 def api_admin_simulate_critical():
     """Simulates a page-affecting error to test the Admin Permission Gate."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
     from utils.error_audit import record_system_error
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     err_id = record_system_error(
@@ -5027,10 +5046,9 @@ def api_admin_simulate_critical():
 
 
 @app.route('/api/admin/errors/resolve', methods=['POST'])
+@require_developer
 def api_admin_resolve_error():
     """Allows authenticated developer to mark an error incident as resolved."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
     data = request.get_json(silent=True) or {}
     error_id = data.get('error_id')
     admin_notes = data.get('notes', '')
@@ -5043,20 +5061,18 @@ def api_admin_resolve_error():
 
 
 @app.route('/api/admin/errors/resolve-all', methods=['POST'])
+@require_developer
 def api_admin_resolve_all_errors():
     """Allows authenticated developer to bulk resolve all active errors."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
     from utils.error_audit import resolve_all_active_errors
     count = resolve_all_active_errors()
     return jsonify({"success": True, "resolved_count": count})
 
 
 @app.route('/api/admin/errors/simulate-test', methods=['POST'])
+@require_developer
 def api_admin_simulate_test_error():
     """Generates a test error incident to verify real-time monitoring and alert notification."""
-    if not is_developer_authenticated():
-        return jsonify({"success": False, "message": "403 Forbidden: Administrator access required."}), 403
     data = request.get_json(silent=True) or {}
     sev = data.get('severity', 'WARNING')
     msg = data.get('message', 'Simulated Diagnostic Telemetry Alert: Model latency boundary test')

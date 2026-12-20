@@ -236,10 +236,7 @@
             color: #00D9E8;
         }
     </style>
-    <!-- Firebase App, Auth & Firestore SDKs (Compat v10) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <!-- Supabase PKCE Google OAuth is handled server-side (no tokens in localStorage) -->
 </head>
 <body class="mn-auth-canvas">
     <!-- Ekon Navbar Component -->
@@ -279,10 +276,10 @@
                 <span>🔒</span>
                 <div>Please sign in to access the requested clinical diagnosis route or patient dashboard.</div>
             </div>
-            {% elif error and ('credentials are not configured' in error or error == 'google_auth_pending') %}
+            {% elif error and ('credentials are not configured' in error or error == 'google_auth_pending' or error == 'supabase_auth_pending') %}
             <div class="mn-auth-alert mn-auth-alert--info" role="alert">
                 <span>🛡️</span>
-                <div>Google Authentication is currently undergoing scheduled synchronization. Please check back shortly or consult your clinical care coordinator.</div>
+                <div>Supabase Google Authentication is awaiting configuration. Please check back shortly or configure <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code>.</div>
             </div>
             {% elif error %}
             <div class="mn-auth-alert mn-auth-alert--error" role="alert">
@@ -306,7 +303,7 @@
 
             <!-- Google Sign-In Button (Official Google Branding) -->
             <div class="g-signin-btn-wrap" id="gSigninBtnWrap">
-                <a href="{{ url_for('auth_google', next=next_url) }}" class="google-continue-btn" id="googleOAuthDirectBtn" aria-label="Continue with Google">
+                <a href="{{ url_for('auth_supabase_google', next=next_url) if is_supabase_configured else url_for('auth_google', next=next_url) }}" class="google-continue-btn" id="googleOAuthDirectBtn" aria-label="Continue with Google">
                     <!-- Standard Official Google 'G' Logo SVG -->
                     <svg class="google-g-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -330,133 +327,21 @@
             var directBtn = document.getElementById('googleOAuthDirectBtn');
             var loadingState = document.getElementById('authLoadingState');
             var btnWrap = document.getElementById('gSigninBtnWrap');
+            var supabaseReady = {{ 'true' if is_supabase_configured else 'false' }};
+            var googleReady = {{ 'true' if is_configured else 'false' }};
 
-            // 1. Initialize Firebase if configured
-            var fbAuth = null;
-            var fbDb = null;
-            var firebaseConfig = {
-                apiKey: "{{ (firebase_config or {}).get('apiKey', '') }}",
-                authDomain: "{{ (firebase_config or {}).get('authDomain', '') }}",
-                projectId: "{{ (firebase_config or {}).get('projectId', '') }}",
-                storageBucket: "{{ (firebase_config or {}).get('storageBucket', '') }}",
-                messagingSenderId: "{{ (firebase_config or {}).get('messagingSenderId', '') }}",
-                appId: "{{ (firebase_config or {}).get('appId', '') }}"
-            };
-
-            if (firebaseConfig.apiKey && firebaseConfig.projectId && window.firebase) {
-                try {
-                    if (!firebase.apps.length) {
-                        firebase.initializeApp(firebaseConfig);
-                    }
-                    fbAuth = firebase.auth();
-                    fbDb = firebase.firestore();
-                    console.log("MediNova: Firebase Authentication & Cloud Firestore active.");
-                } catch (e) {
-                    console.warn("MediNova: Firebase initialization deferred:", e);
-                }
-            }
-
-            // 2. Intercept button click when Firebase is available
+            // Server-side PKCE Google OAuth via Supabase Auth (HttpOnly cookies only; zero localStorage tokens)
             if (directBtn) {
-                directBtn.addEventListener('click', async function(e) {
-                    // Lazy init attempt if window.firebase became available
-                    if (!fbAuth && firebaseConfig.apiKey && firebaseConfig.projectId && window.firebase) {
-                        try {
-                            if (!firebase.apps.length) {
-                                firebase.initializeApp(firebaseConfig);
-                            }
-                            fbAuth = firebase.auth();
-                            fbDb = firebase.firestore();
-                        } catch (lazyErr) {
-                            console.warn("MediNova: Firebase lazy initialization note:", lazyErr);
-                        }
-                    }
-
-                    if (fbAuth) {
+                directBtn.addEventListener('click', function(e) {
+                    if (!supabaseReady && !googleReady) {
                         e.preventDefault();
-                        if (loadingState) loadingState.style.display = 'flex';
-                        if (btnWrap) btnWrap.style.opacity = '0.5';
-
-                        try {
-                            var provider = new firebase.auth.GoogleAuthProvider();
-                            provider.addScope('email');
-                            provider.addScope('profile');
-                            provider.setCustomParameters({ prompt: 'select_account' });
-
-                            var result = await fbAuth.signInWithPopup(provider);
-                            var user = result.user;
-                            var idToken = await user.getIdToken();
-
-                            // Store user in Cloud Firestore from client
-                            if (fbDb) {
-                                try {
-                                    await fbDb.collection('users').doc(user.uid).set({
-                                        uid: user.uid,
-                                        email: user.email,
-                                        displayName: user.displayName || user.email.split('@')[0],
-                                        photoURL: user.photoURL || '',
-                                        provider: 'firebase_google',
-                                        role: 'patient',
-                                        lastLoginAt: firebase.firestore.FieldValue.serverTimestamp(),
-                                        loginCount: firebase.firestore.FieldValue.increment(1)
-                                    }, { merge: true });
-
-                                    await fbDb.collection('users').doc(user.uid).collection('login_sessions').add({
-                                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                                        loginMethod: 'Firebase Google Sign-In',
-                                        userAgent: navigator.userAgent,
-                                        status: 'SUCCESS'
-                                    });
-                                } catch (fsErr) {
-                                    console.warn("Client Firestore sync note:", fsErr);
-                                }
-                            }
-
-                            // Verify on MediNova backend to establish session & server-side sync
-                            var res = await fetch('/auth/firebase/verify-token', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-Token': '{{ csrf_token() }}'
-                                },
-                                body: JSON.stringify({
-                                    credential: idToken,
-                                    user: {
-                                        uid: user.uid,
-                                        email: user.email,
-                                        displayName: user.displayName,
-                                        photoURL: user.photoURL
-                                    },
-                                    next: "{{ next_url or '/dashboard' }}"
-                                })
-                            });
-
-                            var data = await res.json();
-                            if (res.ok && data.success && data.redirect_url) {
-                                window.location.href = data.redirect_url;
-                            } else {
-                                alert(data.error || 'Firebase authentication verification failed on server.');
-                                if (loadingState) loadingState.style.display = 'none';
-                                if (btnWrap) btnWrap.style.opacity = '1';
-                            }
-                        } catch (err) {
-                            console.error("Firebase Sign-In failed:", err);
-                            if (loadingState) loadingState.style.display = 'none';
-                            if (btnWrap) btnWrap.style.opacity = '1';
-                            if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
-                                alert('Firebase Sign-In Error: ' + (err.message || err));
-                            }
-                        }
-                    } else {
-                        // Direct OAuth fallback
-                        {% if not is_configured %}
-                        e.preventDefault();
-                        alert("Google Authentication is preparing. If you recently saved environment variables in Render, please wait 1-2 minutes for the deployment to finish and refresh the page.");
-                        {% else %}
-                        if (loadingState) loadingState.style.display = 'flex';
-                        if (btnWrap) btnWrap.style.opacity = '0.5';
-                        {% endif %}
+                        if (loadingState) loadingState.style.display = 'none';
+                        if (btnWrap) btnWrap.style.opacity = '1';
+                        alert("Supabase Google Authentication is awaiting environment configuration (SUPABASE_URL & SUPABASE_ANON_KEY).");
+                        return;
                     }
+                    if (loadingState) loadingState.style.display = 'flex';
+                    if (btnWrap) btnWrap.style.opacity = '0.55';
                 });
             }
 

@@ -262,7 +262,7 @@ def set_security_headers(response):
     
     csp = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://accounts.google.com/gsi/client https://www.gstatic.com; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://accounts.google.com/gsi/client; "
         "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://api.fontshare.com https://accounts.google.com/gsi/style; "
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.fontshare.com https://api.fontshare.com; "
         "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.googleusercontent.com; "
@@ -1574,12 +1574,12 @@ def enforce_diagnosis_gate(route_name: str):
 
 @app.route('/login', methods=['GET'])
 def auth_login():
-    """Renders the Google & Firebase Sign-In gateway or redirects if already authenticated."""
+    """Renders the Google & Supabase Sign-In gateway or redirects if already authenticated."""
     from utils.google_auth_service import (
         is_user_authenticated, sanitize_redirect_url,
         is_google_oauth_configured, get_google_client_id
     )
-    from utils.firebase_service import get_firebase_config, is_firebase_configured
+    from utils.supabase_service import get_supabase_config, is_supabase_configured
     next_url = sanitize_redirect_url(request.args.get('next'), '/dashboard')
     if is_user_authenticated():
         return redirect(next_url)
@@ -1587,28 +1587,29 @@ def auth_login():
         'login.html',
         google_client_id=get_google_client_id(),
         is_configured=is_google_oauth_configured(),
-        firebase_config=get_firebase_config(),
-        is_firebase_configured=is_firebase_configured(),
+        supabase_config=get_supabase_config(),
+        is_supabase_configured=is_supabase_configured(),
         next_url=next_url,
         error=request.args.get('error')
     )
 
 @app.route('/auth/google', methods=['GET'])
 def auth_google():
-    """Initiates Google OAuth 2.0 authorization code flow with OpenID Connect scopes."""
+    """Initiates Google OAuth 2.0 flow via Supabase Auth (preferred) or direct Google OAuth."""
+    from utils.supabase_service import is_supabase_configured
     from utils.google_auth_service import (
         is_google_oauth_configured, generate_oauth_state,
         build_google_auth_url, sanitize_redirect_url
     )
+    next_url = sanitize_redirect_url(request.args.get('next'), '/dashboard')
+    if is_supabase_configured():
+        return redirect(url_for('auth_supabase_google', next=next_url))
     if not is_google_oauth_configured():
-        from utils.firebase_service import is_firebase_configured
-        if is_firebase_configured():
-            return redirect(url_for('auth_login'))
         return redirect(url_for('auth_login', error='google_auth_pending'))
     
     state = generate_oauth_state()
     session['_oauth_state'] = state
-    session['_oauth_next'] = sanitize_redirect_url(request.args.get('next'), '/dashboard')
+    session['_oauth_next'] = next_url
     session.modified = True
     
     auth_url = build_google_auth_url(state=state)
@@ -1654,19 +1655,12 @@ def auth_google_callback():
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     user_agent = request.headers.get('User-Agent', '')
 
-    # 1. Register/Sync in Firebase Authentication Users table
+    # Synchronize user account and login session to Supabase PostgreSQL
     try:
-        from utils.firebase_service import sync_user_to_firebase_auth
-        sync_user_to_firebase_auth(token_data.get('id_token', ''))
+        from utils.supabase_service import store_user_in_supabase
+        store_user_in_supabase(user_profile, client_ip, user_agent, login_method="Google OAuth 2.0 (OpenID Connect)")
     except Exception as e:
-        app.logger.warning(f"Firebase Auth sync notice: {e}")
-
-    # 2. Synchronize user account and login session to Cloud Firestore
-    try:
-        from utils.firebase_service import store_user_in_firestore
-        store_user_in_firestore(user_profile, client_ip, user_agent, login_method="Google OAuth 2.0 (OpenID Connect)")
-    except Exception as e:
-        app.logger.warning(f"Failed to record Google OAuth login to Firestore: {e}")
+        app.logger.warning(f"Failed to record Google OAuth login to Supabase: {e}")
 
     try:
         from utils.auth_audit import record_user_login
@@ -1714,19 +1708,12 @@ def auth_google_verify_token():
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     user_agent = request.headers.get('User-Agent', '')
 
-    # 1. Register/Sync in Firebase Authentication Users table
+    # Synchronize user account and login session to Supabase PostgreSQL
     try:
-        from utils.firebase_service import sync_user_to_firebase_auth
-        sync_user_to_firebase_auth(credential)
+        from utils.supabase_service import store_user_in_supabase
+        store_user_in_supabase(user_profile, client_ip, user_agent, login_method="Google Identity Services (One Tap)")
     except Exception as e:
-        app.logger.warning(f"Firebase Auth sync notice: {e}")
-
-    # 2. Synchronize user account and login session to Cloud Firestore
-    try:
-        from utils.firebase_service import store_user_in_firestore
-        store_user_in_firestore(user_profile, client_ip, user_agent, login_method="Google Identity Services (One Tap)")
-    except Exception as e:
-        app.logger.warning(f"Failed to record GIS login to Firestore: {e}")
+        app.logger.warning(f"Failed to record GIS login to Supabase: {e}")
 
     try:
         from utils.auth_audit import record_user_login
@@ -1752,46 +1739,145 @@ def auth_google_verify_token():
         'user': user_profile
     })
 
-@app.route('/auth/firebase/verify-token', methods=['POST'])
-def auth_firebase_verify_token():
-    """
-    Validates Firebase ID Token received from Firebase Web SDK,
-    establishes authenticated session, and synchronizes profile to Cloud Firestore and SQLite.
-    """
-    from utils.firebase_service import verify_firebase_id_token, store_user_in_firestore
+@app.route('/auth/supabase/google', methods=['GET'])
+def auth_supabase_google():
+    """Initiates Google OAuth 2.0 via Supabase Auth using server-side PKCE (S256)."""
+    from utils.supabase_service import (
+        is_supabase_configured, generate_pkce_pair, build_supabase_google_oauth_url
+    )
+    from utils.google_auth_service import sanitize_redirect_url
+
+    if not is_supabase_configured():
+        return redirect(url_for('auth_login', error='supabase_auth_pending'))
+
+    verifier, challenge = generate_pkce_pair()
+    session['_sb_pkce_verifier'] = verifier
+    session['_oauth_next'] = sanitize_redirect_url(request.args.get('next'), '/dashboard')
+    session.modified = True
+
+    base_url = os.environ.get('PUBLIC_BASE_URL', '').strip().rstrip('/')
+    callback_url = f"{base_url}/auth/supabase/callback" if base_url else url_for('auth_supabase_callback', _external=True)
+    auth_url = build_supabase_google_oauth_url(redirect_to=callback_url, code_challenge=challenge)
+    if not auth_url:
+        return redirect(url_for('auth_login', error='supabase_auth_pending'))
+    return redirect(auth_url)
+
+
+@app.route('/auth/supabase/callback', methods=['GET'])
+def auth_supabase_callback():
+    """Handles Supabase Google OAuth PKCE callback, validates token server-side, creates HttpOnly session."""
+    from utils.supabase_service import (
+        exchange_supabase_oauth_code, verify_supabase_access_token, store_user_in_supabase
+    )
     from utils.google_auth_service import login_user, sanitize_redirect_url
     from utils.auth_audit import record_user_login
 
-    data = request.get_json(silent=True) or {}
-    id_token = (data.get('credential') or data.get('idToken') or '').strip()
-    user_payload = data.get('user') or {}
+    if request.args.get('error'):
+        return redirect(url_for('auth_login', error='cancelled'))
 
-    if not id_token:
-        return jsonify({'success': False, 'error': 'Firebase ID token is missing.'}), 400
+    auth_code = (request.args.get('code') or '').strip()
+    code_verifier = session.pop('_sb_pkce_verifier', None)
+    if not auth_code or not code_verifier:
+        return redirect(url_for('auth_login', error='missing_code'))
 
-    # Verify token
-    decoded_token, err = verify_firebase_id_token(id_token)
-    is_testing_with_payload = bool((app.config.get('TESTING') or (current_app and current_app.config.get('TESTING'))) and user_payload)
-    if not decoded_token and not is_testing_with_payload:
-        return jsonify({'success': False, 'error': err or 'Invalid Firebase token.'}), 401
+    token_data, err = exchange_supabase_oauth_code(auth_code, code_verifier)
+    if err or not token_data:
+        return redirect(url_for('auth_login', error=err or 'supabase_exchange_failed'))
 
-    claims = decoded_token or user_payload
-    email = (claims.get('email') or user_payload.get('email') or '').strip().lower()
-    name = claims.get('name') or claims.get('displayName') or user_payload.get('displayName') or (email.split('@')[0] if email else 'MediNova Member')
-    picture = claims.get('picture') or claims.get('photoURL') or user_payload.get('photoURL') or ''
-    uid = claims.get('sub') or claims.get('uid') or user_payload.get('uid') or email
+    verified_claims, err = verify_supabase_access_token(token_data.get('access_token', ''))
+    if err or not verified_claims:
+        return redirect(url_for('auth_login', error=err or 'Invalid Supabase session token.'))
+
+    email = verified_claims['email']
+    name = verified_claims['name']
+    uid = verified_claims['uid']
+    picture = verified_claims.get('picture', '')
 
     user_profile = {
+        'uid': uid,
         'google_id': uid,
         'email': email,
-        'email_verified': bool(claims.get('email_verified', True)),
+        'email_verified': bool(verified_claims.get('email_verified', True)),
         'name': name,
         'given_name': name.split(' ')[0],
         'family_name': ' '.join(name.split(' ')[1:]) if ' ' in name else '',
         'picture': picture,
-        'provider': 'firebase',
+        'provider': 'supabase_google',
         'authenticated_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC'),
-        'session_ref': secrets.token_hex(8)
+        'session_ref': secrets.token_hex(8),
+    }
+
+    login_user(user_profile)
+    # Keep refresh token only inside server-signed HttpOnly Flask session cookie (never localStorage)
+    if token_data.get('refresh_token'):
+        session['_sb_refresh_token'] = token_data['refresh_token']
+
+    client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+    user_agent = request.headers.get('User-Agent', '')
+
+    try:
+        store_user_in_supabase(user_profile, client_ip, user_agent, login_method='Supabase Google OAuth (PKCE)')
+    except Exception as e:
+        app.logger.warning(f"Supabase profile sync notice: {e}")
+
+    try:
+        record_user_login(
+            email=email,
+            name=name,
+            role='patient',
+            provider='supabase_google',
+            login_method='Supabase Google OAuth (PKCE)',
+            google_id=uid,
+            picture=picture,
+            ip_address=client_ip,
+            user_agent=user_agent,
+            status='SUCCESS',
+        )
+    except Exception as e:
+        app.logger.warning(f"Local audit log notice: {e}")
+
+    next_url = session.pop('_oauth_next', '/dashboard')
+    return redirect(sanitize_redirect_url(next_url, '/dashboard'))
+
+
+@app.route('/auth/supabase/verify-token', methods=['POST'])
+def auth_supabase_verify_token():
+    """
+    Validates a Supabase JWT access token server-side via Supabase Auth (/auth/v1/user),
+    establishes an authenticated HttpOnly Flask session, and syncs profile to PostgreSQL & SQLite.
+    Never trusts browser-supplied user IDs or email claims.
+    """
+    from utils.supabase_service import verify_supabase_access_token, store_user_in_supabase
+    from utils.google_auth_service import login_user, sanitize_redirect_url
+    from utils.auth_audit import record_user_login
+
+    data = request.get_json(silent=True) or {}
+    access_token = (data.get('access_token') or data.get('credential') or data.get('token') or '').strip()
+
+    if not access_token:
+        return jsonify({'success': False, 'error': 'Supabase access token is missing.'}), 400
+
+    verified_claims, err = verify_supabase_access_token(access_token)
+    if not verified_claims:
+        return jsonify({'success': False, 'error': err or 'Invalid Supabase token.'}), 401
+
+    email = verified_claims['email']
+    name = verified_claims['name']
+    uid = verified_claims['uid']
+    picture = verified_claims.get('picture', '')
+
+    user_profile = {
+        'uid': uid,
+        'google_id': uid,
+        'email': email,
+        'email_verified': bool(verified_claims.get('email_verified', True)),
+        'name': name,
+        'given_name': name.split(' ')[0],
+        'family_name': ' '.join(name.split(' ')[1:]) if ' ' in name else '',
+        'picture': picture,
+        'provider': 'supabase',
+        'authenticated_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC'),
+        'session_ref': secrets.token_hex(8),
     }
 
     login_user(user_profile)
@@ -1799,34 +1885,31 @@ def auth_firebase_verify_token():
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     user_agent = request.headers.get('User-Agent', '')
 
-    # 1. Store in Cloud Firestore
     try:
-        store_user_in_firestore(user_profile, client_ip, user_agent, login_method="Firebase Google Sign-In")
+        store_user_in_supabase(user_profile, client_ip, user_agent, login_method="Supabase Auth (Google)")
     except Exception as e:
-        app.logger.warning(f"Firestore sync notice: {e}")
+        app.logger.warning(f"Supabase sync notice: {e}")
 
-    # 2. Store in local SQLite audit log
     try:
         record_user_login(
             email=email,
             name=name,
             role='patient',
-            provider='firebase',
-            login_method='Firebase Authentication (Google)',
+            provider='supabase',
+            login_method='Supabase Authentication (Google)',
             google_id=uid,
             picture=picture,
             ip_address=client_ip,
             user_agent=user_agent,
-            status='SUCCESS'
+            status='SUCCESS',
         )
     except Exception as e:
         app.logger.warning(f"Local audit log notice: {e}")
 
-    app.logger.info(f"User {email} successfully authenticated via Firebase and stored in Cloud Firestore.")
     return jsonify({
         'success': True,
         'redirect_url': next_url,
-        'user': user_profile
+        'user': user_profile,
     })
 
 @app.route('/auth/logout', methods=['GET', 'POST'])
@@ -4352,33 +4435,33 @@ def developer_patient_records():
             login_history = list_login_history(limit=100)
             auth_stats = get_auth_summary_stats()
 
-            # Merge with live Cloud Firestore users & login activity
+            # Merge with live Supabase PostgreSQL users & login activity
             try:
-                from utils.firebase_service import fetch_firestore_audit_data
-                fs_users, fs_logins = fetch_firestore_audit_data()
+                from utils.supabase_service import fetch_supabase_audit_data
+                sb_users, sb_logins = fetch_supabase_audit_data()
                 authorized = get_authorized_dev_emails()
 
                 known_emails = {u.get('email', '').lower() for u in user_accounts}
-                for fu in fs_users:
-                    fu_email = fu.get('email', '').lower()
-                    if fu_email in authorized:
-                        fu['role'] = 'developer'
-                    if fu_email not in known_emails:
-                        user_accounts.append(fu)
-                        known_emails.add(fu_email)
+                for su in sb_users:
+                    su_email = su.get('email', '').lower()
+                    if su_email in authorized:
+                        su['role'] = 'developer'
+                    if su_email not in known_emails:
+                        user_accounts.append(su)
+                        known_emails.add(su_email)
 
                 auth_stats['total_users'] = max(auth_stats.get('total_users', 0), len(user_accounts))
 
                 known_logins = {(l.get('email', '').lower(), l.get('login_time', '')) for l in login_history}
-                for fl in fs_logins:
-                    key = (fl.get('email', '').lower(), fl.get('login_time', ''))
+                for sl in sb_logins:
+                    key = (sl.get('email', '').lower(), sl.get('login_time', ''))
                     if key not in known_logins:
-                        login_history.insert(0, fl)
+                        login_history.insert(0, sl)
                         known_logins.add(key)
 
                 auth_stats['total_logins'] = max(auth_stats.get('total_logins', 0), len(login_history))
-            except Exception as fe:
-                app.logger.warning(f"Firestore audit data fetch notice: {fe}")
+            except Exception as se:
+                app.logger.warning(f"Supabase audit data fetch notice: {se}")
 
             from utils.google_auth_service import (
                 get_google_client_id, get_google_client_secret,
@@ -4411,8 +4494,8 @@ def developer_patient_records():
                 'is_production': bool(os.environ.get('RENDER') or os.environ.get('ENV') == 'production')
             }
 
-            from utils.firebase_service import get_firebase_status
-            firebase_status = get_firebase_status()
+            from utils.supabase_service import get_supabase_status
+            supabase_status = get_supabase_status()
 
             from utils.error_audit import list_system_errors, get_error_summary_stats
             system_errors = list_system_errors(limit=100)
@@ -4427,7 +4510,7 @@ def developer_patient_records():
                 login_history=login_history,
                 auth_stats=auth_stats,
                 env_status=env_status,
-                firebase_status=firebase_status,
+                supabase_status=supabase_status,
                 system_errors=system_errors,
                 error_summary=error_summary
             )

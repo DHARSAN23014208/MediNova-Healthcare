@@ -5,7 +5,7 @@ Phase 1: P0 Clinical Safety & Critical Fixes Comprehensive Regression Test Suite
 Validates all 6 P0 fixes with rigorous automated test cases:
 - P0-1: Malaria CNN Output Label Inversion in model_registry.json & inference
 - P0-2: Cardiovascular Feature Encoding Mismatch (1-based Cleveland schema)
-- P0-3: Firebase Authentication Token Verification Crash (current_app handling)
+- P0-3: Supabase Authentication Token Verification Crash (current_app handling)
 - P0-4: Multimodal Report Scanner Fallback Crash (Gemini/OpenAI None handling)
 - P0-5: Gunicorn SSE Concurrency & Worker Starvation Protection
 - P0-6: Insecure Default Secrets & Staging/Production Fail-Closed Enforcement
@@ -190,25 +190,25 @@ class TestP02CardiovascularEncoding(unittest.TestCase):
         self.assertEqual(summary_dict['ST Slope'], 'Upsloping')
 
 
-class TestP03FirebaseAuthCrash(unittest.TestCase):
-    """P0-3: Firebase Authentication Token Verification Crash (current_app handling)."""
+class TestP03SupabaseAuthCrash(unittest.TestCase):
+    """P0-3: Supabase Authentication Token Verification (replaces legacy Firebase endpoint)."""
 
     def setUp(self):
         app.config['TESTING'] = True
         self.client = app.test_client()
 
     def test_missing_id_token_returns_400(self):
-        """Missing ID token must return HTTP 400 with structured JSON error."""
-        resp = self.client.post('/auth/firebase/verify-token', json={})
+        """Missing access token must return HTTP 400 with structured JSON error."""
+        resp = self.client.post('/auth/supabase/verify-token', json={})
         self.assertEqual(resp.status_code, 400)
         data = resp.get_json()
         self.assertFalse(data['success'])
         self.assertIn("missing", data['error'].lower())
 
     def test_invalid_token_returns_401_no_name_error(self):
-        """Invalid ID token without user payload must return HTTP 401 without raising NameError."""
-        with patch('utils.firebase_service.verify_firebase_id_token', return_value=(None, "Signature expired or token invalid.")):
-            resp = self.client.post('/auth/firebase/verify-token', json={'credential': 'invalid.fake.jwt.token'})
+        """Invalid access token must return HTTP 401 without raising NameError."""
+        with patch('utils.supabase_service.verify_supabase_access_token', return_value=(None, "Signature expired or token invalid.")):
+            resp = self.client.post('/auth/supabase/verify-token', json={'access_token': 'invalid.fake.jwt.token'})
             self.assertEqual(resp.status_code, 401)
             data = resp.get_json()
             self.assertFalse(data['success'])
@@ -217,15 +217,16 @@ class TestP03FirebaseAuthCrash(unittest.TestCase):
     def test_valid_token_returns_200_and_logs_in(self):
         """Valid verified token establishes user session and returns 200."""
         mock_claims = {
-            'sub': 'firebase-uid-test-12345',
+            'sub': '11111111-2222-3333-4444-555555555555',
+            'uid': '11111111-2222-3333-4444-555555555555',
             'email': 'doctor.tester@medinova.ai',
             'email_verified': True,
             'name': 'Dr. Test Physician',
             'picture': 'https://medinova.ai/avatar.png'
         }
-        with patch('utils.firebase_service.verify_firebase_id_token', return_value=(mock_claims, None)):
-            with patch('utils.firebase_service.store_user_in_firestore', return_value=True):
-                resp = self.client.post('/auth/firebase/verify-token', json={'credential': 'valid.test.jwt'})
+        with patch('utils.supabase_service.verify_supabase_access_token', return_value=(mock_claims, None)):
+            with patch('utils.supabase_service.store_user_in_supabase', return_value=True):
+                resp = self.client.post('/auth/supabase/verify-token', json={'access_token': 'valid.test.jwt'})
                 self.assertEqual(resp.status_code, 200)
                 data = resp.get_json()
                 self.assertTrue(data['success'])

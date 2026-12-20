@@ -271,46 +271,6 @@ def classify_and_heal_error(
     )
 
 
-def _sync_error_to_firestore(error_record: Dict[str, Any]):
-    """Best-effort asynchronous backup to Cloud Firestore 'system_errors' collection."""
-    try:
-        from utils.firebase_service import get_firebase_config
-        cfg = get_firebase_config()
-        project_id = cfg.get("projectId")
-        api_key = cfg.get("apiKey")
-        if not project_id:
-            return
-
-        import requests
-        err_id = error_record.get("error_id")
-        url_suffix = f"?key={api_key}" if api_key and not api_key.startswith("your_") else ""
-        url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/system_errors/{err_id}{url_suffix}"
-
-        body = {
-            "fields": {
-                "error_id": {"stringValue": str(err_id)},
-                "formatted_time": {"stringValue": str(error_record.get("formatted_time", ""))},
-                "severity": {"stringValue": str(error_record.get("severity", "ERROR"))},
-                "category": {"stringValue": str(error_record.get("category", "SYSTEM"))},
-                "route": {"stringValue": str(error_record.get("route", "/"))},
-                "error_message": {"stringValue": str(error_record.get("error_message", ""))[:1000]},
-                "technical_details": {"stringValue": str(error_record.get("technical_details", ""))[:2000]},
-                "user_email": {"stringValue": str(error_record.get("user_email", "Anonymous"))},
-                "ip_address": {"stringValue": str(error_record.get("ip_address", "Unknown"))},
-                "status": {"stringValue": str(error_record.get("status", "ACTIVE"))},
-                "affects_page": {"integerValue": str(error_record.get("affects_page", 0))},
-                "auto_healed": {"integerValue": str(error_record.get("auto_healed", 0))},
-                "resolution_type": {"stringValue": str(error_record.get("resolution_type", "PENDING"))},
-                "suggested_action": {"stringValue": str(error_record.get("suggested_action", ""))[:500]},
-                "healing_action_taken": {"stringValue": str(error_record.get("healing_action_taken", ""))[:500]},
-                "requires_permission": {"integerValue": str(error_record.get("requires_permission", 0))}
-            }
-        }
-        requests.patch(url, json=body, timeout=4)
-    except Exception as fe:
-        logger.debug(f"[FIRESTORE ERROR SYNC NOTICE] {fe}")
-
-
 def record_system_error(
     severity: str = "ERROR",
     category: str = "SYSTEM",
@@ -409,9 +369,6 @@ def record_system_error(
             logger.warning(f"[REQUIRES ADMIN PERMISSION] {error_id} on {clean_route}: {clean_message} (Suggested: {suggested_action})")
         else:
             logger.info(f"[ERROR AUDIT LOGGED] {error_id} [{severity} / {category}] on {clean_route}: {clean_message}")
-
-        # Async best-effort backup to Cloud Firestore
-        _sync_error_to_firestore(record)
     except Exception as e:
         logger.error(f"[ERROR AUDIT WRITE FAILED] Could not persist error {error_id}: {e}")
 
@@ -420,7 +377,7 @@ def record_system_error(
 
 def list_system_errors(limit: int = 100, status_filter: Optional[str] = None) -> List[Dict[str, Any]]:
     """
-    Retrieves logged error incidents, combining local SQLite with Firestore backup.
+    Retrieves logged error incidents from the local SQLite audit database.
     """
     init_error_audit_db()
     results: List[Dict[str, Any]] = []
@@ -449,46 +406,6 @@ def list_system_errors(limit: int = 100, status_filter: Optional[str] = None) ->
     finally:
         if conn:
             conn.close()
-
-    # Fallback sync from Firestore if SQLite was freshly initialized
-    try:
-        from utils.firebase_service import get_firebase_config
-        cfg = get_firebase_config()
-        project_id = cfg.get("projectId")
-        api_key = cfg.get("apiKey")
-        if project_id and len(results) < limit:
-            import requests
-            url_suffix = f"?key={api_key}" if api_key and not api_key.startswith("your_") else ""
-            url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/system_errors{url_suffix}"
-            resp = requests.get(url, timeout=3)
-            if resp.status_code == 200:
-                docs = resp.json().get("documents", [])
-                for doc in docs:
-                    f = doc.get("fields", {})
-                    eid = f.get("error_id", {}).get("stringValue")
-                    if eid and eid not in existing_ids:
-                        results.append({
-                            "error_id": eid,
-                            "formatted_time": f.get("formatted_time", {}).get("stringValue", "Recent"),
-                            "severity": f.get("severity", {}).get("stringValue", "ERROR"),
-                            "category": f.get("category", {}).get("stringValue", "SYSTEM"),
-                            "route": f.get("route", {}).get("stringValue", "/"),
-                            "error_message": f.get("error_message", {}).get("stringValue", "Error detected"),
-                            "technical_details": f.get("technical_details", {}).get("stringValue", ""),
-                            "user_email": f.get("user_email", {}).get("stringValue", "Anonymous"),
-                            "ip_address": f.get("ip_address", {}).get("stringValue", "Unknown"),
-                            "status": f.get("status", {}).get("stringValue", "ACTIVE"),
-                            "admin_notes": f.get("admin_notes", {}).get("stringValue", ""),
-                            "affects_page": int(f.get("affects_page", {}).get("integerValue", 0)),
-                            "auto_healed": int(f.get("auto_healed", {}).get("integerValue", 0)),
-                            "resolution_type": f.get("resolution_type", {}).get("stringValue", "PENDING"),
-                            "suggested_action": f.get("suggested_action", {}).get("stringValue", ""),
-                            "healing_action_taken": f.get("healing_action_taken", {}).get("stringValue", ""),
-                            "requires_permission": int(f.get("requires_permission", {}).get("integerValue", 0))
-                        })
-                        existing_ids.add(eid)
-    except Exception as fe:
-        logger.debug(f"[FIRESTORE ERROR MERGE NOTICE] {fe}")
 
     # Sort descending by id or formatted_time
     results.sort(key=lambda x: str(x.get("id") or x.get("formatted_time", "")), reverse=True)
@@ -593,29 +510,6 @@ def execute_admin_approved_fix(error_id: str, action_type: str, admin_email: str
             if conn:
                 conn.close()
 
-        # Update Firestore
-        try:
-            from utils.firebase_service import get_firebase_config
-            cfg = get_firebase_config()
-            project_id = cfg.get("projectId")
-            api_key = cfg.get("apiKey")
-            if project_id:
-                import requests
-                url_suffix = f"?key={api_key}" if api_key and not api_key.startswith("your_") else ""
-                url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/system_errors/{error_id}{url_suffix}"
-                patch_body = {
-                    "fields": {
-                        "status": {"stringValue": "RESOLVED"},
-                        "resolution_type": {"stringValue": "ADMIN_APPROVED"},
-                        "admin_notes": {"stringValue": admin_note},
-                        "healing_action_taken": {"stringValue": action_summary},
-                        "requires_permission": {"integerValue": "0"}
-                    }
-                }
-                requests.patch(url, json=patch_body, timeout=4)
-        except Exception:
-            pass
-
         return {
             "success": True,
             "error_id": error_id,
@@ -703,7 +597,7 @@ def run_live_system_diagnostic_scan() -> Dict[str, Any]:
 
 
 def resolve_system_error(error_id: str, admin_notes: Optional[str] = None) -> bool:
-    """Marks an incident as RESOLVED in SQLite and Firestore."""
+    """Marks an incident as RESOLVED in local SQLite."""
     now_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     success = False
     conn = None
@@ -725,26 +619,6 @@ def resolve_system_error(error_id: str, admin_notes: Optional[str] = None) -> bo
     finally:
         if conn:
             conn.close()
-
-    try:
-        from utils.firebase_service import get_firebase_config
-        cfg = get_firebase_config()
-        project_id = cfg.get("projectId")
-        api_key = cfg.get("apiKey")
-        if project_id:
-            import requests
-            url_suffix = f"?key={api_key}" if api_key and not api_key.startswith("your_") else ""
-            url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/system_errors/{error_id}{url_suffix}"
-            patch_body = {
-                "fields": {
-                    "status": {"stringValue": "RESOLVED"},
-                    "admin_notes": {"stringValue": admin_notes or f"Resolved at {now_str}"},
-                    "requires_permission": {"integerValue": "0"}
-                }
-            }
-            requests.patch(url, json=patch_body, timeout=4)
-    except Exception:
-        pass
 
     return success
 

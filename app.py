@@ -1580,7 +1580,7 @@ def auth_login():
         is_google_oauth_configured, get_google_client_id
     )
     from utils.supabase_service import get_supabase_config, is_supabase_configured
-    next_url = sanitize_redirect_url(request.args.get('next'), '/dashboard')
+    next_url = sanitize_redirect_url(request.args.get('next'), '/')
     if is_user_authenticated():
         return redirect(next_url)
     return render_template(
@@ -1601,7 +1601,7 @@ def auth_google():
         is_google_oauth_configured, generate_oauth_state,
         build_google_auth_url, sanitize_redirect_url
     )
-    next_url = sanitize_redirect_url(request.args.get('next'), '/dashboard')
+    next_url = sanitize_redirect_url(request.args.get('next'), '/')
     if is_supabase_configured():
         return redirect(url_for('auth_supabase_google', next=next_url))
     if not is_google_oauth_configured():
@@ -1681,8 +1681,8 @@ def auth_google_callback():
     except Exception as e:
         app.logger.warning(f"Failed to record OAuth login audit: {e}")
     
-    next_url = session.pop('_oauth_next', '/dashboard')
-    return redirect(sanitize_redirect_url(next_url, '/dashboard'))
+    next_url = session.pop('_oauth_next', '/')
+    return redirect(sanitize_redirect_url(next_url, '/'))
 
 @app.route('/auth/google/verify-token', methods=['POST'])
 def auth_google_verify_token():
@@ -1702,7 +1702,7 @@ def auth_google_verify_token():
     
     user_profile = sanitize_user_profile(id_info)
     login_user(user_profile)
-    next_url = sanitize_redirect_url(data.get('next'), '/dashboard')
+    next_url = sanitize_redirect_url(data.get('next'), '/')
     app.logger.info(f"User {user_profile.get('email')} authenticated via Google GIS One Tap.")
     
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
@@ -1752,7 +1752,7 @@ def auth_supabase_google():
 
     verifier, challenge = generate_pkce_pair()
     session['_sb_pkce_verifier'] = verifier
-    session['_oauth_next'] = sanitize_redirect_url(request.args.get('next'), '/dashboard')
+    session['_oauth_next'] = sanitize_redirect_url(request.args.get('next'), '/')
     session.modified = True
 
     base_url = os.environ.get('PUBLIC_BASE_URL', '').strip().rstrip('/')
@@ -1836,8 +1836,8 @@ def auth_supabase_callback():
     except Exception as e:
         app.logger.warning(f"Local audit log notice: {e}")
 
-    next_url = session.pop('_oauth_next', '/dashboard')
-    return redirect(sanitize_redirect_url(next_url, '/dashboard'))
+    next_url = session.pop('_oauth_next', '/')
+    return redirect(sanitize_redirect_url(next_url, '/'))
 
 
 @app.route('/auth/supabase/verify-token', methods=['POST'])
@@ -1881,7 +1881,7 @@ def auth_supabase_verify_token():
     }
 
     login_user(user_profile)
-    next_url = sanitize_redirect_url(data.get('next'), '/dashboard')
+    next_url = sanitize_redirect_url(data.get('next'), '/')
     client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     user_agent = request.headers.get('User-Agent', '')
 

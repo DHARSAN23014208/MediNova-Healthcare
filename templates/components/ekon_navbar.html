@@ -1,6 +1,12 @@
-<!-- MediNova MEDIVORA Design System — Split-Centered Navbar & Theme Shell -->
+<!-- MediNova MEDIVORA Design System — Split-Centered Navbar & Authenticated Profile Menu -->
 {% set _mn_path = request.path if request else '/' %}
 {% set _mn_dark = False %}
+{% set _mn_user = session.get('user') if session and session.get('user') is mapping else none %}
+{% set _mn_is_auth = (_mn_user is not none and (_mn_user.get('uid') or _mn_user.get('email'))) or (session and session.get('user_id')) %}
+{% set _mn_display_name = (_mn_user.get('name') or _mn_user.get('given_name') or 'MediNova User') if _mn_user else 'MediNova User' %}
+{% set _mn_email = (_mn_user.get('email') or '') if _mn_user else '' %}
+{% set _mn_picture = (_mn_user.get('picture') or '') if _mn_user else '' %}
+{% set _mn_initial = (_mn_display_name[0] | upper) if _mn_display_name else 'M' %}
 <script>
   (function () {
     var mode = {{ 'true' if _mn_dark else 'false' }};
@@ -26,6 +32,167 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-hybrid.css') }}?v=2.1">
 
+<style>
+  .mn-profile-menu-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .mn-avatar-trigger {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 2px solid #14124A;
+    background: #14124A;
+    color: #FFF9F5;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Instrument Sans', system-ui, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    flex-shrink: 0;
+  }
+  .mn-avatar-trigger:hover,
+  .mn-avatar-trigger[aria-expanded="true"] {
+    border-color: #FF5A2B;
+    box-shadow: 0 0 0 3px rgba(255, 90, 43, 0.2);
+  }
+  .mn-avatar-trigger:focus-visible {
+    outline: 2px solid #FF5A2B;
+    outline-offset: 2px;
+  }
+  .mn-avatar-trigger img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .mn-profile-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 248px;
+    background: #FFFFFF;
+    border: 1px solid #E5DDD6;
+    border-radius: 10px;
+    box-shadow: 0 18px 42px rgba(20, 18, 74, 0.14);
+    padding: 0.45rem;
+    z-index: 1500;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  .mn-profile-dropdown.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .mn-dd-header {
+    padding: 0.65rem 0.75rem 0.7rem;
+    border-bottom: 1px solid #E5DDD6;
+    margin-bottom: 0.35rem;
+  }
+  .mn-dd-name {
+    font-family: 'Instrument Sans', system-ui, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #14124A;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mn-dd-email {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.71rem;
+    color: #6E6D8A;
+    margin: 0.15rem 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mn-dd-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.56rem 0.75rem;
+    border-radius: 6px;
+    font-family: 'Instrument Sans', system-ui, sans-serif;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: #14124A;
+    text-decoration: none;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .mn-dd-item:hover,
+  .mn-dd-item:focus-visible {
+    background: #E8ECFF;
+    color: #14124A;
+    outline: none;
+  }
+  .mn-dd-item svg {
+    color: #4A496B;
+    flex-shrink: 0;
+  }
+  .mn-dd-divider {
+    height: 1px;
+    background: #E5DDD6;
+    margin: 0.35rem 0;
+  }
+  .mn-dd-item--danger {
+    color: #C8282B;
+    font-weight: 600;
+  }
+  .mn-dd-item--danger svg {
+    color: #C8282B;
+  }
+  .mn-dd-item--danger:hover,
+  .mn-dd-item--danger:focus-visible {
+    background: #FEECEC;
+    color: #B42318;
+  }
+  .mn-mobile-user-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem;
+    margin-bottom: 0.75rem;
+    background: #FFF9F5;
+    border: 1px solid #E5DDD6;
+    border-radius: 8px;
+  }
+  .mn-mobile-user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: #14124A;
+    color: #FFF9F5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .mn-mobile-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 960px) {
+    .mn-profile-menu-wrap {
+      display: none;
+    }
+  }
+</style>
+
 <header class="mh-navbar" id="mhNavbar" role="banner">
   <div class="mh-nav-inner">
     <!-- Left Navigation Links (Desktop) -->
@@ -50,14 +217,68 @@
       <nav class="mh-nav-right-links" aria-label="Primary Navigation Right">
         <a href="/contact" class="mh-nav-link {% if active_page == 'contact' or _mn_path == '/contact' %}active{% endif %}">Hospitals</a>
         <a href="/appointments" class="mh-nav-link {% if active_page == 'appointments' or _mn_path == '/appointments' %}active{% endif %}">Appointments</a>
-        {% if session.get('user_id') %}
+        {% if _mn_is_auth %}
         <a href="/dashboard" class="mh-nav-link {% if active_page == 'dashboard' or _mn_path == '/dashboard' %}active{% endif %}">Dashboard</a>
-        <a href="/logout" class="mh-nav-link">Sign out</a>
         {% else %}
         <a href="/login" class="mh-nav-link {% if active_page == 'login' or _mn_path == '/login' %}active{% endif %}">Sign in</a>
         {% endif %}
       </nav>
+
+      {% if _mn_is_auth %}
+      <!-- Authenticated User Profile Avatar & Accessible Dropdown -->
+      <div class="mn-profile-menu-wrap" id="mnProfileMenuWrap">
+        <button
+          type="button"
+          class="mn-avatar-trigger"
+          id="mnProfileMenuBtn"
+          aria-label="Open account menu for {{ _mn_display_name }}"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="mnProfileDropdown"
+        >
+          {% if _mn_picture %}
+          <img src="{{ _mn_picture }}" alt="{{ _mn_display_name }}" referrerpolicy="no-referrer">
+          {% else %}
+          <span aria-hidden="true">{{ _mn_initial }}</span>
+          {% endif %}
+        </button>
+
+        <div class="mn-profile-dropdown" id="mnProfileDropdown" role="menu" aria-labelledby="mnProfileMenuBtn">
+          <div class="mn-dd-header">
+            <p class="mn-dd-name">{{ _mn_display_name }}</p>
+            {% if _mn_email %}<p class="mn-dd-email">{{ _mn_email }}</p>{% endif %}
+          </div>
+          <a href="/dashboard" class="mn-dd-item" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>My Dashboard</span>
+          </a>
+          <a href="/dashboard#profile" class="mn-dd-item" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>My Profile</span>
+          </a>
+          <a href="/appointments" class="mn-dd-item" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>My Appointments</span>
+          </a>
+          <a href="/scan-report" class="mn-dd-item" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>My Medical Reports</span>
+          </a>
+          <a href="/privacy-policy" class="mn-dd-item" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Account Settings</span>
+          </a>
+          <div class="mn-dd-divider" role="separator"></div>
+          <a href="/logout" class="mn-dd-item mn-dd-item--danger" role="menuitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Sign Out</span>
+          </a>
+        </div>
+      </div>
+      {% else %}
       <a href="/appointments" class="mh-nav-cta">Book Consultation</a>
+      {% endif %}
+
       <button type="button" class="mh-mobile-toggle" id="formaMenuOpenBtn" onclick="var d=document.getElementById('mhMobileDrawer');if(d){d.classList.add('is-open');this.setAttribute('aria-expanded','true');}" aria-label="Open Navigation Menu" aria-expanded="false">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16"/>
@@ -81,21 +302,42 @@
       <button type="button" class="mh-mobile-close" id="formaMenuCloseBtn" onclick="var d=document.getElementById('mhMobileDrawer');if(d)d.classList.remove('is-open');var b=document.getElementById('formaMenuOpenBtn');if(b)b.setAttribute('aria-expanded','false');" aria-label="Close Navigation Menu">&#10005;</button>
     </div>
 
+    {% if _mn_is_auth %}
+    <div class="mn-mobile-user-card">
+      <div class="mn-mobile-user-avatar" aria-hidden="true">
+        {% if _mn_picture %}
+        <img src="{{ _mn_picture }}" alt="{{ _mn_display_name }}" referrerpolicy="no-referrer">
+        {% else %}
+        <span>{{ _mn_initial }}</span>
+        {% endif %}
+      </div>
+      <div style="min-width:0;">
+        <p class="mn-dd-name">{{ _mn_display_name }}</p>
+        {% if _mn_email %}<p class="mn-dd-email">{{ _mn_email }}</p>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
     <div class="mh-mobile-links">
       <a href="/" class="mh-mobile-link">Home</a>
       <a href="/features" class="mh-mobile-link">Disease Screening Hub</a>
       <a href="/scan-report" class="mh-mobile-link">Medical Report Scanner</a>
       <a href="/contact" class="mh-mobile-link">Find Specialist Hospitals</a>
-      <a href="/appointments" class="mh-mobile-link">Appointments</a>
-      <a href="/dashboard" class="mh-mobile-link">Patient Dashboard</a>
+      <a href="/appointments" class="mh-mobile-link">My Appointments</a>
+      {% if _mn_is_auth %}
+      <a href="/dashboard" class="mh-mobile-link">My Dashboard</a>
+      <a href="/dashboard#profile" class="mh-mobile-link">My Profile</a>
+      <a href="/privacy-policy" class="mh-mobile-link">Account Settings</a>
+      {% else %}
       <a href="/verify-report" class="mh-mobile-link">Verify Report (QR)</a>
-      <a href="/admin" class="mh-mobile-link">Admin &amp; Telemetry</a>
+      <a href="/privacy-policy" class="mh-mobile-link">Privacy Policy</a>
+      {% endif %}
     </div>
 
     <div class="mh-mobile-actions">
-      {% if session.get('user_id') %}
-      <a href="/dashboard" class="mh-nav-cta mh-mobile-cta">Open Dashboard</a>
-      <a href="/logout" class="mh-btn-ghost mh-mobile-secondary">Sign out</a>
+      {% if _mn_is_auth %}
+      <a href="/dashboard" class="mh-nav-cta mh-mobile-cta">Open My Dashboard</a>
+      <a href="/logout" class="mh-btn-ghost mh-mobile-secondary">Sign Out</a>
       {% else %}
       <a href="/appointments" class="mh-nav-cta mh-mobile-cta">Book Consultation</a>
       <a href="/login" class="mh-btn-ghost mh-mobile-secondary">Sign in</a>
@@ -103,3 +345,33 @@
     </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('mnProfileMenuBtn');
+    var dd = document.getElementById('mnProfileDropdown');
+    var wrap = document.getElementById('mnProfileMenuWrap');
+    if (!btn || !dd || !wrap) return;
+
+    function setOpen(open) {
+      dd.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!dd.classList.contains('is-open'));
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) setOpen(false);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && dd.classList.contains('is-open')) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+  })();
+</script>

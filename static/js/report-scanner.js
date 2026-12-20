@@ -1521,8 +1521,107 @@
     }
 
     /**
-     * Patient Health Passport (Local Browser Storage, HIPAA-safe, No External Sync)
+     * Patient Health Passport
+     * - Authenticated users: persisted server-side via /api/screening-records (Supabase PostgreSQL).
+     * - Signed-out users: held in memory for the current page session only (no localStorage/sessionStorage).
      */
+    var LEGACY_PASSPORT_STORAGE_KEY = 'medinova_health_passport';
+    var MAX_PASSPORT_RECORDS = 25;
+    var sessionPassportRecords = [];
+    var passportAuthState = 'unknown'; // 'unknown' | 'authenticated' | 'anonymous'
+    var passportMigrationAttempted = false;
+
+    function getPassportCsrfToken() {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? (meta.content || '') : '';
+    }
+
+    function getPassportJsonHeaders() {
+        var headers = { 'Content-Type': 'application/json' };
+        var csrfToken = getPassportCsrfToken();
+        if (csrfToken) {
+            headers['X-CSRF-Token'] = csrfToken;
+        }
+        return headers;
+    }
+
+    function addRecordToMemoryPassport(record) {
+        if (!record || typeof record !== 'object') return;
+        sessionPassportRecords.unshift(record);
+        if (sessionPassportRecords.length > MAX_PASSPORT_RECORDS) {
+            sessionPassportRecords = sessionPassportRecords.slice(0, MAX_PASSPORT_RECORDS);
+        }
+    }
+
+    function normalizePassportRecord(item) {
+        if (!item || typeof item !== 'object') return {};
+        return {
+            module: item.module || item.module_name || 'DIAGNOSTIC',
+            date: item.date || item.created_at || new Date().toISOString(),
+            prediction: item.prediction || item.prediction_text || 'Completed',
+            is_positive: Boolean(item.is_positive),
+            confidence_score: item.confidence_score != null ? item.confidence_score : null,
+            report_id: item.report_id || (item.summary_json && item.summary_json.report_id) || ''
+        };
+    }
+
+    function extractPassportRecords(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (payload && Array.isArray(payload.records)) return payload.records;
+        return [];
+    }
+
+    function readLegacyPassportRecords() {
+        try {
+            var raw = localStorage.getItem(LEGACY_PASSPORT_STORAGE_KEY);
+            if (!raw) return null;
+            var parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function removeLegacyPassportStorage() {
+        try {
+            localStorage.removeItem(LEGACY_PASSPORT_STORAGE_KEY);
+        } catch (e) {}
+    }
+
+    function migrateLegacyPassportIfPresent() {
+        if (passportMigrationAttempted) {
+            return Promise.resolve(false);
+        }
+        passportMigrationAttempted = true;
+
+        var legacyRecords = readLegacyPassportRecords();
+        if (legacyRecords === null) {
+            return Promise.resolve(false);
+        }
+        if (legacyRecords.length === 0) {
+            removeLegacyPassportStorage();
+            return Promise.resolve(false);
+        }
+
+        return fetch('/api/screening-records/migrate', {
+            method: 'POST',
+            headers: getPassportJsonHeaders(),
+            credentials: 'same-origin',
+            body: JSON.stringify({ records: legacyRecords })
+        })
+            .then(function (resp) {
+                if (resp.ok) {
+                    removeLegacyPassportStorage();
+                    return true;
+                }
+                return false;
+            })
+            .catch(function (err) {
+                console.warn('Health passport migration deferred:', err);
+                return false;
+            });
+    }
+
     function bindPassportControls() {
         document.querySelectorAll('.open-health-passport-btn').forEach(function (btn) {
             btn.onclick = function (e) {
@@ -1533,21 +1632,27 @@
     }
 
     function saveToHealthPassport(record) {
-        try {
-            var existing = [];
-            var raw = localStorage.getItem('medinova_health_passport');
-            if (raw) {
-                existing = JSON.parse(raw);
-            }
-            existing.unshift(record);
-            // Cap at 25 most recent screenings
-            if (existing.length > 25) {
-                existing = existing.slice(0, 25);
-            }
-            localStorage.setItem('medinova_health_passport', JSON.stringify(existing));
-        } catch (e) {
-            console.warn('Health passport storage failed:', e);
-        }
+        addRecordToMemoryPassport(record);
+
+        fetch('/api/screening-records', {
+            method: 'POST',
+            headers: getPassportJsonHeaders(),
+            credentials: 'same-origin',
+            body: JSON.stringify(record)
+        })
+            .then(function (resp) {
+                if (resp.status === 401) {
+                    passportAuthState = 'anonymous';
+                    return;
+                }
+                if (resp.ok) {
+                    passportAuthState = 'authenticated';
+                    migrateLegacyPassportIfPresent();
+                }
+            })
+            .catch(function (e) {
+                console.warn('Health passport server sync unavailable; kept in session memory only:', e);
+            });
     }
 
     function openHealthPassportModal() {
@@ -1586,56 +1691,91 @@
         div.querySelector('#passportCloseBtn').onclick = function () { div.style.display = 'none'; };
         div.querySelector('#passportDismissBtn').onclick = function () { div.style.display = 'none'; };
         div.querySelector('#passportClearBtn').onclick = function () {
-            if (confirm('Clear all stored local screening history from this device?')) {
-                localStorage.removeItem('medinova_health_passport');
-                renderPassportContent(div);
-            }
+            var confirmMsg = passportAuthState === 'authenticated'
+                ? 'Clear your saved screening history from your account?'
+                : 'Clear screening history from this page session?';
+            if (!confirm(confirmMsg)) return;
+
+            var clearBtn = div.querySelector('#passportClearBtn');
+            if (clearBtn) clearBtn.disabled = true;
+
+            sessionPassportRecords = [];
+            removeLegacyPassportStorage();
+
+            fetch('/api/screening-records', {
+                method: 'DELETE',
+                headers: getPassportJsonHeaders(),
+                credentials: 'same-origin'
+            })
+                .then(function (resp) {
+                    if (resp.status === 401) {
+                        passportAuthState = 'anonymous';
+                        showScannerToast('Session screening history cleared.', 'info');
+                    } else if (resp.ok) {
+                        passportAuthState = 'authenticated';
+                        showScannerToast('Account screening history cleared.', 'success');
+                    } else {
+                        showScannerToast('Cleared current view, but server history could not be deleted.', 'warning');
+                    }
+                })
+                .catch(function (e) {
+                    console.warn('Health passport clear request failed:', e);
+                    showScannerToast('Cleared current session history. Server sync unavailable.', 'warning');
+                })
+                .finally(function () {
+                    if (clearBtn) clearBtn.disabled = false;
+                    renderPassportContent(div);
+                });
         };
 
         return div;
     }
 
-    function renderPassportContent(modal) {
-        var body = modal.querySelector('#passportBody');
-        var history = [];
-        try {
-            var raw = localStorage.getItem('medinova_health_passport');
-            if (raw) history = JSON.parse(raw);
-        } catch (e) {}
+    function renderPassportRecords(body, history, mode) {
+        if (!history || history.length === 0) {
+            var emptyTitle = mode === 'authenticated'
+                ? 'No Screenings Saved Yet'
+                : 'No Screenings in This Session Yet';
+            var emptyDesc = mode === 'authenticated'
+                ? 'Screening results from the diagnostic modules and lab report scanner are saved securely to your account for longitudinal comparison.'
+                : 'Sign in to save screening history securely to your account. While signed out, results remain in temporary page memory only and are never stored in browser storage.';
 
-        if (history.length === 0) {
             body.innerHTML = `
                 <div style="text-align: center; padding: 2rem 1rem; color: var(--text-muted);">
                     <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🩺</div>
-                    <h4>No Local Screenings Stored Yet</h4>
+                    <h4>${escapeHtml(emptyTitle)}</h4>
                     <p style="font-size: 0.85rem; max-width: 420px; margin: 0.5rem auto;">
-                        Screening results from the diagnostic modules and lab report scanner are saved privately in your local browser for longitudinal comparison.
+                        ${escapeHtml(emptyDesc)}
                     </p>
                 </div>
             `;
             return;
         }
 
-        var timelineItems = history.map(function (item) {
-            var dateStr = new Date(item.date).toLocaleDateString('en-US', {
-                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-            });
-            var modName = item.module ? item.module.toUpperCase() : 'DIAGNOSTIC';
+        var timelineItems = history.map(function (rawItem) {
+            var item = normalizePassportRecord(rawItem);
+            var parsedDate = item.date ? new Date(item.date) : null;
+            var dateStr = (parsedDate && !isNaN(parsedDate.getTime()))
+                ? parsedDate.toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                })
+                : 'Recent';
+            var modName = item.module ? String(item.module).toUpperCase() : 'DIAGNOSTIC';
             var isPos = item.is_positive;
             var tagClass = isPos ? 'danger' : 'safe';
             var tagLabel = isPos ? 'ELEVATED RISK' : 'OPTIMAL';
 
             return `
                 <div class="passport-timeline-item" style="display: flex; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-                    <div style="min-width: 80px; font-size: 0.78rem; color: var(--text-muted);">${dateStr}</div>
+                    <div style="min-width: 80px; font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(dateStr)}</div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <strong style="color: var(--text); font-size: 0.95rem;">${modName} Screening</strong>
+                            <strong style="color: var(--text); font-size: 0.95rem;">${escapeHtml(modName)} Screening</strong>
                             <span class="result-status-tag ${tagClass}" style="font-size: 0.72rem; padding: 2px 6px;">${tagLabel}</span>
                         </div>
                         <p style="margin: 0.2rem 0 0 0; font-size: 0.85rem; color: var(--text-subtle);">
                             Result: ${escapeHtml(item.prediction || 'Completed')}
-                            ${item.confidence_score ? ' • Score: ' + Math.round(item.confidence_score) + '%' : ''}
+                            ${item.confidence_score != null ? ' • Score: ' + Math.round(item.confidence_score) + '%' : ''}
                         </p>
                         ${item.report_id ? `<div style="font-size: 0.75rem; font-family: monospace; color: #06b6d4; margin-top: 0.2rem;">ID: ${escapeHtml(item.report_id)}</div>` : ''}
                     </div>
@@ -1643,14 +1783,76 @@
             `;
         }).join('');
 
+        var assuranceText = mode === 'authenticated'
+            ? 'Screening records are stored securely server-side in Supabase PostgreSQL for your account. No sensitive patient data is stored in browser localStorage or sessionStorage.'
+            : (mode === 'fallback'
+                ? 'Unable to reach the server right now. Showing screenings from this page session only (nothing is stored in browser localStorage or sessionStorage).'
+                : 'You are viewing temporary session-only results held in memory. No sensitive patient data is stored in browser localStorage or sessionStorage. Sign in to save history to your account.');
+
         body.innerHTML = `
             <div style="margin-bottom: 1rem; padding: 0.6rem 0.8rem; background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 6px; font-size: 0.8rem; color: var(--text-muted);">
-                🔒 <strong>Privacy Assurance:</strong> Screening records are stored strictly in this browser's local cache. No sensitive patient data is transmitted to third-party ad networks or public trackers.
+                🔒 <strong>Privacy Assurance:</strong> ${escapeHtml(assuranceText)}
             </div>
             <div class="passport-timeline-list">
                 ${timelineItems}
             </div>
         `;
+    }
+
+    function renderPassportContent(modal) {
+        var body = modal.querySelector('#passportBody');
+        if (!body) return;
+
+        body.innerHTML = `
+            <div style="text-align: center; padding: 2rem 1rem; color: var(--text-muted); font-size: 0.9rem;">
+                Loading your screening history...
+            </div>
+        `;
+
+        fetch('/api/screening-records', {
+            method: 'GET',
+            headers: getPassportJsonHeaders(),
+            credentials: 'same-origin'
+        })
+            .then(function (resp) {
+                if (resp.status === 401) {
+                    passportAuthState = 'anonymous';
+                    renderPassportRecords(body, sessionPassportRecords, 'anonymous');
+                    return;
+                }
+                if (!resp.ok) {
+                    renderPassportRecords(body, sessionPassportRecords, 'fallback');
+                    return;
+                }
+                passportAuthState = 'authenticated';
+                return resp.json().then(function (payload) {
+                    var records = extractPassportRecords(payload);
+                    return migrateLegacyPassportIfPresent().then(function (migrated) {
+                        if (!migrated) {
+                            renderPassportRecords(body, records, 'authenticated');
+                            return;
+                        }
+                        return fetch('/api/screening-records', {
+                            method: 'GET',
+                            headers: getPassportJsonHeaders(),
+                            credentials: 'same-origin'
+                        })
+                            .then(function (refetchResp) {
+                                return refetchResp.ok ? refetchResp.json() : payload;
+                            })
+                            .then(function (refetchPayload) {
+                                renderPassportRecords(body, extractPassportRecords(refetchPayload), 'authenticated');
+                            })
+                            .catch(function () {
+                                renderPassportRecords(body, records, 'authenticated');
+                            });
+                    });
+                });
+            })
+            .catch(function (e) {
+                console.warn('Health passport fetch failed:', e);
+                renderPassportRecords(body, sessionPassportRecords, 'fallback');
+            });
     }
 
     /**

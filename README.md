@@ -130,7 +130,7 @@ flowchart TB
 
     subgraph AuthSecurity["Authentication & Security Layer"]
         CSRF["Fail-Closed CSRF & Security Headers"]
-        OAuth["Google OAuth 2.0 / Firebase Auth"]
+        OAuth["Supabase Auth (Google PKCE) / Direct OAuth 2.0"]
         Admin2FA["Admin Portal (/admin) & SMTP OTP 2FA"]
     end
 

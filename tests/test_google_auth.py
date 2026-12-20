@@ -93,10 +93,11 @@ class TestGoogleAuthAndHeroTypography(unittest.TestCase):
             self.assertEqual(data2['user']['email'], 'dr.alex.clinical@example.com')
             self.assertEqual(data2['user']['given_name'], 'Alex')
 
+    @patch('utils.supabase_service.is_supabase_configured', return_value=False)
     @patch('utils.google_auth_service.is_google_oauth_configured', return_value=True)
     @patch('utils.google_auth_service.get_google_client_id', return_value='mock-client-id.apps.googleusercontent.com')
-    def test_05_auth_google_redirect(self, mock_cid, mock_cfg):
-        """Tests /auth/google redirects to Google OAuth endpoint with CSRF state."""
+    def test_05_auth_google_redirect(self, mock_cid, mock_cfg, mock_sb_cfg):
+        """Tests /auth/google falls back to direct Google OAuth endpoint with CSRF state when Supabase is unconfigured."""
         resp = self.client.get('/auth/google?next=/heart')
         self.assertEqual(resp.status_code, 302)
         location = resp.headers.get('Location', '')
@@ -104,6 +105,14 @@ class TestGoogleAuthAndHeroTypography(unittest.TestCase):
         self.assertIn('client_id=mock-client-id.apps.googleusercontent.com', location)
         self.assertIn('scope=openid+email+profile', location)
         self.assertIn('state=', location)
+
+    @patch('utils.supabase_service.is_supabase_configured', return_value=True)
+    def test_05b_auth_google_prefers_supabase_when_configured(self, mock_sb_cfg):
+        """Tests /auth/google redirects to /auth/supabase/google?next=/heart when Supabase is configured."""
+        resp = self.client.get('/auth/google?next=/heart')
+        self.assertEqual(resp.status_code, 302)
+        location = resp.headers.get('Location', '')
+        self.assertEqual(location, '/auth/supabase/google?next=/heart')
 
     def test_06_oauth_callback_state_mismatch(self):
         """OAuth callback with invalid or mismatched state must be rejected."""

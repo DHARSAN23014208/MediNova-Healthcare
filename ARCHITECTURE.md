@@ -491,7 +491,7 @@ flowchart LR
    - *Non-Breaking (`affects_page == 0`):* Background logger retries, transient socket timeouts, benign client-side tracking script warnings, static asset 404s. Resolved automatically in memory with zero user disruption.
    - *Page-Affecting (`affects_page == 1`):* Diagnostic model integrity faults, core route 500 exceptions, database corruption, Google OAuth identity blocks. Halts automatic modification and requires explicit Administrator permission.
 2. **Actionable Remediation Recipes:** When an issue requires permission, the engine generates an actionable remediation plan (e.g. *"Rebuild medical model registry SHA256 checksums, verify storage integrity, and reload model tensors"*). The administrator can review the plan and trigger it with a single click via `POST /api/admin/errors/execute-fix`.
-3. **Dual-Persistence Telemetry:** Events are persisted in local SQLite (`system_error_audit`) and mirrored asynchronously to Cloud Firestore (`system_errors` collection) to survive ephemeral server restarts and cloud redeployments.
+3. **Durable Audit Logging & Cloud Persistence:** Error telemetry events are persisted locally in SQLite (`system_error_audit`) via WAL-mode audit logging, while core user, identity, and clinical records use Supabase PostgreSQL with Row-Level Security (migrated from Cloud Firestore).
 4. **Live Subsystem Diagnostic Scanner:** Provides on-demand sweeps across SQLite read/write latency, all 9 ML model checksums, Google OAuth credentials, and outbox buffers.
 
 
@@ -629,30 +629,13 @@ CREATE INDEX idx_err_permission ON system_error_audit(requires_permission);
 CREATE INDEX idx_err_timestamp ON system_error_audit(timestamp);
 ```
 
-### 4.5 Cloud Firestore — `system_errors` Collection Schema
+### 4.5 Cloud Persistence — Supabase PostgreSQL (RLS) & Local SQLite Audit Logging
 
-```json
-{
-  "fields": {
-    "error_id": {"stringValue": "ERR-20261030-XXXXXX"},
-    "formatted_time": {"stringValue": "Oct 30, 2026 - 10:51:44 AM UTC"},
-    "severity": {"stringValue": "CRITICAL"},
-    "category": {"stringValue": "MODEL_FAULT"},
-    "route": {"stringValue": "/predict/clinical-triage"},
-    "error_message": {"stringValue": "Model checksum fault on /predict"},
-    "technical_details": {"stringValue": "Stack trace details..."},
-    "user_email": {"stringValue": "dharshankumarkumar3@gmail.com"},
-    "ip_address": {"stringValue": "192.168.1.10"},
-    "status": {"stringValue": "REQUIRES_ADMIN_PERMISSION"},
-    "affects_page": {"integerValue": "1"},
-    "auto_healed": {"integerValue": "0"},
-    "resolution_type": {"stringValue": "PENDING_ADMIN_PERMISSION"},
-    "suggested_action": {"stringValue": "Rebuild model registry SHA-256 catalog and reload tensors."},
-    "healing_action_taken": {"stringValue": ""},
-    "requires_permission": {"integerValue": "1"}
-  }
-}
-```
+MediNova migrated cloud authentication and persistence from Firebase/Cloud Firestore to **Supabase Auth (Google OAuth 2.0 with PKCE)** and **Supabase PostgreSQL** protected by Row-Level Security (RLS) policies.
+
+- **Authentication:** `Supabase Auth` (server-side PKCE `S256` flow via `/auth/supabase/google`) with direct Google OAuth 2.0 fallback when Supabase is not configured.
+- **Cloud Database:** Supabase PostgreSQL with RLS for user profiles and application records (accessed server-side with `SUPABASE_SERVICE_ROLE_KEY`, never exposed to clients).
+- **Error Telemetry Audit Log:** Persisted locally in SQLite (`medinova_appointments.db` → `system_error_audit` table, Section 4.4) without active Cloud Firestore mirroring.
 
 
 ---
@@ -676,7 +659,7 @@ python -m unittest discover tests
 | [`tests/test_nextgen_cdss.py`](tests/test_nextgen_cdss.py) | Next-Gen CDSS, Model Registry, Signals & Security | **24** | Master registry manifest validation, SHA-256 integrity checks, physiological plausibility envelopes (OOD bounds), Pan-Tompkins QRS detection, Butterworth filtering, thyroid model inference, ECG arrhythmia inference, roadmap condition gating (403), CSRF protection enforcement, HTTP security headers, system telemetry API. |
 
 | [`tests/test_error_telemetry.py`](tests/test_error_telemetry.py) | Autonomous Error Detector & Self-Healing | **9** | Runtime error classification (`affects_page` == 0 vs 1), automated healing recipes, admin permission gate holding, approved fix execution via `/api/admin/errors/execute-fix`, live system diagnostic sweep, and error simulator verification. |
-| [`tests/test_firebase_sync.py`](tests/test_firebase_sync.py) | Cloud Firestore Synchronization | **8** | REST document patching, error mirror resilience, appointment and user sync fallbacks across network disconnects. |
+| [`tests/test_supabase_migration.py`](tests/test_supabase_migration.py) | Supabase Auth (PKCE) & PostgreSQL Sync | **9** | Public config key isolation, PKCE OAuth URL generation, token verification, server-side service-role user upsert, private storage access isolation, and zero residual Firebase template references. |
 | [`tests/test_google_oauth.py`](tests/test_google_oauth.py) | Google OAuth 2.0 & Identity Audit | **12** | CSRF state parameter validation, authorization URL generator, token exchange parsing, session security, and user role isolation. |
 ---
 

@@ -33,3 +33,11 @@ services:
         value: "gemini-3.5-flash-lite"
       - key: PUBLIC_BASE_URL
         value: "https://medinova-healthcare.onrender.com"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: "medical-reports"

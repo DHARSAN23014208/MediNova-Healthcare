@@ -3113,6 +3113,28 @@ def scan_report(module_name):
     if not scan_res.get('success'):
         return jsonify(scan_res), 400
 
+    # Fast Wrong-Disease-Report Detection & Redirect Guidance
+    try:
+        from utils.disease_router import detect_report_module_mismatch
+        raw_text_for_check = (
+            str(scan_res.get('raw_text') or '') + ' ' +
+            str(scan_res.get('extracted_text') or '') + ' ' +
+            str(scan_res.get('document_summary') or '')
+        ).strip()
+        mismatch = detect_report_module_mismatch(
+            expected_module=module_name,
+            raw_text=raw_text_for_check,
+            filename=clean_filename,
+            extracted_values=scan_res.get('values') or {},
+        )
+        if mismatch and mismatch.get('is_mismatch'):
+            scan_res['mismatch'] = mismatch
+            scan_res['can_predict'] = False
+            scan_res.setdefault('warnings', []).insert(0, mismatch['message'])
+            return jsonify(scan_res), 200
+    except Exception as mm_err:
+        app.logger.debug(f"[MISMATCH CHECK NOTICE] {mm_err}")
+
     # If instant predict requested and module input policy permits:
     if mode == 'instant_predict':
         if not scan_res.get('can_predict'):

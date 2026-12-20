@@ -125,7 +125,18 @@ MODULE_REQUIREMENTS: Dict[str, Dict[str, Any]] = {
 # Medical Computer Vision Routing Matrix
 VISION_ROUTING_PATTERNS = [
     {
-        "keywords": ["chest", "xray", "x-ray", "radiograph", "radiography", "cxr", "lung", "pulmonary"],
+        "keywords": [
+            "tuberculosis", "pulmonary tuberculosis", "pulmonary tb", "mtb/rif", "xpert mtb",
+            "cbnaat", "afb smear", "acid-fast bacilli", "mycobacterium tuberculosis",
+            "rifampicin", "mantoux", "igra", "tb gold", "dots / tb", "sputum afb"
+        ],
+        "module": "tuberculosis",
+        "display_name": "Tuberculosis (TB) Screening",
+        "endpoint": "/tuberculosis",
+        "model_available": True
+    },
+    {
+        "keywords": ["chest", "xray", "x-ray", "radiograph", "radiography", "cxr", "lung", "pulmonary", "pneumonia"],
         "module": "pneumonia",
         "display_name": "Pneumonia Chest Radiography CNN",
         "alternate_module": "tuberculosis",
@@ -336,3 +347,206 @@ class DiseaseRouter:
                 "Extracted metrics must be reviewed and confirmed by clinical personnel before diagnostic model inference."
             )
         )
+
+
+# Fast Keyword Signature Table for Wrong-Disease-Report Mismatch Detection
+_MISMATCH_MODULE_META: Dict[str, Dict[str, Any]] = {
+    "tuberculosis": {
+        "title": "Tuberculosis (TB)",
+        "url": "/tuberculosis",
+        "signals": [
+            "tuberculosis", "pulmonary tb", "mycobacterium tuberculosis", "mtb/rif",
+            "xpert mtb", "cbnaat", "afb smear", "acid-fast bacilli", "acid fast bacilli",
+            "rifampicin", "mantoux", "igra", "tb gold", "sputum afb", "dots", "mycobacterial culture",
+            "gene xpert", "genexpert", "tb",
+        ],
+    },
+    "diabetes": {
+        "title": "Diabetes & Metabolic",
+        "url": "/diabetes",
+        "signals": [
+            "hba1c", "glycated hemoglobin", "glycosylated hemoglobin", "fasting blood glucose",
+            "fasting plasma glucose", "postprandial glucose", "random blood sugar", "fbs", "ppbs",
+            "ogtt", "diabetes mellitus", "insulin resistance", "blood glucose",
+        ],
+    },
+    "heart": {
+        "title": "Heart Disease / Cardiology",
+        "url": "/heart",
+        "signals": [
+            "troponin", "lipid profile", "total cholesterol", "ldl cholesterol", "hdl cholesterol",
+            "triglycerides", "angina", "coronary artery", "st depression", "treadmill test",
+            "echocardiogram", "chest pain", "myocardial", "oldpeak", "thalach",
+        ],
+    },
+    "kidney": {
+        "title": "Kidney Disease (CKD)",
+        "url": "/kidney",
+        "signals": [
+            "serum creatinine", "creatinine", "blood urea nitrogen", "bun", "egfr", "gfr",
+            "renal function", "kidney function", "microalbumin", "urine albumin", "uric acid",
+            "chronic kidney", "nephrology", "kft",
+        ],
+    },
+    "liver": {
+        "title": "Liver Disease / Hepatology",
+        "url": "/liver",
+        "signals": [
+            "liver function", "lft", "total bilirubin", "direct bilirubin", "sgpt", "sgot",
+            "alkaline phosphatase", "alanine aminotransferase", "aspartate aminotransferase",
+            "albumin/globulin", "a/g ratio", "cirrhosis", "hepatitis", "jaundice", "hepatic",
+        ],
+    },
+    "thyroid": {
+        "title": "Thyroid Dysfunction",
+        "url": "/thyroid",
+        "signals": [
+            "thyroid function", "tsh", "thyroid stimulating hormone", "free t4", "free t3",
+            "total t4", "total t3", "tt4", "fti", "hypothyroidism", "hyperthyroidism", "thyroxine",
+        ],
+    },
+    "breast_cancer": {
+        "title": "Breast Cancer Morphometry",
+        "url": "/breast_cancer",
+        "signals": [
+            "fine needle aspiration", "fna", "mammography", "mammogram", "bi-rads", "birads",
+            "ductal carcinoma", "breast biopsy", "concavity", "fractal dimension", "breast mass",
+        ],
+    },
+    "pneumonia": {
+        "title": "Pneumonia Radiography",
+        "url": "/pneumonia",
+        "signals": [
+            "pneumonia", "consolidation", "pleural effusion", "lung infiltrate", "bronchopneumonia",
+            "chest x-ray", "chest xray", "cxr", "pulmonary infiltrate", "lobar opacity",
+        ],
+    },
+    "malaria": {
+        "title": "Malaria Parasitology",
+        "url": "/malaria",
+        "signals": [
+            "malaria", "plasmodium", "falciparum", "vivax", "giemsa", "blood smear",
+            "trophozoite", "parasitemia", "rapid malaria", "thick smear", "thin smear",
+        ],
+    },
+    "arrhythmia": {
+        "title": "ECG Arrhythmia",
+        "url": "/arrhythmia",
+        "signals": [
+            "arrhythmia", "atrial fibrillation", "afib", "qrs complex", "p-wave", "qt interval",
+            "lead ii", "lead mlii", "electrocardiogram", "ecg rhythm", "sinus bradycardia",
+            "ventricular tachycardia", "holter",
+        ],
+    },
+    "anemia": {
+        "title": "Anemia & CBC",
+        "url": "/anemia",
+        "signals": [
+            "complete blood count", "cbc", "hemoglobin", "haemoglobin", "hematocrit",
+            "mcv", "mch", "mchc", "red blood cell", "ferritin", "anemia", "anaemia",
+        ],
+    },
+    "diabetic_retinopathy": {
+        "title": "Diabetic Retinopathy",
+        "url": "/diabetic_retinopathy",
+        "signals": [
+            "diabetic retinopathy", "fundus", "retina", "retinal", "macula", "macular edema",
+            "microaneurysm", "ophthalmology", "oct scan",
+        ],
+    },
+    "melanoma": {
+        "title": "Melanoma Skin Screening",
+        "url": "/melanoma",
+        "signals": [
+            "melanoma", "dermoscopy", "dermoscopic", "skin lesion", "basal cell",
+            "squamous cell", "dermatology", "nevus", "naevus",
+        ],
+    },
+}
+
+
+def detect_report_module_mismatch(
+    expected_module: str,
+    raw_text: str,
+    filename: str = "",
+    extracted_values: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Fast deterministic check to detect when a patient uploads a report for a DIFFERENT
+    disease module (e.g., a Tuberculosis / CBNAAT / AFB report on the /diabetes page).
+    Returns a structured mismatch dictionary with redirect guidance, or None if compatible.
+    """
+    import re
+
+    exp = (expected_module or "").strip().lower().replace("-", "_")
+    if exp not in _MISMATCH_MODULE_META:
+        return None
+
+    corpus = f"{filename or ''} {raw_text or ''}".lower()
+    if not corpus.strip():
+        return None
+
+    scores: Dict[str, int] = {}
+    matched_map: Dict[str, List[str]] = {}
+
+    for mod, meta in _MISMATCH_MODULE_META.items():
+        hits: List[str] = []
+        score = 0
+        for sig in meta["signals"]:
+            if len(sig) <= 4:
+                pat = rf"\b{re.escape(sig)}\b"
+                found = bool(re.search(pat, corpus))
+            else:
+                found = sig in corpus
+            if found:
+                hits.append(sig.upper() if len(sig) <= 5 else sig.title())
+                score += 2 if len(sig) > 5 else 1
+        if hits:
+            scores[mod] = score
+            matched_map[mod] = hits
+
+    expected_score = scores.get(exp, 0)
+    # Also credit extracted values belonging to expected module
+    has_expected_values = bool(extracted_values and len([v for v in extracted_values.values() if v is not None]) >= 2)
+
+    candidates = [
+        (mod, sc) for mod, sc in scores.items()
+        if mod != exp and sc >= 2
+    ]
+    if not candidates:
+        return None
+
+    candidates.sort(key=lambda pair: pair[1], reverse=True)
+    best_mod, best_score = candidates[0]
+
+    # Trigger mismatch only when the other disease strongly dominates
+    if expected_score == 0 and best_score >= 2 and not has_expected_values:
+        is_mismatch = True
+    elif best_score >= max(4, expected_score * 2) and not has_expected_values:
+        is_mismatch = True
+    else:
+        is_mismatch = False
+
+    if not is_mismatch:
+        return None
+
+    exp_meta = _MISMATCH_MODULE_META[exp]
+    det_meta = _MISMATCH_MODULE_META[best_mod]
+    conf = min(0.98, round(0.55 + (best_score * 0.06), 2))
+    return {
+        "is_mismatch": True,
+        "expected_module": exp,
+        "expected_title": exp_meta["title"],
+        "detected_module": best_mod,
+        "detected_title": det_meta["title"],
+        "redirect_url": det_meta["url"],
+        "universal_scanner_url": "/scan-report",
+        "confidence": conf,
+        "matched_signals": matched_map.get(best_mod, [])[:6],
+        "message": (
+            f"You uploaded what appears to be a {det_meta['title']} report on the "
+            f"{exp_meta['title']} page. Please open the {det_meta['title']} portal "
+            f"or the Universal Medical Report Scanner for accurate guidance."
+        ),
+    }
+

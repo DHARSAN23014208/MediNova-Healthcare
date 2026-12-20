@@ -966,7 +966,7 @@ def call_vision_api_gemini(image_bytes: bytes, mime_type: str, module_name: str)
 
     try:
         import requests
-        resp = requests.post(url, headers=headers, json=payload, timeout=20)
+        resp = requests.post(url, headers=headers, json=payload, timeout=8)
         if resp.status_code == 200:
             res_data = resp.json()
             candidates = res_data.get("candidates", [])
@@ -1034,7 +1034,7 @@ def call_vision_api_openai(image_bytes: bytes, mime_type: str, module_name: str)
             "response_format": {"type": "json_object"},
             "temperature": 0.0
         }
-        resp = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload, timeout=20)
+        resp = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload, timeout=8)
         if resp.status_code == 200:
             content = resp.json()["choices"][0]["message"]["content"]
             parsed = json.loads(content)

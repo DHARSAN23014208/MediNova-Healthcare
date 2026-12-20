@@ -749,6 +749,20 @@
                 disableButtons(container, false);
                 latestScanResult = data;
 
+                // Wrong-Disease Report Mismatch Guard: guide patient to the correct screening portal
+                if (data.mismatch && data.mismatch.is_mismatch) {
+                    renderMismatchBanner(container, data.mismatch);
+                    showScannerToast(
+                        'Wrong report detected: looks like ' + (data.mismatch.detected_title || data.mismatch.detected_module) + '. Please switch to the correct portal.',
+                        'warning'
+                    );
+                    return;
+                }
+
+                // Clear any prior mismatch banner on a matching upload
+                var oldBanner = container.querySelector('.mn-mismatch-banner');
+                if (oldBanner) oldBanner.remove();
+
                 if (mode === 'autofill') {
                     handleAutofillResponse(container, data);
                 } else if (mode === 'instant_predict') {
@@ -761,6 +775,66 @@
                 console.error('Scan report error:', err);
                 showScannerToast('Extraction error: ' + err.message, 'danger');
             });
+    }
+
+    /**
+     * Renders a prominent Wrong-Disease Report alert banner guiding the patient
+     * directly to the matching MediNova screening portal or Universal Scanner.
+     */
+    function renderMismatchBanner(container, mismatch) {
+        var existing = container.querySelector('.mn-mismatch-banner');
+        if (existing) existing.remove();
+
+        var esc = function (s) {
+            return String(s || '').replace(/[&<>"']/g, function (c) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+            });
+        };
+
+        var expectedTitle = esc(mismatch.expected_title || mismatch.expected_module || 'this screening');
+        var detectedTitle = esc(mismatch.detected_title || mismatch.detected_module || 'another condition');
+        var redirectUrl = esc(mismatch.redirect_url || '/scan-report');
+        var universalUrl = esc(mismatch.universal_scanner_url || '/scan-report');
+        var signals = Array.isArray(mismatch.matched_signals) ? mismatch.matched_signals.slice(0, 6) : [];
+        var signalHtml = signals.length
+            ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px;">' +
+              signals.map(function (sig) {
+                  return '<span style="font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412;">' + esc(sig) + '</span>';
+              }).join('') +
+              '</div>'
+            : '';
+
+        var banner = document.createElement('div');
+        banner.className = 'mn-mismatch-banner';
+        banner.setAttribute('role', 'alert');
+        banner.style.cssText =
+            'margin:16px 0;padding:18px 20px;border-radius:10px;' +
+            'background:#FFF7ED;border:1.5px solid #EA580C;border-left:5px solid #EA580C;' +
+            'color:#14124A;box-shadow:0 8px 22px rgba(234,88,12,0.12);';
+
+        banner.innerHTML =
+            '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
+              '<div style="min-width:220px;flex:1;">' +
+                '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#C2410C;margin-bottom:4px;">Wrong Disease Report Detected</div>' +
+                '<h4 style="margin:0 0 6px;font-size:1.12rem;font-weight:700;color:#14124A;">This appears to be a ' + detectedTitle + ' report, not ' + expectedTitle + '.</h4>' +
+                '<p style="margin:0;font-size:0.9rem;line-height:1.5;color:#4A496B;">' +
+                  esc(mismatch.message || ('To avoid inaccurate results, please upload this report on the ' + detectedTitle + ' page or use the Universal Report Scanner.')) +
+                '</p>' +
+                signalHtml +
+                '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">' +
+                  '<a href="' + redirectUrl + '" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:6px;background:#FF5A2B;color:#FFFFFF;font-weight:600;font-size:0.88rem;text-decoration:none;">Open ' + detectedTitle + ' Portal &rarr;</a>' +
+                  '<a href="' + universalUrl + '" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:6px;background:#FFFFFF;border:1px solid #D3C8BF;color:#14124A;font-weight:600;font-size:0.88rem;text-decoration:none;">Use Universal Scanner</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+        var anchor = container.querySelector('.scanner-dropzone, .scanner-upload-zone') || container.firstElementChild;
+        if (anchor && anchor.parentNode) {
+            anchor.parentNode.insertBefore(banner, anchor.nextSibling);
+        } else {
+            container.prepend(banner);
+        }
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     /**

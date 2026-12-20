@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" class="mn-theme-light" data-theme="light">
+<head>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFF9F5">
+  <title>Privacy Policy | MediNova Healthcare</title>
+  <meta name="description" content="Learn how MediNova Healthcare collects, processes, stores and protects personal and health information.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://medinova-healthcare.onrender.com/privacy-policy">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=6.0">
+
+  <style>
+    :root {
+      --pp-cream: #FFF9F5;
+      --pp-white: #FFFFFF;
+      --pp-periwinkle: #E8ECFF;
+      --pp-peach: #FFE7DD;
+      --pp-indigo: #14124A;
+      --pp-indigo-soft: #1D1B5C;
+      --pp-muted: #4A496B;
+      --pp-coral: #FF5A2B;
+      --pp-coral-hover: #E5481C;
+      --pp-marigold: #FFD35A;
+      --pp-emerald: #2BC55E;
+      --pp-border: #E5DDD6;
+      --pp-border-strong: #D3C8BF;
+      --pp-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --pp-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+      --pp-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body.mn-theme-light {
+      margin: 0;
+      background: var(--pp-cream);
+      color: var(--pp-indigo);
+      font-family: var(--pp-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .pp-skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--pp-indigo);
+      color: var(--pp-white);
+      padding: 0.75rem 1.25rem;
+      z-index: 2000;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .pp-skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    .pp-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: calc(88px + 2.5rem) 1.5rem 4.5rem;
+    }
+
+    /* Breadcrumb */
+    .pp-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--pp-mono);
+      font-size: 0.78rem;
+      color: var(--pp-muted);
+      margin-bottom: 1.5rem;
+    }
+    .pp-breadcrumb a {
+      color: var(--pp-indigo);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .pp-breadcrumb a:hover,
+    .pp-breadcrumb a:focus-visible {
+      color: var(--pp-coral);
+      border-bottom-color: var(--pp-coral);
+      outline: none;
+    }
+
+    /* Hero Header */
+    .pp-hero {
+      background: var(--pp-white);
+      border: 1px solid var(--pp-border);
+      border-top: 4px solid var(--pp-coral);
+      border-radius: 10px;
+      padding: 2.5rem 2.75rem;
+      margin-bottom: 2.5rem;
+    }
+    .pp-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--pp-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pp-indigo);
+      background: var(--pp-periwinkle);
+      padding: 0.35rem 0.75rem;
+      border-radius: 4px;
+      margin-bottom: 1.1rem;
+    }
+    .pp-title {
+      font-family: var(--pp-serif);
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--pp-indigo);
+      margin: 0 0 1rem;
+    }
+    .pp-lead {
+      font-size: 1.06rem;
+      color: var(--pp-muted);
+      max-width: 72ch;
+      margin: 0 0 1.5rem;
+    }
+    .pp-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--pp-border);
+      font-family: var(--pp-mono);
+      font-size: 0.8rem;
+      color: var(--pp-muted);
+    }
+    .pp-meta-row strong {
+      color: var(--pp-indigo);
+      font-weight: 600;
+    }
+
+    /* Layout Grid */
+    .pp-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    /* Desktop Sticky TOC */
+    .pp-toc-desktop {
+      position: sticky;
+      top: 96px;
+      background: var(--pp-white);
+      border: 1px solid var(--pp-border);
+      border-radius: 8px;
+      padding: 1.25rem 1.25rem 1.35rem;
+    }
+    .pp-toc-heading {
+      font-family: var(--pp-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pp-muted);
+      margin: 0 0 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--pp-border);
+    }
+    .pp-toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .pp-toc-list a {
+      display: block;
+      padding: 0.36rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      color: var(--pp-muted);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .pp-toc-list a:hover,
+    .pp-toc-list a:focus-visible {
+      background: var(--pp-periwinkle);
+      color: var(--pp-indigo);
+      border-left-color: var(--pp-coral);
+      outline: none;
+    }
+
+    /* Mobile Collapsible TOC */
+    .pp-toc-mobile {
+      display: none;
+      background: var(--pp-white);
+      border: 1px solid var(--pp-border);
+      border-radius: 8px;
+      margin-bottom: 1.75rem;
+    }
+    .pp-toc-mobile summary {
+      padding: 0.9rem 1.15rem;
+      font-family: var(--pp-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pp-indigo);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pp-toc-mobile summary::-webkit-details-marker {
+      display: none;
+    }
+    .pp-toc-mobile summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      color: var(--pp-coral);
+    }
+    .pp-toc-mobile[open] summary::after {
+      content: "−";
+    }
+    .pp-toc-mobile .pp-toc-list {
+      padding: 0 0.75rem 0.9rem;
+      border-top: 1px solid var(--pp-border);
+      margin-top: 0;
+    }
+
+    /* Policy Article */
+    .pp-article {
+      background: var(--pp-white);
+      border: 1px solid var(--pp-border);
+      border-radius: 10px;
+      padding: 2.25rem 2.75rem;
+      max-width: 100%;
+    }
+    .pp-section {
+      scroll-margin-top: 96px;
+      padding-bottom: 2rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--pp-border);
+    }
+    .pp-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    .pp-section h2 {
+      font-family: var(--pp-serif);
+      font-size: 1.85rem;
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--pp-indigo);
+      margin: 0 0 0.9rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+    .pp-sec-num {
+      font-family: var(--pp-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--pp-coral);
+      flex-shrink: 0;
+    }
+    .pp-section h3 {
+      font-family: var(--pp-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--pp-indigo);
+      margin: 1.35rem 0 0.5rem;
+    }
+    .pp-section p {
+      font-size: 0.965rem;
+      color: var(--pp-muted);
+      max-width: 72ch;
+      margin: 0 0 0.9rem;
+    }
+    .pp-section ul {
+      margin: 0.35rem 0 1rem;
+      padding-left: 1.3rem;
+      max-width: 70ch;
+      color: var(--pp-muted);
+      font-size: 0.955rem;
+    }
+    .pp-section li {
+      margin-bottom: 0.4rem;
+    }
+    .pp-section code {
+      font-family: var(--pp-mono);
+      font-size: 0.85em;
+      background: var(--pp-cream);
+      border: 1px solid var(--pp-border);
+      padding: 0.1rem 0.38rem;
+      border-radius: 3px;
+      color: var(--pp-indigo);
+    }
+    .pp-section a {
+      color: var(--pp-coral);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 500;
+    }
+    .pp-section a:hover,
+    .pp-section a:focus-visible {
+      color: var(--pp-indigo);
+      outline: 2px solid var(--pp-coral);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    /* Callout boxes */
+    .pp-callout {
+      background: var(--pp-cream);
+      border: 1px solid var(--pp-border-strong);
+      border-left: 3px solid var(--pp-coral);
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin: 1.15rem 0;
+      max-width: 72ch;
+    }
+    .pp-callout--info {
+      background: var(--pp-periwinkle);
+      border-color: #CBD3F7;
+      border-left-color: var(--pp-indigo);
+    }
+    .pp-callout p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--pp-indigo);
+    }
+
+    /* Data Grid inside Section 2 */
+    .pp-data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .pp-data-card {
+      background: var(--pp-cream);
+      border: 1px solid var(--pp-border);
+      border-radius: 6px;
+      padding: 1.1rem 1.25rem;
+    }
+    .pp-data-card h3 {
+      margin: 0 0 0.55rem;
+      font-size: 0.95rem;
+      color: var(--pp-indigo);
+    }
+    .pp-data-card ul {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.89rem;
+    }
+
+    /* Simple semantic table for Third-Party / Cookies */
+    .pp-table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0 1.25rem;
+    }
+    .pp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    .pp-table th,
+    .pp-table td {
+      padding: 0.72rem 0.9rem;
+      border: 1px solid var(--pp-border);
+      vertical-align: top;
+    }
+    .pp-table th {
+      background: var(--pp-cream);
+      color: var(--pp-indigo);
+      font-weight: 600;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    .pp-table td {
+      color: var(--pp-muted);
+    }
+
+    /* Contact Card */
+    .pp-contact-card {
+      background: var(--pp-indigo);
+      color: var(--pp-white);
+      border-radius: 8px;
+      padding: 1.6rem 1.85rem;
+      margin-top: 1rem;
+    }
+    .pp-contact-card p {
+      color: rgba(255, 255, 255, 0.86);
+      margin: 0 0 0.65rem;
+    }
+    .pp-contact-card strong {
+      color: var(--pp-white);
+    }
+    .pp-contact-card a {
+      color: var(--pp-marigold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 600;
+    }
+    .pp-contact-card a:hover,
+    .pp-contact-card a:focus-visible {
+      color: var(--pp-white);
+      outline-color: var(--pp-marigold);
+    }
+    .pp-contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.15rem;
+    }
+    .pp-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.68rem 1.2rem;
+      background: var(--pp-coral);
+      color: var(--pp-white) !important;
+      border-radius: 4px;
+      text-decoration: none !important;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .pp-btn-primary:hover {
+      background: var(--pp-coral-hover);
+    }
+    .pp-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.68rem 1.2rem;
+      background: transparent;
+      color: var(--pp-white) !important;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 4px;
+      text-decoration: none !important;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .pp-btn-secondary:hover {
+      border-color: var(--pp-marigold);
+      color: var(--pp-marigold) !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .pp-layout {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .pp-toc-desktop {
+        display: none;
+      }
+      .pp-toc-mobile {
+        display: block;
+      }
+      .pp-hero {
+        padding: 1.85rem 1.5rem;
+      }
+      .pp-article {
+        padding: 1.6rem 1.35rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pp-main {
+        padding: calc(78px + 1.5rem) 1rem 3rem;
+      }
+      .pp-data-grid {
+        grid-template-columns: 1fr;
+      }
+      .pp-section h2 {
+        font-size: 1.55rem;
+      }
+      .pp-contact-card {
+        padding: 1.35rem 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body class="mn-theme-light">
+  <a href="#policy-content" class="pp-skip-link">Skip to Privacy Policy</a>
+
+  {% set active_page = 'privacy' %}
+  {% include 'components/ekon_navbar.html' %}
+
+  <main class="pp-main" id="main-content">
+    <nav class="pp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Privacy Policy</span>
+    </nav>
+
+    <header class="pp-hero">
+      <div class="pp-eyebrow">Legal &amp; Data Governance</div>
+      <h1 class="pp-title">Privacy Policy</h1>
+      <p class="pp-lead">
+        This Privacy Policy explains how MediNova Healthcare collects, uses, stores, protects, and handles personal and health-related information when you visit our website or use our clinical screening, report scanning, hospital discovery, and appointment tools.
+      </p>
+      <div class="pp-meta-row">
+        <span><strong>Effective Date:</strong> December 20, 2026</span>
+        <span><strong>Last Updated:</strong> December 20, 2026</span>
+        <span><strong>Platform:</strong> <a href="https://medinova-healthcare.onrender.com" style="color:#14124A;">medinova-healthcare.onrender.com</a></span>
+      </div>
+    </header>
+
+    <!-- Mobile collapsible table of contents (pure HTML, works without JS) -->
+    <details class="pp-toc-mobile">
+      <summary>Table of Contents (14 Sections)</summary>
+      <nav aria-label="Table of contents mobile">
+        <ul class="pp-toc-list">
+          <li><a href="#introduction">1. Introduction</a></li>
+          <li><a href="#information-we-collect">2. Information We Collect</a></li>
+          <li><a href="#how-we-use-information">3. How We Use Information</a></li>
+          <li><a href="#google-sign-in">4. Google Sign-In</a></li>
+          <li><a href="#medical-reports-storage">5. Medical Reports &amp; File Storage</a></li>
+          <li><a href="#database-and-security">6. Database &amp; Security</a></li>
+          <li><a href="#third-party-services">7. Third-Party Services</a></li>
+          <li><a href="#data-sharing">8. Data Sharing</a></li>
+          <li><a href="#data-retention-deletion">9. Data Retention &amp; Deletion</a></li>
+          <li><a href="#user-privacy-rights">10. User Privacy Rights</a></li>
+          <li><a href="#cookies-and-sessions">11. Cookies &amp; Sessions</a></li>
+          <li><a href="#childrens-privacy">12. Children&rsquo;s Privacy</a></li>
+          <li><a href="#policy-changes">13. Policy Changes</a></li>
+          <li><a href="#contact-information">14. Contact Information</a></li>
+        </ul>
+      </nav>
+    </details>
+
+    <div class="pp-layout">
+      <!-- Desktop sticky table of contents -->
+      <aside class="pp-toc-desktop" aria-label="Table of contents">
+        <p class="pp-toc-heading">Contents</p>
+        <nav aria-label="Policy sections">
+          <ul class="pp-toc-list">
+            <li><a href="#introduction">1. Introduction</a></li>
+            <li><a href="#information-we-collect">2. Information We Collect</a></li>
+            <li><a href="#how-we-use-information">3. How We Use Information</a></li>
+            <li><a href="#google-sign-in">4. Google Sign-In</a></li>
+            <li><a href="#medical-reports-storage">5. Medical Reports &amp; File Storage</a></li>
+            <li><a href="#database-and-security">6. Database &amp; Security</a></li>
+            <li><a href="#third-party-services">7. Third-Party Services</a></li>
+            <li><a href="#data-sharing">8. Data Sharing</a></li>
+            <li><a href="#data-retention-deletion">9. Data Retention &amp; Deletion</a></li>
+            <li><a href="#user-privacy-rights">10. User Privacy Rights</a></li>
+            <li><a href="#cookies-and-sessions">11. Cookies &amp; Sessions</a></li>
+            <li><a href="#childrens-privacy">12. Children&rsquo;s Privacy</a></li>
+            <li><a href="#policy-changes">13. Policy Changes</a></li>
+            <li><a href="#contact-information">14. Contact Information</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main Policy Content -->
+      <article class="pp-article" id="policy-content">
+        <section class="pp-section" id="introduction" aria-labelledby="h-introduction">
+          <h2 id="h-introduction"><span class="pp-sec-num">01</span>Introduction</h2>
+          <p>
+            MediNova Healthcare (&ldquo;MediNova&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) is an AI-powered healthcare decision-support platform designed to help users run preliminary health screenings, extract structured biomarkers from uploaded medical reports, discover nearby specialist hospitals, and request appointments.
+          </p>
+          <div class="pp-callout">
+            <p>
+              <strong>Medical Disclaimer:</strong> MediNova provides informational screening and decision-support outputs only. It does <strong>not</strong> provide a professional medical diagnosis, prescribe treatment, or replace licensed clinical care or emergency services. If you are experiencing a medical emergency, contact local emergency services immediately (112 / 108 / 911).
+            </p>
+          </div>
+          <p>
+            This policy applies to all visitors and registered users accessing <a href="https://medinova-healthcare.onrender.com">https://medinova-healthcare.onrender.com</a>. By using MediNova, you acknowledge the data practices described below.
+          </p>
+        </section>
+
+        <section class="pp-section" id="information-we-collect" aria-labelledby="h-collect">
+          <h2 id="h-collect"><span class="pp-sec-num">02</span>Information We Collect</h2>
+          <p>
+            We collect only the information necessary to provide the features you choose to use. Depending on your interactions with MediNova, this may include:
+          </p>
+          <div class="pp-data-grid">
+            <div class="pp-data-card">
+              <h3>A. Account Information</h3>
+              <ul>
+                <li>Display name, given name, and family name</li>
+                <li>Email address and profile avatar URL</li>
+                <li>Google authentication provider identifier</li>
+                <li>Internal account ID and role (<code>patient</code> by default)</li>
+                <li>Authentication session timestamps and login counts</li>
+              </ul>
+            </div>
+            <div class="pp-data-card">
+              <h3>B. Health Information</h3>
+              <ul>
+                <li>Screening questionnaire and clinical vital inputs</li>
+                <li>Uploaded medical reports and diagnostic images (PDF, JPG, PNG, WEBP)</li>
+                <li>OCR text and extracted biomarker values/units</li>
+                <li>AI/ML screening outputs and verification metadata</li>
+                <li>Health questions voluntarily submitted to the assistant</li>
+              </ul>
+            </div>
+            <div class="pp-data-card">
+              <h3>C. Appointment Information</h3>
+              <ul>
+                <li>Patient name, phone number, and email address</li>
+                <li>Selected condition, specialty, and hospital preferences</li>
+                <li>Preferred date, time slot, and consultation mode</li>
+                <li>Booking reference ID, status history, and optional notes</li>
+                <li>Approximate search location when entered or shared for hospital discovery</li>
+              </ul>
+            </div>
+            <div class="pp-data-card">
+              <h3>D. Technical Information</h3>
+              <ul>
+                <li>Security and authentication audit events</li>
+                <li>Application error diagnostics and route paths</li>
+                <li>IP address and browser user-agent string where recorded for security auditing</li>
+                <li>Essential session and CSRF protection tokens</li>
+              </ul>
+            </div>
+          </div>
+          <p style="margin-top: 1rem;">
+            We do <strong>not</strong> request or collect your Google password, payment card details, or government-issued identity numbers.
+          </p>
+        </section>
+
+        <section class="pp-section" id="how-we-use-information" aria-labelledby="h-use">
+          <h2 id="h-use"><span class="pp-sec-num">03</span>How We Use Information</h2>
+          <p>MediNova uses collected information solely to operate and protect the platform, including:</p>
+          <ul>
+            <li><strong>Account management &amp; authentication:</strong> Creating and syncing your user profile, verifying sessions, and maintaining secure sign-in and sign-out flows.</li>
+            <li><strong>Health screening:</strong> Running your submitted clinical inputs through MediNova&rsquo;s machine-learning and computer-vision screening models to generate decision-support summaries.</li>
+            <li><strong>Medical report processing, OCR &amp; biomarker extraction:</strong> Parsing uploaded laboratory documents and images, normalizing recognized biomarkers and units, and highlighting values for clinical review.</li>
+            <li><strong>Screening history &amp; report verification:</strong> Associating generated report IDs, verification hashes, and screening records with your authenticated account where saved.</li>
+            <li><strong>Hospital discovery &amp; appointment management:</strong> Matching specialties to your selected condition and location, saving appointment requests, and tracking status updates.</li>
+            <li><strong>Application security &amp; error diagnostics:</strong> Detecting unauthorized requests, logging security/audit events, and diagnosing technical errors to maintain service reliability.</li>
+          </ul>
+        </section>
+
+        <section class="pp-section" id="google-sign-in" aria-labelledby="h-google">
+          <h2 id="h-google"><span class="pp-sec-num">04</span>Google Sign-In</h2>
+          <p>
+            MediNova supports signing in with Google OAuth. In our updated architecture, Google authentication is handled through <strong>Supabase Authentication</strong> using server-side OAuth (PKCE), alongside existing Google Identity verification where configured.
+          </p>
+          <ul>
+            <li><strong>Permitted profile information:</strong> Google shares only the basic profile information you permit during sign-in (such as your name, email address, profile picture, and verified account identifier).</li>
+            <li><strong>No password access:</strong> MediNova never requests, sees, or stores your Google account password.</li>
+            <li><strong>Managed authentication &amp; secure sessions:</strong> Supabase validates the OAuth response, and the MediNova Flask backend verifies the resulting token server-side before creating an encrypted, <code>HttpOnly</code> application session. We do not store authentication tokens in browser <code>localStorage</code> or <code>sessionStorage</code>.</li>
+            <li><strong>Google&rsquo;s privacy terms:</strong> When you authenticate with Google, Google&rsquo;s own <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Privacy Policy</a> and terms also apply to your Google account.</li>
+          </ul>
+        </section>
+
+        <section class="pp-section" id="medical-reports-storage" aria-labelledby="h-storage">
+          <h2 id="h-storage"><span class="pp-sec-num">05</span>Medical Reports and File Storage</h2>
+          <p>
+            When you upload a medical report or diagnostic image to MediNova:
+          </p>
+          <ul>
+            <li><strong>Supported file types &amp; size limit:</strong> MediNova accepts <code>PDF</code>, <code>JPG</code>, <code>JPEG</code>, <code>PNG</code>, and <code>WEBP</code> files up to <strong>16 MB</strong>.</li>
+            <li><strong>OCR &amp; biomarker extraction:</strong> Documents are analyzed using automated text/OCR parsing and biomarker normalization so extracted measurements can be reviewed and mapped to applicable screening modules.</li>
+            <li><strong>Private storage architecture:</strong> Uploaded medical documents are <strong>not</strong> placed in public static directories and are <strong>not</strong> intended to be publicly accessible. In our Supabase architecture, files are stored in the private <code>medical-reports</code> Storage bucket, organized by authenticated user folder (<code>&lt;user_id&gt;/...</code>) and accessed via authenticated policies or short-lived signed URLs.</li>
+            <li><strong>Patient-specific ownership:</strong> Storage policies restrict file access to the owning authenticated user and block cross-patient paths and path-traversal attempts.</li>
+          </ul>
+          <div class="pp-callout pp-callout--info">
+            <p>
+              <strong>Migration Notice:</strong> MediNova&rsquo;s Supabase database schema, Row Level Security policies, and private <code>medical-reports</code> Storage bucket have been prepared and verified on our Supabase project. Until the production Render deployment completes cutover, parts of the live production service may still rely on private server-side storage outside the public web directory and local SQLite databases.
+            </p>
+          </div>
+        </section>
+
+        <section class="pp-section" id="database-and-security" aria-labelledby="h-security">
+          <h2 id="h-security"><span class="pp-sec-num">06</span>Database and Security</h2>
+          <p>
+            We apply layered technical safeguards designed to protect user accounts and sensitive health information:
+          </p>
+          <ul>
+            <li><strong>PostgreSQL with Row Level Security (RLS):</strong> All eight application tables in our Supabase PostgreSQL schema enforce RLS so authenticated users can access only their own records.</li>
+            <li><strong>Patient-level data isolation:</strong> Policies on <code>profiles</code>, <code>login_sessions</code>, <code>screening_records</code>, <code>medical_reports</code>, <code>extracted_biomarkers</code>, <code>appointments</code>, and <code>appointment_status_history</code> verify record ownership against the authenticated user identity.</li>
+            <li><strong>Role-escalation protection:</strong> A dedicated database trigger blocks client roles from modifying their own account privilege level (e.g., changing <code>patient</code> to <code>admin</code>).</li>
+            <li><strong>Private storage policies:</strong> The <code>medical-reports</code> bucket is configured as private with MIME-type and file-size enforcement plus folder-level ownership policies.</li>
+            <li><strong>Server-side privileged operations:</strong> Elevated database credentials are used strictly on the backend server for authorized operations and are never exposed in browser code or public repositories.</li>
+            <li><strong>Security &amp; audit logging:</strong> The <code>audit_logs</code> table has RLS enabled with no direct client read or write policies, restricting access strictly to authorized server-side operations.</li>
+          </ul>
+          <p>
+            No online platform can guarantee absolute security. While we implement strong technical controls, MediNova does not claim formal HIPAA certification or independent regulatory compliance certification.
+          </p>
+        </section>
+
+        <section class="pp-section" id="third-party-services" aria-labelledby="h-third-party">
+          <h2 id="h-third-party"><span class="pp-sec-num">07</span>Third-Party Services</h2>
+          <p>
+            MediNova relies on a limited set of third-party infrastructure and service providers to operate core functionality. Data processed by these providers is subject to their respective privacy policies and security controls:
+          </p>
+          <div class="pp-table-wrap">
+            <table class="pp-table">
+              <thead>
+                <tr>
+                  <th scope="col">Provider</th>
+                  <th scope="col">Role in MediNova</th>
+                  <th scope="col">When Used</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Google</strong></td>
+                  <td>OAuth 2.0 authentication (Google Sign-In)</td>
+                  <td>When you sign in using your Google account</td>
+                </tr>
+                <tr>
+                  <td><strong>Supabase</strong></td>
+                  <td>Authentication, PostgreSQL database, and private file storage</td>
+                  <td>Account sync, database persistence, and private report storage</td>
+                </tr>
+                <tr>
+                  <td><strong>Render</strong></td>
+                  <td>Cloud hosting for the Flask web application</td>
+                  <td>Whenever you access the live web platform</td>
+                </tr>
+                <tr>
+                  <td><strong>Google Gemini / OCR &amp; AI Services</strong></td>
+                  <td>AI assistant responses and optional multimodal report parsing</td>
+                  <td>Only when enabled and configured on the server</td>
+                </tr>
+                <tr>
+                  <td><strong>OpenStreetMap (Nominatim / Overpass)</strong></td>
+                  <td>Address geocoding and nearby hospital discovery</td>
+                  <td>When you enter a location or click Use My GPS in Hospital Discovery</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="pp-section" id="data-sharing" aria-labelledby="h-sharing">
+          <h2 id="h-sharing"><span class="pp-sec-num">08</span>Data Sharing</h2>
+          <p>MediNova does <strong>not</strong> sell your personal or health information. We share information only in the following limited circumstances:</p>
+          <ul>
+            <li><strong>Service operation:</strong> Processing data needed to deliver authentication, screening, OCR extraction, hospital discovery, and appointment features you request.</li>
+            <li><strong>Infrastructure providers:</strong> Hosting, database, authentication, and optional AI/OCR providers listed in Section 7 that process data on our behalf to run the platform.</li>
+            <li><strong>User-authorized actions:</strong> For example, submitting an appointment request for a hospital you select or sharing a verification link/QR code with a clinician.</li>
+            <li><strong>Legal obligations:</strong> When required to comply with applicable law, valid legal process, or to protect the safety and security of users and the platform.</li>
+          </ul>
+        </section>
+
+        <section class="pp-section" id="data-retention-deletion" aria-labelledby="h-retention">
+          <h2 id="h-retention"><span class="pp-sec-num">09</span>Data Retention and Deletion</h2>
+          <p>
+            We retain account profiles, screening records, uploaded medical reports, and appointment records for as long as needed to provide the service, maintain security audit logs, or comply with applicable obligations.
+          </p>
+          <p>
+            MediNova does <strong>not</strong> currently provide a fully automated self-service account-purge workflow. You may request any of the following at any time by emailing our privacy contact:
+          </p>
+          <ul>
+            <li>Account deletion</li>
+            <li>Deletion of uploaded medical reports and associated extracted biomarkers</li>
+            <li>Deletion of personal information or screening history</li>
+            <li>Correction of inaccurate personal information</li>
+          </ul>
+          <p>
+            Send privacy and deletion requests to <a href="mailto:dharshankumarkumar3@gmail.com">dharshankumarkumar3@gmail.com</a> from the email address associated with your account so we can verify ownership before processing your request.
+          </p>
+        </section>
+
+        <section class="pp-section" id="user-privacy-rights" aria-labelledby="h-rights">
+          <h2 id="h-rights"><span class="pp-sec-num">10</span>User Privacy Rights</h2>
+          <p>Depending on your jurisdiction and applicable privacy law, you may have rights to:</p>
+          <ul>
+            <li><strong>Access</strong> personal and health information associated with your account.</li>
+            <li><strong>Correct</strong> inaccurate or incomplete account or profile details.</li>
+            <li><strong>Request deletion</strong> of your account, uploaded reports, or personal information.</li>
+            <li><strong>Withdraw consent</strong> for optional processing (such as stopping use of location sharing or discontinuing use of the platform).</li>
+          </ul>
+          <p>
+            To exercise any of these rights, contact <a href="mailto:dharshankumarkumar3@gmail.com">dharshankumarkumar3@gmail.com</a>. We will verify your identity and respond within a reasonable timeframe.
+          </p>
+        </section>
+
+        <section class="pp-section" id="cookies-and-sessions" aria-labelledby="h-cookies">
+          <h2 id="h-cookies"><span class="pp-sec-num">11</span>Cookies and Sessions</h2>
+          <p>
+            MediNova uses essential first-party cookies strictly required for security and authentication—we do not use third-party advertising trackers:
+          </p>
+          <ul>
+            <li><strong>Session cookie:</strong> Stores your signed server-side authentication session (<code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> in production/staging environments, with a 4-hour lifetime).</li>
+            <li><strong>CSRF protection token:</strong> Protects authenticated forms and API requests against cross-site request forgery.</li>
+            <li><strong>No sensitive browser storage:</strong> MediNova does not store authentication tokens, medical reports, or sensitive patient records in <code>localStorage</code> or <code>sessionStorage</code>.</li>
+          </ul>
+        </section>
+
+        <section class="pp-section" id="childrens-privacy" aria-labelledby="h-children">
+          <h2 id="h-children"><span class="pp-sec-num">12</span>Children&rsquo;s Privacy</h2>
+          <p>
+            MediNova is intended for general adult informational use and is not directed at children under 13 (or the applicable age of digital consent in your country). Children should only use health screening tools under the direct supervision and authorization of a parent, legal guardian, or qualified healthcare professional. If you believe a child has submitted personal information without appropriate authorization, please contact <a href="mailto:dharshankumarkumar3@gmail.com">dharshankumarkumar3@gmail.com</a> so we can review and remove it.
+          </p>
+        </section>
+
+        <section class="pp-section" id="policy-changes" aria-labelledby="h-changes">
+          <h2 id="h-changes"><span class="pp-sec-num">13</span>Policy Changes</h2>
+          <p>
+            We may update this Privacy Policy as MediNova evolves, including when completing infrastructure migrations (such as moving production workloads to Supabase) or adding new features. When changes are made, we will publish the updated policy on this page and revise the <strong>Last Updated</strong> date above.
+          </p>
+          <p>
+            <strong>Effective Date:</strong> December 20, 2026 &nbsp;&bull;&nbsp; <strong>Last Updated:</strong> December 20, 2026
+          </p>
+        </section>
+
+        <section class="pp-section" id="contact-information" aria-labelledby="h-contact">
+          <h2 id="h-contact"><span class="pp-sec-num">14</span>Contact Information</h2>
+          <p>
+            If you have questions about this Privacy Policy, how your information is handled, or would like to submit an access, correction, or account/report deletion request, please contact us:
+          </p>
+          <div class="pp-contact-card">
+            <p><strong>Platform:</strong> MediNova Healthcare</p>
+            <p><strong>Official Website:</strong> <a href="https://medinova-healthcare.onrender.com">https://medinova-healthcare.onrender.com</a></p>
+            <p><strong>Privacy &amp; Account Deletion Email:</strong> <a href="mailto:dharshankumarkumar3@gmail.com">dharshankumarkumar3@gmail.com</a></p>
+            <div class="pp-contact-actions">
+              <a href="mailto:dharshankumarkumar3@gmail.com?subject=MediNova%20Privacy%20%2F%20Account%20Deletion%20Request" class="pp-btn-primary">Email Privacy Team &rarr;</a>
+              <a href="/login" class="pp-btn-secondary">Return to Sign In</a>
+            </div>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  {% include 'components/ekon_footer.html' %}
+</body>
+</html>

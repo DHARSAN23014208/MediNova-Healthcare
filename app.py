@@ -1962,6 +1962,11 @@ def home():
 def features():
     return render_template('features.html')
 
+@app.route('/privacy-policy')
+def privacy_policy():
+    """Publicly accessible Privacy Policy (required for Google OAuth consent screen)."""
+    return render_template('privacy_policy.html')
+
 @app.route('/hospitals')
 @app.route('/favicon.ico')
 def favicon():

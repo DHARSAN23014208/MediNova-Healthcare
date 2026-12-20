@@ -4498,33 +4498,28 @@ select:focus-visible {
   text-shadow: 0 0 16px rgba(0, 217, 232, 0.75);
 }
 
-/* Also apply floating motion to features.html diagnostic catalog cards */
-.ekon-module-card:nth-child(3n+1) {
-  animation: formaDiseaseFloatA 7s ease-in-out infinite;
-}
-.ekon-module-card:nth-child(3n+2) {
-  animation: formaDiseaseFloatB 7.6s ease-in-out infinite -2.3s;
-}
+/* Clean light-theme card polish for features.html diagnostic catalog cards */
+.ekon-module-card:nth-child(3n+1),
+.ekon-module-card:nth-child(3n+2),
 .ekon-module-card:nth-child(3n+3) {
-  animation: formaDiseaseFloatC 6.8s ease-in-out infinite -4.5s;
+  animation: none !important;
 }
 
 .ekon-module-card:hover {
-  animation-play-state: paused !important;
-  transform: translateY(-10px) scale(1.025) !important;
-  border-color: rgba(0, 217, 232, 0.48) !important;
-  background: linear-gradient(175deg, #141624 0%, #0c0d12 100%) !important;
-  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.82), 0 0 30px rgba(0, 217, 232, 0.22) !important;
+  transform: translateY(-5px) !important;
+  border-color: #FF5A2B !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 18px 36px -14px rgba(20, 18, 74, 0.16), 0 0 0 1px rgba(255, 90, 43, 0.18) !important;
 }
 
 .ekon-module-card .ekon-card-arrow {
   display: inline-block;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
 }
 
 .ekon-module-card:hover .ekon-card-arrow {
-  transform: translateX(6px) translateY(-2px) rotate(-45deg) !important;
-  color: #00D9E8 !important;
+  transform: translateX(5px) !important;
+  color: #FF5A2B !important;
 }
 
 

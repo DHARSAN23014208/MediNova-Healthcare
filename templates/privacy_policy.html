@@ -802,7 +802,7 @@
           <ul>
             <li><strong>Session cookie:</strong> Stores your signed server-side authentication session (<code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> in production/staging environments, with a 4-hour lifetime).</li>
             <li><strong>CSRF protection token:</strong> Protects authenticated forms and API requests against cross-site request forgery.</li>
-            <li><strong>No sensitive browser storage:</strong> MediNova does not store authentication tokens, medical reports, or sensitive patient records in <code>localStorage</code> or <code>sessionStorage</code>.</li>
+            <li><strong>No sensitive browser storage:</strong> Authenticated Health Passport screening history is stored server-side in Supabase PostgreSQL (and signed-out screening results are kept only in temporary page memory). MediNova does not store authentication tokens, medical reports, or sensitive patient records in <code>localStorage</code> or <code>sessionStorage</code>.</li>
           </ul>
         </section>
 

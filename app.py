@@ -230,12 +230,10 @@ def inject_global_template_context():
     from utils.google_auth_service import get_current_user, is_google_oauth_configured, get_google_client_id
     u = get_current_user()
     is_adm = False
-    if u and isinstance(u, dict):
-        user_email = u.get('email', '').strip().lower()
-        if user_email in get_authorized_dev_emails():
-            is_adm = True
-    elif session.get('dev_authenticated'):
-        is_adm = True
+    try:
+        is_adm = bool(is_developer_authenticated())
+    except Exception:
+        is_adm = False
     return dict(
         csrf_token=get_csrf_token,
         current_user=u,
@@ -3508,7 +3506,9 @@ def api_catalog():
 
 @app.route('/api/monitoring', methods=['GET'])
 def api_monitoring():
-    """Returns runtime telemetry, latency, error rates, and system resource metrics."""
+    """Returns runtime telemetry, latency, error rates, and system resource metrics (admin-only)."""
+    if not is_developer_authenticated():
+        return jsonify({"success": False, "error": "Forbidden: authorized administrator access required."}), 403
     from utils.model_monitoring import get_system_telemetry
     return jsonify(get_system_telemetry()), 200
 

@@ -36,7 +36,9 @@
           <li><a href="/contact" class="mh-footer-link">Find Specialist Hospitals</a></li>
           <li><a href="/appointments" class="mh-footer-link">Book &amp; Track Appointments</a></li>
           <li><a href="/login" class="mh-footer-link">Patient Sign In</a></li>
+          {% if is_admin %}
           <li><a href="/admin" class="mh-footer-link">Developer &amp; Admin Portal</a></li>
+          {% endif %}
         </ul>
       </div>
 
@@ -46,7 +48,9 @@
           <li><a href="/#how-it-works" class="mh-footer-link">How It Works</a></li>
           <li><a href="/privacy-policy" class="mh-footer-link">Privacy Policy</a></li>
           <li><a href="/#disclaimer" class="mh-footer-link">Terms &amp; Clinical Disclaimer</a></li>
+          {% if is_admin %}
           <li><a href="/api/monitoring" class="mh-footer-link">System Telemetry</a></li>
+          {% endif %}
         </ul>
       </div>
     </div>

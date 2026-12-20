@@ -357,6 +357,23 @@ def register_report(
             v_hash
         ))
         conn.commit()
+        # Best-effort server-side dual-write to Supabase PostgreSQL (never breaks local verification)
+        try:
+            from utils.supabase_service import save_medical_report_record
+            save_medical_report_record(
+                report_id=report_id,
+                user_id=None,
+                module_name=module_name,
+                condition_title=condition_title,
+                prediction_text=prediction_text,
+                verification_hash=v_hash,
+                is_positive=bool(is_positive),
+                confidence_score=float(confidence_score) if confidence_score is not None else None,
+                is_scanner_extracted=bool(is_scanner_extracted),
+                summary_json=summary_data or {},
+            )
+        except Exception:
+            pass
         return v_hash
     except Exception as e:
         logger.error(f"[VERIFIER DB] Registration error for {report_id}: {e}")

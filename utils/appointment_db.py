@@ -284,6 +284,19 @@ def create_appointment(data: Dict[str, Any]) -> Tuple[bool, Dict[str, Any], Opti
             "is_urgent": 1 if data.get("is_urgent") else 0,
             "status_history": history
         }
+        # Best-effort server-side dual-write to Supabase PostgreSQL (never blocks local booking)
+        try:
+            from utils.supabase_service import save_appointment_record, append_appointment_status_history
+            sb_apt = save_appointment_record(created_record, user_id=data.get("user_id"))
+            if isinstance(sb_apt, dict) and sb_apt.get("id"):
+                append_appointment_status_history(
+                    str(sb_apt["id"]),
+                    status=initial_status,
+                    note="Initial consultation request submitted.",
+                    changed_by="patient_portal",
+                )
+        except Exception:
+            pass
         return True, created_record, None
     except Exception as e:
         logger.error(f"[DB INSERT ERROR] Failed to create appointment: {e}")

@@ -12,6 +12,8 @@ Replaces utils/firebase_service.py cleanly with Supabase:
 
 import os
 import re
+import json
+import math
 import uuid
 import base64
 import hashlib
@@ -501,3 +503,477 @@ def create_signed_report_url(
     except Exception as e:
         logger.warning(f"[SUPABASE STORAGE] Signed URL error: {e}")
         return None, "Unable to generate signed report URL."
+
+
+# ------------------------------------------------------------------------------
+# Server-Only Persistence Helpers (service_role only, zero PII/token logging)
+# ------------------------------------------------------------------------------
+
+def _normalize_uuid(value: Any) -> Optional[str]:
+    """Returns a valid UUID string or None so non-UUID values never break Postgres UUID columns."""
+    if not value:
+        return None
+    text = str(value).strip()
+    return text if _UUID_RE.match(text) else None
+
+
+def _safe_float(value: Any) -> Optional[float]:
+    if value is None or value == "":
+        return None
+    try:
+        num = float(value)
+        return num if math.isfinite(num) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _safe_int(value: Any) -> Optional[int]:
+    if value is None or value == "":
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _normalize_json_dict(value: Any) -> Dict[str, Any]:
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str) and value.strip():
+        try:
+            parsed = json.loads(value)
+            if isinstance(parsed, dict):
+                return parsed
+        except (TypeError, ValueError):
+            pass
+    return {}
+
+
+def save_screening_record(
+    user_id: Optional[str],
+    module_name: str,
+    condition_title: str,
+    prediction_text: str,
+    is_positive: bool,
+    confidence_score: Optional[float] = None,
+    is_scanner_extracted: bool = False,
+    summary_json: Optional[Any] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Persists an ML screening prediction into `public.screening_records`.
+    Uses SUPABASE_SERVICE_ROLE_KEY strictly on the server.
+    """
+    if not is_supabase_admin_configured():
+        return None
+    if not module_name or not condition_title or not prediction_text:
+        return None
+
+    payload: Dict[str, Any] = {
+        "user_id": _normalize_uuid(user_id),
+        "module_name": str(module_name)[:120],
+        "condition_title": str(condition_title)[:200],
+        "prediction_text": str(prediction_text)[:500],
+        "is_positive": bool(is_positive),
+        "confidence_score": _safe_float(confidence_score),
+        "is_scanner_extracted": bool(is_scanner_extracted),
+        "summary_json": _normalize_json_dict(summary_json),
+    }
+
+    try:
+        headers = {**_auth_headers(use_service_role=True), "Prefer": "return=representation"}
+        resp = requests.post(
+            f"{get_supabase_url()}/rest/v1/screening_records",
+            headers=headers,
+            json=payload,
+            timeout=10,
+        )
+        if resp.status_code not in (200, 201):
+            logger.warning(f"[SUPABASE DB] screening_records insert returned {resp.status_code}")
+            return None
+        rows = resp.json()
+        if isinstance(rows, list) and rows:
+            return rows[0]
+        return rows if isinstance(rows, dict) else None
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] screening_records insert error: {type(e).__name__}")
+        return None
+
+
+def list_screening_records_for_user(
+    user_id: str,
+    limit: int = 25,
+) -> List[Dict[str, Any]]:
+    """Lists recent screening records owned by the specified authenticated user UUID."""
+    uid = _normalize_uuid(user_id)
+    if not uid or not is_supabase_admin_configured():
+        return []
+
+    lim = max(1, min(int(limit or 25), 200))
+    try:
+        resp = requests.get(
+            f"{get_supabase_url()}/rest/v1/screening_records",
+            headers=_auth_headers(use_service_role=True),
+            params={
+                "user_id": f"eq.{uid}",
+                "select": "id,user_id,module_name,condition_title,prediction_text,is_positive,confidence_score,is_scanner_extracted,summary_json,created_at",
+                "order": "created_at.desc",
+                "limit": str(lim),
+            },
+            timeout=10,
+        )
+        if resp.status_code != 200:
+            logger.warning(f"[SUPABASE DB] screening_records query returned {resp.status_code}")
+            return []
+        data = resp.json()
+        return data if isinstance(data, list) else []
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] screening_records query error: {type(e).__name__}")
+        return []
+
+
+def save_medical_report_record(
+    report_id: str,
+    user_id: Optional[str],
+    module_name: str,
+    condition_title: str,
+    prediction_text: str,
+    verification_hash: str,
+    is_positive: bool = False,
+    confidence_score: Optional[float] = None,
+    is_scanner_extracted: bool = False,
+    storage_path: Optional[str] = None,
+    mime_type: Optional[str] = None,
+    file_size_bytes: Optional[int] = None,
+    summary_json: Optional[Any] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Idempotently upserts a QR-verifiable report record into `public.medical_reports`
+    keyed on `report_id`. Uses SUPABASE_SERVICE_ROLE_KEY strictly on the server.
+    """
+    if not is_supabase_admin_configured():
+        return None
+    clean_report_id = str(report_id or "").strip()
+    clean_hash = str(verification_hash or "").strip()
+    if not clean_report_id or not clean_hash or not module_name or not condition_title or not prediction_text:
+        return None
+
+    payload: Dict[str, Any] = {
+        "report_id": clean_report_id[:120],
+        "user_id": _normalize_uuid(user_id),
+        "module_name": str(module_name)[:120],
+        "condition_title": str(condition_title)[:200],
+        "prediction_text": str(prediction_text)[:500],
+        "is_positive": bool(is_positive),
+        "confidence_score": _safe_float(confidence_score),
+        "is_scanner_extracted": bool(is_scanner_extracted),
+        "storage_path": str(storage_path)[:500] if storage_path else None,
+        "mime_type": str(mime_type).split(";")[0].strip().lower()[:120] if mime_type else None,
+        "file_size_bytes": _safe_int(file_size_bytes),
+        "summary_json": _normalize_json_dict(summary_json),
+        "verification_hash": clean_hash[:256],
+    }
+
+    try:
+        headers = {
+            **_auth_headers(use_service_role=True),
+            "Prefer": "resolution=merge-duplicates,return=representation",
+        }
+        resp = requests.post(
+            f"{get_supabase_url()}/rest/v1/medical_reports",
+            headers=headers,
+            params={"on_conflict": "report_id"},
+            json=payload,
+            timeout=10,
+        )
+        if resp.status_code not in (200, 201):
+            logger.warning(f"[SUPABASE DB] medical_reports upsert returned {resp.status_code}")
+            return None
+        rows = resp.json()
+        if isinstance(rows, list) and rows:
+            return rows[0]
+        return rows if isinstance(rows, dict) else None
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] medical_reports upsert error: {type(e).__name__}")
+        return None
+
+
+def save_extracted_biomarkers(
+    report_uuid: str,
+    user_id: Optional[str],
+    biomarkers: List[Dict[str, Any]],
+) -> int:
+    """
+    Batch-inserts structured OCR biomarker rows linked to `public.medical_reports(id)`.
+    Returns the number of inserted rows.
+    """
+    rep_uuid = _normalize_uuid(report_uuid)
+    if not rep_uuid or not biomarkers or not is_supabase_admin_configured():
+        return 0
+
+    uid = _normalize_uuid(user_id)
+    rows: List[Dict[str, Any]] = []
+    for item in biomarkers:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name") or item.get("biomarker") or "").strip()
+        if not name:
+            continue
+        val_num = _safe_float(item.get("value_num", item.get("value")))
+        raw_val_text = item.get("value_text")
+        if raw_val_text is None and item.get("value") is not None:
+            raw_val_text = str(item.get("value"))
+        rows.append({
+            "report_uuid": rep_uuid,
+            "user_id": uid,
+            "name": name[:160],
+            "normalized_key": str(item.get("normalized_key") or "")[:120] or None,
+            "value_num": val_num,
+            "value_text": str(raw_val_text)[:120] if raw_val_text is not None else None,
+            "unit": str(item.get("unit") or "")[:64],
+            "reference_range": str(item.get("reference_range") or "")[:120],
+            "status_label": str(item.get("status_label") or item.get("status") or "Needs Review")[:80],
+            "plain_explanation": str(item.get("plain_explanation") or item.get("explanation") or "")[:1000],
+            "confidence": _safe_float(item.get("confidence")),
+            "ocr_corrected": bool(item.get("ocr_corrected", False)),
+        })
+
+    if not rows:
+        return 0
+
+    try:
+        headers = {**_auth_headers(use_service_role=True), "Prefer": "return=representation"}
+        resp = requests.post(
+            f"{get_supabase_url()}/rest/v1/extracted_biomarkers",
+            headers=headers,
+            json=rows,
+            timeout=12,
+        )
+        if resp.status_code not in (200, 201, 204):
+            logger.warning(f"[SUPABASE DB] extracted_biomarkers insert returned {resp.status_code}")
+            return 0
+        if resp.status_code == 204 or not resp.text:
+            return len(rows)
+        data = resp.json()
+        return len(data) if isinstance(data, list) else len(rows)
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] extracted_biomarkers insert error: {type(e).__name__}")
+        return 0
+
+
+def save_appointment_record(
+    appointment_data: Dict[str, Any],
+    user_id: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Idempotently upserts an appointment into `public.appointments` keyed on `reference_id`.
+    Uses SUPABASE_SERVICE_ROLE_KEY strictly on the server.
+    """
+    if not is_supabase_admin_configured() or not isinstance(appointment_data, dict):
+        return None
+
+    required = (
+        "reference_id",
+        "access_token",
+        "patient_name",
+        "phone",
+        "email",
+        "condition_id",
+        "condition_name",
+        "hospital_name",
+        "hospital_address",
+        "preferred_date",
+        "preferred_time_slot",
+    )
+    if any(not str(appointment_data.get(k) or "").strip() for k in required):
+        logger.warning("[SUPABASE DB] appointments upsert skipped: missing required fields")
+        return None
+
+    mode = str(appointment_data.get("consultation_mode") or "in_person").strip().lower()
+    if mode not in ("in_person", "telemedicine"):
+        mode = "in_person"
+
+    resolved_uid = _normalize_uuid(user_id if user_id is not None else appointment_data.get("user_id"))
+    payload: Dict[str, Any] = {
+        "reference_id": str(appointment_data["reference_id"]).strip()[:120],
+        "access_token": str(appointment_data["access_token"]).strip()[:256],
+        "user_id": resolved_uid,
+        "patient_name": str(appointment_data["patient_name"]).strip()[:200],
+        "phone": str(appointment_data["phone"]).strip()[:64],
+        "email": str(appointment_data["email"]).strip().lower()[:254],
+        "condition_id": str(appointment_data["condition_id"]).strip()[:120],
+        "condition_name": str(appointment_data["condition_name"]).strip()[:200],
+        "clinical_notes": str(appointment_data.get("clinical_notes") or "")[:4000],
+        "hospital_id": str(appointment_data.get("hospital_id") or "").strip()[:120] or None,
+        "hospital_name": str(appointment_data["hospital_name"]).strip()[:240],
+        "facility_type": str(appointment_data.get("facility_type") or "")[:120],
+        "hospital_address": str(appointment_data["hospital_address"]).strip()[:500],
+        "hospital_website": str(appointment_data.get("hospital_website") or "")[:500],
+        "directions_url": str(appointment_data.get("directions_url") or "")[:1000],
+        "distance_km": _safe_float(appointment_data.get("distance_km")),
+        "specialty_label": str(appointment_data.get("specialty_label") or "")[:160],
+        "consultation_mode": mode,
+        "preferred_date": str(appointment_data["preferred_date"]).strip()[:10],
+        "preferred_time_slot": str(appointment_data["preferred_time_slot"]).strip()[:80],
+        "status": str(appointment_data.get("status") or "Awaiting Hospital Confirmation")[:120],
+        "notification_status": str(appointment_data.get("notification_status") or "Pending")[:120],
+        "is_urgent": bool(appointment_data.get("is_urgent", False)),
+        "consent_given": bool(appointment_data.get("consent_given", True)),
+        "admin_notes": str(appointment_data.get("admin_notes") or "")[:2000],
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+    try:
+        headers = {
+            **_auth_headers(use_service_role=True),
+            "Prefer": "resolution=merge-duplicates,return=representation",
+        }
+        resp = requests.post(
+            f"{get_supabase_url()}/rest/v1/appointments",
+            headers=headers,
+            params={"on_conflict": "reference_id"},
+            json=payload,
+            timeout=10,
+        )
+        if resp.status_code not in (200, 201):
+            logger.warning(f"[SUPABASE DB] appointments upsert returned {resp.status_code}")
+            return None
+        rows = resp.json()
+        if isinstance(rows, list) and rows:
+            return rows[0]
+        return rows if isinstance(rows, dict) else None
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] appointments upsert error: {type(e).__name__}")
+        return None
+
+
+def append_appointment_status_history(
+    appointment_uuid: str,
+    status: str,
+    note: str = "",
+    changed_by: str = "system",
+) -> bool:
+    """Appends an immutable status transition entry to `public.appointment_status_history`."""
+    apt_uuid = _normalize_uuid(appointment_uuid)
+    clean_status = str(status or "").strip()
+    if not apt_uuid or not clean_status or not is_supabase_admin_configured():
+        return False
+
+    payload: Dict[str, Any] = {
+        "appointment_id": apt_uuid,
+        "status": clean_status[:120],
+        "note": str(note or "")[:1000],
+        "changed_by": str(changed_by or "system")[:120],
+    }
+
+    try:
+        headers = {**_auth_headers(use_service_role=True), "Prefer": "return=minimal"}
+        resp = requests.post(
+            f"{get_supabase_url()}/rest/v1/appointment_status_history",
+            headers=headers,
+            json=payload,
+            timeout=8,
+        )
+        if resp.status_code not in (200, 201, 204):
+            logger.warning(f"[SUPABASE DB] appointment_status_history insert returned {resp.status_code}")
+            return False
+        return True
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] appointment_status_history insert error: {type(e).__name__}")
+        return False
+
+
+def list_appointments_for_user(
+    user_id: str,
+    limit: int = 50,
+) -> List[Dict[str, Any]]:
+    """Lists recent appointments owned by the specified authenticated user UUID."""
+    uid = _normalize_uuid(user_id)
+    if not uid or not is_supabase_admin_configured():
+        return []
+
+    lim = max(1, min(int(limit or 50), 200))
+    try:
+        resp = requests.get(
+            f"{get_supabase_url()}/rest/v1/appointments",
+            headers=_auth_headers(use_service_role=True),
+            params={
+                "user_id": f"eq.{uid}",
+                "select": (
+                    "id,reference_id,user_id,patient_name,phone,email,condition_id,condition_name,"
+                    "clinical_notes,hospital_id,hospital_name,facility_type,hospital_address,"
+                    "hospital_website,directions_url,distance_km,specialty_label,consultation_mode,"
+                    "preferred_date,preferred_time_slot,status,notification_status,is_urgent,"
+                    "consent_given,admin_notes,created_at,updated_at"
+                ),
+                "order": "created_at.desc",
+                "limit": str(lim),
+            },
+            timeout=10,
+        )
+        if resp.status_code != 200:
+            logger.warning(f"[SUPABASE DB] appointments query returned {resp.status_code}")
+            return []
+        data = resp.json()
+        return data if isinstance(data, list) else []
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] appointments query error: {type(e).__name__}")
+        return []
+
+
+def record_audit_log(
+    event_type: str,
+    user_id: Optional[str] = None,
+    actor_email: str = "",
+    ip_address: str = "",
+    details_json: Optional[Dict[str, Any]] = None,
+) -> bool:
+    """Writes a server-side audit event to `public.audit_logs` (service_role only)."""
+    clean_event = str(event_type or "").strip()
+    if not clean_event or not is_supabase_admin_configured():
+        return False
+
+    payload: Dict[str, Any] = {
+        "user_id": _normalize_uuid(user_id),
+        "event_type": clean_event[:120],
+        "actor_email": str(actor_email or "").strip().lower()[:254],
+        "ip_address": str(ip_address or "").strip()[:64],
+        "details_json": _normalize_json_dict(details_json),
+    }
+
+    try:
+        headers = {**_auth_headers(use_service_role=True), "Prefer": "return=minimal"}
+        resp = requests.post(
+            f"{get_supabase_url()}/rest/v1/audit_logs",
+            headers=headers,
+            json=payload,
+            timeout=8,
+        )
+        if resp.status_code not in (200, 201, 204):
+            logger.warning(f"[SUPABASE DB] audit_logs insert returned {resp.status_code}")
+            return False
+        return True
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] audit_logs insert error: {type(e).__name__}")
+        return False
+
+
+def delete_screening_records_for_user(user_id: str) -> bool:
+    """Deletes only the specified authenticated user's screening records (service_role only)."""
+    uid = _normalize_uuid(user_id)
+    if not uid or not is_supabase_admin_configured():
+        return False
+
+    try:
+        resp = requests.delete(
+            f"{get_supabase_url()}/rest/v1/screening_records",
+            headers={**_auth_headers(use_service_role=True), "Prefer": "return=minimal"},
+            params={"user_id": f"eq.{uid}"},
+            timeout=10,
+        )
+        if resp.status_code not in (200, 204):
+            logger.warning(f"[SUPABASE DB] screening_records delete returned {resp.status_code}")
+            return False
+        return True
+    except Exception as e:
+        logger.warning(f"[SUPABASE DB] screening_records delete error: {type(e).__name__}")
+        return False

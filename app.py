@@ -4726,6 +4726,109 @@ def api_admin_update_status():
     return jsonify({"success": False, "message": err or "Failed to update status."}), 400
 
 
+# ============================================================================
+# Authenticated Patient Screening Records (Health Passport -> Supabase)
+# ============================================================================
+
+@app.route('/api/screening-records', methods=['GET'])
+def api_list_screening_records():
+    """Returns the authenticated user's screening records from Supabase PostgreSQL."""
+    user = session.get('user')
+    if not user or not isinstance(user, dict) or not user.get('uid'):
+        return jsonify({"success": False, "error": "Authentication required."}), 401
+    from utils.supabase_service import list_screening_records_for_user
+    records = list_screening_records_for_user(str(user['uid']), limit=25)
+    return jsonify({"success": True, "records": records}), 200
+
+
+@app.route('/api/screening-records', methods=['POST'])
+def api_create_screening_record():
+    """Persists a screening record for the authenticated user in Supabase PostgreSQL."""
+    user = session.get('user')
+    if not user or not isinstance(user, dict) or not user.get('uid'):
+        return jsonify({"success": False, "error": "Authentication required."}), 401
+    data = request.get_json(silent=True) or {}
+    module_name = str(data.get('module_name') or data.get('module') or 'general').strip()[:80]
+    condition_title = str(data.get('condition_title') or data.get('condition') or module_name).strip()[:160]
+    prediction_text = str(data.get('prediction_text') or data.get('prediction') or 'Screening recorded').strip()[:500]
+    is_positive = bool(data.get('is_positive', False))
+    conf = data.get('confidence_score')
+    try:
+        conf_val = float(conf) if conf is not None and conf != '' else None
+    except (ValueError, TypeError):
+        conf_val = None
+    is_scanner = bool(data.get('is_scanner_extracted', False))
+    summary = data.get('summary_json') if isinstance(data.get('summary_json'), dict) else {}
+
+    from utils.supabase_service import save_screening_record
+    saved = save_screening_record(
+        user_id=str(user['uid']),
+        module_name=module_name,
+        condition_title=condition_title,
+        prediction_text=prediction_text,
+        is_positive=is_positive,
+        confidence_score=conf_val,
+        is_scanner_extracted=is_scanner,
+        summary_json=summary,
+    )
+    if saved is None:
+        return jsonify({"success": False, "error": "Unable to persist screening record."}), 503
+    return jsonify({"success": True, "record": saved}), 201
+
+
+@app.route('/api/screening-records', methods=['DELETE'])
+def api_delete_screening_records():
+    """Deletes all screening records owned by the authenticated user."""
+    user = session.get('user')
+    if not user or not isinstance(user, dict) or not user.get('uid'):
+        return jsonify({"success": False, "error": "Authentication required."}), 401
+    from utils.supabase_service import delete_screening_records_for_user
+    ok = delete_screening_records_for_user(str(user['uid']))
+    if not ok:
+        return jsonify({"success": False, "error": "Unable to clear screening records."}), 503
+    return jsonify({"success": True}), 200
+
+
+@app.route('/api/screening-records/migrate', methods=['POST'])
+def api_migrate_screening_records():
+    """One-time migration of legacy localStorage Health Passport items into Supabase."""
+    user = session.get('user')
+    if not user or not isinstance(user, dict) or not user.get('uid'):
+        return jsonify({"success": False, "error": "Authentication required."}), 401
+    data = request.get_json(silent=True) or {}
+    items = data.get('records')
+    if not isinstance(items, list):
+        return jsonify({"success": False, "error": "Invalid records payload."}), 400
+
+    from utils.supabase_service import save_screening_record
+    migrated = 0
+    for item in items[:25]:
+        if not isinstance(item, dict):
+            continue
+        mod = str(item.get('module_name') or item.get('module') or 'general').strip()[:80]
+        cond = str(item.get('condition_title') or item.get('condition') or mod).strip()[:160]
+        pred = str(item.get('prediction_text') or item.get('prediction') or item.get('result') or 'Migrated screening').strip()[:500]
+        is_pos = bool(item.get('is_positive', False))
+        conf = item.get('confidence_score')
+        try:
+            conf_val = float(conf) if conf is not None and conf != '' else None
+        except (ValueError, TypeError):
+            conf_val = None
+        saved = save_screening_record(
+            user_id=str(user['uid']),
+            module_name=mod,
+            condition_title=cond,
+            prediction_text=pred,
+            is_positive=is_pos,
+            confidence_score=conf_val,
+            is_scanner_extracted=bool(item.get('is_scanner_extracted', False)),
+            summary_json=item.get('summary_json') if isinstance(item.get('summary_json'), dict) else {"migrated_from": "localStorage"},
+        )
+        if saved is not None:
+            migrated += 1
+    return jsonify({"success": True, "migrated": migrated}), 200
+
+
 @app.route('/healthz', methods=['GET'])
 def healthz():
     """Liveness probe verifying that the HTTP server is responsive."""

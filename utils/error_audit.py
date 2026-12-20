@@ -369,6 +369,24 @@ def record_system_error(
             logger.warning(f"[REQUIRES ADMIN PERMISSION] {error_id} on {clean_route}: {clean_message} (Suggested: {suggested_action})")
         else:
             logger.info(f"[ERROR AUDIT LOGGED] {error_id} [{severity} / {category}] on {clean_route}: {clean_message}")
+
+        # Best-effort server-side audit log to Supabase PostgreSQL (no clinical data/tokens)
+        try:
+            from utils.supabase_service import record_audit_log
+            record_audit_log(
+                event_type=f"SYSTEM_{severity.upper()}_{category.upper()}",
+                actor_email=clean_email if clean_email != "Anonymous" else "",
+                ip_address=clean_ip if clean_ip != "Unknown" else "",
+                details_json={
+                    "error_id": error_id,
+                    "route": clean_route,
+                    "status": status,
+                    "auto_healed": bool(auto_healed),
+                    "requires_permission": bool(requires_permission),
+                },
+            )
+        except Exception:
+            pass
     except Exception as e:
         logger.error(f"[ERROR AUDIT WRITE FAILED] Could not persist error {error_id}: {e}")
 

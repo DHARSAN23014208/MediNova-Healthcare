@@ -372,7 +372,7 @@
                             },
                             body: JSON.stringify({
                                 credential: response.credential,
-                                next: "{{ next_url or '/dashboard' }}"
+                                next: "{{ next_url or '/' }}"
                             })
                         })
                         .then(function(res) { return res.json(); })

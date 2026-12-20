@@ -711,7 +711,7 @@
 
   <main class="db-shell" id="main-content">
     <!-- 1. Welcome & Verified Account Header -->
-    <header class="db-hero">
+    <header class="db-hero" id="profile">
       <div class="db-profile">
         {% if user and user.picture %}
           <img src="{{ user.picture }}" alt="{{ user.name or 'User profile photo' }}" class="db-avatar" referrerpolicy="no-referrer">
@@ -725,7 +725,7 @@
           <h1 class="db-welcome">Welcome back, {{ user.given_name if user and user.given_name else (user.name if user and user.name else 'Patient') }}</h1>
           <div class="db-user-meta">
             <span>{{ user.email if user and user.email else 'Verified MediNova Account' }}</span>
-            <span class="db-badge">&#9679; Verified Session</span>
+            <span class="db-badge">&#9679; GOOGLE VERIFIED IDENTITY</span>
           </div>
         </div>
       </div>

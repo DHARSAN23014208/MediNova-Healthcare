@@ -2421,6 +2421,74 @@ def api_appointment_ics(reference_id):
         headers={"Content-Disposition": f"attachment; filename=appointment_{reference_id}.ics"}
     )
 
+
+# --- Advanced Appointment Scheduling, Rescheduling, QR Verify & Explainable Matching ---
+
+@app.route('/api/appointments/availability', methods=['GET'])
+def api_appointment_availability():
+    """Returns configured request slots and real local booking counts for a hospital & date."""
+    from utils.appointment_scheduler import get_available_slots
+    hospital_name = (request.args.get('hospital_name') or request.args.get('hospital') or '').strip()
+    target_date = (request.args.get('date') or '').strip()
+    res = get_available_slots(hospital_name=hospital_name, target_date=target_date)
+    return jsonify(res), (200 if res.get("success") else 400)
+
+
+@app.route('/api/appointments/reschedule', methods=['POST'])
+def api_appointment_reschedule():
+    """Atomically reschedules an appointment after ownership verification (ref + phone/email)."""
+    from utils.appointment_scheduler import reschedule_appointment_tx
+    data = request.get_json(silent=True) or {}
+    ref_id = str(data.get('reference_id') or '').strip().upper()
+    contact = str(data.get('verification_contact') or data.get('email') or data.get('phone') or '').strip()
+    new_date = str(data.get('new_date') or data.get('preferred_date') or '').strip()
+    new_slot = str(data.get('new_time_slot') or data.get('preferred_time_slot') or '').strip()
+    reason = str(data.get('reason') or '').strip()
+    if not ref_id or not contact or not new_date or not new_slot:
+        return jsonify({"success": False, "message": "reference_id, verification_contact, new_date, and new_time_slot are required."}), 400
+    ok, updated, err = reschedule_appointment_tx(ref_id, contact, new_date, new_slot, reason=reason)
+    if ok:
+        return jsonify({"success": True, "appointment": updated, "message": "Appointment rescheduled and awaiting hospital confirmation."}), 200
+    return jsonify({"success": False, "message": err or "Unable to reschedule appointment."}), 400
+
+
+@app.route('/api/appointments/verify/<reference_id>', methods=['GET'])
+def api_appointment_verify_qr(reference_id):
+    """Constant-time QR verification returning ONLY non-PII booking metadata."""
+    from utils.appointment_scheduler import verify_appointment_qr_token
+    token = (request.args.get('token') or request.headers.get('X-Access-Token') or '').strip()
+    ok, payload = verify_appointment_qr_token(reference_id, token)
+    return jsonify(payload), (200 if ok else 403)
+
+
+@app.route('/api/hospitals/match', methods=['POST'])
+def api_hospitals_match():
+    """Explainable ranking of supplied hospital candidates by specialty, verification, and distance."""
+    from utils.appointment_scheduler import rank_hospitals_explainable
+    data = request.get_json(silent=True) or {}
+    hospitals = data.get('hospitals')
+    if not isinstance(hospitals, list):
+        return jsonify({"success": False, "message": "hospitals array is required."}), 400
+    specialty = str(data.get('specialty') or data.get('required_specialty') or '').strip()
+    ranked = rank_hospitals_explainable(hospitals[:50], required_specialty=specialty)
+    return jsonify({"success": True, "count": len(ranked), "hospitals": ranked}), 200
+
+
+@app.route('/api/admin/appointments/block-date', methods=['POST'])
+@require_developer
+def api_admin_block_hospital_date():
+    """Super Admin endpoint to mark a hospital date closed/holiday."""
+    from utils.appointment_scheduler import block_hospital_date
+    data = request.get_json(silent=True) or {}
+    hosp = str(data.get('hospital_name') or '').strip()
+    bdate = str(data.get('blocked_date') or '').strip()
+    reason = str(data.get('reason') or 'Holiday / Closed').strip()
+    if not hosp or not bdate:
+        return jsonify({"success": False, "message": "hospital_name and blocked_date are required."}), 400
+    ok, msg = block_hospital_date(hosp, bdate, reason)
+    return jsonify({"success": ok, "message": msg}), (200 if ok else 400)
+
+
 # --- Heart Disease ---
 @app.route('/heart', methods=['GET', 'POST'])
 def heart():

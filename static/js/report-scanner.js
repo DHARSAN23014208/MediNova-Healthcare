@@ -824,9 +824,20 @@
                 '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">' +
                   '<a href="' + redirectUrl + '" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:6px;background:#FF5A2B;color:#FFFFFF;font-weight:600;font-size:0.88rem;text-decoration:none;">Open ' + detectedTitle + ' Portal &rarr;</a>' +
                   '<a href="' + universalUrl + '" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:6px;background:#FFFFFF;border:1px solid #D3C8BF;color:#14124A;font-weight:600;font-size:0.88rem;text-decoration:none;">Use Universal Scanner</a>' +
+                  '<button type="button" class="mn-mismatch-cancel" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:6px;background:transparent;border:1px solid #D3C8BF;color:#4A496B;font-weight:600;font-size:0.88rem;cursor:pointer;">Cancel &amp; Upload Another</button>' +
                 '</div>' +
               '</div>' +
             '</div>';
+
+        var cancelBtn = banner.querySelector('.mn-mismatch-cancel');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function () {
+                banner.remove();
+                var fileInput = container.querySelector('input[type="file"]');
+                if (fileInput) fileInput.value = '';
+                showScannerToast('Cleared. Please upload a report matching this screening page.', 'info');
+            });
+        }
 
         var anchor = container.querySelector('.scanner-dropzone, .scanner-upload-zone') || container.firstElementChild;
         if (anchor && anchor.parentNode) {

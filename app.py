@@ -3102,38 +3102,69 @@ def scan_report(module_name):
 
     mode = request.form.get('mode', 'autofill').strip().lower()
 
-    # Execute modular extraction pipeline
+    # Execute modular extraction pipeline with real stage-by-stage latency timings
+    import time as _t
+    _t_start = _t.perf_counter()
     scan_res = process_report_pipeline(
         file_bytes=file_bytes,
         filename=clean_filename,
         module_name=module_name,
         mime_type=uploaded_file.mimetype or 'application/octet-stream'
     )
+    _extract_ms = round((_t.perf_counter() - _t_start) * 1000, 2)
 
     if not scan_res.get('success'):
         return jsonify(scan_res), 400
 
-    # Fast Wrong-Disease-Report Detection & Redirect Guidance
+    # Fast Hybrid Document Classification & Wrong-Disease-Report Guard
+    _t_cls = _t.perf_counter()
     try:
-        from utils.disease_router import detect_report_module_mismatch
+        from utils.document_classifier import classify_medical_document
         raw_text_for_check = (
             str(scan_res.get('raw_text') or '') + ' ' +
             str(scan_res.get('extracted_text') or '') + ' ' +
             str(scan_res.get('document_summary') or '')
         ).strip()
-        mismatch = detect_report_module_mismatch(
-            expected_module=module_name,
+        cls_res = classify_medical_document(
             raw_text=raw_text_for_check,
             filename=clean_filename,
+            expected_module=module_name,
             extracted_values=scan_res.get('values') or {},
         )
-        if mismatch and mismatch.get('is_mismatch'):
-            scan_res['mismatch'] = mismatch
+        scan_res['document_classification'] = cls_res
+        _cls_ms = round((_t.perf_counter() - _t_cls) * 1000, 2)
+        if cls_res.get('is_mismatch'):
+            scan_res['mismatch'] = {
+                'is_mismatch': True,
+                'expected_module': module_name,
+                'expected_title': module_name.replace('_', ' ').title(),
+                'detected_module': cls_res.get('primary_module'),
+                'detected_title': cls_res.get('primary_title'),
+                'redirect_url': cls_res.get('redirect_url'),
+                'universal_scanner_url': '/scan-report',
+                'confidence': cls_res.get('confidence'),
+                'matched_signals': cls_res.get('evidence', [])[:6],
+                'message': cls_res.get('message'),
+            }
             scan_res['can_predict'] = False
-            scan_res.setdefault('warnings', []).insert(0, mismatch['message'])
+            scan_res['stage_timings_ms'] = {
+                'ocr_and_extract_ms': _extract_ms,
+                'classification_ms': _cls_ms,
+                'prediction_ms': 0.0,
+                'total_ms': round((_t.perf_counter() - _t_start) * 1000, 2),
+            }
+            scan_res.setdefault('warnings', []).insert(0, cls_res['message'])
             return jsonify(scan_res), 200
     except Exception as mm_err:
-        app.logger.debug(f"[MISMATCH CHECK NOTICE] {mm_err}")
+        _cls_ms = round((_t.perf_counter() - _t_cls) * 1000, 2)
+        app.logger.debug(f"[CLASSIFIER NOTICE] {mm_err}")
+
+    scan_res['stage_timings_ms'] = {
+        'ocr_and_extract_ms': _extract_ms,
+        'classification_ms': _cls_ms,
+        'prediction_ms': 0.0,
+        'total_ms': round((_t.perf_counter() - _t_start) * 1000, 2),
+    }
 
     # If instant predict requested and module input policy permits:
     if mode == 'instant_predict':

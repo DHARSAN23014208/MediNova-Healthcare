@@ -1,20 +1,25 @@
 /* ==========================================================================
-   MediNova Light Clinical Glass System (Prediction Pages Only)
-   Unified with Public Light Homepage Theme (#F7FAFC / #FFFFFF / #0D9488)
-   Scoped strictly to body.mn-prediction-page
+   MediNova Medivora Clinical Surface System (Prediction Pages Only)
+   Palette: #FFF9F5 cream · #FFFFFF cards · #E5DDD6 borders · #14124A indigo
+            #4A496B muted · #FF5A2B coral CTA · #2BC55E emerald safe
+   Scoped strictly to body.mn-prediction-page · zero backdrop-filter
    ========================================================================== */
 
 body.mn-prediction-page {
-  --pg-bg: #F7FAFC;
+  --pg-bg: #FFF9F5;
   --pg-surface: #FFFFFF;
-  --pg-surface-subtle: #ECF5F4;
-  --pg-border: #E2E8F0;
-  --pg-border-strong: #CBD5E1;
-  --pg-ink: #102A35;
-  --pg-muted: #64748B;
-  --pg-teal: #0D9488;
-  --pg-teal-hover: #0F766E;
-  --pg-mint: #99F6E4;
+  --pg-surface-subtle: #FFE7DD;
+  --pg-periwinkle: #E8ECFF;
+  --pg-border: #E5DDD6;
+  --pg-border-strong: #D3C8BF;
+  --pg-ink: #14124A;
+  --pg-muted: #4A496B;
+  --pg-coral: #FF5A2B;
+  --pg-coral-hover: #E5481C;
+  --pg-marigold: #FFD35A;
+  --pg-emerald: #2BC55E;
+  --pg-emerald-text: #0B6B33;
+  --pg-emerald-tint: #E8F8ED;
   --pg-crimson: #DC2626;
   background-color: var(--pg-bg) !important;
   background-image: none !important;
@@ -34,29 +39,33 @@ body.mn-prediction-page .content-wrapper {
   z-index: 2;
 }
 
-/* Back Pill Button */
+/* Back Button */
 body.mn-prediction-page .back-button {
   background: #FFFFFF !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid var(--pg-border-strong) !important;
   color: var(--pg-ink) !important;
-  box-shadow: 0 1px 3px rgba(16, 42, 53, 0.06) !important;
-  border-radius: 9999px;
+  box-shadow: 0 1px 3px rgba(20, 18, 74, 0.05) !important;
+  border-radius: 4px;
   padding: 0.5rem 1.05rem;
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  font-weight: 600;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 
 body.mn-prediction-page .back-button:hover {
-  background: var(--pg-surface-subtle) !important;
-  border-color: var(--pg-teal) !important;
-  color: var(--pg-teal-hover) !important;
+  background: var(--pg-periwinkle) !important;
+  border-color: var(--pg-ink) !important;
+  color: var(--pg-ink) !important;
   transform: translateY(-1px);
 }
 
-/* Crisp Editorial Header */
+/* Editorial Header */
 body.mn-prediction-page .form-header-area h1 {
-  letter-spacing: -0.025em;
+  font-family: 'Instrument Serif', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
   color: var(--pg-ink) !important;
   text-shadow: none !important;
   background: none !important;
@@ -67,7 +76,7 @@ body.mn-prediction-page .form-header-area .section-subtitle {
   color: var(--pg-muted) !important;
 }
 
-/* Primary Clean Light Clinical Cards */
+/* Primary Clean Clinical Cards */
 body.mn-prediction-page .form-card,
 body.mn-prediction-page .glassmorphic-scanner-card,
 body.mn-prediction-page .patient-data-table-wrapper,
@@ -77,40 +86,40 @@ body.mn-prediction-page .clinical-disclaimer-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid var(--pg-border) !important;
-  border-radius: 16px !important;
+  border-radius: 12px !important;
   color: var(--pg-ink) !important;
-  box-shadow: 0 10px 28px -18px rgba(16, 42, 53, 0.14), 0 1px 3px rgba(16, 42, 53, 0.04) !important;
+  box-shadow: 0 10px 28px -20px rgba(20, 18, 74, 0.14), 0 1px 3px rgba(20, 18, 74, 0.04) !important;
   overflow: hidden;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 body.mn-prediction-page .critical-alert-card {
   position: relative;
-  background: #FEF2F2 !important;
+  background: #FFF0EB !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #FECACA !important;
+  border: 1px solid #FFC4B2 !important;
   border-left: 4px solid #DC2626 !important;
-  border-radius: 16px !important;
-  color: #102A35 !important;
-  box-shadow: 0 8px 24px -16px rgba(220, 38, 38, 0.18) !important;
+  border-radius: 12px !important;
+  color: #14124A !important;
+  box-shadow: 0 8px 24px -18px rgba(220, 38, 38, 0.2) !important;
   overflow: hidden;
 }
 
 body.mn-prediction-page .safe-alert-card {
   position: relative;
-  background: #ECF5F4 !important;
+  background: #E8F8ED !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #99F6E4 !important;
-  border-left: 4px solid #0D9488 !important;
-  border-radius: 16px !important;
-  color: #102A35 !important;
-  box-shadow: 0 8px 24px -16px rgba(13, 148, 136, 0.16) !important;
+  border: 1px solid #A3E6B8 !important;
+  border-left: 4px solid #2BC55E !important;
+  border-radius: 12px !important;
+  color: #14124A !important;
+  box-shadow: 0 8px 24px -18px rgba(43, 197, 94, 0.2) !important;
   overflow: hidden;
 }
 
-/* Remove legacy crimson-to-cyan hairline & dark hover spotlight */
+/* Remove legacy hairline & hover spotlights */
 body.mn-prediction-page .form-card::before,
 body.mn-prediction-page .glassmorphic-scanner-card::before,
 body.mn-prediction-page .critical-alert-card::before,
@@ -126,36 +135,36 @@ body.mn-prediction-page .glassmorphic-scanner-card > * {
   z-index: 2;
 }
 
-/* Sample Bar Pill */
+/* Sample Bar */
 body.mn-prediction-page .sample-bar {
   background: #FFFFFF !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid var(--pg-border) !important;
-  border-radius: 14px !important;
+  border-radius: 10px !important;
   color: var(--pg-ink) !important;
-  box-shadow: 0 1px 3px rgba(16, 42, 53, 0.05) !important;
+  box-shadow: 0 1px 3px rgba(20, 18, 74, 0.04) !important;
 }
 
 /* Biomarker Field Subcards & Inputs */
 body.mn-prediction-page .form-group {
-  background: #F7FAFC !important;
+  background: #FFF9F5 !important;
   border: 1px solid var(--pg-border) !important;
-  border-radius: 12px !important;
+  border-radius: 10px !important;
   padding: 0.95rem 1rem;
   box-shadow: none !important;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 body.mn-prediction-page .form-group:hover {
-  border-color: var(--pg-mint) !important;
+  border-color: var(--pg-border-strong) !important;
   background: #FFFFFF !important;
 }
 
 body.mn-prediction-page .form-group:focus-within {
-  border-color: var(--pg-teal) !important;
+  border-color: var(--pg-ink) !important;
   background: #FFFFFF !important;
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12) !important;
+  box-shadow: 0 0 0 3px #E8ECFF !important;
 }
 
 body.mn-prediction-page .form-group input,
@@ -166,68 +175,69 @@ body.mn-prediction-page .form-group textarea {
   border: 1px solid var(--pg-border-strong) !important;
   box-shadow: none !important;
   color: var(--pg-ink) !important;
-  border-radius: 8px !important;
+  border-radius: 6px !important;
   color-scheme: light !important;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 body.mn-prediction-page .form-group select option {
   background-color: #FFFFFF !important;
-  color: #102A35 !important;
+  color: #14124A !important;
 }
 
 body.mn-prediction-page .form-group input::placeholder,
 body.mn-prediction-page .form-group textarea::placeholder {
-  color: var(--pg-muted) !important;
+  color: #6B6A88 !important;
 }
 
 body.mn-prediction-page .form-group input:focus,
 body.mn-prediction-page .form-group select:focus,
 body.mn-prediction-page .form-group textarea:focus {
   outline: none !important;
-  border-color: var(--pg-teal) !important;
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16) !important;
+  border-color: var(--pg-ink) !important;
+  box-shadow: 0 0 0 3px #E8ECFF !important;
 }
 
-/* Light Dropzones (Scanner + Image Upload) */
+/* Dropzones (Scanner + Image Upload) */
 body.mn-prediction-page .scanner-drop-zone,
 body.mn-prediction-page .file-upload-area {
   position: relative;
-  background: #ECF5F4 !important;
+  background: #FFF9F5 !important;
   background-image: none !important;
-  border: 1.5px dashed #5EEAD4 !important;
-  border-radius: 14px !important;
+  border: 1.5px dashed #D3C8BF !important;
+  border-radius: 12px !important;
   box-shadow: none !important;
   color: var(--pg-ink) !important;
   overflow: hidden;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 body.mn-prediction-page .scanner-drop-zone:hover,
 body.mn-prediction-page .scanner-drop-zone.drag-active,
 body.mn-prediction-page .file-upload-area:hover,
 body.mn-prediction-page .file-upload-area.drag-active {
-  border-color: var(--pg-teal) !important;
-  background: #E2F2F0 !important;
+  border-color: var(--pg-coral) !important;
+  background: #FFE7DD !important;
   box-shadow: none !important;
 }
 
 /* Primary Submit CTA */
 body.mn-prediction-page .btn-primary.btn-large,
 body.mn-prediction-page button[type="submit"].btn-primary {
-  background: var(--pg-teal) !important;
-  border: 1px solid var(--pg-teal) !important;
+  background: var(--pg-coral) !important;
+  border: 1px solid var(--pg-coral) !important;
+  border-radius: 4px !important;
   color: #FFFFFF !important;
-  box-shadow: 0 6px 18px -6px rgba(13, 148, 136, 0.38) !important;
-  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 8px 20px -8px rgba(255, 90, 43, 0.45) !important;
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 body.mn-prediction-page .btn-primary.btn-large:hover,
 body.mn-prediction-page button[type="submit"].btn-primary:hover {
-  background: var(--pg-teal-hover) !important;
-  border-color: var(--pg-teal-hover) !important;
+  background: var(--pg-coral-hover) !important;
+  border-color: var(--pg-coral-hover) !important;
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px -8px rgba(13, 148, 136, 0.48) !important;
+  box-shadow: 0 12px 26px -10px rgba(229, 72, 28, 0.55) !important;
 }
 
 /* Result Action Toolbar & Find Nearest Hospital CTA */
@@ -241,9 +251,10 @@ body.mn-prediction-page .result-action-toolbar {
 body.mn-prediction-page .result-action-toolbar .btn-danger {
   background: #DC2626 !important;
   border: 1px solid #DC2626 !important;
+  border-radius: 4px !important;
   color: #FFFFFF !important;
   box-shadow: 0 6px 16px -6px rgba(220, 38, 38, 0.35) !important;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
 body.mn-prediction-page .result-action-toolbar .btn-danger:hover {
@@ -256,7 +267,7 @@ body.mn-prediction-page .result-action-toolbar .btn-danger:hover {
   body.mn-prediction-page .glassmorphic-scanner-card,
   body.mn-prediction-page .critical-alert-card,
   body.mn-prediction-page .safe-alert-card {
-    border-radius: 14px !important;
+    border-radius: 10px !important;
   }
   body.mn-prediction-page .result-action-toolbar .btn {
     width: 100%;

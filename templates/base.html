@@ -6,9 +6,14 @@
     <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
     <meta name="description" content="MediNova 2.0 — Intelligent Clinical Screening, Medical Report OCR, and Connected Healthcare.">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#FFF9F5">
 
     <title>{% block title %}MediNova Clinical OS{% endblock %}</title>
+
+    <!-- Medivora Editorial Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Design System Typography & Modular CSS Architecture -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=11.0">
@@ -18,7 +23,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}?v=11.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}?v=11.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=11.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-hybrid.css') }}?v=1.2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-hybrid.css') }}?v=2.0">
 
     {% block head %}{% endblock %}
 </head>
@@ -81,30 +86,31 @@
     </main>
 
     <!-- Persistent Global Footer -->
-    <footer class="clinical-footer" role="contentinfo">
-        <div class="clinical-container">
+    <footer class="clinical-footer mh-footer" role="contentinfo">
+        <div class="mh-footer-stripe" aria-hidden="true"></div>
+        <div class="clinical-container" style="padding: 3rem 1.5rem 2rem; max-width: 1280px; margin: 0 auto;">
             <!-- Medical Disclaimer Card -->
-            <div class="clinical-disclaimer-card" role="note" aria-label="Medical Disclaimer">
-                <div class="clinical-disclaimer-icon" aria-hidden="true">
+            <div class="clinical-disclaimer-card" role="note" aria-label="Medical Disclaimer" style="background: rgba(255,255,255,0.06) !important; border: 1px solid rgba(199,201,236,0.22) !important; color: #FFF9F5 !important;">
+                <div class="clinical-disclaimer-icon" aria-hidden="true" style="color: #FFD35A;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 </div>
                 <div class="clinical-disclaimer-text">
-                    <div class="clinical-disclaimer-title">Clinical Decision Support Notice & Emergency Protocol</div>
-                    <p style="margin: 0; color: var(--chrome-muted); font-size: 0.8rem; line-height: 1.5;">
-                        MediNova Clinical OS is an investigational clinical decision-support framework intended for certified medical practitioners and supervised clinical intake triage. Risk probabilities reflect empirical model decision fractions and must not supersede independent clinical judgment or laboratory confirmation. In an acute medical emergency, immediately contact emergency services (India: <strong>112 / 102</strong>, USA: <strong>911</strong>, UK: <strong>999</strong>).
+                    <div class="clinical-disclaimer-title" style="color: #FFD35A !important;">Clinical Decision Support Notice &amp; Emergency Protocol</div>
+                    <p style="margin: 0; color: #C7C9EC !important; font-size: 0.8rem; line-height: 1.5;">
+                        MediNova Clinical OS is an investigational clinical decision-support framework intended for certified medical practitioners and supervised clinical intake triage. Risk probabilities reflect empirical model decision fractions and must not supersede independent clinical judgment or laboratory confirmation. In an acute medical emergency, immediately contact emergency services (India: <strong style="color:#FFF9F5;">112 / 102</strong>, USA: <strong style="color:#FFF9F5;">911</strong>, UK: <strong style="color:#FFF9F5;">999</strong>).
                     </p>
                 </div>
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--chrome-12);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(199,201,236,0.2);">
                 <div style="display: flex; align-items: center; gap: 1rem;">
-                    <span style="font-family: var(--font-display); font-weight: 700; color: var(--chrome-bright);">MediNova Clinical OS</span>
-                    <span style="font-size: 0.8rem; color: var(--chrome-muted);">&copy; 2026 MediNova Healthcare Systems. ISO/IEC 42001 & AAMI EC57 Aligned.</span>
+                    <span style="font-family: var(--mh-font-heading); font-weight: 700; color: #FFF9F5;">MEDINOVA</span>
+                    <span style="font-size: 0.8rem; color: #C7C9EC;">&copy; 2026 MediNova Healthcare Systems. ISO/IEC 42001 &amp; AAMI EC57 Aligned.</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 1.5rem; font-size: 0.825rem;">
-                    <a href="{{ url_for('verify_report_page') }}" style="color: var(--chrome-muted);">Verify Report</a>
-                    <a href="{{ url_for('contact') }}" style="color: var(--chrome-muted);">Care Network</a>
-                    <a href="{{ url_for('developer_patient_records') }}" style="color: var(--chrome-subtle);">Operations</a>
+                    <a href="{{ url_for('verify_report_page') }}" style="color: #C7C9EC;">Verify Report</a>
+                    <a href="{{ url_for('contact') }}" style="color: #C7C9EC;">Care Network</a>
+                    <a href="{{ url_for('developer_patient_records') }}" style="color: #C7C9EC;">Operations</a>
                 </div>
             </div>
         </div>

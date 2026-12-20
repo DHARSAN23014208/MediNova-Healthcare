@@ -1,4 +1,4 @@
-<!-- MediNova Hybrid Master Design System — Shared Theme Shell & Navigation -->
+<!-- MediNova MEDIVORA Design System — Split-Centered Navbar & Theme Shell -->
 {% set _mn_path = request.path if request else '/' %}
 {% set _mn_dark = False %}
 <script>
@@ -23,41 +23,45 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-hybrid.css') }}?v=1.7">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-hybrid.css') }}?v=2.1">
 
 <header class="mh-navbar" id="mhNavbar" role="banner">
   <div class="mh-nav-inner">
-    <a href="/" class="mh-brand" aria-label="MediNova Home">
+    <!-- Left Navigation Links (Desktop) -->
+    <nav class="mh-nav-group mh-nav-group--left" aria-label="Primary Navigation Left">
+      <a href="/" class="mh-nav-link {% if active_page == 'home' or _mn_path == '/' %}active{% endif %}">Home</a>
+      <a href="/features" class="mh-nav-link {% if active_page == 'features' or _mn_path == '/features' %}active{% endif %}">Screening</a>
+      <a href="/scan-report" class="mh-nav-link {% if active_page == 'scan' or _mn_path == '/scan-report' %}active{% endif %}">Scanner</a>
+    </nav>
+
+    <!-- Center Brand Mark (Left on Mobile <= 960px) -->
+    <a href="/" class="mh-brand" aria-label="MEDINOVA Home">
       <span class="mh-brand-mark" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square">
           <path d="M12 5v14M5 12h14"/>
         </svg>
       </span>
-      <span>MediNova</span>
+      <span class="mh-brand-word">MEDINOVA</span>
     </a>
 
-    <nav class="mh-nav-links" aria-label="Primary Navigation">
-      <a href="/#platform" class="mh-nav-link {% if active_page == 'home' %}active{% endif %}">Platform</a>
-      <a href="/features" class="mh-nav-link {% if active_page == 'features' %}active{% endif %}">Screening</a>
-      <a href="/#how-it-works" class="mh-nav-link">How it works</a>
-      <a href="/scan-report" class="mh-nav-link {% if active_page == 'scan' %}active{% endif %}">Report Scanner</a>
-      <a href="/contact" class="mh-nav-link {% if active_page == 'contact' %}active{% endif %}">Hospitals</a>
-      <a href="/appointments" class="mh-nav-link {% if active_page == 'appointments' %}active{% endif %}">Appointments</a>
-    </nav>
-
-    <div class="mh-nav-actions">
-      {% if session.get('user_id') %}
-      <a href="/dashboard" class="mh-btn-ghost">Dashboard</a>
-      <a href="/logout" class="mh-btn-ghost">Sign out</a>
-      {% else %}
-      <a href="/login" class="mh-btn-ghost">Sign in</a>
-      {% endif %}
-      <a href="/features" class="mh-btn-primary">
-        <span>Get started</span>
-        <span aria-hidden="true">→</span>
-      </a>
+    <!-- Right Navigation Links & Sharp CTA (Desktop) -->
+    <div class="mh-nav-group mh-nav-group--right">
+      <nav class="mh-nav-right-links" aria-label="Primary Navigation Right">
+        <a href="/contact" class="mh-nav-link {% if active_page == 'contact' or _mn_path == '/contact' %}active{% endif %}">Hospitals</a>
+        <a href="/appointments" class="mh-nav-link {% if active_page == 'appointments' or _mn_path == '/appointments' %}active{% endif %}">Appointments</a>
+        {% if session.get('user_id') %}
+        <a href="/dashboard" class="mh-nav-link {% if active_page == 'dashboard' or _mn_path == '/dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="/logout" class="mh-nav-link">Sign out</a>
+        {% else %}
+        <a href="/login" class="mh-nav-link {% if active_page == 'login' or _mn_path == '/login' %}active{% endif %}">Sign in</a>
+        {% endif %}
+      </nav>
+      <a href="/appointments" class="mh-nav-cta">Book Consultation</a>
       <button type="button" class="mh-mobile-toggle" id="formaMenuOpenBtn" onclick="var d=document.getElementById('mhMobileDrawer');if(d){d.classList.add('is-open');this.setAttribute('aria-expanded','true');}" aria-label="Open Navigation Menu" aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
         <span>Menu</span>
       </button>
     </div>
@@ -67,30 +71,34 @@
 <!-- Mobile Navigation Drawer -->
 <div class="mh-mobile-drawer" id="mhMobileDrawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" onclick="if(event.target===this){this.classList.remove('is-open');var b=document.getElementById('formaMenuOpenBtn');if(b)b.setAttribute('aria-expanded','false');}">
   <div class="mh-mobile-sheet">
-    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:0.85rem; border-bottom:1px solid var(--mh-border);">
-      <span style="display:inline-flex; align-items:center; gap:8px; font-family:var(--mh-font-heading); font-weight:700; font-size:1.05rem; color:var(--mh-text);">
-        <span class="mh-brand-mark" style="width:26px;height:26px;border-radius:8px;" aria-hidden="true">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <div class="mh-mobile-sheet-head">
+      <a href="/" class="mh-brand" style="font-size:1rem;">
+        <span class="mh-brand-mark" style="width:28px;height:28px;" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>
         </span>
-        MediNova
-      </span>
-      <button type="button" id="formaMenuCloseBtn" onclick="var d=document.getElementById('mhMobileDrawer');if(d)d.classList.remove('is-open');var b=document.getElementById('formaMenuOpenBtn');if(b)b.setAttribute('aria-expanded','false');" style="background:var(--mh-surface-subtle); color:var(--mh-text); border:1px solid var(--mh-border); border-radius:8px; padding:0.35rem 0.65rem; font-weight:600; cursor:pointer;" aria-label="Close Navigation Menu">✕</button>
+        <span class="mh-brand-word">MEDINOVA</span>
+      </a>
+      <button type="button" class="mh-mobile-close" id="formaMenuCloseBtn" onclick="var d=document.getElementById('mhMobileDrawer');if(d)d.classList.remove('is-open');var b=document.getElementById('formaMenuOpenBtn');if(b)b.setAttribute('aria-expanded','false');" aria-label="Close Navigation Menu">&#10005;</button>
     </div>
-    <a href="/" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Home</a>
-    <a href="/features" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Disease Screening Hub</a>
-    <a href="/scan-report" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Medical Report Scanner</a>
-    <a href="/contact" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Find Specialist Hospitals</a>
-    <a href="/appointments" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Appointments</a>
-    <a href="/dashboard" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Patient Dashboard</a>
-    <a href="/verify-report" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Verify Report (QR)</a>
-    <a href="/admin" class="mh-nav-link" style="font-size:1rem; padding:0.5rem 0;">Admin &amp; Telemetry</a>
-    <div style="margin-top:auto; padding-top:1rem; border-top:1px solid var(--mh-border); display:flex; flex-direction:column; gap:0.65rem;">
+
+    <div class="mh-mobile-links">
+      <a href="/" class="mh-mobile-link">Home</a>
+      <a href="/features" class="mh-mobile-link">Disease Screening Hub</a>
+      <a href="/scan-report" class="mh-mobile-link">Medical Report Scanner</a>
+      <a href="/contact" class="mh-mobile-link">Find Specialist Hospitals</a>
+      <a href="/appointments" class="mh-mobile-link">Appointments</a>
+      <a href="/dashboard" class="mh-mobile-link">Patient Dashboard</a>
+      <a href="/verify-report" class="mh-mobile-link">Verify Report (QR)</a>
+      <a href="/admin" class="mh-mobile-link">Admin &amp; Telemetry</a>
+    </div>
+
+    <div class="mh-mobile-actions">
       {% if session.get('user_id') %}
-      <a href="/dashboard" class="mh-btn-primary" style="justify-content:center;">Open Dashboard</a>
-      <a href="/logout" class="mh-btn-ghost" style="text-align:center; border:1px solid var(--mh-border);">Sign out</a>
+      <a href="/dashboard" class="mh-nav-cta mh-mobile-cta">Open Dashboard</a>
+      <a href="/logout" class="mh-btn-ghost mh-mobile-secondary">Sign out</a>
       {% else %}
-      <a href="/login" class="mh-btn-ghost" style="text-align:center; border:1px solid var(--mh-border);">Sign in</a>
-      <a href="/features" class="mh-btn-primary" style="justify-content:center;">Get started →</a>
+      <a href="/appointments" class="mh-nav-cta mh-mobile-cta">Book Consultation</a>
+      <a href="/login" class="mh-btn-ghost mh-mobile-secondary">Sign in</a>
       {% endif %}
     </div>
   </div>

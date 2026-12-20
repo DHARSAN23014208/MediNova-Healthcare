@@ -5,52 +5,231 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#F7FAFC">
-  <title>MediNova — Your Health. Better Understood.</title>
-  <meta name="description" content="Discover a smarter approach to healthcare with intelligent screening, medical report insights, and connected care — all in one place.">
+  <meta name="theme-color" content="#FFF9F5">
+  <title>MediNova — Better Care. Healthier Lives. A Brighter Future.</title>
+  <meta name="description" content="Intelligent clinical screening across 13 ML and vision engines, Universal Report Scanner 2.0, and GPS-matched hospital care — designed for clarity and human warmth.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/medinova-ekon.css') }}?v=6.0">
 
   <style>
-    .mh-wrap { max-width: 1240px; margin: 0 auto; padding: 0 1.5rem; }
-    .mh-scroll-bar {
-      position: fixed; top: 0; left: 0; right: 0; height: 2.5px;
-      background: linear-gradient(90deg, #0D9488, #2DD4BF, #38BDF8);
-      transform: scaleX(0); transform-origin: left;
-      z-index: 1200; pointer-events: none;
+    :root {
+      --mv-cream: #FFF9F5;
+      --mv-white: #FFFFFF;
+      --mv-periwinkle: #E8ECFF;
+      --mv-peach: #FFE7DD;
+      --mv-indigo: #14124A;
+      --mv-indigo-soft: #1D1B5C;
+      --mv-indigo-line: #312E78;
+      --mv-muted: #4A496B;
+      --mv-coral: #FF5A2B;
+      --mv-coral-hover: #E5481C;
+      --mv-marigold: #FFD35A;
+      --mv-emerald: #2BC55E;
+      --mv-sky: #7DB8DA;
+      --mv-border: #E5DDD6;
+      --mv-border-strong: #D3C8BF;
+      --mv-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --mv-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+      --mv-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --mv-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Hero */
-    .mh-hero {
-      position: relative;
-      padding: 5.5rem 0 4.75rem;
-      background:
-        radial-gradient(circle at 78% 28%, rgba(153, 246, 228, 0.36) 0%, rgba(236, 245, 244, 0.25) 36%, rgba(247, 250, 252, 0) 68%),
-        #F7FAFC;
-      border-bottom: 1px solid #E2E8F0;
-      overflow: hidden;
+    body.mn-theme-light {
+      background: var(--mv-cream);
+      color: var(--mv-indigo);
+      font-family: var(--mv-sans);
     }
-    .mh-hero-grid {
+
+    .mv-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    .mv-wrap--wide {
+      max-width: 1360px;
+    }
+
+    .mh-scroll-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #FF5A2B 0%, #FFD35A 52%, #2BC55E 100%);
+      transform: scaleX(0);
+      transform-origin: left;
+      z-index: 1200;
+      pointer-events: none;
+    }
+
+    /* Buttons (Medivora sharp-cornered editorial CTAs) */
+    .mv-btn-coral {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.82rem 1.55rem;
+      border-radius: 4px;
+      background: var(--mv-coral) !important;
+      border: 1.5px solid var(--mv-coral) !important;
+      color: #FFFFFF !important;
+      font-family: var(--mv-sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--mv-ease);
+    }
+    .mv-btn-coral:hover {
+      background: var(--mv-coral-hover) !important;
+      border-color: var(--mv-coral-hover) !important;
+      color: #FFFFFF !important;
+    }
+    .mv-btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.82rem 1.55rem;
+      border-radius: 4px;
+      background: var(--mv-white);
+      border: 1.5px solid var(--mv-indigo);
+      color: var(--mv-indigo) !important;
+      font-family: var(--mv-sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s var(--mv-ease);
+    }
+    .mv-btn-outline:hover {
+      background: var(--mv-indigo);
+      color: var(--mv-cream) !important;
+      transform: translateY(-1px);
+    }
+    .mv-btn-outline-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.82rem 1.55rem;
+      border-radius: 4px;
+      background: transparent;
+      border: 1.5px solid rgba(255, 249, 245, 0.42);
+      color: var(--mv-cream) !important;
+      font-family: var(--mv-sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .mv-btn-outline-light:hover {
+      background: rgba(255, 249, 245, 0.12);
+      border-color: var(--mv-cream);
+      color: #FFFFFF !important;
+    }
+
+    /* Typography Helpers */
+    .mv-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--mv-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--mv-indigo);
+      padding: 0.3rem 0.72rem;
+      border-radius: 9999px;
+      border: 1px solid var(--mv-border-strong);
+      background: var(--mv-white);
+      margin-bottom: 1rem;
+    }
+    .mv-kicker--dark {
+      background: rgba(255, 249, 245, 0.08);
+      border-color: rgba(255, 249, 245, 0.24);
+      color: var(--mv-marigold);
+    }
+    .mv-kicker--peach {
+      background: #FFF9F5;
+      border-color: #EBC4B5;
+      color: #9A2F12;
+    }
+    .mv-h2 {
+      font-family: var(--mv-serif) !important;
+      font-size: clamp(2.3rem, 4.6vw, 4rem);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: var(--mv-indigo) !important;
+      margin: 0 0 1rem;
+    }
+    .mv-h2--light {
+      color: var(--mv-cream) !important;
+    }
+    .mv-lead {
+      font-family: var(--mv-sans);
+      font-size: 1.05rem;
+      line-height: 1.62;
+      color: var(--mv-muted);
+      margin: 0;
+    }
+    .mv-lead--light {
+      color: #D7D9F6;
+    }
+
+    /* =====================================================================
+       1. WARM CREAM HERO — MEDIVORA EDITORIAL + STICKERS + PORTRAIT CARDS
+       ===================================================================== */
+    .mv-hero {
+      position: relative;
+      background: var(--mv-cream);
+      border-bottom: 1px solid var(--mv-border);
+      padding: 3.6rem 0 4rem;
+      overflow-x: clip;
+    }
+    .mv-hero-grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 3.5rem;
+      grid-template-columns: minmax(215px, 248px) minmax(0, 1fr) minmax(215px, 248px);
+      gap: 2.25rem;
       align-items: center;
     }
-    .mh-eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 13px; border-radius: 9999px;
-      background: #ECF5F4; border: 1px solid #99F6E4;
-      color: #0F766E; font-size: 0.76rem; font-weight: 600;
-      letter-spacing: 0.04em; text-transform: uppercase;
-      font-family: var(--mh-font-mono);
-      margin-bottom: 1.4rem;
+    .mv-hero-center {
+      text-align: center;
+      min-width: 0;
     }
-    .mh-eyebrow .forma-hero-char {
-      color: #0F766E !important;
-      -webkit-text-fill-color: #0F766E !important;
+    .mv-eyebrow {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.38rem 0.95rem;
+      border-radius: 9999px;
+      background: var(--mv-white);
+      border: 1px solid var(--mv-border-strong);
+      color: var(--mv-indigo);
+      font-family: var(--mv-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1.55rem;
+    }
+    .mv-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--mv-emerald);
+      flex-shrink: 0;
+    }
+    .mv-eyebrow .forma-hero-char {
+      color: var(--mv-indigo) !important;
+      -webkit-text-fill-color: var(--mv-indigo) !important;
       background: none !important;
       opacity: 1 !important;
       transform: none !important;
@@ -59,125 +238,576 @@
       letter-spacing: inherit !important;
       font-family: inherit !important;
     }
-    .mh-eyebrow-dot {
-      width: 7px; height: 7px; border-radius: 9999px;
-      background: #0D9488;
-      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+    .mv-hero-h1 {
+      font-family: var(--mv-serif) !important;
+      font-size: clamp(2.8rem, 5.1vw, 5.1rem);
+      font-weight: 400;
+      line-height: 0.97;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: var(--mv-indigo) !important;
+      margin: 0 auto 1.4rem;
     }
-    .mh-hero-h1 {
-      font-family: var(--mh-font-heading) !important;
-      font-size: clamp(2.75rem, 5.2vw, 4.35rem);
+    .mv-h1-line {
+      display: block;
+      white-space: nowrap;
+    }
+    .mv-sticker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      font-family: var(--mv-sans);
+      font-size: 0.25em;
       font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.032em;
-      color: #102A35 !important;
-      margin: 0 0 1.25rem;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.48em 0.8em;
+      margin: 0 0.14em;
+      border-radius: 4px;
+      border: 1.5px solid var(--mv-indigo);
+      box-shadow: 3px 3px 0 var(--mv-indigo);
+      cursor: default;
+      user-select: none;
+      transform: translate3d(var(--st-x, 0px), var(--st-y, 0px), 0) rotate(var(--st-rot, -6deg));
+      transition: box-shadow 0.2s var(--mv-ease), background-color 0.2s ease;
     }
-    .mh-hero-p {
-      font-size: 1.125rem;
-      line-height: 1.65;
-      color: #64748B;
-      max-width: 520px;
-      margin: 0 0 2rem;
+    .mv-sticker--health {
+      background: var(--mv-emerald);
+      color: #072913;
+      --st-rot: -6deg;
+      animation: mvStickerFloatA 4.8s ease-in-out infinite;
     }
-    .mh-cta-row { display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; }
-    .mh-btn-sec {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 0.62rem 1.3rem; border-radius: 9999px;
-      background: #FFFFFF; border: 1px solid #CBD5E1;
-      color: #102A35 !important; font-weight: 600; font-size: 0.9rem;
-      text-decoration: none;
-      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    .mv-sticker--care {
+      background: var(--mv-marigold);
+      color: var(--mv-indigo);
+      --st-rot: 6deg;
+      animation: mvStickerFloatB 5.2s ease-in-out infinite;
     }
-    .mh-btn-sec:hover {
-      background: #ECF5F4;
-      border-color: #0D9488;
-      transform: translateY(-1px);
+    .mv-sticker:hover {
+      animation-play-state: paused;
+      box-shadow: 5px 5px 0 var(--mv-indigo);
     }
-    .mh-hero-meta {
-      margin-top: 2rem;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.25rem;
-      padding-top: 1.4rem;
-      border-top: 1px solid #E2E8F0;
+    @keyframes mvStickerFloatA {
+      0%, 100% { transform: translate3d(var(--st-x, 0px), calc(var(--st-y, 0px) + 0px), 0) rotate(var(--st-rot, -6deg)); }
+      50% { transform: translate3d(var(--st-x, 0px), calc(var(--st-y, 0px) - 5px), 0) rotate(calc(var(--st-rot, -6deg) + 2deg)); }
     }
-    .mh-meta-item strong {
-      display: block; font-family: var(--mh-font-heading);
-      font-size: 1.2rem; font-weight: 700; color: #102A35;
-      line-height: 1.2;
-    }
-    .mh-meta-item span {
-      font-size: 0.8rem; color: #64748B;
+    @keyframes mvStickerFloatB {
+      0%, 100% { transform: translate3d(var(--st-x, 0px), calc(var(--st-y, 0px) + 0px), 0) rotate(var(--st-rot, 6deg)); }
+      50% { transform: translate3d(var(--st-x, 0px), calc(var(--st-y, 0px) - 4px), 0) rotate(calc(var(--st-rot, 6deg) - 2.2deg)); }
     }
 
-    /* Floating Clinical Telemetry Preview Card */
-    .mh-visual-stack { position: relative; }
-    .mh-visual-glow {
-      position: absolute; inset: 4% -6% -8% 2%;
-      background: radial-gradient(circle at 55% 48%, rgba(153, 246, 228, 0.42) 0%, rgba(13, 148, 136, 0.10) 42%, transparent 70%);
-      z-index: 0; pointer-events: none;
+    .mv-hero-sub {
+      font-family: var(--mv-sans);
+      font-size: 1.08rem;
+      line-height: 1.62;
+      color: var(--mv-muted);
+      max-width: 560px;
+      margin: 0 auto 2rem;
     }
-    .mh-preview-shell {
-      position: relative; z-index: 1;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 20px;
-      box-shadow: 0 28px 60px -24px rgba(16, 42, 53, 0.16), 0 4px 12px rgba(16, 42, 53, 0.04);
+    .mv-hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 2.3rem;
+    }
+    .mv-hero-metrics {
+      position: relative;
       overflow: hidden;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.15rem 0 0.25rem;
+      border-top: 1px solid var(--mv-border);
     }
-    .mh-preview-head {
-      background: #ECF5F4;
-      border-bottom: 1px solid #E2E8F0;
-      padding: 0.85rem 1.25rem;
-      display: flex; align-items: center; justify-content: space-between;
-      font-family: var(--mh-font-mono); font-size: 0.74rem; color: #0F766E;
+    .mv-hero-metrics::before,
+    .mv-hero-metrics::after {
+      content: '';
+      position: absolute;
+      top: 1px;
+      bottom: 0;
+      width: 44px;
+      z-index: 2;
+      pointer-events: none;
     }
-    .mh-preview-dots { display: flex; gap: 6px; align-items: center; }
-    .mh-preview-dots i {
-      width: 9px; height: 9px; border-radius: 9999px; background: #CBD5E1; display: inline-block;
+    .mv-hero-metrics::before {
+      left: 0;
+      background: linear-gradient(to right, var(--mv-cream) 0%, rgba(255, 249, 245, 0) 100%);
     }
-    .mh-preview-dots i:first-child { background: #0D9488; }
-    .mh-ecg-panel {
-      margin: 1.15rem;
-      background: #080D12;
-      border: 1px solid #263746;
-      border-radius: 14px;
-      padding: 1.1rem 1.15rem 0.9rem;
-      color: #F1F5F9;
+    .mv-hero-metrics::after {
+      right: 0;
+      background: linear-gradient(to left, var(--mv-cream) 0%, rgba(255, 249, 245, 0) 100%);
     }
-    .mh-ecg-top {
-      display: flex; align-items: center; justify-content: space-between;
-      font-family: var(--mh-font-mono); font-size: 0.72rem; color: #94A3B8;
-      margin-bottom: 0.65rem;
+    .mv-hero-metrics-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: mvMetricsLeftToRight 18s linear infinite;
+      transform: translate3d(-50%, 0, 0);
+    }
+    .mv-hero-metrics:hover .mv-hero-metrics-track {
+      animation-play-state: paused;
+    }
+    .mv-hero-metrics-group {
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+      padding-right: 2.25rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mv-hero-metric {
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .mv-hero-metric-sep {
+      color: var(--mv-coral);
+      font-size: 0.72rem;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+    @keyframes mvMetricsLeftToRight {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mv-hero-metrics-track { animation: none; transform: none; }
+    }
+    .mv-hero-metric strong {
+      display: block;
+      font-family: var(--mv-serif);
+      font-size: 1.55rem;
+      font-weight: 400;
+      line-height: 1.05;
+      color: var(--mv-indigo);
+      letter-spacing: -0.01em;
+    }
+    .mv-hero-metric span {
+      display: block;
+      margin-top: 0.25rem;
+      font-family: var(--mv-mono);
+      font-size: 0.67rem;
+      color: var(--mv-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Flanking 3:4 Portrait Editorial Cards */
+    .mv-hero-card {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid var(--mv-indigo);
+      box-shadow: 0 22px 44px -26px rgba(20, 18, 74, 0.34);
+      transform: translate3d(0, var(--mv-py, 0px), 0) rotate(var(--mv-rot, -3deg));
+      transition: transform 0.38s var(--mv-ease), box-shadow 0.38s var(--mv-ease);
+    }
+    .mv-hero-card--left {
+      background: var(--mv-marigold);
+      --mv-rot: -3deg;
+    }
+    .mv-hero-card--right {
+      background: var(--mv-sky);
+      --mv-rot: 3deg;
+    }
+    .mv-hero-card:hover {
+      transform: translate3d(0, calc(var(--mv-py, 0px) - 5px), 0) rotate(0deg);
+      box-shadow: 0 28px 52px -24px rgba(20, 18, 74, 0.42);
+    }
+    .mv-hero-card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mv-hero-card-media img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mv-hero-card-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--mv-indigo);
+    }
+    .mv-hero-card-fallback svg {
+      width: 64px;
+      height: 64px;
+      stroke: var(--mv-indigo);
+      fill: none;
+      stroke-width: 1.6;
+    }
+    .mv-hero-card-fallback-tag {
+      font-family: var(--mv-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(20, 18, 74, 0.35);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--mv-indigo);
+    }
+    .mv-hero-card-cap {
+      padding: 0.85rem 0.95rem 0.95rem;
+      border-top: 1.5px solid var(--mv-indigo);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--mv-indigo);
+      font-family: var(--mv-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.38;
+      text-align: left;
+    }
+
+    /* =====================================================================
+       2. SOFT PERIWINKLE — KRINGLE KINETIC MANIFESTO
+       ===================================================================== */
+    .kr-manifesto {
+      background: var(--mv-periwinkle);
+      border-bottom: 1px solid #CFD6F7;
+      padding: 6.2rem 0;
+      text-align: center;
+      overflow-x: clip;
+    }
+    .kr-manifesto-text {
+      font-family: var(--mv-serif) !important;
+      font-size: clamp(2.15rem, 4.4vw, 3.85rem);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      color: var(--mv-indigo);
+      max-width: 980px;
+      margin: 0.75rem auto 1.65rem;
+    }
+    .kr-word {
+      display: inline;
+      opacity: 0.2;
+      transition: opacity 0.14s linear;
+    }
+    .kr-manifesto-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem 1.2rem;
+      font-family: var(--mv-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mv-muted);
+    }
+
+    /* =====================================================================
+       3. WARM CREAM — KRINGLE KINETIC CARD RIBBON + 13 SCREENING ENGINES
+       ===================================================================== */
+    .mv-section {
+      padding: 5.5rem 0;
+      border-bottom: 1px solid var(--mv-border);
+      background: var(--mv-cream);
+      overflow-x: clip;
+    }
+    .mv-section--peach {
+      background: var(--mv-peach);
+      border-bottom: 1px solid #F0CFC0;
+    }
+    .mv-section--indigo {
+      background: var(--mv-indigo);
+      color: var(--mv-cream);
+      border-bottom: 1px solid #262364;
+    }
+    .mv-sec-head {
+      max-width: 740px;
+      margin-bottom: 2.35rem;
+    }
+    .mv-sec-head--center {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    /* Draggable + Auto-Gliding Horizontal Ribbon */
+    .kr-ribbon {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 1.5rem 0 2.6rem;
+      margin-bottom: 1.5rem;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+    .kr-ribbon.is-dragging {
+      cursor: grabbing;
+    }
+    .kr-ribbon-drag {
+      transform: translate3d(var(--kr-dx, 0px), 0, 0);
+      width: max-content;
+    }
+    .kr-ribbon-track {
+      display: flex;
+      gap: 1.35rem;
+      width: max-content;
+      padding-right: 1.35rem;
+      animation: krRibbonGlide 36s linear infinite;
+    }
+    .kr-ribbon:hover .kr-ribbon-track,
+    .kr-ribbon:focus-within .kr-ribbon-track,
+    .kr-ribbon.is-dragging .kr-ribbon-track {
+      animation-play-state: paused;
+    }
+    @keyframes krRibbonGlide {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
+    }
+    .kr-ribbon-card {
+      flex: 0 0 288px;
+      background: var(--mv-white);
+      border: 1.5px solid var(--mv-indigo);
+      border-radius: 6px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--mv-indigo);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 28px -18px rgba(20, 18, 74, 0.25);
+      transform: rotate(var(--kr-tilt, -1.5deg));
+      transition: transform 0.3s var(--mv-ease), box-shadow 0.3s var(--mv-ease);
+    }
+    .kr-ribbon-card:nth-child(even) {
+      --kr-tilt: 1.5deg;
+    }
+    .kr-ribbon-card:hover {
+      transform: translateY(-6px) rotate(0deg);
+      box-shadow: 0 22px 38px -18px rgba(20, 18, 74, 0.36);
+    }
+    .kr-ribbon-img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--mv-periwinkle);
+      overflow: hidden;
+      border-bottom: 1.5px solid var(--mv-indigo);
+    }
+    .kr-ribbon-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .kr-ribbon-body {
+      padding: 0.95rem 1.05rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      flex: 1;
+    }
+    .kr-ribbon-tag {
+      font-family: var(--mv-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mv-coral-hover);
+    }
+    .kr-ribbon-body strong {
+      font-family: var(--mv-serif);
+      font-size: 1.38rem;
+      font-weight: 400;
+      line-height: 1.08;
+      color: var(--mv-indigo);
+    }
+    .kr-ribbon-body span {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--mv-muted);
+    }
+    .kr-ribbon-hint {
+      text-align: center;
+      font-family: var(--mv-mono);
+      font-size: 0.68rem;
+      color: var(--mv-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: -1.35rem;
+      margin-bottom: 2.35rem;
+    }
+
+    /* Tabs + 13 Engine Grid */
+    .mh-tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.85rem;
+    }
+    .mh-tab-btn {
+      padding: 0.62rem 1.2rem;
+      border-radius: 4px;
+      border: 1.5px solid var(--mv-border-strong);
+      background: var(--mv-white);
+      color: var(--mv-muted);
+      font-family: var(--mv-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .mh-tab-btn:hover {
+      border-color: var(--mv-indigo);
+      color: var(--mv-indigo);
+    }
+    .mh-tab-btn.is-active {
+      background: var(--mv-indigo);
+      border-color: var(--mv-indigo);
+      color: var(--mv-cream);
+    }
+    .mh-engine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 1.15rem;
+    }
+    .mh-engine-card {
+      background: var(--mv-white);
+      border: 1.5px solid var(--mv-border);
+      border-radius: 6px;
+      padding: 1.4rem;
+      text-decoration: none;
+      color: var(--mv-indigo);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: border-color 0.2s ease, transform 0.22s var(--mv-ease), box-shadow 0.22s ease;
+    }
+    .mh-engine-card:hover {
+      border-color: var(--mv-indigo);
+      transform: translateY(-3px);
+      box-shadow: 4px 4px 0 var(--mv-marigold);
+    }
+    .mh-engine-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 3px;
+      background: var(--mv-periwinkle);
+      color: var(--mv-indigo);
+      font-family: var(--mv-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .mh-engine-card h3 {
+      font-family: var(--mv-serif) !important;
+      font-size: 1.55rem;
+      font-weight: 400;
+      line-height: 1.05;
+      margin: 0;
+      color: var(--mv-indigo) !important;
+    }
+    .mh-engine-card p {
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: var(--mv-muted);
+      margin: 0;
+      flex: 1;
+    }
+    .mh-engine-link {
+      font-family: var(--mv-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--mv-coral-hover);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Split layout */
+    .mh-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    /* =====================================================================
+       4. BLUSH PEACH — UNIVERSAL SCANNER 2.0 + LIVE ECG HEARTBEAT
+       ===================================================================== */
+    .mv-telemetry-card {
+      background: var(--mv-indigo);
+      border: 1.5px solid var(--mv-indigo);
+      border-radius: 8px;
+      padding: 1.25rem;
+      color: #F4F5FF;
+      box-shadow: 0 26px 52px -24px rgba(20, 18, 74, 0.45);
+      min-width: 0;
+    }
+    .mv-telemetry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mv-mono);
+      font-size: 0.7rem;
+      color: #C7C9EC;
+      margin-bottom: 0.7rem;
+      gap: 0.5rem;
     }
     .mh-live-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 2px 9px; border-radius: 9999px;
-      background: rgba(45, 212, 191, 0.14); color: #2DD4BF;
-      border: 1px solid rgba(45, 212, 191, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: rgba(43, 197, 94, 0.18);
+      color: #7CF0A1;
+      border: 1px solid rgba(43, 197, 94, 0.42);
       font-weight: 600;
+      white-space: nowrap;
     }
     .mh-live-dot {
-      width: 6px; height: 6px; border-radius: 9999px;
-      background: #2DD4BF;
-      box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.65);
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--mv-emerald);
       animation: mhLivePulse 1.6s ease-out infinite;
     }
     @keyframes mhLivePulse {
-      0% { transform: scale(0.95); opacity: 1; box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.65); }
-      70% { transform: scale(1.1); opacity: 0.9; box-shadow: 0 0 0 6px rgba(45, 212, 191, 0); }
-      100% { transform: scale(0.95); opacity: 1; box-shadow: 0 0 0 0 rgba(45, 212, 191, 0); }
+      0% { transform: scale(0.95); opacity: 1; }
+      70% { transform: scale(1.25); opacity: 0.65; }
+      100% { transform: scale(0.95); opacity: 1; }
     }
     .mh-ecg-viewport {
       position: relative;
       width: 100%;
-      height: 96px;
+      height: 92px;
       overflow: hidden;
+      border-radius: 6px;
+      border: 1px solid var(--mv-indigo-line);
+      background-color: #0E0C38;
       background-image:
-        linear-gradient(to bottom, rgba(148,163,184,0.10) 1px, transparent 1px),
-        linear-gradient(to right, rgba(148,163,184,0.10) 1px, transparent 1px);
-      background-size: 42px 24px;
+        linear-gradient(to bottom, rgba(232, 236, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(232, 236, 255, 0.08) 1px, transparent 1px);
+      background-size: 40px 23px;
+      margin-bottom: 1rem;
     }
     .mh-ecg-viewport::before,
     .mh-ecg-viewport::after {
@@ -190,11 +820,11 @@
     }
     .mh-ecg-viewport::before {
       left: 0;
-      background: linear-gradient(to right, #080D12 0%, rgba(8, 13, 18, 0) 100%);
+      background: linear-gradient(to right, #0E0C38 0%, rgba(14, 12, 56, 0) 100%);
     }
     .mh-ecg-viewport::after {
       right: 0;
-      background: linear-gradient(to left, #080D12 0%, rgba(8, 13, 18, 0) 100%);
+      background: linear-gradient(to left, #0E0C38 0%, rgba(14, 12, 56, 0) 100%);
     }
     .mh-ecg-track {
       display: flex;
@@ -213,223 +843,47 @@
       0% { transform: translate3d(0, 0, 0); }
       100% { transform: translate3d(-50%, 0, 0); }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .mh-ecg-track, .mh-live-dot { animation: none; }
-    }
-    .mh-kpi-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem;
-      padding: 0 1.15rem 1.15rem;
-    }
-    .mh-kpi-chip {
-      background: #F7FAFC; border: 1px solid #E2E8F0; border-radius: 12px;
-      padding: 0.7rem 0.75rem;
-    }
-    .mh-kpi-chip small {
-      display: block; font-family: var(--mh-font-mono); font-size: 0.68rem;
-      color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    .mh-kpi-chip strong {
-      display: block; font-family: var(--mh-font-heading); font-size: 0.92rem;
-      color: #102A35; margin-top: 2px; line-height: 1.25;
-    }
-    .mh-float-badge {
-      position: relative; z-index: 2;
-      margin: -22px 0 0 22px;
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px;
-      padding: 0.78rem 1.05rem;
-      box-shadow: 0 18px 36px -14px rgba(16, 42, 53, 0.16);
-      display: inline-flex; align-items: center; gap: 10px;
-      max-width: 300px;
-    }
-    .mh-float-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: #ECF5F4; color: #0D9488;
-      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
 
-    /* Sections */
-    .mh-section { padding: 5.5rem 0; border-bottom: 1px solid #E2E8F0; background: #FFFFFF; }
-    .mh-section--tint { background: #F7FAFC; }
-    .mh-section--subtle { background: #ECF5F4; }
-    .mh-sec-head { max-width: 680px; margin-bottom: 2.75rem; }
-    .mh-kicker {
-      display: inline-block; font-family: var(--mh-font-mono);
-      font-size: 0.76rem; font-weight: 600; color: #0D9488;
-      text-transform: uppercase; letter-spacing: 0.08em;
-      margin-bottom: 0.65rem;
-    }
-    .mh-h2 {
-      font-family: var(--mh-font-heading) !important;
-      font-size: clamp(2rem, 3.4vw, 2.75rem);
-      font-weight: 700; line-height: 1.12; letter-spacing: -0.025em;
-      color: #102A35 !important; margin: 0 0 0.85rem;
-    }
-    .mh-lead {
-      font-size: 1.04rem; line-height: 1.65; color: #64748B; margin: 0;
-    }
-
-    /* Tabs */
-    .mh-tab-bar { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.75rem; }
-    .mh-tab-btn {
-      padding: 0.52rem 1.05rem; border-radius: 9999px;
-      border: 1px solid #E2E8F0; background: #FFFFFF; color: #64748B;
-      font-size: 0.86rem; font-weight: 600; cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .mh-tab-btn:hover { border-color: #0D9488; color: #102A35; }
-    .mh-tab-btn.is-active {
-      background: #0D9488; border-color: #0D9488; color: #FFFFFF;
-    }
-
-    /* Engine Grid */
-    .mh-engine-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1.1rem;
-    }
-    .mh-engine-card {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px;
-      padding: 1.35rem; text-decoration: none; color: #102A35;
-      display: flex; flex-direction: column; gap: 0.65rem;
-      transition: border-color 0.22s ease, transform 0.22s var(--mh-ease), box-shadow 0.22s ease;
-    }
-    .mh-engine-card:hover {
-      border-color: #0D9488;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px -18px rgba(16, 42, 53, 0.22);
-    }
-    .mh-engine-tag {
-      display: inline-flex; align-self: flex-start;
-      padding: 3px 9px; border-radius: 9999px;
-      background: #ECF5F4; color: #0F766E;
-      font-family: var(--mh-font-mono); font-size: 0.68rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    .mh-engine-card h3 {
-      font-family: var(--mh-font-heading); font-size: 1.04rem; font-weight: 700;
-      margin: 0; color: #102A35 !important;
-    }
-    .mh-engine-card p {
-      font-size: 0.86rem; line-height: 1.55; color: #64748B; margin: 0; flex: 1;
-    }
-    .mh-engine-link {
-      font-size: 0.82rem; font-weight: 600; color: #0D9488;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-
-    /* Two-column Story */
-    .mh-split {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 3.75rem; align-items: center;
-    }
-    .mh-card-surface {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px;
-      padding: 1.6rem; box-shadow: 0 18px 44px -24px rgba(16, 42, 53, 0.14);
-    }
-    .mh-dark-showcase {
-      background: #080D12; border: 1px solid #263746; border-radius: 18px;
-      padding: 1.6rem; color: #F1F5F9;
-      box-shadow: 0 24px 50px -22px rgba(8, 13, 18, 0.45);
-    }
-    .mh-dark-showcase h4 { color: #F1F5F9 !important; margin: 0 0 0.4rem; font-size: 1rem; }
-
-    /* Steps */
-    .mh-steps-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.35rem;
-    }
-    .mh-step-card {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1.35rem;
-      display: flex; flex-direction: column;
-      transition: border-color 0.22s ease, transform 0.22s var(--mh-ease), box-shadow 0.22s ease;
-    }
-    .mh-step-card:hover {
-      border-color: #99F6E4;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px -18px rgba(16, 42, 53, 0.2);
-    }
-    .mh-step-thumb {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      border: 1px solid #E2E8F0;
-      background: #F7FAFC;
+    .mh-scan-box {
+      position: relative;
       overflow: hidden;
-      margin-bottom: 1.1rem;
+      border-radius: 6px;
+      background: #0E0C38;
+      border: 1px solid var(--mv-indigo-line);
+      padding: 1rem 1.1rem;
     }
-    .mh-step-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .mh-scan-beam {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #FFD35A, #FF5A2B, transparent);
+      transform: translateY(14px);
+      animation: mhBeam 3.2s ease-in-out infinite;
     }
-    .mh-step-num {
-      font-family: var(--mh-font-mono); font-size: 0.8rem; font-weight: 700;
-      color: #0D9488; background: #ECF5F4; border: 1px solid #99F6E4;
-      width: 34px; height: 34px; border-radius: 10px;
-      display: inline-flex; align-items: center; justify-content: center;
-      margin-bottom: 0.85rem;
+    @keyframes mhBeam {
+      0%, 100% { transform: translateY(14px); opacity: 0.45; }
+      50% { transform: translateY(142px); opacity: 1; }
     }
-    .mh-step-card h3 { font-size: 1.08rem; margin: 0 0 0.5rem; }
-    .mh-step-card p { font-size: 0.9rem; line-height: 1.6; color: #64748B; margin: 0; }
-
-    /* Compact Section 01 Modality Visual Strip */
-    .mh-modality-strip {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.1rem;
-      margin-top: 1.5rem;
-    }
-    .mh-modality-tile {
-      display: grid;
-      grid-template-columns: 152px minmax(0, 1fr);
+    .mh-bio-row {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      padding: 0.8rem;
-      background: #F7FAFC;
-      border: 1px solid #E2E8F0;
-      border-radius: 16px;
-      text-decoration: none;
-      color: #102A35;
-      transition: border-color 0.22s ease, background-color 0.22s ease;
+      gap: 0.5rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #2A2766;
+      font-size: 0.85rem;
     }
-    .mh-modality-tile:hover {
-      border-color: #0D9488;
-      background: #ECF5F4;
-    }
-    .mh-modality-tile-img {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 10px;
-      border: 1px solid #E2E8F0;
-      overflow: hidden;
-      background: #FFFFFF;
-    }
-    .mh-modality-tile-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .mh-modality-tile strong {
-      display: block;
-      font-family: var(--mh-font-heading);
-      font-size: 0.96rem;
-      color: #102A35;
-      margin-bottom: 0.2rem;
-    }
-    .mh-modality-tile span {
-      display: block;
-      font-size: 0.8rem;
-      color: #64748B;
-      line-height: 1.45;
-    }
+    .mh-bio-row:last-child { border-bottom: none; }
 
-    /* Interactive Auto-Playing Journey Video Player (Section 04) */
+    /* =====================================================================
+       5. CARE JOURNEY FILM PLAYER (Preserved & Restyled for Medivora)
+       ===================================================================== */
     .mh-journey-player {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 20px;
+      background: var(--mv-white);
+      border: 1.5px solid var(--mv-indigo);
+      border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 24px 54px -26px rgba(16, 42, 53, 0.2), 0 4px 12px rgba(16, 42, 53, 0.04);
+      box-shadow: 0 24px 50px -26px rgba(20, 18, 74, 0.28);
       min-width: 0;
       max-width: 100%;
     }
@@ -438,12 +892,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      padding: 0.78rem 1.05rem;
-      background: #ECF5F4;
-      border-bottom: 1px solid #E2E8F0;
-      font-family: var(--mh-font-mono);
-      font-size: 0.71rem;
-      color: #0F766E;
+      padding: 0.75rem 1rem;
+      background: var(--mv-periwinkle);
+      border-bottom: 1.5px solid var(--mv-indigo);
+      font-family: var(--mv-mono);
+      font-size: 0.7rem;
+      color: var(--mv-indigo);
     }
     .mh-journey-brand {
       display: inline-flex;
@@ -456,12 +910,12 @@
       width: 7px;
       height: 7px;
       border-radius: 9999px;
-      background: #0D9488;
+      background: var(--mv-coral);
       animation: mhLivePulse 1.8s ease-out infinite;
     }
     .mh-journey-player.is-paused .mh-journey-rec-dot {
       animation: none;
-      opacity: 0.5;
+      opacity: 0.45;
     }
     .mh-journey-meta-right {
       display: inline-flex;
@@ -471,13 +925,13 @@
     .mh-journey-sample-pill {
       padding: 2px 8px;
       border-radius: 9999px;
-      background: #FFFFFF;
-      border: 1px solid #99F6E4;
-      color: #0F766E;
-      font-weight: 600;
+      background: var(--mv-marigold);
+      border: 1px solid var(--mv-indigo);
+      color: var(--mv-indigo);
+      font-weight: 700;
     }
     .mh-journey-counter {
-      color: #102A35;
+      color: var(--mv-indigo);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -485,7 +939,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
-      background: linear-gradient(135deg, #ECF5F4 0%, #F7FAFC 55%, #E0F2FE 100%);
+      background: linear-gradient(135deg, #E8ECFF 0%, #FFF9F5 55%, #FFE7DD 100%);
       overflow: hidden;
     }
     .mh-journey-slide {
@@ -521,34 +975,33 @@
     .mh-journey-scrim {
       position: absolute;
       inset: auto 0 0 0;
-      height: 52%;
-      background: linear-gradient(to top, rgba(16, 42, 53, 0.72) 0%, rgba(16, 42, 53, 0.16) 58%, rgba(16, 42, 53, 0) 100%);
+      height: 56%;
+      background: linear-gradient(to top, rgba(20, 18, 74, 0.84) 0%, rgba(20, 18, 74, 0.28) 58%, rgba(20, 18, 74, 0) 100%);
       pointer-events: none;
       z-index: 2;
     }
     .mh-journey-overlay {
       position: absolute;
-      left: 0.9rem;
-      right: 0.9rem;
-      bottom: 0.85rem;
+      left: 0.95rem;
+      right: 0.95rem;
+      bottom: 0.9rem;
       z-index: 3;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
     .mh-journey-chip {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 0.36rem 0.78rem;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid #E2E8F0;
-      color: #102A35;
-      font-size: 0.76rem;
+      padding: 0.34rem 0.72rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--mv-indigo);
+      color: var(--mv-indigo);
+      font-size: 0.74rem;
       font-weight: 700;
-      box-shadow: 0 8px 20px -10px rgba(16, 42, 53, 0.35);
       max-width: 100%;
     }
     .mh-chip-dot {
@@ -556,36 +1009,35 @@
       height: 8px;
       border-radius: 9999px;
       flex-shrink: 0;
-      background: #0D9488;
+      background: var(--mv-emerald);
     }
     .mh-chip-dot.is-alert {
-      background: #DC2626;
+      background: var(--mv-coral);
       animation: mhAlertPulse 1.6s ease-out infinite;
     }
     @keyframes mhAlertPulse {
-      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
-      70% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(255, 90, 43, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(255, 90, 43, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 90, 43, 0); }
     }
     .mh-journey-slide-kicker {
-      font-family: var(--mh-font-mono);
-      font-size: 0.68rem;
+      font-family: var(--mv-mono);
+      font-size: 0.67rem;
       font-weight: 700;
-      color: #99F6E4;
+      color: var(--mv-marigold);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
     }
     .mh-journey-slide-title {
-      font-family: var(--mh-font-heading);
-      font-size: 1.08rem;
-      font-weight: 700;
+      font-family: var(--mv-serif) !important;
+      font-size: 1.5rem;
+      font-weight: 400;
       color: #FFFFFF !important;
       -webkit-text-fill-color: #FFFFFF !important;
-      text-shadow: 0 1px 6px rgba(8, 13, 18, 0.45) !important;
-      line-height: 1.25;
+      text-shadow: 0 1px 6px rgba(14, 12, 56, 0.55) !important;
+      line-height: 1.08;
       margin: 0;
     }
-    /* Concentric radar ripple on Step 03 (GPS & radius search) */
     .mh-radar-wrap {
       position: absolute;
       top: 42%;
@@ -600,44 +1052,35 @@
       position: absolute;
       inset: 0;
       border-radius: 9999px;
-      border: 2px solid rgba(13, 148, 136, 0.72);
-      background: rgba(153, 246, 228, 0.14);
+      border: 2px solid rgba(255, 90, 43, 0.8);
+      background: rgba(255, 211, 90, 0.14);
       transform: scale(0.25);
       opacity: 0;
     }
     .mh-journey-slide.is-active .mh-radar-ring {
       animation: mhRadarPulse 2.4s ease-out infinite;
     }
-    .mh-journey-slide.is-active .mh-radar-ring:nth-child(2) {
-      animation-delay: 0.8s;
-    }
-    .mh-journey-slide.is-active .mh-radar-ring:nth-child(3) {
-      animation-delay: 1.6s;
-    }
-    .mh-journey-player.is-paused .mh-radar-ring {
-      animation-play-state: paused;
-    }
+    .mh-journey-slide.is-active .mh-radar-ring:nth-child(2) { animation-delay: 0.8s; }
+    .mh-journey-slide.is-active .mh-radar-ring:nth-child(3) { animation-delay: 1.6s; }
+    .mh-journey-player.is-paused .mh-radar-ring { animation-play-state: paused; }
     .mh-radar-core {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 14px;
-      height: 14px;
+      top: 50%; left: 50%;
+      width: 14px; height: 14px;
       border-radius: 9999px;
-      background: #0D9488;
+      background: var(--mv-coral);
       border: 3px solid #FFFFFF;
       transform: translate(-50%, -50%);
-      box-shadow: 0 2px 8px rgba(16, 42, 53, 0.35);
+      box-shadow: 0 2px 8px rgba(20, 18, 74, 0.45);
     }
     @keyframes mhRadarPulse {
       0% { transform: scale(0.2); opacity: 0.9; }
       100% { transform: scale(1.25); opacity: 0; }
     }
-    /* Bottom Controls & Chapter Scrubber */
     .mh-journey-controls {
       padding: 0.9rem 1.05rem 1rem;
-      background: #FFFFFF;
-      border-top: 1px solid #E2E8F0;
+      background: var(--mv-white);
+      border-top: 1.5px solid var(--mv-indigo);
     }
     .mh-journey-scrub-row {
       display: flex;
@@ -646,23 +1089,21 @@
       margin-bottom: 0.65rem;
     }
     .mh-journey-playbtn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9999px;
-      border: 1px solid #99F6E4;
-      background: #ECF5F4;
-      color: #0F766E;
+      width: 32px; height: 32px;
+      border-radius: 4px;
+      border: 1.5px solid var(--mv-indigo);
+      background: var(--mv-marigold);
+      color: var(--mv-indigo);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
     .mh-journey-playbtn:hover {
-      background: #0D9488;
-      border-color: #0D9488;
-      color: #FFFFFF;
+      background: var(--mv-indigo);
+      color: var(--mv-cream);
     }
     .mh-journey-bars {
       flex: 1 1 auto;
@@ -676,42 +1117,198 @@
       height: 6px;
       padding: 0;
       border: none;
-      border-radius: 9999px;
-      background: #E2E8F0;
+      border-radius: 2px;
+      background: #E5DDD6;
       overflow: hidden;
       cursor: pointer;
     }
     .mh-journey-bar-fill {
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, #0D9488, #0284C7);
-      border-radius: 9999px;
+      background: linear-gradient(90deg, #FF5A2B, #FFD35A);
       transform-origin: left center;
       transform: scaleX(0);
     }
-    .mh-journey-bar.is-done .mh-journey-bar-fill {
-      transform: scaleX(1);
-    }
-    .mh-journey-bar.is-active .mh-journey-bar-fill {
-      animation: mhBarProgress 3.8s linear forwards;
-    }
-    .mh-journey-player.is-paused .mh-journey-bar.is-active .mh-journey-bar-fill {
-      animation-play-state: paused;
-    }
+    .mh-journey-bar.is-done .mh-journey-bar-fill { transform: scaleX(1); }
+    .mh-journey-bar.is-active .mh-journey-bar-fill { animation: mhBarProgress 3.8s linear forwards; }
+    .mh-journey-player.is-paused .mh-journey-bar.is-active .mh-journey-bar-fill { animation-play-state: paused; }
     @keyframes mhBarProgress {
       from { transform: scaleX(0); }
       to { transform: scaleX(1); }
     }
     .mh-journey-caption {
-      font-size: 0.82rem;
-      line-height: 1.45;
-      color: #475569;
+      font-size: 0.83rem;
+      line-height: 1.48;
+      color: var(--mv-muted);
       margin: 0;
     }
-    .mh-journey-caption strong {
-      color: #102A35;
+    .mh-journey-caption strong { color: var(--mv-indigo); }
+
+    /* =====================================================================
+       6. DEEP INDIGO — SIMPLE STEPS + GOVERNANCE + FINAL CTA
+       ===================================================================== */
+    .mv-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.35rem;
+      margin-bottom: 3rem;
     }
+    .mv-step-card {
+      background: var(--mv-indigo-soft);
+      border: 1.5px solid var(--mv-indigo-line);
+      border-radius: 6px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, transform 0.22s var(--mv-ease);
+    }
+    .mv-step-card:hover {
+      border-color: var(--mv-marigold);
+      transform: translateY(-3px);
+    }
+    .mv-step-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 4px;
+      border: 1px solid var(--mv-indigo-line);
+      overflow: hidden;
+      background: #0E0C38;
+      margin-bottom: 1.05rem;
+    }
+    .mv-step-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mv-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px; height: 34px;
+      border-radius: 4px;
+      font-family: var(--mv-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      color: var(--mv-indigo);
+    }
+    .mv-step-num--a { background: var(--mv-marigold); }
+    .mv-step-num--b { background: var(--mv-emerald); }
+    .mv-step-num--c { background: var(--mv-coral); color: #FFFFFF; }
+    .mv-step-card h3 {
+      font-family: var(--mv-serif) !important;
+      font-size: 1.65rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 1.05;
+      margin: 0 0 0.55rem;
+      color: var(--mv-cream) !important;
+    }
+    .mv-step-card p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #D7D9F6;
+      margin: 0;
+    }
+
+    .mv-trust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.1rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--mv-indigo-line);
+      margin-bottom: 3rem;
+    }
+    .mv-trust-card {
+      background: rgba(255, 249, 245, 0.05);
+      border: 1px solid var(--mv-indigo-line);
+      border-radius: 6px;
+      padding: 1.3rem;
+    }
+    .mv-trust-card h3 {
+      font-family: var(--mv-serif) !important;
+      font-size: 1.35rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      color: var(--mv-marigold) !important;
+      margin: 0 0 0.45rem;
+    }
+    .mv-trust-card p {
+      font-size: 0.87rem;
+      line-height: 1.58;
+      color: #D7D9F6;
+      margin: 0;
+    }
+
+    .mv-indigo-cta {
+      text-align: center;
+      padding: 2.6rem 1.5rem 0.5rem;
+      border-top: 1px solid var(--mv-indigo-line);
+    }
+
+    /* Responsive */
+    @media (max-width: 1079px) {
+      .mv-hero {
+        padding: 2.6rem 0 3.2rem;
+      }
+      .mv-hero-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        max-width: 720px;
+      }
+      .mv-hero-center {
+        grid-column: 1 / -1;
+        order: -1;
+        margin-bottom: 0.75rem;
+      }
+      .mv-h1-line {
+        white-space: normal;
+      }
+      .mv-hero-card--left { --mv-rot: -1.5deg; }
+      .mv-hero-card--right { --mv-rot: 1.5deg; }
+      .mh-split,
+      .mv-steps-grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+      .mh-flip { order: -1; }
+    }
+
+    @media (max-width: 600px) {
+      .mv-wrap { padding: 0 1rem; }
+      .mv-hero { padding: 2rem 0 2.6rem; }
+      .mv-hero-h1 { font-size: clamp(2.45rem, 11vw, 3.2rem); line-height: 1.01; }
+      .mv-sticker { font-size: 0.28em; padding: 0.42em 0.65em; box-shadow: 2px 2px 0 var(--mv-indigo); }
+      .mv-hero-sub { font-size: 0.96rem; margin-bottom: 1.5rem; }
+      .mv-hero-ctas { flex-direction: column; align-items: stretch; }
+      .mv-hero-ctas a { width: 100%; }
+      .mv-hero-metrics {
+        padding: 1rem 0 0.2rem;
+      }
+      .mv-hero-metrics-group { gap: 1.5rem; padding-right: 1.5rem; }
+      .mv-hero-metric strong { font-size: 1.25rem; }
+      .mv-hero-grid { gap: 0.85rem; }
+      .mv-hero-card-cap { font-size: 0.72rem; padding: 0.65rem 0.7rem; }
+      .kr-manifesto { padding: 3.8rem 0; }
+      .kr-manifesto-text { font-size: clamp(1.7rem, 7.6vw, 2.3rem); }
+      .mv-section { padding: 3.5rem 0; }
+      .kr-ribbon-card { flex: 0 0 248px; }
+      .mh-engine-grid { grid-template-columns: 1fr; }
+      .mh-journey-topbar { padding: 0.62rem 0.78rem; font-size: 0.62rem; }
+      .mh-journey-overlay { left: 0.7rem; right: 0.7rem; bottom: 0.65rem; }
+      .mh-journey-chip { font-size: 0.66rem; padding: 0.26rem 0.58rem; }
+      .mh-journey-slide-title { font-size: 1.22rem; }
+      .mh-journey-controls { padding: 0.75rem 0.82rem 0.85rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .mv-sticker,
+      .kr-ribbon-track,
+      .mh-ecg-track,
+      .mh-live-dot,
+      .mh-scan-beam,
       .mh-journey-rec-dot,
       .mh-chip-dot.is-alert,
       .mh-journey-slide.is-active .mh-journey-img,
@@ -719,76 +1316,9 @@
       .mh-journey-bar.is-active .mh-journey-bar-fill {
         animation: none !important;
       }
-      .mh-journey-bar.is-active .mh-journey-bar-fill {
-        transform: scaleX(1);
-      }
-    }
-
-    /* Scan Demo Beam */
-    .mh-scan-box { position: relative; overflow: hidden; border-radius: 12px; background: #0D151D; border: 1px solid #263746; padding: 1.15rem; }
-    .mh-scan-beam {
-      position: absolute; left: 0; right: 0; top: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, #2DD4BF, #38BDF8, transparent);
-      transform: translateY(16px);
-      animation: mhBeam 3.2s ease-in-out infinite;
-    }
-    @keyframes mhBeam {
-      0%, 100% { transform: translateY(16px); opacity: 0.4; }
-      50% { transform: translateY(148px); opacity: 1; }
-    }
-    @media (prefers-reduced-motion: reduce) { .mh-scan-beam { animation: none; transform: translateY(80px); } }
-
-    .mh-bio-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 0.55rem 0; border-bottom: 1px solid #263746; font-size: 0.84rem;
-    }
-    .mh-bio-row:last-child { border-bottom: none; }
-
-    /* Trust Grid */
-    .mh-trust-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem;
-    }
-    .mh-trust-card {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1.4rem;
-    }
-    .mh-trust-card h3 { font-size: 1rem; margin: 0 0 0.45rem; }
-    .mh-trust-card p { font-size: 0.88rem; line-height: 1.6; color: #64748B; margin: 0; }
-
-    /* CTA Band */
-    .mh-cta-band {
-      background: linear-gradient(135deg, #0D151D 0%, #102A35 100%);
-      color: #F1F5F9; padding: 4.5rem 1.5rem; text-align: center;
-    }
-    .mh-cta-band h2 { color: #F1F5F9 !important; max-width: 680px; margin: 0 auto 1rem; }
-    .mh-cta-band p { color: #CBD5E1; max-width: 560px; margin: 0 auto 2rem; line-height: 1.65; }
-
-    @media (max-width: 960px) {
-      .mh-hero { padding: 2.75rem 0 3.25rem; }
-      .mh-hero-grid, .mh-split, .mh-steps-grid, .mh-modality-strip { grid-template-columns: 1fr; gap: 1.5rem; }
-      .mh-float-badge { position: static; margin-top: 0.85rem; max-width: none; width: 100%; }
-      .mh-section { padding: 3.25rem 0; }
-      .mh-flip { order: -1; }
-    }
-    @media (max-width: 560px) {
-      .mh-hero { padding: 2rem 0 2.5rem; }
-      .mh-hero-h1 { font-size: clamp(2.15rem, 9.5vw, 2.75rem); }
-      .mh-hero-p { font-size: 0.98rem; margin-bottom: 1.5rem; }
-      .mh-cta-row { flex-direction: column; align-items: stretch; }
-      .mh-cta-row .mh-btn-primary,
-      .mh-cta-row .mh-btn-sec { width: 100%; justify-content: center; }
-      .mh-hero-meta { grid-template-columns: 1fr; gap: 0.85rem; margin-top: 1.5rem; padding-top: 1.1rem; }
-      .mh-kpi-row { grid-template-columns: 1fr; }
-      .mh-wrap { padding: 0 1rem; }
-      .mh-engine-grid { grid-template-columns: 1fr; }
-      .mh-modality-tile { grid-template-columns: 1fr; }
-      .mh-journey-topbar { padding: 0.65rem 0.85rem; font-size: 0.64rem; }
-      .mh-journey-overlay { left: 0.7rem; right: 0.7rem; bottom: 0.65rem; gap: 0.35rem; }
-      .mh-journey-chip { font-size: 0.68rem; padding: 0.28rem 0.62rem; }
-      .mh-journey-slide-title { font-size: 0.92rem; }
-      .mh-journey-controls { padding: 0.75rem 0.85rem 0.85rem; }
-      .mh-ecg-panel { margin: 0.85rem; padding: 0.9rem; }
-      .mh-kpi-row { padding: 0 0.85rem 0.85rem; }
-      .mh-preview-head { padding: 0.7rem 0.85rem; font-size: 0.68rem; }
+      .kr-word { opacity: 1 !important; }
+      .mh-scan-beam { transform: translateY(74px); }
+      .mh-journey-bar.is-active .mh-journey-bar-fill { transform: scaleX(1); }
     }
   </style>
 </head>
@@ -798,12 +1328,29 @@
   {% include 'components/ekon_navbar.html' %}
 
   <main>
-    <!-- 1. HERO (Public Light — Apple-inspired Minimalism + HealthTech Precision) -->
-    <section class="mh-hero">
-      <div class="mh-wrap mh-hero-grid">
-        <div>
-          <div class="mh-eyebrow mh-hero-stagger">
-            <span class="mh-eyebrow-dot" aria-hidden="true"></span>
+    <!-- 1. WARM CREAM #FFF9F5 HERO (Medivora Editorial + Tilted Stickers + Portrait Cards) -->
+    <section class="mv-hero">
+      <div class="mv-wrap mv-wrap--wide mv-hero-grid">
+        <!-- Left Portrait Card -->
+        <aside class="mv-hero-card mv-hero-card--left mh-hero-stagger" aria-label="Precision screening highlight">
+          <div class="mv-hero-card-media">
+            <img src="/static/images/viz/medivora_hero_left.jpg" alt="Precision clinical screening across 13 engines" onerror="this.style.display='none';">
+            <div class="mv-hero-card-fallback" aria-hidden="true">
+              <svg viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M32 54s-20-12.5-20-26.5A11.5 11.5 0 0 1 32 19a11.5 11.5 0 0 1 20 8.5C52 41.5 32 54 32 54Z"/>
+                <path d="M18 33h7l4-8 6 16 4-8h7"/>
+              </svg>
+              <span class="mv-hero-card-fallback-tag">13 Engines</span>
+            </div>
+          </div>
+          <div class="mv-hero-card-cap">Precision screening, every step of the way.</div>
+        </aside>
+
+        <!-- Center Editorial Headline -->
+        <div class="mv-hero-center">
+          <div class="mv-eyebrow mh-hero-stagger">
+            <span class="mv-eyebrow-dot" aria-hidden="true"></span>
+            <span>YOUR HEALTH, OUR COMMITMENT &bull;</span>
             <span>
               <span class="forma-hero-char" data-char="M">M</span><span class="forma-hero-char" data-char="E">E</span><span class="forma-hero-char" data-char="D">D</span><span class="forma-hero-char" data-char="I">I</span><span class="forma-hero-char" data-char="N">N</span><span class="forma-hero-char" data-char="O">O</span><span class="forma-hero-char" data-char="V">V</span><span class="forma-hero-char" data-char="A">A</span>
               &nbsp;
@@ -811,120 +1358,227 @@
             </span>
           </div>
 
-          <h1 class="mh-hero-h1">Your Health. Better Understood.</h1>
+          <h1 class="mv-hero-h1 mh-hero-stagger">
+            <span class="mv-h1-line">BETTER CARE.</span>
+            <span class="mv-h1-line">HEALTHIER <span class="mv-sticker mv-sticker--health" data-mv-sticker="health">HEALTH</span> LIVES.</span>
+            <span class="mv-h1-line">A BRIGHTER <span class="mv-sticker mv-sticker--care" data-mv-sticker="care">CARE</span> FUTURE.</span>
+          </h1>
 
-          <p class="mh-hero-p mh-hero-stagger">
-            Discover a smarter approach to healthcare with intelligent screening, medical report insights, and connected care — all in one place.
+          <p class="mv-hero-sub mh-hero-stagger">
+            Intelligent clinical screening across 13 ML and vision models, automated lab report decoding, and GPS-verified hospital routing — built to keep every next step crystal clear.
           </p>
 
-          <div class="mh-cta-row mh-hero-stagger">
-            <a href="/features" class="mh-btn-primary" style="padding:0.72rem 1.45rem; font-size:0.94rem;">
-              <span>Explore Health Screening</span>
+          <div class="mv-hero-ctas mh-hero-stagger">
+            <a href="/features" class="mv-btn-coral mh-btn-primary">
+              <span>Explore Screening</span>
               <span aria-hidden="true">→</span>
             </a>
-            <a href="/#platform" class="mh-btn-sec">
-              <span>Discover MediNova</span>
+            <a href="/scan-report" class="mv-btn-outline">
+              <span>Scan a Report</span>
             </a>
           </div>
 
-          <div class="mh-hero-meta mh-hero-stagger">
-            <div class="mh-meta-item">
-              <strong>13 Engines</strong>
-              <span>Clinical ML &amp; vision screening</span>
-            </div>
-            <div class="mh-meta-item">
-              <strong>OCR 2.0</strong>
-              <span>Biomarker extraction &amp; routing</span>
-            </div>
-            <div class="mh-meta-item">
-              <strong>Hybrid Workspace</strong>
-              <span>Light discovery &amp; dark diagnostics</span>
+          <div class="mv-hero-metrics mh-hero-stagger" aria-label="Platform highlights">
+            <div class="mv-hero-metrics-track">
+              <div class="mv-hero-metrics-group">
+                <div class="mv-hero-metric">
+                  <strong>13</strong>
+                  <span>Screening Engines</span>
+                </div>
+                <span class="mv-hero-metric-sep" aria-hidden="true">✦</span>
+                <div class="mv-hero-metric">
+                  <strong>OCR 2.0</strong>
+                  <span>Lab Decoding</span>
+                </div>
+                <span class="mv-hero-metric-sep" aria-hidden="true">✦</span>
+                <div class="mv-hero-metric">
+                  <strong>GPS</strong>
+                  <span>Specialty Care</span>
+                </div>
+                <span class="mv-hero-metric-sep" aria-hidden="true">✦</span>
+              </div>
+              <div class="mv-hero-metrics-group" aria-hidden="true">
+                <div class="mv-hero-metric">
+                  <strong>13</strong>
+                  <span>Screening Engines</span>
+                </div>
+                <span class="mv-hero-metric-sep">✦</span>
+                <div class="mv-hero-metric">
+                  <strong>OCR 2.0</strong>
+                  <span>Lab Decoding</span>
+                </div>
+                <span class="mv-hero-metric-sep">✦</span>
+                <div class="mv-hero-metric">
+                  <strong>GPS</strong>
+                  <span>Specialty Care</span>
+                </div>
+                <span class="mv-hero-metric-sep">✦</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Layered Clinical Telemetry Preview -->
-        <div class="mh-visual-stack mh-hero-stagger" id="mhHeroVisual" aria-label="Interactive preview of MediNova clinical workspace">
-          <div class="mh-visual-glow" aria-hidden="true"></div>
-          <div class="mh-preview-shell">
-            <div class="mh-preview-head">
-              <div class="mh-preview-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span>medinova://workspace-preview</span>
-              <span>Sample Data</span>
-            </div>
-
-            <div class="mh-ecg-panel">
-              <div class="mh-ecg-top">
-                <span>LEAD II • RHYTHM PREVIEW</span>
-                <span class="mh-live-pill"><span class="mh-live-dot" aria-hidden="true"></span>TELEMETRY</span>
-              </div>
-              <div class="mh-ecg-viewport" role="img" aria-label="Continuously moving illustrative ECG waveform">
-                <div class="mh-ecg-track">
-                  <svg viewBox="0 0 420 96" preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="mhEcgGradA" x1="0" x2="1" y1="0" y2="0">
-                        <stop offset="0%" stop-color="#2DD4BF"/>
-                        <stop offset="100%" stop-color="#38BDF8"/>
-                      </linearGradient>
-                    </defs>
-                    <path d="M0 52 L28 52 L38 43 L46 52 L62 52 L70 62 L80 14 L90 82 L99 52 L114 52 L124 39 L136 52 L168 52 L178 43 L186 52 L202 52 L210 62 L220 16 L230 80 L239 52 L254 52 L264 39 L276 52 L308 52 L318 43 L326 52 L342 52 L350 62 L360 18 L370 78 L379 52 L394 52 L404 39 L416 52 L420 52" fill="none" stroke="url(#mhEcgGradA)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <svg viewBox="0 0 420 96" preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="mhEcgGradB" x1="0" x2="1" y1="0" y2="0">
-                        <stop offset="0%" stop-color="#38BDF8"/>
-                        <stop offset="100%" stop-color="#2DD4BF"/>
-                      </linearGradient>
-                    </defs>
-                    <path d="M0 52 L28 52 L38 43 L46 52 L62 52 L70 62 L80 14 L90 82 L99 52 L114 52 L124 39 L136 52 L168 52 L178 43 L186 52 L202 52 L210 62 L220 16 L230 80 L239 52 L254 52 L264 39 L276 52 L308 52 L318 43 L326 52 L342 52 L350 62 L360 18 L370 78 L379 52 L394 52 L404 39 L416 52 L420 52" fill="none" stroke="url(#mhEcgGradB)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            <div class="mh-kpi-row">
-              <div class="mh-kpi-chip">
-                <small>Modality</small>
-                <strong>Tabular + Vision</strong>
-              </div>
-              <div class="mh-kpi-chip">
-                <small>Report OCR</small>
-                <strong>Auto-Normalized</strong>
-              </div>
-              <div class="mh-kpi-chip">
-                <small>Care Routing</small>
-                <strong>GPS + Specialty</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="mh-float-badge">
-            <span class="mh-float-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <path d="m9 12 2 2 4-4"/>
+        <!-- Right Portrait Card -->
+        <aside class="mv-hero-card mv-hero-card--right mh-hero-stagger" aria-label="Instant clinical insights highlight">
+          <div class="mv-hero-card-media">
+            <img src="/static/images/viz/medivora_hero_right.jpg" alt="Instant clinical insights that listen first" onerror="this.style.display='none';">
+            <div class="mv-hero-card-fallback" aria-hidden="true">
+              <svg viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="14" y="10" width="36" height="44" rx="5"/>
+                <path d="M23 22h18M23 30h18M23 38h10"/>
+                <circle cx="43" cy="43" r="9" fill="#FFF9F5"/>
+                <path d="m39.5 43 2.5 2.5 4.8-5"/>
               </svg>
-            </span>
-            <div>
-              <div style="font-size:0.82rem; font-weight:700; color:#102A35;">QR-Verifiable Reports</div>
-              <div style="font-size:0.75rem; color:#64748B;">Tamper-evident clinical audit trails</div>
+              <span class="mv-hero-card-fallback-tag">OCR 2.0</span>
             </div>
           </div>
+          <div class="mv-hero-card-cap">Instant insights that listen first.</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. SOFT PERIWINKLE #E8ECFF — KRINGLE KINETIC MANIFESTO -->
+    <section class="kr-manifesto" id="manifesto" aria-label="MediNova clinical manifesto">
+      <div class="mv-wrap">
+        <span class="mv-kicker">Our Mission</span>
+        <p class="kr-manifesto-text" id="krManifestoText">
+          <span class="kr-word">We</span>
+          <span class="kr-word">turn</span>
+          <span class="kr-word">complex</span>
+          <span class="kr-word">lab</span>
+          <span class="kr-word">reports,</span>
+          <span class="kr-word">vital</span>
+          <span class="kr-word">signs,</span>
+          <span class="kr-word">and</span>
+          <span class="kr-word">medical</span>
+          <span class="kr-word">scans</span>
+          <span class="kr-word">into</span>
+          <span class="kr-word">clear,</span>
+          <span class="kr-word">actionable</span>
+          <span class="kr-word">care</span>
+          <span class="kr-word">&mdash;</span>
+          <span class="kr-word">so</span>
+          <span class="kr-word">you</span>
+          <span class="kr-word">always</span>
+          <span class="kr-word">know</span>
+          <span class="kr-word">your</span>
+          <span class="kr-word">next</span>
+          <span class="kr-word">step.</span>
+        </p>
+        <div class="kr-manifesto-meta">
+          <span>Zero Fabricated Results</span>
+          <span>&bull;</span>
+          <span>Clinician-Supervised</span>
+          <span>&bull;</span>
+          <span>QR-Verifiable Reports</span>
         </div>
       </div>
     </section>
 
-    <!-- 2. PLATFORM & 13 SCREENING ENGINES -->
-    <section id="platform" class="mh-section">
-      <div class="mh-wrap">
-        <div class="mh-sec-head mh-reveal">
-          <span class="mh-kicker">01 — Intelligent Health Screening</span>
-          <h2 class="mh-h2">One unified suite across 13 screening pipelines.</h2>
-          <p class="mh-lead">
-            Explore dedicated biochemical, biosignal, and medical imaging engines — each opening in the focused dark clinical workspace for high-contrast diagnostic review.
+    <!-- 3. WARM CREAM #FFF9F5 — KRINGLE KINETIC CARD RIBBON + 13 SCREENING ENGINES -->
+    <section id="platform" class="mv-section">
+      <div class="mv-wrap">
+        <div class="mv-sec-head mv-sec-head--center mh-reveal">
+          <span class="mv-kicker">01 — Intelligent Health Screening</span>
+          <h2 class="mv-h2">One unified suite across 13 screening engines.</h2>
+          <p class="mv-lead">
+            Explore dedicated biochemical, biosignal, and medical imaging pipelines — each grounded in unit normalization, transparent risk framing, and rapid specialist routing.
           </p>
         </div>
+      </div>
 
+      <!-- Draggable + Auto-Gliding Kringle Kinetic Card Ribbon -->
+      <div class="kr-ribbon" id="krRibbon" role="region" aria-label="Featured screening modalities carousel">
+        <div class="kr-ribbon-drag" id="krRibbonDrag">
+          <div class="kr-ribbon-track" id="krRibbonTrack">
+            <a href="/diabetes" class="kr-ribbon-card" draggable="false">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/metabolic_viz.jpg" alt="Metabolic and endocrine screening" loading="lazy" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">Metabolic</span>
+                <strong>Glucose &amp; HbA1c Profiling</strong>
+                <span>Diabetes, thyroid, renal, and hepatic biomarker screening.</span>
+              </div>
+            </a>
+            <a href="/heart" class="kr-ribbon-card" draggable="false">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/cardio_viz.jpg" alt="Cardiology and ECG arrhythmia screening" loading="lazy" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">Cardiology</span>
+                <strong>Heart &amp; ECG Rhythm Care</strong>
+                <span>13-vital cardiovascular profiling and Lead II arrhythmia triage.</span>
+              </div>
+            </a>
+            <a href="/pneumonia" class="kr-ribbon-card" draggable="false">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/diagnostic_viz.jpg" alt="Medical imaging deep learning pipelines" loading="lazy" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">Vision AI</span>
+                <strong>Radiology &amp; Microscopy</strong>
+                <span>Chest X-ray, malaria smear, retinal fundus, and dermoscopy.</span>
+              </div>
+            </a>
+            <a href="/scan-report" class="kr-ribbon-card" draggable="false">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/scanner_hero_viz.jpg" alt="Universal Report Scanner 2.0" loading="lazy" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">OCR 2.0</span>
+                <strong>Universal Report Scanner</strong>
+                <span>Decode PDF or photo lab sheets directly into screening inputs.</span>
+              </div>
+            </a>
+            <a href="/appointments" class="kr-ribbon-card" draggable="false">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/patient_clarity_viz.jpg" alt="Patient clarity and specialist care booking" loading="lazy" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">Connected Care</span>
+                <strong>Clarity to Consultation</strong>
+                <span>Plain-English summaries matched to nearby specialist hospitals.</span>
+              </div>
+            </a>
+
+            <!-- Seamless Duplicate Set for Continuous Loop -->
+            <a href="/diabetes" class="kr-ribbon-card" draggable="false" aria-hidden="true" tabindex="-1">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/metabolic_viz.jpg" alt="" loading="eager" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">Metabolic</span>
+                <strong>Glucose &amp; HbA1c Profiling</strong>
+                <span>Diabetes, thyroid, renal, and hepatic biomarker screening.</span>
+              </div>
+            </a>
+            <a href="/heart" class="kr-ribbon-card" draggable="false" aria-hidden="true" tabindex="-1">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/cardio_viz.jpg" alt="" loading="eager" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">Cardiology</span>
+                <strong>Heart &amp; ECG Rhythm Care</strong>
+                <span>13-vital cardiovascular profiling and Lead II arrhythmia triage.</span>
+              </div>
+            </a>
+            <a href="/pneumonia" class="kr-ribbon-card" draggable="false" aria-hidden="true" tabindex="-1">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/diagnostic_viz.jpg" alt="" loading="eager" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">Vision AI</span>
+                <strong>Radiology &amp; Microscopy</strong>
+                <span>Chest X-ray, malaria smear, retinal fundus, and dermoscopy.</span>
+              </div>
+            </a>
+            <a href="/scan-report" class="kr-ribbon-card" draggable="false" aria-hidden="true" tabindex="-1">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/scanner_hero_viz.jpg" alt="" loading="eager" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">OCR 2.0</span>
+                <strong>Universal Report Scanner</strong>
+                <span>Decode PDF or photo lab sheets directly into screening inputs.</span>
+              </div>
+            </a>
+            <a href="/appointments" class="kr-ribbon-card" draggable="false" aria-hidden="true" tabindex="-1">
+              <div class="kr-ribbon-img"><img src="/static/images/viz/patient_clarity_viz.jpg" alt="" loading="eager" onerror="this.style.display='none';"></div>
+              <div class="kr-ribbon-body">
+                <span class="kr-ribbon-tag">Connected Care</span>
+                <strong>Clarity to Consultation</strong>
+                <span>Plain-English summaries matched to nearby specialist hospitals.</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="kr-ribbon-hint">Hover to pause &bull; Drag to browse &bull; Click any card to screen</div>
+
+      <div class="mv-wrap">
         <div class="mh-tab-bar mh-reveal" role="tablist" aria-label="Screening module categories">
           <button type="button" class="mh-tab-btn is-active" role="tab" aria-selected="true" data-mh-tab="tabular">Biochemical &amp; Metabolic (7)</button>
           <button type="button" class="mh-tab-btn" role="tab" aria-selected="false" data-mh-tab="imaging">Imaging &amp; Biosignals (6)</button>
@@ -1017,117 +1671,87 @@
             </a>
           </div>
         </div>
-
-        <div class="mh-modality-strip mh-reveal" aria-label="Featured screening modalities">
-          <a href="/heart" class="mh-modality-tile">
-            <div class="mh-modality-tile-img">
-              <img src="/static/images/viz/cardio_viz.jpg" alt="Cardiology and ECG screening visual" loading="lazy" onerror="this.parentElement.style.display='none';">
-            </div>
-            <div>
-              <strong>Cardiology &amp; Biosignals</strong>
-              <span>Risk scoring for Heart Disease and Lead II ECG arrhythmia screening with clear target ranges.</span>
-            </div>
-          </a>
-          <a href="/features" class="mh-modality-tile">
-            <div class="mh-modality-tile-img">
-              <img src="/static/images/viz/diagnostic_viz.jpg" alt="Medical imaging and deep learning pipelines visual" loading="lazy" onerror="this.parentElement.style.display='none';">
-            </div>
-            <div>
-              <strong>Vision &amp; Imaging Pipelines</strong>
-              <span>Dedicated deep-learning triage for X-ray, microscopy, retinal fundus, and dermoscopy scans.</span>
-            </div>
-          </a>
-        </div>
       </div>
     </section>
 
-    <!-- 3. HOW IT WORKS -->
-    <section id="how-it-works" class="mh-section mh-section--tint">
-      <div class="mh-wrap">
-        <div class="mh-sec-head mh-reveal">
-          <span class="mh-kicker">02 — Workflow Architecture</span>
-          <h2 class="mh-h2">From lab report to specialist care in three steps.</h2>
-          <p class="mh-lead">Every interaction stays transparent, clinician-supervised, and connected to real hospital availability.</p>
-        </div>
-
-        <div class="mh-steps-grid">
-          <div class="mh-step-card mh-reveal">
-            <div class="mh-step-thumb">
-              <img src="/static/images/viz/scanner_hero_viz.jpg" alt="Upload medical reports to Universal Scanner 2.0" loading="lazy" onerror="this.parentElement.style.display='none';">
-            </div>
-            <span class="mh-step-num">01</span>
-            <h3>Upload or Enter Vitals</h3>
-            <p>Drop a PDF/image lab report into Universal Scanner 2.0 or manually review clinical vitals inside any disease module.</p>
-          </div>
-          <div class="mh-step-card mh-reveal">
-            <div class="mh-step-thumb">
-              <img src="/static/images/viz/metabolic_viz.jpg" alt="Normalize biomarkers and screen across ML models" loading="lazy" onerror="this.parentElement.style.display='none';">
-            </div>
-            <span class="mh-step-num">02</span>
-            <h3>Normalize &amp; Screen</h3>
-            <p>OCR extracts biomarkers with unit normalization, routes compatible inputs to applicable ML pipelines, and flags missing values.</p>
-          </div>
-          <div class="mh-step-card mh-reveal">
-            <div class="mh-step-thumb">
-              <img src="/static/images/viz/patient_clarity_viz.jpg" alt="Plain-English summary and specialist care connection" loading="lazy" onerror="this.parentElement.style.display='none';">
-            </div>
-            <span class="mh-step-num">03</span>
-            <h3>Connect to Care</h3>
-            <p>Auto-match positive screenings to the right medical specialty, search nearby hospitals strictly by GPS radius, and book appointments.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. MEDICAL REPORT OCR SHOWCASE -->
-    <section class="mh-section">
-      <div class="mh-wrap mh-split">
+    <!-- 4. BLUSH PEACH #FFE7DD — UNIVERSAL REPORT SCANNER 2.0 + LIVE ECG HEARTBEAT -->
+    <section class="mv-section mv-section--peach">
+      <div class="mv-wrap mh-split">
         <div class="mh-reveal">
-          <span class="mh-kicker">03 — Universal Scanner 2.0</span>
-          <h2 class="mh-h2">Medical reports, automatically understood.</h2>
-          <p class="mh-lead" style="margin-bottom:1.5rem;">
+          <span class="mv-kicker mv-kicker--peach">02 — Universal Scanner 2.0</span>
+          <h2 class="mv-h2">Medical reports, automatically understood.</h2>
+          <p class="mv-lead" style="margin-bottom:1.6rem;">
             Upload native PDFs or scanned laboratory images. MediNova detects document type, extracts structured biomarkers, preserves source provenance, and pre-fills compatible screening modules without fabricating missing values.
           </p>
-          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-            <a href="/scan-report" class="mh-btn-primary">Open Report Scanner →</a>
-            <a href="/verify-report" class="mh-btn-sec">Verify a Report (QR)</a>
+          <div style="display:flex; flex-wrap:wrap; gap:0.8rem;">
+            <a href="/scan-report" class="mv-btn-coral mh-btn-primary">Open Report Scanner →</a>
+            <a href="/verify-report" class="mv-btn-outline">Verify a Report (QR)</a>
           </div>
         </div>
 
-        <div class="mh-dark-showcase mh-reveal" aria-label="Illustrative OCR extraction preview">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-            <span class="mh-mono" style="font-size:0.74rem; color:#2DD4BF; font-weight:600;">OCR EXTRACTION PREVIEW</span>
-            <span class="mh-mono" style="font-size:0.72rem; color:#94A3B8;">Sample Output</span>
+        <div class="mv-telemetry-card mh-reveal" aria-label="Live illustrative ECG waveform and OCR extraction preview">
+          <div class="mv-telemetry-top">
+            <span>LEAD II &bull; RHYTHM PREVIEW</span>
+            <span class="mh-live-pill"><span class="mh-live-dot" aria-hidden="true"></span>TELEMETRY</span>
+          </div>
+          <div class="mh-ecg-viewport" role="img" aria-label="Continuously moving illustrative ECG waveform">
+            <div class="mh-ecg-track">
+              <svg viewBox="0 0 420 96" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="mhEcgGradA" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0%" stop-color="#2BC55E"/>
+                    <stop offset="55%" stop-color="#FFD35A"/>
+                    <stop offset="100%" stop-color="#FF5A2B"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 52 L28 52 L38 43 L46 52 L62 52 L70 62 L80 14 L90 82 L99 52 L114 52 L124 39 L136 52 L168 52 L178 43 L186 52 L202 52 L210 62 L220 16 L230 80 L239 52 L254 52 L264 39 L276 52 L308 52 L318 43 L326 52 L342 52 L350 62 L360 18 L370 78 L379 52 L394 52 L404 39 L416 52 L420 52" fill="none" stroke="url(#mhEcgGradA)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg viewBox="0 0 420 96" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="mhEcgGradB" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0%" stop-color="#FF5A2B"/>
+                    <stop offset="55%" stop-color="#FFD35A"/>
+                    <stop offset="100%" stop-color="#2BC55E"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 52 L28 52 L38 43 L46 52 L62 52 L70 62 L80 14 L90 82 L99 52 L114 52 L124 39 L136 52 L168 52 L178 43 L186 52 L202 52 L210 62 L220 16 L230 80 L239 52 L254 52 L264 39 L276 52 L308 52 L318 43 L326 52 L342 52 L350 62 L360 18 L370 78 L379 52 L394 52 L404 39 L416 52 L420 52" fill="none" stroke="url(#mhEcgGradB)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="mv-telemetry-top" style="margin-bottom:0.55rem;">
+            <span style="color:#FFD35A; font-weight:600;">OCR EXTRACTION PREVIEW</span>
+            <span>Sample Output</span>
           </div>
           <div class="mh-scan-box">
             <div class="mh-scan-beam" aria-hidden="true"></div>
             <div class="mh-bio-row">
-              <span style="color:#94A3B8;">Fasting Blood Glucose</span>
-              <span class="mh-mono" style="color:#F1F5F9;">118 mg/dL</span>
+              <span style="color:#C7C9EC;">Fasting Blood Glucose</span>
+              <span style="font-family:var(--mv-mono); color:#FFFFFF;">118 mg/dL</span>
             </div>
             <div class="mh-bio-row">
-              <span style="color:#94A3B8;">HbA1c</span>
-              <span class="mh-mono" style="color:#38BDF8;">6.2 %</span>
+              <span style="color:#C7C9EC;">HbA1c</span>
+              <span style="font-family:var(--mv-mono); color:#FFD35A;">6.2 %</span>
             </div>
             <div class="mh-bio-row">
-              <span style="color:#94A3B8;">Serum Cholesterol</span>
-              <span class="mh-mono" style="color:#F1F5F9;">214 mg/dL</span>
+              <span style="color:#C7C9EC;">Serum Cholesterol</span>
+              <span style="font-family:var(--mv-mono); color:#FFFFFF;">214 mg/dL</span>
             </div>
             <div class="mh-bio-row">
-              <span style="color:#94A3B8;">Serum Creatinine</span>
-              <span class="mh-mono" style="color:#2DD4BF;">0.9 mg/dL</span>
+              <span style="color:#C7C9EC;">Serum Creatinine</span>
+              <span style="font-family:var(--mv-mono); color:#7CF0A1;">0.9 mg/dL</span>
             </div>
           </div>
-          <div style="margin-top:1rem; font-size:0.8rem; color:#94A3B8;">
+          <div style="margin-top:0.85rem; font-size:0.79rem; color:#C7C9EC;">
             Compatible modules highlighted automatically — verify extracted values before running inference.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. HOSPITAL DISCOVERY & APPOINTMENTS -->
-    <section class="mh-section mh-section--tint">
-      <div class="mh-wrap mh-split">
+    <!-- 5. WARM CREAM #FFF9F5 — CONNECTED HEALTHCARE & CARE JOURNEY FILM -->
+    <section class="mv-section">
+      <div class="mv-wrap mh-split">
         <div class="mh-journey-player mh-reveal mh-flip" id="mhJourneyPlayer" role="region" aria-label="Interactive walkthrough from disease detection to hospital booking">
           <div class="mh-journey-topbar">
             <span class="mh-journey-brand">
@@ -1141,18 +1765,16 @@
           </div>
 
           <div class="mh-journey-stage" id="mhJourneyStage">
-            <!-- Step 01 -->
             <div class="mh-journey-slide is-active" data-step="0" data-caption="When a screening or lab report spots an elevated biomarker, MediNova highlights it clearly for clinician follow-up.">
               <img class="mh-journey-img" src="/static/images/viz/journey_1_detected.jpg" alt="Step 1: Elevated disease signal detected" loading="lazy" onerror="this.style.display='none';">
               <div class="mh-journey-scrim" aria-hidden="true"></div>
               <div class="mh-journey-overlay">
-                <span class="mh-journey-chip"><span class="mh-chip-dot is-alert" aria-hidden="true"></span>Sample Flow · Elevated Signal Detected</span>
+                <span class="mh-journey-chip"><span class="mh-chip-dot is-alert" aria-hidden="true"></span>Sample Flow &middot; Elevated Signal Detected</span>
                 <span class="mh-journey-slide-kicker">Step 01</span>
                 <h3 class="mh-journey-slide-title">Disease Signal Detected</h3>
               </div>
             </div>
 
-            <!-- Step 02 -->
             <div class="mh-journey-slide" data-step="1" data-caption="The detected condition automatically selects the right specialty so you never have to guess which doctor to visit.">
               <img class="mh-journey-img" src="/static/images/viz/journey_2_specialty.jpg" alt="Step 2: Medical specialty auto-matched" loading="lazy" onerror="this.style.display='none';">
               <div class="mh-journey-scrim" aria-hidden="true"></div>
@@ -1163,7 +1785,6 @@
               </div>
             </div>
 
-            <!-- Step 03 -->
             <div class="mh-journey-slide" data-step="2" data-caption="Use your browser GPS or enter a city/PIN code to filter verified hospitals strictly within your chosen radius.">
               <img class="mh-journey-img" src="/static/images/viz/journey_3_hospital_gps.jpg" alt="Step 3: Search nearby hospitals using GPS and radius" loading="lazy" onerror="this.style.display='none';">
               <div class="mh-radar-wrap" aria-hidden="true">
@@ -1174,13 +1795,12 @@
               </div>
               <div class="mh-journey-scrim" aria-hidden="true"></div>
               <div class="mh-journey-overlay">
-                <span class="mh-journey-chip"><span class="mh-chip-dot" aria-hidden="true"></span>Use GPS / Enter City → 5 • 10 • 25 • 50 km</span>
+                <span class="mh-journey-chip"><span class="mh-chip-dot" aria-hidden="true"></span>Use GPS / Enter City → 5 &bull; 10 &bull; 25 &bull; 50 km</span>
                 <span class="mh-journey-slide-kicker">Step 03</span>
                 <h3 class="mh-journey-slide-title">Search Real Hospitals by Radius</h3>
               </div>
             </div>
 
-            <!-- Step 04 -->
             <div class="mh-journey-slide" data-step="3" data-caption="Pick a matching hospital, submit your consultation request, download your digital slip, and track live status.">
               <img class="mh-journey-img" src="/static/images/viz/journey_4_appointment.jpg" alt="Step 4: Select hospital and book appointment" loading="lazy" onerror="this.style.display='none';">
               <div class="mh-journey-scrim" aria-hidden="true"></div>
@@ -1212,61 +1832,87 @@
         </div>
 
         <div class="mh-reveal">
-          <span class="mh-kicker">04 — Connected Healthcare</span>
-          <h2 class="mh-h2">Find verified specialists near your actual location.</h2>
-          <p class="mh-lead" style="margin-bottom:1.5rem;">
+          <span class="mv-kicker">03 — Connected Healthcare</span>
+          <h2 class="mv-h2">Find verified specialists near your actual location.</h2>
+          <p class="mv-lead" style="margin-bottom:1.6rem;">
             Search hospitals using your exact city, PIN code, or GPS coordinates with strict Haversine radius filtering (5 km to 100 km). Positive screenings automatically pre-select the matching specialty so you move straight to booking care.
           </p>
-          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-            <a href="/contact" class="mh-btn-primary">Find Hospitals →</a>
-            <a href="/appointments" class="mh-btn-sec">Manage Appointments</a>
+          <div style="display:flex; flex-wrap:wrap; gap:0.8rem;">
+            <a href="/contact" class="mv-btn-coral mh-btn-primary">Find Hospitals →</a>
+            <a href="/appointments" class="mv-btn-outline">Manage Appointments</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. TRUST, PRIVACY & CLINICAL GOVERNANCE -->
-    <section id="privacy" class="mh-section mh-section--subtle">
-      <div class="mh-wrap">
-        <div class="mh-sec-head mh-reveal">
-          <span class="mh-kicker">05 — Trust &amp; Privacy</span>
-          <h2 class="mh-h2">Built with clinical restraint and session isolation.</h2>
-          <p class="mh-lead">Decision-support tooling designed to assist — never replace — licensed clinicians.</p>
+    <!-- 6. DEEP INDIGO #14124A — SIMPLE STEPS & CLINICAL GOVERNANCE -->
+    <section id="how-it-works" class="mv-section mv-section--indigo">
+      <div class="mv-wrap">
+        <div class="mv-sec-head mv-sec-head--center mh-reveal">
+          <span class="mv-kicker mv-kicker--dark">04 — Simple Steps &amp; Governance</span>
+          <h2 class="mv-h2 mv-h2--light">From lab report to specialist care in three steps.</h2>
+          <p class="mv-lead mv-lead--light">
+            Every interaction stays transparent, clinician-supervised, and connected to real hospital availability.
+          </p>
         </div>
 
-        <div class="mh-trust-grid">
-          <div class="mh-trust-card mh-reveal">
+        <div class="mv-steps-grid">
+          <div class="mv-step-card mh-reveal">
+            <div class="mv-step-thumb">
+              <img src="/static/images/viz/scanner_hero_viz.jpg" alt="Upload medical reports to Universal Scanner 2.0" loading="lazy" onerror="this.parentElement.style.display='none';">
+            </div>
+            <span class="mv-step-num mv-step-num--a">01</span>
+            <h3>Upload or Enter Vitals</h3>
+            <p>Drop a PDF/image lab report into Universal Scanner 2.0 or manually review clinical vitals inside any disease module.</p>
+          </div>
+
+          <div class="mv-step-card mh-reveal">
+            <div class="mv-step-thumb">
+              <img src="/static/images/viz/metabolic_viz.jpg" alt="Normalize biomarkers and screen across ML models" loading="lazy" onerror="this.parentElement.style.display='none';">
+            </div>
+            <span class="mv-step-num mv-step-num--b">02</span>
+            <h3>Normalize &amp; Screen</h3>
+            <p>OCR extracts biomarkers with unit normalization, routes compatible inputs to applicable ML pipelines, and flags missing values.</p>
+          </div>
+
+          <div class="mv-step-card mh-reveal">
+            <div class="mv-step-thumb">
+              <img src="/static/images/viz/patient_clarity_viz.jpg" alt="Plain-English summary and specialist care connection" loading="lazy" onerror="this.parentElement.style.display='none';">
+            </div>
+            <span class="mv-step-num mv-step-num--c">03</span>
+            <h3>Connect to Care</h3>
+            <p>Auto-match positive screenings to the right medical specialty, search nearby hospitals strictly by GPS radius, and book appointments.</p>
+          </div>
+        </div>
+
+        <div id="privacy" class="mv-trust-grid">
+          <div class="mv-trust-card mh-reveal">
             <h3>Strict Patient Isolation</h3>
             <p>Authenticated sessions separate screening history and hospital context across accounts with CSRF protection enabled.</p>
           </div>
-          <div class="mh-trust-card mh-reveal">
+          <div class="mv-trust-card mh-reveal">
             <h3>Zero Fabricated Results</h3>
             <p>Missing biomarkers are explicitly flagged rather than silently imputed. Unverified hospital metadata is clearly distinguished.</p>
           </div>
-          <div class="mh-trust-card mh-reveal">
+          <div class="mv-trust-card mh-reveal">
             <h3>AI Assistant on Every Page</h3>
             <p>Ask clarifying questions about medical terms, screenings, or reports directly through the floating MediNova assistant.</p>
           </div>
-          <div class="mh-trust-card mh-reveal">
+          <div class="mv-trust-card mh-reveal">
             <h3>QR Report Verification</h3>
-            <p>Generated screening summaries include tamper-evident verification IDs that anyone can validate on the public verification page.</p>
+            <p>Generated screening summaries include tamper-evident verification IDs anyone can validate on the public verification page.</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 7. FINAL CTA -->
-    <section class="mh-cta-band">
-      <div class="mh-wrap mh-reveal">
-        <h2 class="mh-h2">Take a more connected approach to your healthcare.</h2>
-        <p>Start with intelligent screening, scan a medical report, or sign in to access your dark clinical workspace dashboard.</p>
-        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; justify-content:center;">
-          <a href="/features" class="mh-btn-primary" style="background:#2DD4BF; border-color:#2DD4BF; color:#080D12 !important; padding:0.74rem 1.5rem;">
-            Explore Health Screening →
-          </a>
-          <a href="/login" class="mh-btn-sec" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.22); color:#F1F5F9 !important;">
-            Sign In to Workspace
-          </a>
+        <div class="mv-indigo-cta mh-reveal">
+          <h2 class="mv-h2 mv-h2--light" style="max-width:680px; margin:0 auto 0.9rem;">Ready to see your health clearly?</h2>
+          <p class="mv-lead mv-lead--light" style="max-width:540px; margin:0 auto 1.85rem;">
+            Start with intelligent screening, decode a lab report, or sign in to access your patient dashboard.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.85rem; justify-content:center;">
+            <a href="/features" class="mv-btn-coral mh-btn-primary">Start Health Screening →</a>
+            <a href="/login" class="mv-btn-outline-light">Sign In to Workspace</a>
+          </div>
         </div>
       </div>
     </section>
@@ -1276,7 +1922,7 @@
 
   <script src="{{ url_for('static', filename='vendor/gsap.min.js') }}"></script>
   <script src="{{ url_for('static', filename='vendor/ScrollTrigger.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/medinova-hybrid-motion.js') }}?v=1.2"></script>
+  <script src="{{ url_for('static', filename='js/medinova-hybrid-motion.js') }}?v=2.0"></script>
   <script src="{{ url_for('static', filename='chatbot.js') }}?v=6" defer></script>
   <script>
     (function () {

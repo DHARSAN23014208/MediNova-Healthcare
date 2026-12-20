@@ -565,8 +565,7 @@ sequenceDiagram
     actor User as Patient / Clinician
     participant App as MediNova Web Engine
     participant Detector as Error Audit Engine (utils/error_audit.py)
-    participant SQLite as medinova_appointments.db
-    participant Cloud as Cloud Firestore (system_errors)
+    participant SQLite as Local SQLite Audit (system_error_audit)
     actor Admin as System Administrator
 
     alt Case A: Non-Breaking Incident (e.g. SQLite Busy Transient / Benign 404)
@@ -575,14 +574,12 @@ sequenceDiagram
         Detector->>Detector: Evaluate: affects_page == False
         Detector->>Detector: Execute Self-Healing: Recycle connection pool and WAL checkpoint
         Detector->>SQLite: Insert system_error_audit (status=AUTO_RESOLVED, auto_healed=1)
-        Detector-->>Cloud: Async Mirror to Firestore 'system_errors'
         App-->>User: Returns 100% Successful Diagnostic Result (Zero Delay)
     else Case B: Page-Affecting Incident (e.g. Model Tensor Exception on /predict)
         User->>App: Submits Diagnostic Assessment (/predict/clinical-triage)
         App->>Detector: Critical Exception Detected on Core Route
         Detector->>Detector: Evaluate: affects_page == True
         Detector->>SQLite: Insert system_error_audit (status=REQUIRES_ADMIN_PERMISSION)
-        Detector-->>Cloud: Mirror Incident to Firestore
         App-->>User: Renders Safe Clinical Fallback Notice
         Admin->>App: Opens Admin Portal (/admin)
         App->>Admin: Displays Pulsing Alert: "1 Incident Requires Admin Permission"
@@ -590,7 +587,6 @@ sequenceDiagram
         App->>Detector: POST /api/admin/errors/execute-fix
         Detector->>Detector: Executes Approved Remediation Recipe (Reloads Models & Verifies)
         Detector->>SQLite: Updates status = RESOLVED (resolution_type=ADMIN_APPROVED)
-        Detector-->>Cloud: Patches Firestore Document (RESOLVED)
         App-->>Admin: Confirms "Fix Executed Successfully; System 100% Operational"
     end
 ```

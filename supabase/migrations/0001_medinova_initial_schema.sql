@@ -3,8 +3,13 @@
 -- Migration: 0001_medinova_initial_schema
 -- Replaces: Cloud Firestore (users, users/{uid}/login_sessions) and provides
 --           PostgreSQL persistence + private Storage policies for MediNova.
--- Safety: Strictly idempotent (IF NOT EXISTS / DROP POLICY IF EXISTS).
---         Does NOT perform destructive drops on existing data.
+-- Safety Audit Hardening:
+--   - ZERO DROP statements (uses IF NOT EXISTS and guarded DO blocks)
+--   - ZERO DELETE / TRUNCATE / standalone UPDATE statements
+--   - ZERO ON CONFLICT ... DO UPDATE on existing storage buckets
+--   - All client RLS policies explicitly scoped TO authenticated using (SELECT auth.uid())
+--   - Role-escalation blocked via BEFORE UPDATE trigger (for anon/authenticated)
+--   - SECURITY DEFINER trigger functions pinned to search_path = '' and REVOKED from client roles
 -- ==============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -38,14 +43,18 @@ CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 BEGIN
     INSERT INTO public.profiles (id, email, display_name, avatar_url, provider)
     VALUES (
         NEW.id,
-        LOWER(COALESCE(NEW.email, '')),
-        COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name', split_part(COALESCE(NEW.email, 'patient'), '@', 1)),
+        COALESCE(NULLIF(lower(trim(COALESCE(NEW.email, ''))), ''), NEW.id::text || '@no-email.local'),
+        COALESCE(
+            NULLIF(NEW.raw_user_meta_data->>'full_name', ''),
+            NULLIF(NEW.raw_user_meta_data->>'name', ''),
+            split_part(COALESCE(NULLIF(NEW.email, ''), 'patient'), '@', 1)
+        ),
         COALESCE(NEW.raw_user_meta_data->>'avatar_url', NEW.raw_user_meta_data->>'picture', ''),
         COALESCE(NEW.raw_app_meta_data->>'provider', 'supabase_google')
     )
@@ -54,10 +63,52 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-CREATE TRIGGER on_auth_user_created
-    AFTER INSERT ON auth.users
-    FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgname = 'on_auth_user_created'
+          AND tgrelid = 'auth.users'::regclass
+    ) THEN
+        CREATE TRIGGER on_auth_user_created
+            AFTER INSERT ON auth.users
+            FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+    END IF;
+END;
+$$;
+
+-- Hard block client-side role self-escalation on public.profiles
+CREATE OR REPLACE FUNCTION public.prevent_profile_role_escalation()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+    IF NEW.role IS DISTINCT FROM OLD.role AND current_user IN ('anon', 'authenticated') THEN
+        RAISE EXCEPTION 'Modifying profile role is not permitted for client roles';
+    END IF;
+    NEW.updated_at := NOW();
+    RETURN NEW;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.prevent_profile_role_escalation() FROM PUBLIC, anon, authenticated;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgname = 'trg_profiles_prevent_role_escalation'
+          AND tgrelid = 'public.profiles'::regclass
+    ) THEN
+        CREATE TRIGGER trg_profiles_prevent_role_escalation
+            BEFORE UPDATE ON public.profiles
+            FOR EACH ROW EXECUTE FUNCTION public.prevent_profile_role_escalation();
+    END IF;
+END;
+$$;
 
 -- ------------------------------------------------------------------------------
 -- 2. LOGIN SESSIONS (replaces Firestore `users/{uid}/login_sessions`)
@@ -206,6 +257,7 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON public.audit_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_user ON public.audit_logs(user_id);
 
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) — STRICT PATIENT ISOLATION
@@ -222,75 +274,149 @@ ALTER TABLE public.appointments               ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.appointment_status_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs                 ENABLE ROW LEVEL SECURITY;
 
--- Profiles: users read/update only their own profile (cannot self-escalate role)
-DROP POLICY IF EXISTS profiles_select_own ON public.profiles;
-CREATE POLICY profiles_select_own ON public.profiles
-    FOR SELECT USING (auth.uid() = id);
+-- Profiles: authenticated users read/update only their own profile (role locked by trigger)
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'profiles' AND policyname = 'profiles_select_own'
+    ) THEN
+        CREATE POLICY profiles_select_own ON public.profiles
+            FOR SELECT TO authenticated
+            USING ((SELECT auth.uid()) = id);
+    END IF;
 
-DROP POLICY IF EXISTS profiles_update_own ON public.profiles;
-CREATE POLICY profiles_update_own ON public.profiles
-    FOR UPDATE USING (auth.uid() = id)
-    WITH CHECK (auth.uid() = id AND role = (SELECT role FROM public.profiles WHERE id = auth.uid()));
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'profiles' AND policyname = 'profiles_update_own'
+    ) THEN
+        CREATE POLICY profiles_update_own ON public.profiles
+            FOR UPDATE TO authenticated
+            USING ((SELECT auth.uid()) = id)
+            WITH CHECK ((SELECT auth.uid()) = id);
+    END IF;
 
--- Login sessions: users read only their own session history
-DROP POLICY IF EXISTS login_sessions_select_own ON public.login_sessions;
-CREATE POLICY login_sessions_select_own ON public.login_sessions
-    FOR SELECT USING (auth.uid() = user_id);
+    -- Login sessions: authenticated users read only their own session history
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'login_sessions' AND policyname = 'login_sessions_select_own'
+    ) THEN
+        CREATE POLICY login_sessions_select_own ON public.login_sessions
+            FOR SELECT TO authenticated
+            USING ((SELECT auth.uid()) = user_id);
+    END IF;
 
--- Screening records: strict patient ownership
-DROP POLICY IF EXISTS screening_select_own ON public.screening_records;
-CREATE POLICY screening_select_own ON public.screening_records
-    FOR SELECT USING (auth.uid() = user_id);
+    -- Screening records: strict patient ownership
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'screening_records' AND policyname = 'screening_select_own'
+    ) THEN
+        CREATE POLICY screening_select_own ON public.screening_records
+            FOR SELECT TO authenticated
+            USING ((SELECT auth.uid()) = user_id);
+    END IF;
 
-DROP POLICY IF EXISTS screening_insert_own ON public.screening_records;
-CREATE POLICY screening_insert_own ON public.screening_records
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'screening_records' AND policyname = 'screening_insert_own'
+    ) THEN
+        CREATE POLICY screening_insert_own ON public.screening_records
+            FOR INSERT TO authenticated
+            WITH CHECK ((SELECT auth.uid()) = user_id);
+    END IF;
 
-DROP POLICY IF EXISTS screening_delete_own ON public.screening_records;
-CREATE POLICY screening_delete_own ON public.screening_records
-    FOR DELETE USING (auth.uid() = user_id);
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'screening_records' AND policyname = 'screening_delete_own'
+    ) THEN
+        CREATE POLICY screening_delete_own ON public.screening_records
+            FOR DELETE TO authenticated
+            USING ((SELECT auth.uid()) = user_id);
+    END IF;
 
--- Medical reports: strictly private per patient
-DROP POLICY IF EXISTS medical_reports_select_own ON public.medical_reports;
-CREATE POLICY medical_reports_select_own ON public.medical_reports
-    FOR SELECT USING (auth.uid() = user_id);
+    -- Medical reports: strictly private per patient
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'medical_reports' AND policyname = 'medical_reports_select_own'
+    ) THEN
+        CREATE POLICY medical_reports_select_own ON public.medical_reports
+            FOR SELECT TO authenticated
+            USING ((SELECT auth.uid()) = user_id);
+    END IF;
 
-DROP POLICY IF EXISTS medical_reports_insert_own ON public.medical_reports;
-CREATE POLICY medical_reports_insert_own ON public.medical_reports
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'medical_reports' AND policyname = 'medical_reports_insert_own'
+    ) THEN
+        CREATE POLICY medical_reports_insert_own ON public.medical_reports
+            FOR INSERT TO authenticated
+            WITH CHECK ((SELECT auth.uid()) = user_id);
+    END IF;
 
--- Extracted biomarkers: strictly private per patient
-DROP POLICY IF EXISTS biomarkers_select_own ON public.extracted_biomarkers;
-CREATE POLICY biomarkers_select_own ON public.extracted_biomarkers
-    FOR SELECT USING (auth.uid() = user_id);
+    -- Extracted biomarkers: strictly private per patient
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'extracted_biomarkers' AND policyname = 'biomarkers_select_own'
+    ) THEN
+        CREATE POLICY biomarkers_select_own ON public.extracted_biomarkers
+            FOR SELECT TO authenticated
+            USING ((SELECT auth.uid()) = user_id);
+    END IF;
 
-DROP POLICY IF EXISTS biomarkers_insert_own ON public.extracted_biomarkers;
-CREATE POLICY biomarkers_insert_own ON public.extracted_biomarkers
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'extracted_biomarkers' AND policyname = 'biomarkers_insert_own'
+    ) THEN
+        CREATE POLICY biomarkers_insert_own ON public.extracted_biomarkers
+            FOR INSERT TO authenticated
+            WITH CHECK ((SELECT auth.uid()) = user_id);
+    END IF;
 
--- Appointments: patients see/create/update only their own appointments
-DROP POLICY IF EXISTS appointments_select_own ON public.appointments;
-CREATE POLICY appointments_select_own ON public.appointments
-    FOR SELECT USING (auth.uid() = user_id);
+    -- Appointments: patients see/create/update only their own appointments
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'appointments' AND policyname = 'appointments_select_own'
+    ) THEN
+        CREATE POLICY appointments_select_own ON public.appointments
+            FOR SELECT TO authenticated
+            USING ((SELECT auth.uid()) = user_id);
+    END IF;
 
-DROP POLICY IF EXISTS appointments_insert_own ON public.appointments;
-CREATE POLICY appointments_insert_own ON public.appointments
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'appointments' AND policyname = 'appointments_insert_own'
+    ) THEN
+        CREATE POLICY appointments_insert_own ON public.appointments
+            FOR INSERT TO authenticated
+            WITH CHECK ((SELECT auth.uid()) = user_id);
+    END IF;
 
-DROP POLICY IF EXISTS appointments_update_own ON public.appointments;
-CREATE POLICY appointments_update_own ON public.appointments
-    FOR UPDATE USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'appointments' AND policyname = 'appointments_update_own'
+    ) THEN
+        CREATE POLICY appointments_update_own ON public.appointments
+            FOR UPDATE TO authenticated
+            USING ((SELECT auth.uid()) = user_id)
+            WITH CHECK ((SELECT auth.uid()) = user_id);
+    END IF;
 
--- Appointment history: readable only by owning patient
-DROP POLICY IF EXISTS apt_history_select_own ON public.appointment_status_history;
-CREATE POLICY apt_history_select_own ON public.appointment_status_history
-    FOR SELECT USING (
-        EXISTS (
-            SELECT 1 FROM public.appointments a
-            WHERE a.id = appointment_id AND a.user_id = auth.uid()
-        )
-    );
+    -- Appointment history: readable only by owning patient
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = 'appointment_status_history' AND policyname = 'apt_history_select_own'
+    ) THEN
+        CREATE POLICY apt_history_select_own ON public.appointment_status_history
+            FOR SELECT TO authenticated
+            USING (
+                EXISTS (
+                    SELECT 1 FROM public.appointments a
+                    WHERE a.id = appointment_id AND a.user_id = (SELECT auth.uid())
+                )
+            );
+    END IF;
+END;
+$$;
 
 -- Audit logs: NO direct client read/write policies (strictly server service_role only)
 
@@ -305,28 +431,47 @@ VALUES (
     16777216,
     ARRAY['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 )
-ON CONFLICT (id) DO UPDATE SET
-    public = FALSE,
-    file_size_limit = EXCLUDED.file_size_limit,
-    allowed_mime_types = EXCLUDED.allowed_mime_types;
+ON CONFLICT (id) DO NOTHING;
 
-DROP POLICY IF EXISTS medical_reports_obj_select_own ON storage.objects;
-CREATE POLICY medical_reports_obj_select_own ON storage.objects
-    FOR SELECT USING (
-        bucket_id = 'medical-reports'
-        AND auth.uid()::text = (storage.foldername(name))[1]
-    );
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'medical_reports_obj_select_own'
+    ) THEN
+        CREATE POLICY medical_reports_obj_select_own ON storage.objects
+            FOR SELECT TO authenticated
+            USING (
+                bucket_id = 'medical-reports'
+                AND (SELECT auth.uid())::text = (storage.foldername(name))[1]
+                AND name NOT LIKE '%..%'
+            );
+    END IF;
 
-DROP POLICY IF EXISTS medical_reports_obj_insert_own ON storage.objects;
-CREATE POLICY medical_reports_obj_insert_own ON storage.objects
-    FOR INSERT WITH CHECK (
-        bucket_id = 'medical-reports'
-        AND auth.uid()::text = (storage.foldername(name))[1]
-    );
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'medical_reports_obj_insert_own'
+    ) THEN
+        CREATE POLICY medical_reports_obj_insert_own ON storage.objects
+            FOR INSERT TO authenticated
+            WITH CHECK (
+                bucket_id = 'medical-reports'
+                AND (SELECT auth.uid())::text = (storage.foldername(name))[1]
+                AND name NOT LIKE '%..%'
+            );
+    END IF;
 
-DROP POLICY IF EXISTS medical_reports_obj_delete_own ON storage.objects;
-CREATE POLICY medical_reports_obj_delete_own ON storage.objects
-    FOR DELETE USING (
-        bucket_id = 'medical-reports'
-        AND auth.uid()::text = (storage.foldername(name))[1]
-    );
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'medical_reports_obj_delete_own'
+    ) THEN
+        CREATE POLICY medical_reports_obj_delete_own ON storage.objects
+            FOR DELETE TO authenticated
+            USING (
+                bucket_id = 'medical-reports'
+                AND (SELECT auth.uid())::text = (storage.foldername(name))[1]
+                AND name NOT LIKE '%..%'
+            );
+    END IF;
+END;
+$$;

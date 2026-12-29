@@ -7,6 +7,8 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#FFF9F5">
   <title>MediNova — Better Care. Healthier Lives. A Brighter Future.</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/medinova-logo.svg') }}?v=2">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/medinova-logo.svg') }}?v=2">
   <meta name="description" content="Intelligent clinical screening across 13 ML and vision engines, Universal Report Scanner 2.0, and GPS-matched hospital care — designed for clarity and human warmth.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1992,6 +1994,195 @@
             <a href="/features" class="mv-btn-coral mh-btn-primary">Start Health Screening →</a>
             <a href="/login" class="mv-btn-outline-light">Sign In to Workspace</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next-Gen AI & Future ML Technologies Showcase (Colorful Animated Section) -->
+    <section id="nextgen-ai" aria-label="Next-Generation AI Roadmap" style="position:relative; padding:5.5rem 1.25rem; overflow:hidden; background:linear-gradient(135deg,#0B1026 0%,#14124A 48%,#0F2942 100%); color:#FFFFFF;">
+      <style>
+        @keyframes mnAuraShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        @keyframes mnOrbFloat {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+          50% { transform: translate3d(18px, -14px, 0) scale(1.06); }
+        }
+        @keyframes mnPulseDot {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.45; transform: scale(1.25); }
+        }
+        .mn-ng-wrap { position: relative; max-width: 1180px; margin: 0 auto; z-index: 2; }
+        .mn-ng-orb {
+          position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.34; pointer-events: none;
+          animation: mnOrbFloat 11s ease-in-out infinite;
+        }
+        .mn-ng-pill {
+          display: inline-flex; align-items: center; gap: 0.5rem;
+          padding: 0.38rem 0.95rem; border-radius: 999px;
+          font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+          background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+          color: #A5F3FC; backdrop-filter: blur(8px); margin-bottom: 1.15rem;
+        }
+        .mn-ng-dot {
+          width: 7px; height: 7px; border-radius: 50%; background: #34D399;
+          animation: mnPulseDot 2.2s ease-in-out infinite;
+        }
+        #nextgen-ai .mn-ng-title {
+          display: inline-block;
+          font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 800; line-height: 1.15; margin: 0 0 0.9rem;
+          color: #67E8F9 !important;
+          background: linear-gradient(90deg, #67E8F9 0%, #34D399 28%, #FDE047 52%, #F472B6 76%, #A78BFA 100%) !important;
+          background-size: 220% 100% !important;
+          -webkit-background-clip: text !important;
+          background-clip: text !important;
+          -webkit-text-fill-color: transparent !important;
+          animation: mnAuraShift 9s ease infinite;
+        }
+        .mn-ng-sub {
+          max-width: 680px; margin: 0 auto 2.8rem; color: rgba(226,232,240,0.88);
+          font-size: 1.02rem; line-height: 1.65;
+        }
+        .mn-ng-grid {
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;
+        }
+        .mn-ng-card {
+          position: relative; border-radius: 18px; padding: 2px;
+          background: linear-gradient(135deg, var(--c1), var(--c2), var(--c3));
+          background-size: 220% 220%;
+          animation: mnAuraShift 7s ease infinite;
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .mn-ng-card:hover {
+          transform: translateY(-8px) scale(1.015);
+          box-shadow: 0 24px 48px -18px rgba(56, 189, 248, 0.45);
+        }
+        .mn-ng-inner {
+          height: 100%; border-radius: 16px; background: rgba(11, 16, 38, 0.93);
+          overflow: hidden; display: flex; flex-direction: column;
+        }
+        .mn-ng-media {
+          position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+          border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .mn-ng-media img {
+          width: 100%; height: 100%; object-fit: cover;
+          transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+        }
+        .mn-ng-card:hover .mn-ng-media img { transform: scale(1.07); filter: saturate(1.18); }
+        .mn-ng-body { padding: 1.35rem 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 0.65rem; flex: 1; }
+        .mn-ng-tag {
+          font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+          color: var(--c1);
+        }
+        #nextgen-ai .mn-ng-card h3 { margin: 0; font-size: 1.22rem; font-weight: 700; color: #FFFFFF !important; }
+        .mn-ng-card p { margin: 0; font-size: 0.91rem; line-height: 1.58; color: rgba(203,213,225,0.9); }
+        .mn-ng-chips { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-top: auto; padding-top: 0.55rem; }
+        .mn-ng-chip {
+          font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 999px;
+          background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #F8FAFC;
+        }
+        .mn-ng-strip {
+          margin-top: 2.4rem; padding: 1.15rem 1.4rem; border-radius: 14px;
+          background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.7rem;
+          backdrop-filter: blur(8px);
+        }
+        .mn-ng-ds {
+          font-size: 0.78rem; font-weight: 600; padding: 0.34rem 0.85rem; border-radius: 999px;
+          background: linear-gradient(90deg, rgba(16,185,129,0.22), rgba(59,130,246,0.22));
+          border: 1px solid rgba(103,232,249,0.35); color: #E0F2FE;
+          transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+        .mn-ng-ds:hover { transform: translateY(-2px); border-color: #67E8F9; }
+        @media (prefers-reduced-motion: reduce) {
+          .mn-ng-orb, .mn-ng-dot, .mn-ng-title, .mn-ng-card { animation: none; }
+        }
+      </style>
+
+      <div class="mn-ng-orb" style="width:320px;height:320px;background:#06B6D4;top:-60px;left:-80px;"></div>
+      <div class="mn-ng-orb" style="width:340px;height:340px;background:#EC4899;bottom:-80px;right:-60px;animation-delay:-4s;"></div>
+      <div class="mn-ng-orb" style="width:260px;height:260px;background:#10B981;top:40%;left:45%;animation-delay:-7s;"></div>
+
+      <div class="mn-ng-wrap">
+        <div style="text-align:center;">
+          <div style="margin-bottom:0.9rem;">
+            <span class="mn-ng-pill"><span class="mn-ng-dot"></span> Next-Gen AI Architecture Roadmap</span>
+          </div>
+          <h2 class="mn-ng-title">Built for Explainable, Multimodal Healthcare AI</h2>
+          <p class="mn-ng-sub">
+            MediNova's 13-model diagnostic core is engineered to evolve into next-generation clinical AI—combining visual attention heatmaps, calibrated tabular explainability, graph reasoning, and fast edge inference.
+          </p>
+        </div>
+
+        <div class="mn-ng-grid">
+          <article class="mn-ng-card" style="--c1:#22D3EE;--c2:#34D399;--c3:#A78BFA;">
+            <div class="mn-ng-inner">
+              <div class="mn-ng-media">
+                <img src="{{ url_for('static', filename='images/viz/diagnostic_viz.png') }}" alt="Multimodal Vision AI and Grad-CAM Attention" loading="lazy">
+              </div>
+              <div class="mn-ng-body">
+                <span class="mn-ng-tag">01 // Vision-Language &amp; Explainability</span>
+                <h3>Grad-CAM &amp; Multimodal VLMs</h3>
+                <p>Overlay glowing neural attention heatmaps on chest X-rays, retinal fundus scans, and dermoscopy images alongside Bio_ClinicalBERT report understanding.</p>
+                <div class="mn-ng-chips">
+                  <span class="mn-ng-chip">Grad-CAM</span>
+                  <span class="mn-ng-chip">MedSigLIP / ViT</span>
+                  <span class="mn-ng-chip">Bio_ClinicalBERT</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="mn-ng-card" style="--c1:#FB923C;--c2:#F472B6;--c3:#FACC15;">
+            <div class="mn-ng-inner">
+              <div class="mn-ng-media">
+                <img src="{{ url_for('static', filename='images/viz/metabolic_viz.png') }}" alt="Tabular Explainability and Probability Calibration" loading="lazy">
+              </div>
+              <div class="mn-ng-body">
+                <span class="mn-ng-tag">02 // Transparent Clinical Decisions</span>
+                <h3>LightGBM, TabNet &amp; SHAP</h3>
+                <p>Pair calibrated tree and attention-based tabular models with per-patient feature attribution bars so clinicians see exactly which biomarkers drove every risk score.</p>
+                <div class="mn-ng-chips">
+                  <span class="mn-ng-chip">LightGBM / XGBoost</span>
+                  <span class="mn-ng-chip">SHAP Values</span>
+                  <span class="mn-ng-chip">Calibration</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="mn-ng-card" style="--c1:#60A5FA;--c2:#2DD4BF;--c3:#C084FC;">
+            <div class="mn-ng-inner">
+              <div class="mn-ng-media">
+                <img src="{{ url_for('static', filename='images/viz/cardio_viz.png') }}" alt="Graph Neural Networks, Vector Search and ONNX Runtime" loading="lazy">
+              </div>
+              <div class="mn-ng-body">
+                <span class="mn-ng-tag">03 // Scale, Memory &amp; Privacy</span>
+                <h3>GNNs, Vector Search &amp; ONNX</h3>
+                <p>Model multi-disease comorbidity graphs, retrieve similar clinical histories via vector embeddings, and export models to ONNX Runtime for ultra-fast CPU inference.</p>
+                <div class="mn-ng-chips">
+                  <span class="mn-ng-chip">Graph Neural Nets</span>
+                  <span class="mn-ng-chip">Vector DB</span>
+                  <span class="mn-ng-chip">ONNX Runtime</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="mn-ng-strip">
+          <span style="font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-right:0.35rem;">Target Benchmarks &amp; MLOps:</span>
+          <span class="mn-ng-ds">CheXpert / MIMIC-CXR</span>
+          <span class="mn-ng-ds">APTOS 2019</span>
+          <span class="mn-ng-ds">ISIC 2019</span>
+          <span class="mn-ng-ds">PTB-XL ECG</span>
+          <span class="mn-ng-ds">MIMIC-IV</span>
+          <span class="mn-ng-ds">MLflow</span>
+          <span class="mn-ng-ds">Evidently Drift</span>
+          <span class="mn-ng-ds">Federated Learning</span>
         </div>
       </div>
     </section>

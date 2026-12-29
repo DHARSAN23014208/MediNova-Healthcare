@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="MediNova Logo">
+  <defs>
+    <linearGradient id="mnBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1026"/>
+      <stop offset="55%" stop-color="#1E1B6E"/>
+      <stop offset="100%" stop-color="#0F3A52"/>
+    </linearGradient>
+    <linearGradient id="mnWave" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="52%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#mnBg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="url(#mnWave)" stroke-opacity="0.45" stroke-width="1.8"/>
+  <!-- Stylized geometric M + precision clinical pulse wave (no generic plus cross) -->
+  <path d="M12 41 L19.5 41 L24 22 L31.5 45 L38 18 L43.5 41 L52 41"
+        fill="none" stroke="url(#mnWave)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="52" cy="41" r="2.8" fill="#67E8F9"/>
+</svg>

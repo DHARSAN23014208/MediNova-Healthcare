@@ -204,10 +204,8 @@
 
     <!-- Center Brand Mark (Left on Mobile <= 960px) -->
     <a href="/" class="mh-brand" aria-label="MEDINOVA Home">
-      <span class="mh-brand-mark" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square">
-          <path d="M12 5v14M5 12h14"/>
-        </svg>
+      <span class="mh-brand-mark" aria-hidden="true" style="background:transparent;padding:0;border:none;overflow:hidden;">
+        <img src="{{ url_for('static', filename='images/medinova-logo.svg') }}?v=2" alt="" width="30" height="30" style="display:block;width:30px;height:30px;border-radius:8px;">
       </span>
       <span class="mh-brand-word">MEDINOVA</span>
     </a>
@@ -294,8 +292,8 @@
   <div class="mh-mobile-sheet">
     <div class="mh-mobile-sheet-head">
       <a href="/" class="mh-brand" style="font-size:1rem;">
-        <span class="mh-brand-mark" style="width:28px;height:28px;" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="mh-brand-mark" style="width:28px;height:28px;background:transparent;padding:0;border:none;overflow:hidden;" aria-hidden="true">
+          <img src="{{ url_for('static', filename='images/medinova-logo.svg') }}?v=2" alt="" width="28" height="28" style="display:block;width:28px;height:28px;border-radius:7px;">
         </span>
         <span class="mh-brand-word">MEDINOVA</span>
       </a>

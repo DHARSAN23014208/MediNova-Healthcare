@@ -202,6 +202,14 @@ def classify_medical_document(
     is_multi = len(strong_modules) >= 2
 
     exp = (expected_module or "").strip().lower().replace("-", "_") or None
+    exp_cand = next((c for c in scored if c["module"] == exp), None) if exp else None
+    dominant_mismatch = bool(
+        exp
+        and top["module"] != exp
+        and top["term_hits"] >= 3
+        and (exp_cand is None or (exp_cand["term_hits"] <= 1 and (top["score"] - exp_cand["score"]) >= 4.0))
+        and confidence >= _MIN_CONFIDENCE_FOR_DECISION
+    )
     has_exp_values = bool(extracted_values and sum(1 for v in extracted_values.values() if v is not None) >= 2)
 
     # Abstention / Ambiguity logic
@@ -215,6 +223,15 @@ def classify_medical_document(
         req_confirm = True
         is_mismatch = False
         msg = f"Report contains mixed signals for {top['title']} and {runner['title']}. Please confirm which module to use."
+    elif dominant_mismatch:
+        decision = "mismatch"
+        req_confirm = True
+        is_mismatch = True
+        exp_title = MODULE_SIGNATURES.get(exp, {}).get("title", exp)
+        msg = (
+            f"This document appears to belong to {top['title']} rather than {exp_title}. "
+            f"Please switch to the {top['title']} portal or use the Universal Medical Report Scanner."
+        )
     elif is_multi and (not exp or any(m["module"] == exp for m in strong_modules)):
         decision = "multi_disease"
         req_confirm = False

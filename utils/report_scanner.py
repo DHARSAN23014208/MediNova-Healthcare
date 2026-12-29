@@ -1381,6 +1381,7 @@ def process_report_pipeline(
         if is_pdf:
             pdf_text, page_cnt = extract_text_from_pdf(file_bytes)
             if pdf_text and len(pdf_text) > 30:
+                raw_text = pdf_text
                 engine_used = "local_pdf_text"
                 extracted_data = parse_clinical_text(pdf_text, module_name)
             else:
@@ -1388,6 +1389,7 @@ def process_report_pipeline(
         else:
             ocr_text, tess_avail = extract_text_from_image(file_bytes)
             if ocr_text:
+                raw_text = ocr_text
                 engine_used = "local_tesseract_ocr"
                 extracted_data = parse_clinical_text(ocr_text, module_name)
             else:

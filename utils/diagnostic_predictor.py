@@ -133,22 +133,40 @@ def extract_top_contributing_factors(
     disease_key: str
 ) -> List[Dict[str, Any]]:
     """
-    Extracts top contributing risk indicators using the actual trained Random Forest
-    global feature importances and patient measurements.
-    Strictly avoids fabricating pseudo-exact percentage contributions.
+    Extracts top contributing risk indicators using the actual trained model
+    global feature importances enriched with per-patient counterfactual local
+    attributions (exact delta in predicted risk vs. healthy reference midpoint).
     """
-    factors = []
-    importances = getattr(model, "feature_importances_", None)
-    if importances is None or len(importances) != len(feature_names):
-        return []
+    from utils.local_explainability import compute_local_attributions
 
-    # Rank features by model global importance weight
-    ranked_indices = np.argsort(importances)[::-1]
+    factors = []
+    local_map = compute_local_attributions(
+        model=model,
+        feature_names=feature_names,
+        patient_vector=patient_vector,
+        clinical_benchmarks=CLINICAL_REFERENCE_RANGES,
+    ) or {}
+
+    importances = getattr(model, "feature_importances_", None)
+    has_importances = importances is not None and len(importances) == len(feature_names)
+
+    if has_importances:
+        ranked_indices = np.argsort(importances)[::-1]
+    elif local_map:
+        # CalibratedClassifierCV support: rank by absolute local risk shift
+        ranked_indices = sorted(
+            range(len(feature_names)),
+            key=lambda i: abs(local_map.get(feature_names[i], {}).get("local_delta_pp", 0.0)),
+            reverse=True,
+        )
+    else:
+        return []
 
     for idx in ranked_indices:
         fname = feature_names[idx]
-        weight = float(importances[idx])
+        weight = float(importances[idx]) if has_importances else 0.0
         val = patient_vector[idx]
+        local_info = local_map.get(fname, {})
 
         # Check if this feature has a reference spec
         spec = CLINICAL_REFERENCE_RANGES.get(fname)
@@ -164,9 +182,9 @@ def extract_top_contributing_factors(
         lbl = spec["name"] if spec else fname.replace("_", " ").title()
         val_str = f"{val:.2f}" if isinstance(val, float) else str(val)
         ctx = f"{bench} (Observed: {val_str})"
-        f_pct = round(weight * 100.0, 1)
-        w_round = round(weight, 3)
-        factors.append({
+        f_pct = round(weight * 100.0, 1) if has_importances else round(abs(local_info.get("local_delta_pp", 0.0)), 1)
+        w_round = round(weight, 3) if has_importances else round(abs(local_info.get("local_delta_pp", 0.0)) / 100.0, 3)
+        entry = {
             "feature": fname,
             "feature_name": lbl,
             "label": lbl,
@@ -178,8 +196,11 @@ def extract_top_contributing_factors(
             "severity": severity,
             "percent": f_pct,
             "contribution_percent": f_pct,
-            "importance": w_round
-        })
+            "importance": w_round,
+        }
+        if local_info:
+            entry.update(local_info)
+        factors.append(entry)
 
     # Return top 4 most impactful features
     return factors[:4]

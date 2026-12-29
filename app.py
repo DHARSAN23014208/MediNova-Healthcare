@@ -3734,6 +3734,15 @@ def _run_vision_screening(module_name, template_name, condition_title, report_pr
         img = keras_image.load_img(filepath, target_size=(128, 128))
         img_array = np.expand_dims(keras_image.img_to_array(img), axis=0) / 255.0
         prob = float(model.predict(img_array, verbose=0)[0][0])
+
+        gradcam_overlay_url = None
+        gradcam_meta = None
+        try:
+            from utils.gradcam import generate_gradcam_overlay
+            gradcam_overlay_url, gradcam_meta = generate_gradcam_overlay(model, img_array, filepath)
+        except Exception as cam_err:
+            app.logger.warning(f"[{module_name.upper()} GRAD-CAM SKIP] {cam_err}")
+
         gc.collect()
 
         is_pos = prob >= 0.5
@@ -3781,6 +3790,8 @@ def _run_vision_screening(module_name, template_name, condition_title, report_pr
             is_positive=is_pos,
             patient_summary=patient_summary,
             uploaded_image_url=uploaded_url,
+            gradcam_overlay_url=gradcam_overlay_url,
+            gradcam_meta=gradcam_meta,
             report_id=report_id
         )
     except Exception as e:

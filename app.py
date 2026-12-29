@@ -3394,6 +3394,14 @@ def malaria():
             pred_class = int(np.argmax(pred[0]))  # 0 = Uninfected, 1 = Parasitized
             confidence = float(pred[0][pred_class]) * 100
 
+            gradcam_overlay_url = None
+            gradcam_meta = None
+            try:
+                from utils.gradcam import generate_gradcam_overlay
+                gradcam_overlay_url, gradcam_meta = generate_gradcam_overlay(model, img_array, filepath)
+            except Exception as cam_err:
+                app.logger.warning(f"[MALARIA GRAD-CAM SKIP] {cam_err}")
+
             # Free inference memory immediately to stay under 512 MB RAM limit
             gc.collect()
 
@@ -3436,7 +3444,8 @@ def malaria():
             })
 
             return render_template('malaria.html', prediction=result, insights=insights, is_positive=is_pos, 
-                                   patient_summary=patient_summary, uploaded_image_url=uploaded_url, report_id=report_id)
+                                   patient_summary=patient_summary, uploaded_image_url=uploaded_url,
+                                   gradcam_overlay_url=gradcam_overlay_url, gradcam_meta=gradcam_meta, report_id=report_id)
         except Exception as e:
             return render_template('malaria.html', error=str(e))
     return render_template('malaria.html')
@@ -3484,6 +3493,14 @@ def pneumonia():
             is_pos = bool(float(prob) > 0.5)
             confidence = (prob if is_pos else (1.0 - prob)) * 100
 
+            gradcam_overlay_url = None
+            gradcam_meta = None
+            try:
+                from utils.gradcam import generate_gradcam_overlay
+                gradcam_overlay_url, gradcam_meta = generate_gradcam_overlay(model, img_array, filepath)
+            except Exception as cam_err:
+                app.logger.warning(f"[PNEUMONIA GRAD-CAM SKIP] {cam_err}")
+
             # Free inference memory immediately to stay under 512 MB RAM limit
             gc.collect()
 
@@ -3525,7 +3542,8 @@ def pneumonia():
             })
 
             return render_template('pneumonia.html', prediction=result, insights=insights, is_positive=is_pos,
-                                   patient_summary=patient_summary, uploaded_image_url=uploaded_url, report_id=report_id)
+                                   patient_summary=patient_summary, uploaded_image_url=uploaded_url,
+                                   gradcam_overlay_url=gradcam_overlay_url, gradcam_meta=gradcam_meta, report_id=report_id)
         except Exception as e:
             return render_template('pneumonia.html', error=str(e))
     return render_template('pneumonia.html')
@@ -3855,6 +3873,19 @@ def anemia():
         result = f"Anemia Indicators Detected - {confidence:.1f}% Confidence" if is_pos else f"Normal CBC Profile - {confidence:.1f}% Confidence"
         insights = DISEASE_INSIGHTS['anemia']['positive' if is_pos else 'negative']
 
+        anemia_factors = []
+        anemia_gauges = []
+        try:
+            from utils.diagnostic_predictor import extract_top_contributing_factors
+            from utils.model_explanations import build_clinical_gauges
+            anemia_factors = extract_top_contributing_factors(
+                model, ['Gender', 'Hemoglobin', 'MCH', 'MCHC', 'MCV'],
+                [gender, hb, mch, mchc, mcv], 'anemia'
+            )
+            anemia_gauges = build_clinical_gauges({'Hemoglobin': hb, 'MCH': mch, 'MCHC': mchc, 'MCV': mcv})
+        except Exception as exp_err:
+            app.logger.warning(f"[ANEMIA EXPLAIN SKIP] {exp_err}")
+
         patient_summary = [
             {'label': 'Biological Sex', 'value': 'Female (1)' if int(round(gender)) == 1 else 'Male (0)'},
             {'label': 'Hemoglobin', 'value': f"{hb:.1f} g/dL"},
@@ -3898,7 +3929,9 @@ def anemia():
                 "probability": round(prob, 4),
                 "patient_summary": patient_summary,
                 "report_id": report_id,
-                "insights": insights
+                "insights": insights,
+                "top_risk_factors": anemia_factors,
+                "biomarker_gauges": anemia_gauges
             }), 200
 
         return render_template(
@@ -3908,6 +3941,8 @@ def anemia():
             is_positive=is_pos,
             confidence_score=confidence,
             patient_summary=patient_summary,
+            top_risk_factors=anemia_factors,
+            biomarker_gauges=anemia_gauges,
             report_id=report_id
         )
     except Exception as e:

@@ -125,7 +125,13 @@ CLINICAL_BENCHMARKS = {
     "mean_radius": {"name": "Nuclear Radius", "unit": "µm", "optimal": (6.0, 13.9), "borderline": (14.0, 16.0), "max_disp": 28.0},
     "mean_perimeter": {"name": "Nuclear Perimeter", "unit": "µm", "optimal": (40.0, 89.9), "borderline": (90.0, 105.0), "max_disp": 180.0},
     "mean_area": {"name": "Nuclear Area", "unit": "µm²", "optimal": (140.0, 499.0), "borderline": (500.0, 699.0), "max_disp": 1500.0},
-    "mean_smoothness": {"name": "Nuclear Smoothness", "unit": "", "optimal": (0.06, 0.099), "borderline": (0.10, 0.12), "max_disp": 0.20}
+    "mean_smoothness": {"name": "Nuclear Smoothness", "unit": "", "optimal": (0.06, 0.099), "borderline": (0.10, 0.12), "max_disp": 0.20},
+
+    # Hematologic Anemia (CBC)
+    "Hemoglobin": {"name": "Hemoglobin", "unit": "g/dL", "optimal": (12.0, 16.5), "borderline": (10.0, 11.9), "max_disp": 20.0, "low_is_bad": True},
+    "MCH": {"name": "Mean Corpuscular Hemoglobin (MCH)", "unit": "pg", "optimal": (27.0, 33.0), "borderline": (24.0, 26.9), "max_disp": 45.0, "low_is_bad": True},
+    "MCHC": {"name": "MCH Concentration (MCHC)", "unit": "g/dL", "optimal": (32.0, 36.0), "borderline": (30.0, 31.9), "max_disp": 42.0, "low_is_bad": True},
+    "MCV": {"name": "Mean Corpuscular Volume (MCV)", "unit": "fL", "optimal": (80.0, 100.0), "borderline": (70.0, 79.9), "max_disp": 125.0, "low_is_bad": True}
 }
 
 # Alias for clinical validation compatibility (P2-15)

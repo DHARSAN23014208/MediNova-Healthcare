@@ -139,14 +139,20 @@ def generate_gradcam_overlay(
                 preds = x
                 target_score = preds[:, 0] if preds.shape[-1] == 1 else preds[:, tf.argmax(preds[0])]
         else:
-            conv_layer = model.get_layer(conv_layer_name)
-            grad_model = tf.keras.Model(
-                inputs=model.inputs,
-                outputs=[conv_layer.output, model.output],
-            )
+            # Keras 3 Sequential-safe forward pass inside GradientTape (avoids
+            # "layer sequential has never been called and thus has no defined output")
             with tf.GradientTape() as tape:
-                conv_outputs, preds = grad_model(img_tensor, training=False)
-                tape.watch(conv_outputs)
+                x = img_tensor
+                conv_outputs = None
+                for layer in model.layers:
+                    x = layer(x, training=False)
+                    if getattr(layer, "name", "") == conv_layer_name:
+                        conv_outputs = x
+                        tape.watch(conv_outputs)
+                if conv_outputs is None:
+                    logger.info(f"[GRAD-CAM] Could not capture activations for {conv_layer_name}.")
+                    return None, None
+                preds = x
                 if isinstance(preds, (list, tuple)):
                     preds = preds[0]
                 target_score = preds[:, 0] if preds.shape[-1] == 1 else preds[:, tf.argmax(preds[0])]

@@ -69,7 +69,13 @@ CLINICAL_REFERENCE_RANGES = {
     "T3": {"name": "Total Triiodothyronine", "unit": "ng/mL", "optimal": (0.8, 2.0), "borderline": (0.6, 0.79), "max_disp": 4.0, "low_is_bad": True},
     "TT4": {"name": "Total Thyroxine (TT4)", "unit": "µg/dL", "optimal": (4.5, 12.0), "borderline": (3.5, 4.4), "max_disp": 20.0, "low_is_bad": True},
     "T4U": {"name": "T4 Uptake Ratio", "unit": "", "optimal": (0.8, 1.3), "borderline": (1.31, 1.5), "max_disp": 2.5},
-    "FTI": {"name": "Free Thyroxine Index", "unit": "", "optimal": (1.2, 4.2), "borderline": (0.8, 1.19), "max_disp": 6.0, "low_is_bad": True}
+    "FTI": {"name": "Free Thyroxine Index", "unit": "", "optimal": (1.2, 4.2), "borderline": (0.8, 1.19), "max_disp": 6.0, "low_is_bad": True},
+
+    # Hematologic Anemia (CBC)
+    "Hemoglobin": {"name": "Hemoglobin", "unit": "g/dL", "optimal": (12.0, 16.5), "borderline": (10.0, 11.9), "max_disp": 20.0, "low_is_bad": True},
+    "MCH": {"name": "Mean Corpuscular Hemoglobin (MCH)", "unit": "pg", "optimal": (27.0, 33.0), "borderline": (24.0, 26.9), "max_disp": 45.0, "low_is_bad": True},
+    "MCHC": {"name": "MCH Concentration (MCHC)", "unit": "g/dL", "optimal": (32.0, 36.0), "borderline": (30.0, 31.9), "max_disp": 42.0, "low_is_bad": True},
+    "MCV": {"name": "Mean Corpuscular Volume (MCV)", "unit": "fL", "optimal": (80.0, 100.0), "borderline": (70.0, 79.9), "max_disp": 125.0, "low_is_bad": True}
 }
 
 

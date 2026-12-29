@@ -78,6 +78,10 @@
                 </div>
             </div>
 
+            {% from 'components/prediction_viz.html' import biomarker_gauges_panel, feature_attribution_panel %}
+            {{ biomarker_gauges_panel(biomarker_gauges) }}
+            {{ feature_attribution_panel(top_risk_factors, heading='Per-Patient CBC Risk Attribution', subtitle='Counterfactual probability shift vs. healthy reference midpoint across submitted CBC biomarkers.') }}
+
             {% if patient_summary %}
             <div class="patient-data-table-wrapper" style="margin-top: 1.5rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1.2rem;">
                 <h3 style="font-size: 1.05rem; color: var(--text); margin-bottom: 0.8rem;">Submitted CBC Parameters</h3>

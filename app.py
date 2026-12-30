@@ -364,6 +364,66 @@ def validate_csrf():
                 return jsonify({'success': False, 'error': err_msg}), 403
             return f"<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><h3>403 Forbidden</h3><p>{err_msg}</p></body></html>", 403
 
+# Public paths exempt from the global sign-in gate (auth flow, static assets, health checks, OAuth legal page)
+_PUBLIC_EXACT_PATHS = {
+    '/login',
+    '/favicon.ico',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/healthz',
+    '/health',
+    '/readyz',
+    '/privacy-policy',
+    '/api/telemetry/report-error',
+}
+_PUBLIC_PREFIX_PATHS = (
+    '/auth/',
+    '/static/',
+)
+
+
+@app.before_request
+def enforce_site_signin():
+    """
+    Redirects unauthenticated visitors from the homepage and all protected pages
+    directly to /login so MediNova content is accessible only after sign-in.
+    """
+    # Allow existing unit tests to bypass unless explicitly testing auth enforcement
+    if app.config.get('TESTING') and not app.config.get('ENFORCE_TESTING_AUTH'):
+        return None
+
+    path = request.path or '/'
+    if path in _PUBLIC_EXACT_PATHS or path.startswith(_PUBLIC_PREFIX_PATHS):
+        return None
+
+    # Allow OPTIONS preflight requests
+    if request.method == 'OPTIONS':
+        return None
+
+    from utils.google_auth_service import is_user_authenticated, sanitize_redirect_url
+    if is_user_authenticated():
+        return None
+
+    # Return JSON 401 for API requests so fetch callers handle auth cleanly
+    is_api_req = (
+        path.startswith('/api/')
+        or request.is_json
+        or 'application/json' in (request.headers.get('Accept') or '')
+    )
+    if is_api_req:
+        return jsonify({
+            'success': False,
+            'error': 'Authentication required. Please sign in to continue.',
+            'login_url': '/login',
+        }), 401
+
+    raw_next = request.full_path.rstrip('?') if request.query_string else path
+    safe_next = sanitize_redirect_url(raw_next, '/')
+    if safe_next == '/':
+        return redirect(url_for('auth_login'))
+    return redirect(url_for('auth_login', next=safe_next))
+
+
 # Super Admin Master Gate (STRICTLY ONE AUTHORIZED DEVELOPER EMAIL)
 _DEFAULT_SUPER_ADMIN_EMAIL = 'dharshankumarkumar3@gmail.com'
 
@@ -2024,15 +2084,7 @@ def privacy_policy():
 @app.route('/hospitals')
 @app.route('/favicon.ico')
 def favicon():
-    svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-        '<rect width="32" height="32" rx="8" fill="#080b14"/>'
-        '<path d="M16 6v20M6 16h20" stroke="#00D9E8" stroke-width="4" stroke-linecap="round"/>'
-        '</svg>'
-    )
-    resp = Response(svg, mimetype='image/svg+xml')
-    resp.headers['Cache-Control'] = 'public, max-age=86400'
-    return resp
+    return redirect(url_for('static', filename='images/medinova-logo.svg') + '?v=2')
 
 
 @app.route('/contact')

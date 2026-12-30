@@ -19,6 +19,10 @@ from PIL import Image
 
 logger = logging.getLogger("medinova.gradcam")
 
+# Cache resolved Grad-CAM layer topology & nested sub-models per loaded Keras model
+# so repeated requests avoid rebuilding tf.keras.Model graphs (cuts CPU & RAM overhead).
+_GRADCAM_CACHE: Dict[int, Dict[str, Any]] = {}
+
 
 def _apply_medical_colormap(heatmap_01: np.ndarray) -> np.ndarray:
     """
@@ -112,24 +116,37 @@ def generate_gradcam_overlay(
     try:
         import tensorflow as tf
 
-        target_container, conv_layer_name, is_nested = _find_last_conv_layer(model)
-        if target_container is None or not conv_layer_name:
-            logger.info("[GRAD-CAM] No 4D convolutional layer found for model.")
-            return None, None
+        model_key = id(model)
+        cached = _GRADCAM_CACHE.get(model_key)
+        if cached is None or cached.get("model_ref") is not model:
+            target_container, conv_layer_name, is_nested = _find_last_conv_layer(model)
+            if target_container is None or not conv_layer_name:
+                logger.info("[GRAD-CAM] No 4D convolutional layer found for model.")
+                return None, None
+            cached = {
+                "model_ref": model,
+                "target_container": target_container,
+                "conv_layer_name": conv_layer_name,
+                "is_nested": is_nested,
+            }
+            if is_nested:
+                backbone = target_container
+                conv_layer = backbone.get_layer(conv_layer_name)
+                cached["backbone_grad_model"] = tf.keras.Model(
+                    inputs=backbone.inputs,
+                    outputs=[conv_layer.output, backbone.output],
+                )
+                backbone_idx = model.layers.index(backbone)
+                cached["head_layers"] = model.layers[backbone_idx + 1 :]
+            _GRADCAM_CACHE[model_key] = cached
 
+        conv_layer_name = cached["conv_layer_name"]
+        is_nested = cached["is_nested"]
         img_tensor = tf.convert_to_tensor(img_array, dtype=tf.float32)
 
         if is_nested:
-            # Build sub-model from backbone input -> last conv output
-            backbone = target_container
-            conv_layer = backbone.get_layer(conv_layer_name)
-            backbone_grad_model = tf.keras.Model(
-                inputs=backbone.inputs,
-                outputs=[conv_layer.output, backbone.output],
-            )
-            # Find layers after the backbone inside the outer Sequential/Functional model
-            backbone_idx = model.layers.index(backbone)
-            head_layers = model.layers[backbone_idx + 1 :]
+            backbone_grad_model = cached["backbone_grad_model"]
+            head_layers = cached["head_layers"]
 
             with tf.GradientTape() as tape:
                 conv_outputs, x = backbone_grad_model(img_tensor, training=False)
@@ -194,7 +211,7 @@ def generate_gradcam_overlay(
         blended = np.clip((1.0 - weight_map) * orig_np + weight_map * colored_heat, 0.0, 255.0).astype(np.uint8)
 
         buf = io.BytesIO()
-        Image.fromarray(blended, mode="RGB").save(buf, format="PNG", optimize=True)
+        Image.fromarray(blended, mode="RGB").save(buf, format="PNG", compress_level=1)
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
         data_uri = f"data:image/png;base64,{b64}"
 
